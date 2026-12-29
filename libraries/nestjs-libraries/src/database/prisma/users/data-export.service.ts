@@ -104,12 +104,28 @@ export class DataExportService {
       orderBy: { createdAt: 'desc' },
     });
 
+    // F9-03: versioned consent history travels with the export. Guarded so a
+    // pre-migration client still exports everything else.
+    let consents: unknown[] = [];
+    try {
+      consents = await (this._prisma as any).consentRecord.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'asc' },
+        select: { purpose: true, documentVersion: true, status: true, source: true, createdAt: true },
+      });
+    } catch {
+      consents = [];
+    }
+
     const payload = {
       exportedAt: new Date().toISOString(),
       schema: 'postmill.user-export.v1',
       scope: { userId, organizationId: orgId },
       user,
+      consents,
       organizationData: { posts, comments, files },
+      notes:
+        'Exportação de acesso (LGPD art. 18). Segredos (senhas, tokens, chaves) nunca são incluídos. Para a organização inteira, use a exportação de portabilidade cifrada.',
     };
 
     try {

@@ -14,6 +14,8 @@ const mockRepo = {
   ),
   setActive: vi.fn(),
   delete: vi.fn(),
+  deleteAllVersions: vi.fn().mockResolvedValue({ count: 1 }),
+  revokeCredentials: vi.fn().mockResolvedValue(undefined),
   getBudget: vi.fn(),
   upsertBudget: vi.fn(),
 };
@@ -80,6 +82,7 @@ vi.mock('@postmill-ai/provider-kernel', () => ({
 
 vi.mock('@postmill-ai/nestjs-libraries/database/prisma/media-providers/provider-credential-link.service', () => ({
   ProviderCredentialLinkService: vi.fn(),
+  isCredentialLinkedProvider: (id: string) => ['openai', 'minimax'].includes(id),
 }));
 
 import { OrgAiSettingsService } from './org-ai-settings.service';
@@ -253,7 +256,7 @@ describe('OrgAiSettingsService.upsert auto-activation', () => {
       service.upsert('org-1', 'openai', {
         credentials: { apiKey: 'sk', baseURL: 'http://localhost:3000' },
       }),
-    ).rejects.toThrow('Base URL must be a public HTTPS URL');
+    ).rejects.toThrow('A URL do provedor deve ser HTTPS pública');
     expect(mockRepo.upsert).not.toHaveBeenCalled();
   });
 
@@ -618,15 +621,15 @@ describe('OrgAiSettingsService reads/mutations', () => {
 
     it('validates credentials with the resolved adapter', async () => {
       mockRepo.getByIdentifier.mockResolvedValue({ identifier: 'openai', version: 'v1', credentials: 'enc:{"apiKey":"sk-x"}' });
-      const validate = vi.fn().mockResolvedValue({ valid: true });
+      const validate = vi.fn().mockResolvedValue({ ok: true });
       mockResolution.resolveAI.mockReturnValue({ ...adapter, validateCredentials: validate });
       const res = await service.testConnection('org-1', 'openai');
       expect(validate).toHaveBeenCalledWith({ apiKey: 'sk-x' });
-      expect(res).toEqual({ valid: true });
+      expect(res).toEqual({ ok: true, message: 'Conexão verificada.' });
     });
 
     it('validates candidate credentials when supplied (A-22)', async () => {
-      const validate = vi.fn().mockResolvedValue({ valid: true });
+      const validate = vi.fn().mockResolvedValue({ ok: true });
       mockResolution.resolveAI.mockReturnValue({ ...adapter, validateCredentials: validate });
 
       const res = await service.testConnection('org-1', 'openai', {
@@ -638,22 +641,20 @@ describe('OrgAiSettingsService reads/mutations', () => {
         apiKey: 'candidate',
         baseURL: 'https://api.example.com',
       });
-      expect(res).toEqual({ valid: true });
+      expect(res).toEqual({ ok: true, message: 'Conexão verificada.' });
     });
   });
 
   describe('delete + budget pass-throughs', () => {
-    it('delete resolves the pinned version, deletes that row, and invalidates the cache (1.4/1.3a)', async () => {
+    it('delete removes all version rows idempotently and invalidates the cache (audit A2)', async () => {
       mockRepo.getByIdentifier.mockResolvedValue({ identifier: 'openai', version: 'v2' });
-      mockRepo.delete.mockResolvedValue({ ok: true });
       await service.delete('org-1', 'openai');
-      expect(mockRepo.delete).toHaveBeenCalledWith('org-1', 'openai', 'v2');
+      expect(mockRepo.deleteAllVersions).toHaveBeenCalledWith('org-1', 'openai');
       expect(mockResolution.invalidate).toHaveBeenCalledWith('ai', 'openai', 'org-1');
     });
 
     it('busts catalog cache after delete (A-22)', async () => {
       mockRepo.getByIdentifier.mockResolvedValue({ identifier: 'openai', version: 'v1' });
-      mockRepo.delete.mockResolvedValue({ ok: true });
       await service.delete('org-1', 'openai');
       expect(mockBustCache).toHaveBeenCalledWith('org-1');
     });

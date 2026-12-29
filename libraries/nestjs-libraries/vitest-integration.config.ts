@@ -24,7 +24,11 @@ export default defineConfig({
     include: ['src/**/*.int-spec.ts'],
     exclude: ['node_modules', 'dist'],
     globalSetup: ['./vitest-integration.global.ts'],
-    pool: 'threads',
+    // Separate native Prisma runtimes between files. Worker-thread retries
+    // aborted in libquery_engine after long migration tests in the Kiri run.
+    pool: 'forks',
+    testTimeout: 60_000,
+    hookTimeout: 120_000,
     maxWorkers: 1,
     isolate: true,
   },

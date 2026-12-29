@@ -361,4 +361,32 @@ describe('WebhooksService', () => {
       ]);
     });
   });
+
+  describe('dispatchEvent (F1-10 read-only org)', () => {
+    it('does not dispatch outbound webhooks while the org has no live subscription', async () => {
+      process.env.ASAAS_API_KEY = 'test-key';
+      process.env.ASAAS_WEBHOOK_TOKEN = 'test-webhook-token'; // Asaas needs complete config to enable billing (H6)
+      try {
+        (webhooksRepository.getWebhooks as any).mockResolvedValue([buildWebhook()]);
+        const readOnly = new WebhooksService(
+          webhooksRepository as WebhooksRepository,
+          integrationRepository as IntegrationRepository,
+          { getSubscriptionByOrganizationId: vi.fn().mockResolvedValue(null) } as any,
+        );
+        await readOnly.dispatchEvent(orgId, 'post.published', {});
+        expect(safeFetchMock).not.toHaveBeenCalled();
+
+        const live = new WebhooksService(
+          webhooksRepository as WebhooksRepository,
+          integrationRepository as IntegrationRepository,
+          { getSubscriptionByOrganizationId: vi.fn().mockResolvedValue({}) } as any,
+        );
+        await live.dispatchEvent(orgId, 'post.published', {});
+        expect(safeFetchMock).toHaveBeenCalledTimes(1);
+      } finally {
+        delete process.env.ASAAS_API_KEY;
+        delete process.env.ASAAS_WEBHOOK_TOKEN;
+      }
+    });
+  });
 });

@@ -84,6 +84,16 @@ export class SubscriptionService {
     );
   }
 
+  updateProviderSubscriptionRef(
+    organizationId: string,
+    providerSubscriptionRef: string
+  ) {
+    return this._subscriptionRepository.updateProviderSubscriptionRef(
+      organizationId,
+      providerSubscriptionRef
+    );
+  }
+
   updateCustomerId(organizationId: string, customerId: string, provider: string) {
     return this._subscriptionRepository.updateCustomerId(
       organizationId,
@@ -432,6 +442,14 @@ export class SubscriptionService {
     );
   }
 
+  findLocalTrialCandidates(now: Date, trialBefore: Date, limit?: number, afterId?: string) {
+    return this._subscriptionRepository.findLocalTrialCandidates(now, trialBefore, limit, afterId);
+  }
+
+  findGraceEndingCandidates(now: Date, until: Date, limit?: number, afterId?: string) {
+    return this._subscriptionRepository.findGraceEndingCandidates(now, until, limit, afterId);
+  }
+
   findSubscriptionsMissingSchedule(now: Date, limit?: number) {
     return this._subscriptionRepository.findSubscriptionsMissingSchedule(now, limit);
   }
@@ -463,6 +481,10 @@ export class SubscriptionService {
 
   markExpiryChecked(organizationId: string, checkedAt: Date) {
     return this._subscriptionRepository.markExpiryChecked(organizationId, checkedAt);
+  }
+
+  findExpiredGraceSubscriptions(now: Date, limit?: number) {
+    return this._subscriptionRepository.findExpiredGraceSubscriptions(now, limit);
   }
 
   findStaleStripeCancellations(before: Date, sampleLimit?: number) {

@@ -14,6 +14,7 @@ import { PostValidationException } from '@postmill-ai/nestjs-libraries/errors/po
 import { PARENT_COMMENT_ANALYTICS_PROVIDER_IDS } from '@postmill-ai/provider-kernel';
 import { isSafePublicHttpsUrl } from '@postmill-ai/nestjs-libraries/dtos/webhooks/webhook.url.validator';
 import { PostsRepository } from '@postmill-ai/nestjs-libraries/database/prisma/posts/posts.repository';
+import { APPROVAL_NOT_REQUIRED } from '@postmill-ai/nestjs-libraries/database/prisma/posts/campaign-approval';
 import { CreatePostDto } from '@postmill-ai/nestjs-libraries/dtos/posts/create.post.dto';
 import { UpdatePostMetadataDto } from '@postmill-ai/nestjs-libraries/dtos/posts/update-post-metadata.dto';
 import { sanitizeProviderSettings } from '@postmill-ai/nestjs-libraries/dtos/posts/providers-settings/sanitize.settings';
@@ -26,6 +27,7 @@ import { AnalyticsRepository } from '@postmill-ai/nestjs-libraries/database/pris
 import { CampaignsRepository } from '@postmill-ai/nestjs-libraries/database/prisma/campaigns/campaigns.repository';
 import { BrandsService } from '@postmill-ai/nestjs-libraries/brands/brands.service';
 import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
+import { AdminOpsRepository } from '@postmill-ai/nestjs-libraries/database/prisma/admin-ops/admin-ops.repository';
 import { NotificationService } from '@postmill-ai/nestjs-libraries/database/prisma/notifications/notification.service';
 import { SubscriptionService } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import { effectivePlanLimits } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/effective.limits';
@@ -128,6 +130,8 @@ export interface FindFreeDateTimeOptions {
 }
 
 export interface CreatePostOptions {
+  /** Internal durable pilot marker; never accepted on public DTOs. */
+  productionKey?: string;
   /**
    * Campaign copy only: drop a media item that no longer resolves to an owned
    * File row instead of failing the whole draft. Callers that write a post
@@ -164,6 +168,27 @@ const isMediaProviderError = (message: string) =>
 
 @Injectable()
 export class PostsService {
+  async schedulePilotPost(org: string, brand: string, runId: string, destination: string, date: Date, content: string, fileIds: string[], settings: Record<string, unknown>, campaignId: string | null, user: string) {
+    const key = 'pilot:' + runId + ':' + destination;
+    const previous = await this._postRepository.pilotPost(org, key);
+    if (previous) return [previous.id];
+    const image = await Promise.all(fileIds.map(async id => { await this._fileService.assertFileAvailable(org, id); return this._resolveOwnedMedia(org, { id }); }));
+    const created = await this._validateAndCreatePost(org, {
+      type: 'schedule', date: date.toISOString(), brandId: brand, ...(campaignId ? { campaignId } : {}),
+      shortLink: false, tags: [], posts: [{ integration: { id: destination }, settings, value: [{ content, image, delay: 0 }] }]
+    }, CreationMethod.WEB, false, user, { productionKey: key });
+    return created.map(post => post.postId as string);
+  }
+
+  async createProductionDraft(org: string, brand: string, key: string, content: string, fileIds: string[], user: string) {
+    await this._brandsService.getBrandStrict(org, brand);
+    const media = await Promise.all(fileIds.map(async id => {
+      await this._fileService.assertFileAvailable(org, id);
+      return this._resolveOwnedMedia(org, { id });
+    }));
+    return this._postRepository.createProductionDraft(org, brand, key, content, media, user);
+  }
+
   constructor(
     private _postRepository: PostsRepository,
     // layering: sanctioned leaf-read of AnalyticsRepository (AnalyticsService → PostsService, routing up would cycle)
@@ -185,6 +210,8 @@ export class PostsService {
     private _brandsService: BrandsService,
     private _notificationService: NotificationService,
     private _channelEgressService?: ChannelEgressService,
+    // layering: sanctioned leaf-read for Phase 9 abuse containment
+    private _adminOpsRepository?: AdminOpsRepository,
   ) {}
 
   // Live post-analytics fetches (and the refresh they can trigger) are channel
@@ -1754,6 +1781,21 @@ export class PostsService {
     createdById?: string,
     options?: CreatePostOptions
   ): Promise<any[]> {
+    const destinations = body.posts.map(post => post.integration?.id).filter(Boolean);
+    if (new Set(destinations).size !== destinations.length) throw new BadRequestException('Um mesmo canal não pode aparecer duas vezes neste envio.');
+    // Phase 9 anti-abuse containment: drafts stay free, scheduling/publishing
+    // pauses for the contained org/channel until the window ends or an
+    // operator releases the case after review.
+    if ((body.type === 'schedule' || body.type === 'now') && this._adminOpsRepository) {
+      const containment = await this._adminOpsRepository
+        .activeContainment(orgId, destinations as string[], new Date())
+        .catch(() => null);
+      if (containment) {
+        throw new BadRequestException(
+          `Publicações pausadas temporariamente por volume incomum. Tente novamente após ${containment.containmentUntil?.toLocaleString('pt-BR') ?? 'a revisão'} ou fale com o suporte.`
+        );
+      }
+    }
     if (body.type === 'schedule' || body.type === 'now') {
       const existingPostIds = billingEnabled()
         ? body.posts
@@ -1869,6 +1911,7 @@ export class PostsService {
       body.campaignId,
       body.brandId,
       createdById,
+      options?.productionKey,
     );
 
     // Phase 3 — only after commit, dispatch publishing work and side effects.
@@ -2042,8 +2085,12 @@ export class PostsService {
     creationMethod: CreationMethod,
     replaceDraft = false,
     createdById?: string,
+    options?: CreatePostOptions,
   ): Promise<any[]> {
     const body = await this.mapTypeToPost(rawBody, orgId, replaceDraft);
+    if (await this._postRepository.hasUncertainPosts(orgId, body.posts.flatMap(post => post.value.map(value => value.id).filter(Boolean)), body.posts.map(post => post.group).filter(Boolean))) {
+      throw new BadRequestException('Confira o resultado no canal e registre a verificação antes de alterar ou reenviar.');
+    }
 
     if (body.type === 'update') {
       const postIds = body.posts.flatMap((post) =>
@@ -2125,7 +2172,7 @@ export class PostsService {
       }
     }
 
-    return this.createPost(orgId, body, creationMethod, createdById);
+    return this.createPost(orgId, body, creationMethod, createdById, options);
   }
 
   async preflightCheck(
@@ -2339,7 +2386,7 @@ export class PostsService {
    * must re-run those checks: campaign approval only approves the draft, it
    * does not make invalid content publishable.
    */
-  private async assertPostReadyToSchedule(orgId: string, post: any) {
+  private async assertPostReadyToSchedule(orgId: string, post: any, preloadedGroupPosts?: any[]) {
     // A past publishDate would be clamped to zero sleep by the worker and
     // published immediately, without the user choosing a new date.
     if (dayjs.utc(post.publishDate).isBefore(dayjs.utc())) {
@@ -2349,9 +2396,9 @@ export class PostsService {
     }
 
     const integrationId = post.integrationId || post.integration?.id;
-    const groupPosts = post.group
+    const groupPosts = preloadedGroupPosts ?? (post.group
       ? await this._postRepository.getPostsByGroup(orgId, post.group)
-      : [post];
+      : [post]);
     const validation = await this.validatePosts(orgId, [
       {
         integration: { id: integrationId },
@@ -2441,6 +2488,7 @@ export class PostsService {
       throw new BadRequestException('Post not found');
     }
     this._assertNotImported(getPostById);
+    if (getPostById.publishOutcome === 'unknown') throw new BadRequestException('Registre a verificação no canal antes de alterar a fila.');
 
     if (
       getPostById.state === State.PUBLISHED ||
@@ -2459,11 +2507,14 @@ export class PostsService {
     }
 
     // A campaign draft may only be promoted to the schedule once it has been
-    // approved — mirrors the `promoteDrafts` gate so this route can't bypass it.
+    // approved — mirrors the `promoteDrafts` gate so this route can't bypass
+    // it. 'not_required' posts were scheduled outside the approval flow and
+    // later moved back to draft; they may return to the queue (audit A2).
     if (
       status === 'schedule' &&
       getPostById.campaignId &&
-      getPostById.approvalStatus !== 'approved'
+      getPostById.approvalStatus !== 'approved' &&
+      getPostById.approvalStatus !== APPROVAL_NOT_REQUIRED
     ) {
       throw new BadRequestException('Draft not approved');
     }
@@ -2605,7 +2656,11 @@ export class PostsService {
     return this.setPostCampaign(orgId, postId, campaignId);
   }
 
-  async approveDraft(orgId: string, postId: string, approvedById: string) {
+  async approveDraft(orgId: string, postId: string, approvedById: string, expectedRevision: number) {
+    // B2: approval is bound to the revision the reviewer saw.
+    if (!Number.isInteger(expectedRevision) || expectedRevision < 0) {
+      throw new BadRequestException('Informe a revisão conferida antes de aprovar.');
+    }
     const post = await this._postRepository.getPostById(postId, orgId);
     if (!post || post.state !== 'DRAFT') {
       throw new BadRequestException('Draft not found');
@@ -2613,7 +2668,9 @@ export class PostsService {
     if (!post.campaignId) {
       throw new BadRequestException('Draft is not attached to a campaign');
     }
-    await this._postRepository.updateApprovalStatus(postId, orgId, 'approved', approvedById);
+    if (post.contentRevision !== expectedRevision) throw new ConflictException('A publicação mudou. Recarregue antes de aprovar.');
+    const approval = await this._postRepository.updateApprovalStatus(postId, orgId, 'approved', approvedById, post.contentRevision);
+    if (!approval.count) throw new ConflictException('A versão mudou durante a revisão. Recarregue e confira novamente.');
 
     if (post.campaignId) {
       const campaign = await this._campaignsRepository.findById(post.campaignId, orgId);
@@ -2666,9 +2723,22 @@ export class PostsService {
   async promoteDrafts(orgId: string, campaignId: string, postIds: string[], promotedById?: string) {
     // A repeated id is the same draft: count and promote it once (KAN-1373).
     const uniquePostIds = [...new Set(postIds)];
-    const posts = [];
-    for (const id of uniquePostIds) {
-      posts.push(await this._postRepository.getPostById(id, orgId));
+    // Batch load (audit channels M5): one `id IN` query + one group query
+    // for thread validation, instead of getPostById twice per draft plus a
+    // getPostsByGroup per eligible draft. changePostStatus still re-reads
+    // and revalidates each promoted draft, so no gate is weakened.
+    const loaded = await this._postRepository.getPostsByIds(uniquePostIds, orgId);
+    const byId = new Map(loaded.map((post: any) => [post.id, post]));
+    const posts = uniquePostIds.map((id) => byId.get(id) ?? null);
+    const groups = [...new Set(posts.filter((post: any) => post?.group).map((post: any) => post.group))];
+    const groupRows = groups.length
+      ? await this._postRepository.getPostsByGroups(orgId, groups)
+      : [];
+    const groupPostsByGroup = new Map<string, any[]>();
+    for (const row of groupRows as any[]) {
+      const list = groupPostsByGroup.get(row.group) || [];
+      list.push(row);
+      groupPostsByGroup.set(row.group, list);
     }
     // Count only drafts that can actually be promoted: a draft whose date has
     // passed or whose content fails the channel's checks stays a draft, so it
@@ -2679,12 +2749,17 @@ export class PostsService {
         !post ||
         post.state !== 'DRAFT' ||
         post.campaignId !== campaignId ||
-        post.approvalStatus !== 'approved'
+        (post.approvalStatus !== 'approved' &&
+          post.approvalStatus !== APPROVAL_NOT_REQUIRED)
       ) {
         continue;
       }
       try {
-        await this.assertPostReadyToSchedule(orgId, post);
+        await this.assertPostReadyToSchedule(
+          orgId,
+          post,
+          post.group ? groupPostsByGroup.get(post.group) || [post] : [post],
+        );
         eligibleCount++;
       } catch (err) {
         // A repairable draft issue blocks only that draft; the batch keeps
@@ -2699,12 +2774,15 @@ export class PostsService {
 
     const results: Array<{ id: string; status: 'promoted' | 'blocked' | 'not_found'; reason?: string }> = [];
     for (const id of uniquePostIds) {
-      const post = await this._postRepository.getPostById(id, orgId);
+      const post = byId.get(id) ?? null;
       if (!post || post.state !== 'DRAFT' || post.campaignId !== campaignId) {
         results.push({ id, status: 'not_found' });
         continue;
       }
-      if (post.approvalStatus !== 'approved') {
+      if (
+        post.approvalStatus !== 'approved' &&
+        post.approvalStatus !== APPROVAL_NOT_REQUIRED
+      ) {
         results.push({ id, status: 'blocked', reason: 'Draft must be approved before promotion' });
         continue;
       }
@@ -2796,6 +2874,7 @@ export class PostsService {
       throw new BadRequestException('Post not found');
     }
     this._assertNotImported(getPostById);
+    if (getPostById.publishOutcome === 'unknown') throw new BadRequestException('Registre a verificação no canal antes de alterar a fila.');
     if (
       action === 'schedule' &&
       getPostById.state === 'PUBLISHED' &&
@@ -3551,6 +3630,9 @@ export class PostsService {
     return this._postRepository.getFailedPostCount(orgId, since);
   }
 
+  getResearchHistory(orgId: string,brandId: string) { return this._postRepository.getResearchHistory(orgId,brandId); }
+  getBrandCommitments(orgId: string,brandId: string,start: Date,end: Date) { return this._postRepository.getBrandCommitments(orgId,brandId,start,end); }
+  getPostsByIds(ids: string[], orgId: string) { return this._postRepository.getPostsByIds(ids, orgId); }
   async getTopPosts(orgId: string, since: Date, limit: number) {
     const posts = await this._postRepository.getTopPosts(orgId, since, limit);
     return posts
@@ -3611,6 +3693,16 @@ export class PostsService {
     return { days: daysArray, gaps };
   }
 
+  publicationOverview(orgId: string) { return this._postRepository.publicationOverview(orgId); }
+  publicationHistory(orgId: string, postId: string) { return this._postRepository.publicationHistory(orgId, postId); }
+  async restorePostVersion(orgId: string, postId: string, revision: number, userId: string) {
+    return this._postRepository.restorePostVersion(orgId, postId, revision, { userId });
+  }
+  async reconcilePublication(orgId: string, postId: string, userId: string, body: { outcome: 'published' | 'not-published'; note: string; remoteId?: string; remoteUrl?: string }) {
+    if (!body.note.trim() || (body.outcome === 'published' && (!body.remoteId?.trim() || !body.remoteUrl))) throw new BadRequestException('Informe a verificação realizada e, se publicado, o identificador e o link no canal.');
+    return this._postRepository.reconcilePublication(orgId, postId, body.outcome, body.remoteId, body.remoteUrl, { userId, details: JSON.stringify(body) });
+  }
+
   async retryPost(orgId: string, postId: string) {
     const post = await this._postRepository.getPostById(postId, orgId);
     if (!post || post.organizationId !== orgId) {
@@ -3618,6 +3710,7 @@ export class PostsService {
     }
     this._assertNotImported(post);
 
+    if (post.publishOutcome === 'unknown') throw new BadRequestException('Confira o resultado no canal e registre a verificação antes de reenviar.');
     if (post.state !== State.ERROR) {
       throw new BadRequestException('Post is not in an error state');
     }

@@ -1,4 +1,5 @@
 import { SupportedLanguage } from '@postmill-ai/helpers/translation/languages';
+import { DEFAULT_LOCALE } from '@postmill-ai/helpers/branding';
 
 // Literal import per language: the backend compiles this library with plain
 // tsc (webpack: false), which cannot see template-literal import paths and
@@ -28,5 +29,5 @@ const loaders: Record<
 export async function getTranslationCatalog(
   language: SupportedLanguage
 ): Promise<Record<string, string>> {
-  return (await (loaders[language] ?? loaders.en)()).default;
+  return (await (loaders[language] ?? loaders[DEFAULT_LOCALE as SupportedLanguage])()).default;
 }

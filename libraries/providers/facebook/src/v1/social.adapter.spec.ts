@@ -61,7 +61,7 @@ describe('FacebookProvider.handleErrors', () => {
 
     expect(provider.handleErrors(body, 400)).toEqual({
       type: 'refresh-token',
-      value: 'Please re-authenticate your Facebook account',
+      value: 'A conexão com a Meta expirou ou foi revogada. Reconecte o canal para continuar publicando.',
     });
   });
 });

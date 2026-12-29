@@ -348,6 +348,104 @@ export class RetentionRepository {
     }
   }
 
+  // --- Org-data retention purge (decisão 2026-12-28: 90 dias) -------------
+  // Candidates: ended subscriptions (cancelAt set or row soft-deleted by
+  // the expiry sweep) whose retention anchor — the LATEST of cancelAt /
+  // currentPeriodEnd / deletedAt / gracePeriodEnd — is at or before
+  // `anchorCutoff` (= now - retentionDays). "Every non-null anchor field
+  // <= cutoff" is exactly "max <= cutoff". Lifetime rows never purge, and
+  // a reactivated subscription (cancelAt cleared, deletedAt null) drops
+  // out of the candidate set, protecting a returning customer.
+  async findOrgRetentionCandidates(anchorCutoff: Date, limit: number) {
+    const atOrBefore = (field: string) => ({
+      OR: [{ [field]: null }, { [field]: { lte: anchorCutoff } }],
+    });
+    return this._prisma.subscription.findMany({
+      where: {
+        isLifetime: false,
+        AND: [
+          {
+            OR: [
+              { cancelAt: { not: null } },
+              { deletedAt: { not: null } },
+            ],
+          },
+          atOrBefore('cancelAt'),
+          atOrBefore('currentPeriodEnd'),
+          atOrBefore('deletedAt'),
+          atOrBefore('gracePeriodEnd'),
+        ],
+      },
+      select: {
+        organizationId: true,
+        cancelAt: true,
+        currentPeriodEnd: true,
+        deletedAt: true,
+        gracePeriodEnd: true,
+        isLifetime: true,
+      },
+      orderBy: [{ cancelAt: 'asc' }, { deletedAt: 'asc' }],
+      take: limit,
+    });
+  }
+
+  /** Fresh subscription snapshot for the pre-purge re-check (reactivation
+   * between candidate scan and purge must abort that org's purge). */
+  async subscriptionForOrgRetention(organizationId: string) {
+    return this._prisma.subscription.findUnique({
+      where: { organizationId },
+      select: {
+        organizationId: true,
+        cancelAt: true,
+        currentPeriodEnd: true,
+        deletedAt: true,
+        gracePeriodEnd: true,
+        isLifetime: true,
+      },
+    });
+  }
+
+  /** Org ids under an ACTIVE legal hold: the purge must skip them. The
+   * LegalHold table is additive (migration written, maybe not applied in
+   * every environment yet); if the model is unavailable we fail CLOSED by
+   * throwing, so no org is purged while holds cannot be checked. */
+  async activeLegalHoldOrgIds(organizationIds: string[]): Promise<Set<string>> {
+    if (!organizationIds.length) return new Set();
+    const model = (this._prisma as any).legalHold;
+    if (!model?.findMany) {
+      throw new Error(
+        'LegalHold model unavailable (migration pending?); org retention purge aborted fail-closed.'
+      );
+    }
+    const rows = await model.findMany({
+      where: { organizationId: { in: organizationIds }, status: 'ACTIVE' },
+      select: { organizationId: true },
+    });
+    return new Set(rows.map((r: { organizationId: string }) => r.organizationId));
+  }
+
+  /**
+   * Retention audit record that SURVIVES the purge: organizationId is null
+   * (the AuditLog FK cascades with the org) and the org id rides in
+   * entityId/details, same pattern as the organization.delete tombstone.
+   * Details carry dates/counts only — never personal data.
+   */
+  async auditOrgRetention(
+    action: string,
+    organizationId: string,
+    details: Record<string, unknown>
+  ): Promise<void> {
+    await this._prisma.auditLog.create({
+      data: {
+        organizationId: null,
+        action,
+        entity: 'organization',
+        entityId: organizationId,
+        details: JSON.stringify({ organizationId, ...details }),
+      },
+    });
+  }
+
   async nullUserIpAgentOlderThan(cutoff: Date): Promise<number> {
     const r = await this._prisma.user.updateMany({
       where: {

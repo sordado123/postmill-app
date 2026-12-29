@@ -25,7 +25,8 @@ import { timer } from '@postmill-ai/helpers/utils/timer';
 import { Rules } from '@postmill-ai/provider-kernel';
 import { Logger } from '@nestjs/common';
 import {
-  isMetaGraphTokenError,
+  classifyMetaToken,
+  mapMetaGraphError,
   redactError,
   runSocialDelete,
 } from '@postmill-ai/provider-kernel';
@@ -91,7 +92,7 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
       'Add the "Facebook Login" product to the app (or "Facebook Login for Business" — the only option on new apps).',
       'Under Facebook Login → Settings, add the Callback URL shown below to "Valid OAuth Redirect URIs".',
       'Copy the App ID and App Secret from App settings → Basic into the fields below.',
-      'Facebook Login for Business only: create a Configuration under Facebook Login for Business → Configurations and paste its ID into "Configuration ID" below (replaces the permission scopes).',
+      'Facebook Login for Business only: create a Configuration under Facebook Login for Business → Configurations and paste its ID into "Configuration ID" below (replaces the permission scopes). Prefer a Business Integration System User token configuration (never expires, best for automated publishing) with only the Page asset and the permissions this channel needs — permissions are all-or-nothing per configuration.',
     ],
   };
 
@@ -116,21 +117,12 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
         value: string;
       }
     | undefined {
-    // Access token validation errors - require re-authentication. Graph reports
-    // these as code 190 with messages that vary, so match the code, not one
-    // specific message.
-    if (isMetaGraphTokenError(body)) {
-      return {
-        type: 'refresh-token' as const,
-        value: 'Please re-authenticate your Facebook account',
-      };
-    }
-
-    if (body.indexOf('REVOKED_ACCESS_TOKEN') > -1) {
-      return {
-        type: 'refresh-token' as const,
-        value: 'Access token has been revoked, please re-authenticate',
-      };
+    // Graph error codes → clear pt-BR message (190 token dead → reconnect,
+    // 10/200 permission, rate limits → retry). Code is the reliable signal;
+    // messages vary.
+    const mapped = mapMetaGraphError(body);
+    if (mapped && mapped.type !== 'retry') {
+      return { type: mapped.type, value: mapped.value };
     }
 
     if (body.indexOf('1366046') > -1) {
@@ -352,17 +344,27 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
       )
     ).json();
 
-    const { access_token } = await (
-      await this.fetch(
-        'https://graph.facebook.com/v20.0/oauth/access_token' +
-          '?grant_type=fb_exchange_token' +
-          `&client_id=${clientInformation?.client_id || ''}` +
-          `&client_secret=${clientInformation?.client_secret || ''}` +
-          `&fb_exchange_token=${getAccessToken.access_token}&fields=access_token,expires_in`,
-        {},
-        this.identifier
-      )
-    ).json();
+    // Facebook Login for Business with a Business Integration System User
+    // configuration mints a non-expiring system-user token (EAG…): there is
+    // nothing to exchange, and fb_exchange_token would fail. User tokens
+    // (classic login or user-token configuration) still get the long-lived
+    // exchange. Recommended SaaS setup: system-user configuration — see
+    // docs/FLUXO-LOGIN-META.md.
+    const isSystemUser =
+      classifyMetaToken(getAccessToken.access_token || '') === 'system-user';
+    const { access_token } = isSystemUser
+      ? { access_token: getAccessToken.access_token }
+      : await (
+          await this.fetch(
+            'https://graph.facebook.com/v20.0/oauth/access_token' +
+              '?grant_type=fb_exchange_token' +
+              `&client_id=${clientInformation?.client_id || ''}` +
+              `&client_secret=${clientInformation?.client_secret || ''}` +
+              `&fb_exchange_token=${getAccessToken.access_token}&fields=access_token,expires_in`,
+            {},
+            this.identifier
+          )
+        ).json();
 
     const { data } = await (
       await this.fetch(
@@ -377,9 +379,9 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
       .map((p: any) => p.permission);
     this.checkScopes(this.scopes, permissions);
 
-    const { id, name, picture } = await (
+    const { id, name, picture, client_business_id } = await (
       await this.fetch(
-        `https://graph.facebook.com/v20.0/me?fields=id,name,picture&access_token=${access_token}`,
+        `https://graph.facebook.com/v20.0/me?fields=id,name,picture,client_business_id&access_token=${access_token}`,
         {},
         this.identifier
       )
@@ -390,9 +392,16 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
       name,
       accessToken: access_token,
       refreshToken: access_token,
-      expiresIn: dayjs().add(59, 'days').unix() - dayjs().unix(),
+      // System-user tokens never expire; user tokens get ~60 days.
+      expiresIn:
+        dayjs()
+          .add(isSystemUser ? 3650 : 59, 'days')
+          .unix() - dayjs().unix(),
       picture: picture?.data?.url || '',
       username: '',
+      ...(client_business_id
+        ? { clientBusinessId: String(client_business_id) }
+        : {}),
     };
   }
 

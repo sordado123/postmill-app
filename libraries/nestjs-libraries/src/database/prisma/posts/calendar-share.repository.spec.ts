@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createHash } from 'crypto';
 import { CalendarShareRepository, type CalendarShareTarget } from './calendar-share.repository';
 
 // The release page size. Kept literal so the regression still runs (and fails)
@@ -21,6 +22,7 @@ describe('CalendarShareRepository', () => {
   beforeEach(() => {
     calendarShare = {
       findUnique: vi.fn(),
+      findFirst: vi.fn(),
       create: vi.fn(),
       updateMany: vi.fn(),
     };
@@ -29,13 +31,17 @@ describe('CalendarShareRepository', () => {
   });
 
   it('resolves only enabled and unexpired tokens', async () => {
-    calendarShare.findUnique.mockResolvedValue({ enabled: true, expiresAt: new Date(Date.now() + 1000) });
+    calendarShare.findFirst.mockResolvedValue({ enabled: true, expiresAt: new Date(Date.now() + 1000) });
     await expect(repository.findActiveByToken('token', new Date())).resolves.toMatchObject({ enabled: true });
-    expect(calendarShare.findUnique).toHaveBeenCalledWith(expect.objectContaining({ where: { token: 'token' } }));
+    // B3: lookup by SHA-256 hash, legacy plaintext as fallback.
+    const tokenHash = createHash('sha256').update('token').digest('hex');
+    expect(calendarShare.findFirst).toHaveBeenCalledWith(expect.objectContaining({
+      where: { OR: [{ tokenHash }, { token: 'token' }] },
+    }));
 
-    calendarShare.findUnique.mockResolvedValue({ enabled: false, expiresAt: new Date(Date.now() + 1000) });
+    calendarShare.findFirst.mockResolvedValue({ enabled: false, expiresAt: new Date(Date.now() + 1000) });
     await expect(repository.findActiveByToken('token', new Date())).resolves.toBeNull();
-    calendarShare.findUnique.mockResolvedValue({ enabled: true, expiresAt: new Date(Date.now() - 1000) });
+    calendarShare.findFirst.mockResolvedValue({ enabled: true, expiresAt: new Date(Date.now() - 1000) });
     await expect(repository.findActiveByToken('token', new Date())).resolves.toBeNull();
   });
 
@@ -89,10 +95,12 @@ describe('CalendarShareRepository', () => {
       new Date('2026-12-14T00:00:00.000Z'),
     );
 
-    expect(result).toEqual([{ id: 'recurring-root' }]);
+    expect(result).toEqual({ posts: [{ id: 'recurring-root' }], truncated: false });
   });
 
   it('keeps recurring roots separate from the in-window result cap', async () => {
+    // Window page is full (1,000) but the probe finds nothing beyond it, so
+    // the result is complete and the recurring root is added on top.
     const windowPosts = Array.from({ length: 1000 }, (_, index) => ({ id: `window-${index}` }));
     post.findMany
       .mockResolvedValueOnce(windowPosts)
@@ -108,11 +116,13 @@ describe('CalendarShareRepository', () => {
     expect(post.findMany).toHaveBeenCalledTimes(3);
     expect(post.findMany.mock.calls[0][0].take).toBe(1000);
     expect(post.findMany.mock.calls[0][0].where).not.toHaveProperty('intervalInDays');
-    expect(result).toHaveLength(1001);
-    expect(result).toContainEqual({ id: 'recurring-root' });
+    expect(post.findMany.mock.calls[1][0].take).toBe(1);
+    expect(result.posts).toHaveLength(1001);
+    expect(result.posts).toContainEqual({ id: 'recurring-root' });
+    expect(result.truncated).toBe(false);
   });
 
-  it('pages through the whole window instead of dropping posts beyond the first page', async () => {
+  it('caps the window at 1,000 posts and flags truncation instead of paging unbounded (audit A3)', async () => {
     const start = new Date('2026-12-07T00:00:00.000Z');
     const end = new Date('2026-12-14T00:00:00.000Z');
     const page = (from: number, count: number) => Array.from({ length: count }, (_, index) => ({
@@ -123,12 +133,14 @@ describe('CalendarShareRepository', () => {
       .mockResolvedValueOnce(page(0, PAGE_SIZE))
       .mockResolvedValueOnce(page(PAGE_SIZE, 1));
 
-    const posts = await repository.listPublicPosts(target('ALL'), start, end);
+    const result = await repository.listPublicPosts(target('ALL'), start, end);
 
-    expect(posts).toHaveLength(PAGE_SIZE + 1);
+    expect(result.posts).toHaveLength(PAGE_SIZE);
+    expect(result.truncated).toBe(true);
     expect(post.findMany).toHaveBeenCalledTimes(3);
     expect(post.findMany.mock.calls[0][0].where.publishDate).toEqual({ gte: start, lte: end });
     expect(post.findMany.mock.calls[1][0].where.id).toEqual({ gt: 'post-0999' });
+    expect(post.findMany.mock.calls[1][0].take).toBe(1);
     expect(post.findMany.mock.calls[1][0].where.publishDate).toEqual({ gte: start, lte: end });
   });
 
@@ -142,11 +154,32 @@ describe('CalendarShareRepository', () => {
       })))
       .mockResolvedValueOnce([{ id: 'post-1000', publishDate: start }]);
 
-    const posts = await repository.listPublicPosts(target('ALL'), start, end);
+    const result = await repository.listPublicPosts(target('ALL'), start, end);
 
-    expect(posts[0].id).toBe('post-1000');
-    const times = posts.map((post) => post.publishDate?.getTime() ?? 0);
+    expect(result.truncated).toBe(true);
+    expect(result.posts[0].id).toBe('post-0999');
+    const times = result.posts.map((post) => post.publishDate?.getTime() ?? 0);
     expect(times).toEqual([...times].sort((a, b) => a - b));
+  });
+
+  it('caps recurring roots and flags truncation (audit A3)', async () => {
+    const recurring = Array.from({ length: 251 }, (_, index) => ({
+      id: `recurring-${index}`,
+      publishDate: new Date('2026-12-01T00:00:00.000Z'),
+    }));
+    post.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce(recurring);
+
+    const result = await repository.listPublicPosts(
+      target('ALL'),
+      new Date('2026-12-07T00:00:00.000Z'),
+      new Date('2026-12-14T00:00:00.000Z'),
+    );
+
+    expect(post.findMany.mock.calls[1][0].take).toBe(251);
+    expect(result.posts).toHaveLength(250);
+    expect(result.truncated).toBe(true);
   });
 
   it('limits review candidates to pending or unset campaign drafts', async () => {

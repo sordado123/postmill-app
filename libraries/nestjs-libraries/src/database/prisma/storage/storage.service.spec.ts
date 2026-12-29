@@ -1,3 +1,4 @@
+import { pricing } from '../subscriptions/pricing';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { BadRequestException, HttpException, NotFoundException } from '@nestjs/common';
 import { StorageProviderType } from '@prisma/client';
@@ -409,7 +410,7 @@ describe('StorageService — quota enforcement (#57)', () => {
       subscriptionTier: 'STARTER',
       extraStorageGb: 0,
     });
-    mockFileRepository.getStorageBytes.mockResolvedValue(1024 * 1024 * 1024);
+    mockFileRepository.getStorageBytes.mockResolvedValue(pricing.STARTER.storage_gb * 1024 * 1024 * 1024);
     const service = makeStorageService(repo);
 
     await expect(service.hasHostedStorageHeadroom('org-1')).resolves.toBe(false);
@@ -425,7 +426,7 @@ describe('StorageService — quota enforcement (#57)', () => {
       extraStorageGb: 0,
     });
     mockFileRepository.getStorageBytes.mockResolvedValue(
-      1024 * 1024 * 1024 - 1
+      pricing.STARTER.storage_gb * 1024 * 1024 * 1024 - 1
     );
     const service = makeStorageService(repo);
 
@@ -446,7 +447,7 @@ describe('StorageService — quota enforcement (#57)', () => {
     });
     // One byte of headroom: a one-byte probe passes, a real artifact cannot.
     mockFileRepository.getStorageBytes.mockResolvedValue(
-      1024 * 1024 * 1024 - 1
+      pricing.STARTER.storage_gb * 1024 * 1024 * 1024 - 1
     );
     const service = makeStorageService(repo);
 
@@ -466,7 +467,7 @@ describe('StorageService — quota enforcement (#57)', () => {
       extraStorageGb: 0,
     });
     mockFileRepository.getStorageBytes.mockResolvedValue(
-      1024 * 1024 * 1024 - 32 * 1024
+      pricing.STARTER.storage_gb * 1024 * 1024 * 1024 - 32 * 1024
     );
     const service = makeStorageService(repo);
 
@@ -1652,7 +1653,7 @@ describe('StorageService — migration destination quota (KAN-1176)', () => {
     // moved file lands on hosted storage.
     mockFileRepository.getStorageBytes.mockImplementation(
       (_org: string, options?: { excludeFileId?: string }) =>
-        Promise.resolve(options?.excludeFileId === 'm1' ? gb + 1 : gb + 11)
+        Promise.resolve(options?.excludeFileId === 'm1' ? pricing.STARTER.storage_gb * gb + 1 : pricing.STARTER.storage_gb * gb + 11)
     );
     const repo = makeRepo({
       findById: vi.fn().mockImplementation((id: string) =>

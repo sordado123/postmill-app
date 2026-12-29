@@ -22,6 +22,7 @@ import { UsersRepository } from '@postmill-ai/nestjs-libraries/database/prisma/u
 import { SubscriptionService } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import { SubscriptionRepository } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/subscription.repository';
 import { PaymentEventRepository } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/payment-event.repository';
+import { TrialClaimRepository } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/trial-claim.repository';
 import { SubscriptionGrantIntentRepository } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/subscription-grant-intent.repository';
 import { CancellationFeedbackRepository } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/cancellation-feedback.repository';
 import { CancellationFeedbackService } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/cancellation-feedback.service';
@@ -79,6 +80,8 @@ import { AnnouncementsService } from '@postmill-ai/nestjs-libraries/database/pri
 import { OrgProviderConfigService } from '@postmill-ai/nestjs-libraries/database/prisma/provider-configs/org-provider-config.service';
 import { OrgProviderConfigRepository } from '@postmill-ai/nestjs-libraries/database/prisma/provider-configs/org-provider-config.repository';
 import { TelegramBotTokenConflictRepository } from '@postmill-ai/nestjs-libraries/database/prisma/provider-configs/telegram-bot-token-conflict.repository';
+import { PlatformProviderConfigService } from '@postmill-ai/nestjs-libraries/database/prisma/provider-configs/platform-provider-config.service';
+import { PlatformProviderConfigRepository } from '@postmill-ai/nestjs-libraries/database/prisma/provider-configs/platform-provider-config.repository';
 import { FeaturedProviderRepository } from '@postmill-ai/nestjs-libraries/database/prisma/featured-providers/featured-provider.repository';
 import { FeaturedProviderService } from '@postmill-ai/nestjs-libraries/database/prisma/featured-providers/featured-provider.service';
 import { OrgProviderConfigManager } from '@postmill-ai/nestjs-libraries/integrations/org-provider-config.manager';
@@ -109,6 +112,22 @@ import { CampaignTagService } from '@postmill-ai/nestjs-libraries/database/prism
 import { CampaignReportService } from '@postmill-ai/nestjs-libraries/database/prisma/campaigns/campaign-report.service';
 import { CampaignNoteRepository } from '@postmill-ai/nestjs-libraries/database/prisma/campaigns/campaign-note.repository';
 import { CampaignNoteService } from '@postmill-ai/nestjs-libraries/database/prisma/campaigns/campaign-note.service';
+import { PilotRepository } from './pilot/pilot.repository';
+import { CommerceRepository } from './commerce/commerce.repository';
+import { CommerceAutomationService } from '../../commerce/commerce-automation.service';
+import { CommerceService } from '../../commerce/commerce.service';
+import { PrivacyService } from '../../privacy/privacy.service';
+import { ObservabilityService } from '../../observability/observability.service';
+import { AdminOpsRepository } from './admin-ops/admin-ops.repository';
+import { AdminOpsService } from '../../admin-ops/admin-ops.service';
+import { PilotService } from '../../pilot/pilot.service';
+import { PilotQualityService } from '../../pilot/pilot.quality';
+import { PilotArtifactService } from '../../pilot/pilot.artifact';
+import { PilotLearningService } from '../../pilot/pilot.learning';
+import { ProductionRepository } from './production/production.repository';
+import { ProductionService } from '../../production/production.service';
+import { ResearchRepository } from './research/research.repository';
+import { ResearchService } from '../../research/research.service';
 import { BrandsService } from '@postmill-ai/nestjs-libraries/brands/brands.service';
 import { BrandsRepository } from '@postmill-ai/nestjs-libraries/database/prisma/brands/brands.repository';
 import { AuditRepository } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.repository';
@@ -178,6 +197,7 @@ import { PostDeletionService } from '@postmill-ai/nestjs-libraries/database/pris
     SubscriptionService,
     SubscriptionRepository,
     PaymentEventRepository,
+    TrialClaimRepository,
     SubscriptionGrantIntentRepository,
     CancellationFeedbackRepository,
     CancellationFeedbackService,
@@ -249,10 +269,28 @@ import { PostDeletionService } from '@postmill-ai/nestjs-libraries/database/pris
     CampaignReportService,
     CampaignNoteRepository,
     CampaignNoteService,
+    PilotRepository,
+    CommerceRepository,
+    CommerceService,
+    CommerceAutomationService,
+    PrivacyService,
+    ObservabilityService,
+    AdminOpsRepository,
+    AdminOpsService,
+    PilotService,
+    PilotQualityService,
+    PilotArtifactService,
+    PilotLearningService,
+    ProductionRepository,
+    ProductionService,
+    ResearchRepository,
+    ResearchService,
     BrandsService,
     BrandsRepository,
     OrgProviderConfigService,
     OrgProviderConfigRepository,
+    PlatformProviderConfigService,
+    PlatformProviderConfigRepository,
     TelegramBotTokenConflictRepository,
     OrgProviderConfigManager,
     AuditRepository,

@@ -1,6 +1,5 @@
 /// <reference types="./pdfkit" />
 import { Injectable, Logger, Optional } from '@nestjs/common';
-import PDFDocument from 'pdfkit';
 import * as path from 'path';
 import sharp from 'sharp';
 import { safeFetch } from '@postmill-ai/nestjs-libraries/dtos/webhooks/safe.fetch';
@@ -215,6 +214,19 @@ const loadCanvasModule = async (): Promise<CanvasModule> => {
     _canvasModule = await import('canvas');
   }
   return _canvasModule;
+};
+
+// pdfkit -> fontkit is likewise loaded lazily (only renderPdf needs it): a
+// top-level import makes every module that transitively reaches this service
+// pay for — and, under Vitest/Vite interop, crash on — fontkit's
+// @swc/helpers import at collection/startup time.
+type PdfKitModule = typeof import('pdfkit');
+let _pdfKitModule: PdfKitModule | null = null;
+const loadPdfKit = async (): Promise<PdfKitModule> => {
+  if (!_pdfKitModule) {
+    _pdfKitModule = (await import('pdfkit')).default;
+  }
+  return _pdfKitModule;
 };
 
 // WCAG relative luminance of sRGB channels given as 0..1 floats.
@@ -1742,6 +1754,7 @@ export class DesignRenderService {
 
   async renderPdf(doc: DesignerDoc, opts?: RenderOptions): Promise<Buffer> {
     const outputs = doc.outputs ?? [];
+    const PDFDocument = await loadPdfKit();
     const pdf = new PDFDocument({ margin: 0, autoFirstPage: false });
     const chunks: Buffer[] = [];
     const done = new Promise<Buffer>((resolve, reject) => {

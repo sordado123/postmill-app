@@ -19,6 +19,29 @@ export class BrandsRepository {
     private _transaction: PrismaTransaction,
   ) {}
 
+  updateBusinessProfile(organizationId: string, brandId: string, revision: number, profile: Prisma.InputJsonObject, userId?: string) {
+    return this._serialized(organizationId, async tx => {
+      const existing = await tx.aIBrandProfile.findFirst({ where: { id: brandId, organizationId } });
+      if (!existing) throw new NotFoundException('Marca não encontrada.');
+      if (existing.businessProfileRevision !== revision) return null;
+      const updated = await tx.aIBrandProfile.update({
+        where: { id: existing.id },
+        data: { businessProfile: profile, businessProfileRevision: { increment: 1 } },
+      });
+      // B8: who changed prices/restrictions, in the same transaction.
+      // Counts only — profile contents stay out of the audit details.
+      const products = Array.isArray((profile as any).products) ? (profile as any).products.length : 0;
+      const references = Array.isArray((profile as any).references) ? (profile as any).references.length : 0;
+      await tx.auditLog.create({ data: {
+        organizationId, userId: userId ?? null,
+        action: 'brand.business_profile.update', entity: 'brand',
+        entityId: brandId, entityName: existing.name ?? undefined,
+        details: JSON.stringify({ revision: updated.businessProfileRevision, products, references }),
+      } });
+      return updated;
+    });
+  }
+
   getBrands(organizationId: string) {
     return this._aiBrandProfile.model.aIBrandProfile.findMany({
       where: { organizationId },

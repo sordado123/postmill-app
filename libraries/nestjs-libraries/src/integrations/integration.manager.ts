@@ -20,6 +20,7 @@ import {
 import { PROVIDER_KERNEL } from '@postmill-ai/nestjs-libraries/providers/providers.module';
 import { ProviderResolutionService } from '@postmill-ai/nestjs-libraries/providers/provider-resolution.service';
 import { OrgProviderConfigManager } from '@postmill-ai/nestjs-libraries/integrations/org-provider-config.manager';
+import { PlatformProviderConfigService } from '@postmill-ai/nestjs-libraries/database/prisma/provider-configs/platform-provider-config.service';
 import { ProviderNotConfiguredError } from '@postmill-ai/nestjs-libraries/integrations/provider-not-configured.error';
 import {
   getEnvClientInfo,
@@ -139,7 +140,26 @@ export class IntegrationManager {
     // do not need the comms module; production resolves it from the @Global
     // CommsDeliveryModule.
     @Optional() private _commsConfigs?: CommsConfigRepository,
+    // Platform-owned OAuth apps stored encrypted in DB (SaaS one-click).
+    // Optional for unit-test constructions; production resolves it.
+    @Optional() private _platformApps?: PlatformProviderConfigService,
   ) {}
+
+  // Platform app available for click-connect: DB-stored platform app first,
+  // then the deployment-env app.
+  async #platformConfigured(identifier: string): Promise<boolean> {
+    return (
+      (await this._platformApps?.isEnabled(identifier).catch(() => false)) ||
+      isEnvEnabled(identifier)
+    );
+  }
+
+  async #platformEnabledIdentifiers(): Promise<string[]> {
+    const db = await this._platformApps
+      ?.getEnabledIdentifiers()
+      .catch(() => [] as string[]);
+    return [...new Set([...(db || []), ...getEnvEnabledIdentifiers()])];
+  }
 
   // Raw social provider singletons, sourced through ProviderResolutionService so
   // the org's pinned version is respected. The kernel's `create()` returns a
@@ -190,7 +210,7 @@ export class IntegrationManager {
       : [];
     // Providers the deployment env supplies a platform OAuth app for always stay
     // connectable (click-connect), even after the org has added its own configs.
-    const envEnabled = getEnvEnabledIdentifiers();
+    const envEnabled = await this.#platformEnabledIdentifiers();
     const enabledSet = new Set([...enabledIdentifiers, ...envEnabled]);
     // With zero configs anywhere (no org configs AND no env app) every provider
     // lists, so a fresh deployment can browse the full catalog.
@@ -229,7 +249,7 @@ export class IntegrationManager {
               authType: p.setupDescriptor?.authType ?? null,
               // True when the deployment env provides a platform app for this
               // provider — the frontend renders it as one-click Connect.
-              platformConfigured: isEnvEnabled(p.identifier),
+              platformConfigured: await this.#platformConfigured(p.identifier),
               ...(p.extensionCookies
                 ? { extensionCookies: p.extensionCookies }
                 : {}),
@@ -314,7 +334,7 @@ export class IntegrationManager {
     const enabled =
       (orgId
         ? await this._orgProviderConfigManager.isEnabled(orgId, providerName)
-        : false) || isEnvEnabled(providerName);
+        : false) || (await this.#platformConfigured(providerName));
     if (!enabled) {
       throw new NotFoundException(`Integration not available: ${providerName}`);
     }
@@ -406,7 +426,7 @@ export class IntegrationManager {
         usesStagedConnectCode: !!p.usesStagedConnectCode,
         // True when the deployment env provides a platform app for this provider
         // — a per-org BYO app is then an advanced option, not a requirement.
-        platformConfigured: isEnvEnabled(p.identifier),
+        platformConfigured: await this.#platformConfigured(p.identifier),
         customFields: p.customFields ? await p.customFields() : false,
         scopes: p.scopes?.join(', ') || '',
         capabilities: this._capabilitiesFor(p.identifier),
@@ -429,7 +449,7 @@ export class IntegrationManager {
     const enabled =
       (orgId
         ? await this._orgProviderConfigManager.isEnabled(orgId, integration)
-        : false) || isEnvEnabled(integration);
+        : false) || (await this.#platformConfigured(integration));
     if (!enabled) {
       throw new NotFoundException(`Integration not available: ${integration}`);
     }
@@ -524,8 +544,19 @@ export class IntegrationManager {
           orgId,
         );
       }
-      // Platform-owned OAuth app (deployment env) — powers click-connect when the
-      // org hasn't brought its own keys.
+      // SaaS one-click resolution for an unbound connect: platform DB app →
+      // platform env app → org primary config (advanced/BYO). A channel
+      // explicitly bound to an org config resolved above and keeps it.
+      const platformInfo = await this._platformApps
+        ?.getClientInfo(integration)
+        .catch(() => undefined);
+      if (platformInfo) {
+        return this._withTelegramCommsWebhookToken(
+          platformInfo,
+          integration,
+          orgId,
+        );
+      }
       const envInfo = getEnvClientInfo(integration);
       if (envInfo) {
         return this._withTelegramCommsWebhookToken(
@@ -534,16 +565,23 @@ export class IntegrationManager {
           orgId,
         );
       }
-      return orgInfo
+      const orgPrimary = await this._orgProviderConfigManager
+        .getClientInfo(orgId, integration)
+        .catch(() => undefined);
+      const fallback = orgInfo || orgPrimary;
+      return fallback
         ? this._withTelegramCommsWebhookToken(
-            { ...orgInfo, version: configVersion },
+            { ...fallback, version: configVersion },
             integration,
             orgId,
           )
         : undefined;
     }
-    // No org context: the platform env app is the only live credential source
-    // (the deprecated global DB scope is read nowhere).
+    // No org context: platform DB app first, then platform env app.
+    const platformInfo = await this._platformApps
+      ?.getClientInfo(integration)
+      .catch(() => undefined);
+    if (platformInfo) return platformInfo;
     const envInfo = getEnvClientInfo(integration);
     return envInfo ? { ...envInfo, version: configVersion } : undefined;
   }
@@ -619,7 +657,7 @@ export class IntegrationManager {
     if (
       (orgId &&
         (await this._orgProviderConfigManager.isEnabled(orgId, integration))) ||
-      isEnvEnabled(integration)
+      (await this.#platformConfigured(integration))
     ) {
       return true;
     }

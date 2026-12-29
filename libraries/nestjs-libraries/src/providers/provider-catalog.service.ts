@@ -1,3 +1,4 @@
+import { BYOK_GUIDES } from './byok-guides';
 import { Inject, Injectable } from '@nestjs/common';
 import {
   ProviderDomain,
@@ -74,11 +75,20 @@ export class ProviderCatalogService {
         // Localized provider description + website for the media-defaults surface.
         description: m.metadata?.description,
         website: m.metadata?.website,
-        docsUrl: m.docsUrl ?? null,
-        keysUrl: m.keysUrl ?? null,
-        freeTier: m.freeTier === true,
-        costNote: m.costNote ?? null,
-        setupSteps: m.setupSteps ?? null,
+        docsUrl: BYOK_GUIDES[m.providerId]?.docsUrl ?? m.docsUrl ?? null,
+        keysUrl: BYOK_GUIDES[m.providerId]?.keysUrl ?? m.keysUrl ?? null,
+        // Audit A12: a guided BYOK provider bills the customer's own
+        // account — a manifest "free tier" badge next to that cost note
+        // contradicted it. Suppress the badge when a guide applies, and
+        // serve domain-appropriate setup steps.
+        freeTier: BYOK_GUIDES[m.providerId] ? false : m.freeTier === true,
+        costNote: BYOK_GUIDES[m.providerId]?.costNote ?? m.costNote ?? null,
+        setupSteps:
+          (m.domain === 'media'
+            ? BYOK_GUIDES[m.providerId]?.mediaSetupSteps
+            : BYOK_GUIDES[m.providerId]?.setupSteps) ??
+          m.setupSteps ??
+          null,
         mediaCategories: m.metadata?.mediaCategories,
         kind: m.metadata?.kind ?? null,
         // Platform-curated "featured" flag + order (super-admin managed).

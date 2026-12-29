@@ -15,6 +15,8 @@ export const isLikelyLanguageCode = (value: string): boolean =>
  * the code is unsupported.
  */
 export const getLanguageName = (code: string): string => {
+  // The catalog is `pt`, the product language is Brazilian Portuguese.
+  if (code === 'pt') return 'Português (Brasil)';
   try {
     const displayNames = new Intl.DisplayNames([code], {
       type: 'language',

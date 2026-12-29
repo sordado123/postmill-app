@@ -1,3 +1,4 @@
+import { checkConnection } from '@postmill-ai/nestjs-libraries/providers/connection-result';
 import {
   BadRequestException,
   forwardRef,
@@ -10,11 +11,11 @@ import {
 import { OrgAiSettingsRepository } from '@postmill-ai/nestjs-libraries/database/prisma/ai-settings/org-ai-settings.repository';
 import { EncryptionService } from '@postmill-ai/nestjs-libraries/encryption/encryption.service';
 import { AIProviderAdapter } from '@postmill-ai/nestjs-libraries/ai/ai-provider.interface';
-import { ProviderCredentialLinkService } from '@postmill-ai/nestjs-libraries/database/prisma/media-providers/provider-credential-link.service';
+import { ProviderCredentialLinkService, isCredentialLinkedProvider } from '@postmill-ai/nestjs-libraries/database/prisma/media-providers/provider-credential-link.service';
 import { ProviderResolutionService } from '@postmill-ai/nestjs-libraries/providers/provider-resolution.service';
 import { PROVIDER_KERNEL } from '@postmill-ai/nestjs-libraries/providers/providers.module';
 import { ProviderKernel, DEFAULT_VERSION } from '@postmill-ai/provider-kernel';
-import { isSafePublicHttpsUrl } from '@postmill-ai/nestjs-libraries/dtos/webhooks/webhook.url.validator';
+import { assertBaseUrlSafe, sanitizeBaseUrlForDisplay } from '@postmill-ai/nestjs-libraries/providers/base-url';
 import { bustDefaultsCatalogCache } from '@postmill-ai/nestjs-libraries/ai/defaults/defaults-cache';
 import { DefaultsSeedService } from '@postmill-ai/nestjs-libraries/ai/defaults/defaults-seed.service';
 import { AiSettingsService, OrgAiBudget } from '@postmill-ai/nestjs-libraries/database/prisma/ai-settings/ai-settings.service';
@@ -206,19 +207,21 @@ export class OrgAiSettingsService {
       ? (typeof payload.extraConfig === 'string' ? payload.extraConfig : JSON.stringify(payload.extraConfig))
       : undefined;
 
-    const result = await this._repository.upsert(orgId, identifier, {
-      ...payload,
-      credentials: encryptedCredentials,
-      extraConfig,
-    }, version);
+    // §11.4 auto-config + audit auth A1: linked credentials write the
+    // primary and the media mirror in one transaction.
+    const writePrimary = (tx?: any) =>
+      this._repository.upsert(orgId, identifier, {
+        ...payload,
+        credentials: encryptedCredentials,
+        extraConfig,
+      }, version, tx);
+    const result =
+      data.credentials && this._credentialLink
+        ? await this._credentialLink.saveFromAi(orgId, identifier, data.credentials, writePrimary)
+        : await writePrimary(undefined);
 
     await this._auditBudgetChange(orgId, identifier, version, existing, result);
     this._budget?.invalidateProviderCaps(orgId, identifier);
-
-    // §11.4 auto-config: OpenAI/MiniMax AI credentials live-link to the media surface.
-    if (data.credentials && this._credentialLink) {
-      await this._credentialLink.syncFromAiProvider(orgId, identifier, data.credentials);
-    }
 
     // 1.3a: drop the cached capability so the next resolve rebuilds with the
     // freshly-written credentials/config rather than a stale closure.
@@ -306,8 +309,14 @@ export class OrgAiSettingsService {
     // 1.4: delete the actually-pinned row, not a hardcoded v1 — otherwise a
     // config pinned to a later version 404s the delete (Prisma P2025 → 500) and
     // orphans the row.
-    const version = await this._getPinnedVersion(orgId, identifier);
-    const result = await this._repository.delete(orgId, identifier, version);
+    // Audit auth A2: linked delete revokes+deletes both surfaces in one
+    // idempotent transaction; non-linked deletes all version rows.
+    if (isCredentialLinkedProvider(identifier) && this._credentialLink) {
+      await this._credentialLink.deleteLinked(orgId, identifier);
+      bustDefaultsCatalogCache(orgId);
+      return { count: 1 };
+    }
+    const result = await this._repository.deleteAllVersions(orgId, identifier);
     // 1.3a: evict the cached capability for the deleted config.
     this._resolution.invalidate('ai', identifier, orgId);
     bustDefaultsCatalogCache(orgId);
@@ -326,7 +335,7 @@ export class OrgAiSettingsService {
 
     if (credentials) {
       await this._assertBaseURLSafe(credentials.baseURL);
-      return adapter.validateCredentials(credentials);
+      return checkConnection(() => adapter.validateCredentials(credentials));
     }
 
     // 1.4: resolve the pinned version so the test operates on the same row a
@@ -339,10 +348,14 @@ export class OrgAiSettingsService {
 
     const decrypted = this._decryptCredentials(config.credentials);
     await this._assertBaseURLSafe(decrypted.baseURL);
-    return adapter.validateCredentials(decrypted);
+    return checkConnection(() => adapter.validateCredentials(decrypted));
   }
 
   // ── Org-wide AI budget ceiling (Organization.aiBudget*) ──
+  getUsageEntries(orgId: string) {
+    return this._aiSettings.getUsageEntries(orgId);
+  }
+
   async getBudget(orgId: string): Promise<OrgAiBudget | null> {
     return this._aiSettings.getOrgBudget(orgId);
   }
@@ -398,14 +411,8 @@ export class OrgAiSettingsService {
     }
   }
 
-  private async _assertBaseURLSafe(baseURL: string | undefined) {
-    if (typeof baseURL !== 'string' || !baseURL.trim()) return;
-    const safe = await isSafePublicHttpsUrl(baseURL);
-    if (!safe) {
-      throw new BadRequestException(
-        'Base URL must be a public HTTPS URL (private, loopback, and non-HTTPS hosts are not allowed)',
-      );
-    }
+  private _assertBaseURLSafe(baseURL: string | undefined) {
+    return assertBaseUrlSafe(baseURL);
   }
 
   private _auditBudgetChange(
@@ -513,9 +520,18 @@ export class OrgAiSettingsService {
         .map((f) => f.key),
     );
     return Object.fromEntries(
-      Object.entries(decrypted).filter(
-        ([key, value]) => returnableKeys.has(key) && typeof value === 'string' && value.length > 0,
-      ),
+      Object.entries(decrypted)
+        .filter(
+          ([key, value]) => returnableKeys.has(key) && typeof value === 'string' && value.length > 0,
+        )
+        // Audit A6: a legacy stored baseURL may embed userinfo/query
+        // secrets; never echo those back as a "non-secret" field.
+        .map(([key, value]) =>
+          key === 'baseURL'
+            ? [key, sanitizeBaseUrlForDisplay(value as string)]
+            : [key, value],
+        )
+        .filter(([, value]) => typeof value === 'string' && value.length > 0),
     );
   }
 

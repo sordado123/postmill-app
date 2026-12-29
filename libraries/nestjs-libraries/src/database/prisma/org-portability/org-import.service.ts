@@ -1,3 +1,4 @@
+import { AuthService } from '@postmill-ai/helpers/auth/auth.service';
 import {
   BadRequestException,
   HttpException,
@@ -1114,6 +1115,9 @@ export class OrgImportService {
     if (model === 'Post' && row.state !== 'PUBLISHED') row.state = 'DRAFT';
     if (model === 'Campaign') row.shareEnabled = false;
     if (model === 'CalendarShare') {
+      const replacement = row.token;
+      row.tokenHash = createHash('sha256').update(replacement).digest('hex');
+      row.token = AuthService.fixedEncryption(replacement);
       row.scopeKey = source.scope === 'CAMPAIGN'
         ? `campaign:${row.campaignId}`
         : source.scope === 'BRAND' ? `brand:${row.brandId}` : 'all';

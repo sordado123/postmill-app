@@ -24,7 +24,7 @@ describe('OrgAiSettingsRepository', () => {
       findUnique: vi.fn().mockResolvedValue(null),
       findFirst: vi.fn().mockResolvedValue(null),
       upsert: vi.fn().mockResolvedValue({}),
-      delete: vi.fn().mockResolvedValue({}),
+      deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       update: vi.fn().mockResolvedValue({}),
     };
@@ -115,8 +115,8 @@ describe('OrgAiSettingsRepository', () => {
 
   it('delete uses default version', () => {
     repository.delete('org1', 'openai');
-    expect(providerConfig.delete).toHaveBeenCalledWith({
-      where: { organizationId_identifier_version: { organizationId: 'org1', identifier: 'openai', version: 'v1' } },
+    expect(providerConfig.deleteMany).toHaveBeenCalledWith({
+      where: { organizationId: 'org1', identifier: 'openai', version: 'v1' },
     });
   });
 

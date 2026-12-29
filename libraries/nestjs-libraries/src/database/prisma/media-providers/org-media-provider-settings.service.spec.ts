@@ -14,6 +14,7 @@ function makeService() {
     upsert: vi.fn().mockResolvedValue({ identifier: 'openai' }),
     setActive: vi.fn().mockResolvedValue({ identifier: 'openai', isActive: true }),
     delete: vi.fn().mockResolvedValue({}),
+    deleteAllVersions: vi.fn().mockResolvedValue({ count: 1 }),
   };
   const encryption = {
     encrypt: vi.fn((v: string) => `enc(${v})`),
@@ -46,6 +47,15 @@ function makeService() {
   };
   const credentialLink = {
     syncFromMediaProvider: vi.fn().mockResolvedValue(undefined),
+    revoke: vi.fn().mockResolvedValue(undefined),
+    // Audit auth A1: atomic primary+mirror; mock runs the primary write
+    // then records the sync expectation.
+    saveFromMedia: vi.fn(async (orgId: string, id: string, creds: any, write: any) => {
+      const result = await write(undefined);
+      await credentialLink.syncFromMediaProvider(orgId, id, creds);
+      return result;
+    }),
+    deleteLinked: vi.fn().mockResolvedValue(undefined),
   };
   const orgAiRepository = {
     getByOrg: vi.fn().mockResolvedValue([]),
@@ -118,6 +128,7 @@ describe('OrgMediaProviderSettingsService', () => {
           credentials: `enc(${JSON.stringify({ apiKey: 'sk-1' })})`,
         }),
         'v1',
+        undefined,
       );
       expect(resolution.invalidate).toHaveBeenCalledWith('media', 'openai', 'org-1');
     });
@@ -132,6 +143,7 @@ describe('OrgMediaProviderSettingsService', () => {
         'openai',
         expect.anything(),
         'v2',
+        undefined,
       );
     });
 
@@ -145,6 +157,7 @@ describe('OrgMediaProviderSettingsService', () => {
         'openai',
         expect.anything(),
         'v3',
+        undefined,
       );
     });
 
@@ -201,6 +214,7 @@ describe('OrgMediaProviderSettingsService', () => {
           storageRootFolderId: 'root-1',
         }),
         'v1',
+        undefined,
       );
     });
 
@@ -214,6 +228,7 @@ describe('OrgMediaProviderSettingsService', () => {
         'openai',
         expect.objectContaining({ storageProviderId: null, storageRootFolderId: null }),
         'v1',
+        undefined,
       );
       expect(repository.upsert).not.toHaveBeenCalledWith(
         expect.anything(),
@@ -558,19 +573,19 @@ describe('OrgMediaProviderSettingsService', () => {
     it('delete delegates to the repository and invalidates the cache (1.3a)', async () => {
       const { service, repository, resolution } = makeService();
       await service.delete('org-1', 'fal');
-      expect(repository.delete).toHaveBeenCalledWith('org-1', 'fal');
+      expect(repository.deleteAllVersions).toHaveBeenCalledWith('org-1', 'fal');
       expect(resolution.invalidate).toHaveBeenCalledWith('media', 'fal', 'org-1');
     });
 
-    it('testConnection runs a probe generation with decrypted credentials', async () => {
+    it('testConnection never generates paid content as an auth fallback', async () => {
       const { service, repository, resolution } = makeService();
       const generateImage = vi.fn().mockResolvedValue({ multi: false, image: 'ok' });
       resolution.resolveMedia.mockReturnValue({ identifier: 'fal', capabilities: { image: true }, generateImage });
       repository.getByIdentifier.mockResolvedValue({ identifier: 'fal', credentials: 'enc({"apiKey":"k"})', version: 'v1' });
 
       const result = await service.testConnection('org-1', 'fal');
-      expect(generateImage).toHaveBeenCalledWith('test', { credentials: { apiKey: 'k' } });
-      expect(result).toEqual({ ok: true, message: 'Connection successful' });
+      expect(generateImage).not.toHaveBeenCalled();
+      expect(result).toMatchObject({ ok: false, code: 'TEST_UNAVAILABLE' });
     });
 
     it('testConnection reports probe failures and unknown providers', async () => {
@@ -578,10 +593,10 @@ describe('OrgMediaProviderSettingsService', () => {
       resolution.resolveMedia.mockReturnValue({
         identifier: 'fal',
         capabilities: { image: true },
-        generateImage: vi.fn().mockRejectedValue(new Error('bad key')),
+        testConnection: vi.fn().mockRejectedValue(new Error('bad key')),
       });
       repository.getByIdentifier.mockResolvedValue({ identifier: 'fal', credentials: 'enc({})', version: 'v1' });
-      expect(await service.testConnection('org-1', 'fal')).toEqual({ ok: false, message: 'bad key' });
+      expect(await service.testConnection('org-1', 'fal')).toMatchObject({ ok: false, code: 'INVALID_CREDENTIALS' });
 
       resolution.resolveMedia.mockImplementation(() => {
         throw new Error('Unknown media provider: fal');
@@ -607,7 +622,7 @@ describe('OrgMediaProviderSettingsService', () => {
       const result = await service.testConnection('org-1', 'heygen');
       expect(testConnection).toHaveBeenCalledWith({ credentials: { apiKey: 'k' } });
       expect(generateImage).not.toHaveBeenCalled();
-      expect(result).toEqual({ ok: true, message: 'Connection successful' });
+      expect(result).toEqual({ ok: true, message: 'Conexão verificada.' });
     });
 
     it('testConnection does not run image generation for a non-image provider without a test', async () => {
@@ -618,7 +633,7 @@ describe('OrgMediaProviderSettingsService', () => {
 
       const result = await service.testConnection('org-1', 'deepgram');
       expect(generateImage).not.toHaveBeenCalled();
-      expect(result.ok).toBe(true);
+      expect(result).toMatchObject({ ok: false, code: 'TEST_UNAVAILABLE' });
     });
   });
 });

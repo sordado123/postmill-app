@@ -1,8 +1,9 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional, ServiceUnavailableException } from '@nestjs/common';
 import { OrgMediaProviderSettingsRepository } from '@postmill-ai/nestjs-libraries/database/prisma/media-providers/org-media-provider-settings.repository';
 import { OrgAiSettingsRepository } from '@postmill-ai/nestjs-libraries/database/prisma/ai-settings/org-ai-settings.repository';
 import { EncryptionService } from '@postmill-ai/nestjs-libraries/encryption/encryption.service';
 import { ProviderResolutionService } from '@postmill-ai/nestjs-libraries/providers/provider-resolution.service';
+import { PrismaTransaction } from '@postmill-ai/nestjs-libraries/database/prisma/prisma.service';
 
 // §11.4 auto-config live-link: OpenAI and MiniMax are both AI providers and media
 // providers and share one API key. Configuring (or re-keying) either surface updates
@@ -25,7 +26,16 @@ export class ProviderCredentialLinkService {
     private _aiRepository: OrgAiSettingsRepository,
     private _encryption: EncryptionService,
     private _resolution: ProviderResolutionService,
+    // Optional + last: existing positional spec constructions stay valid;
+    // production DI (DatabaseModule) provides it.
+    @Optional() private _transaction?: PrismaTransaction,
   ) {}
+
+  async revoke(orgId: string, identifier: string): Promise<void> {
+    await this._aiRepository.revokeCredentials(orgId, identifier, true);
+    this._resolution.invalidate('ai', identifier, orgId);
+    this._resolution.invalidate('media', identifier, orgId);
+  }
 
   isLinked(identifier: string): boolean {
     return LINKED_PROVIDERS.has(identifier);
@@ -53,12 +63,14 @@ export class ProviderCredentialLinkService {
     orgId: string,
     identifier: string,
     credentials: Record<string, string>,
+    tx?: any,
   ): Promise<void> {
     if (!this.isLinked(identifier)) return;
     try {
       const existing = await this._mediaRepository.findAnyByIdentifier(
         orgId,
         identifier,
+        tx,
       );
       const version = this._pinnedVersion('media', identifier, existing);
       await this._mediaRepository.upsert(
@@ -72,12 +84,12 @@ export class ProviderCredentialLinkService {
           credentials: this._encryption.encrypt(JSON.stringify(credentials)),
         },
         version,
+        tx,
       );
     } catch (err) {
-      // Non-fatal: the primary surface's save must not fail because of the mirror.
-      this._logger.warn(
-        `Failed to mirror AI credentials to media config for ${identifier}: ${(err as Error).message}`,
-      );
+      if (tx) throw err; // encompassing tx rolls the primary back too
+      this._logger.warn('Linked provider credential synchronization failed');
+      throw new ServiceUnavailableException('Não foi possível sincronizar as credenciais. Tente salvar novamente.');
     }
   }
 
@@ -86,12 +98,14 @@ export class ProviderCredentialLinkService {
     orgId: string,
     identifier: string,
     credentials: Record<string, string>,
+    tx?: any,
   ): Promise<void> {
     if (!this.isLinked(identifier)) return;
     try {
       const existing = await this._aiRepository.findAnyByIdentifier(
         orgId,
         identifier,
+        tx,
       );
       const version = this._pinnedVersion('ai', identifier, existing);
       await this._aiRepository.upsert(
@@ -103,11 +117,88 @@ export class ProviderCredentialLinkService {
           credentials: this._encryption.encrypt(JSON.stringify(credentials)),
         },
         version,
+        tx,
       );
     } catch (err) {
-      this._logger.warn(
-        `Failed to mirror media credentials to AI config for ${identifier}: ${(err as Error).message}`,
-      );
+      if (tx) throw err;
+      this._logger.warn('Linked provider credential synchronization failed');
+      throw new ServiceUnavailableException('Não foi possível sincronizar as credenciais. Tente salvar novamente.');
     }
   }
+
+  /**
+   * Audit auth A1: primary write + mirror in ONE transaction. Previously
+   * the primary committed first and a mirror failure answered 503 with
+   * the old key still enabled on the mirrored surface — exactly the
+   * rotation the user was trying to complete. Without a transaction
+   * handle (unit constructions) it degrades to the sequential path.
+   */
+  async saveFromAi<T>(
+    orgId: string,
+    identifier: string,
+    credentials: Record<string, string>,
+    writePrimary: (tx?: any) => Promise<T>,
+  ): Promise<T> {
+    if (!this.isLinked(identifier) || !this._transaction) {
+      const result = await writePrimary(undefined);
+      await this.syncFromAiProvider(orgId, identifier, credentials);
+      return result;
+    }
+    try {
+      return await this._transaction.model.$transaction(async (tx: any) => {
+        const result = await writePrimary(tx);
+        await this.syncFromAiProvider(orgId, identifier, credentials, tx);
+        return result;
+      });
+    } catch {
+      this._logger.warn('Linked provider credential synchronization failed');
+      throw new ServiceUnavailableException('Não foi possível sincronizar as credenciais. Tente salvar novamente.');
+    }
+  }
+
+  async saveFromMedia<T>(
+    orgId: string,
+    identifier: string,
+    credentials: Record<string, string>,
+    writePrimary: (tx?: any) => Promise<T>,
+  ): Promise<T> {
+    if (!this.isLinked(identifier) || !this._transaction) {
+      const result = await writePrimary(undefined);
+      await this.syncFromMediaProvider(orgId, identifier, credentials);
+      return result;
+    }
+    try {
+      return await this._transaction.model.$transaction(async (tx: any) => {
+        const result = await writePrimary(tx);
+        await this.syncFromMediaProvider(orgId, identifier, credentials, tx);
+        return result;
+      });
+    } catch {
+      this._logger.warn('Linked provider credential synchronization failed');
+      throw new ServiceUnavailableException('Não foi possível sincronizar as credenciais. Tente salvar novamente.');
+    }
+  }
+
+  /**
+   * Audit auth A2: revoke + delete both surfaces (all versions) in one
+   * transaction, idempotently. Previously revoke committed first and a
+   * failing delete (missing pinned row, double delete) answered 500 with
+   * credentials already destroyed and an empty row left on one surface.
+   */
+  async deleteLinked(orgId: string, identifier: string): Promise<void> {
+    const run = async (tx?: any) => {
+      await this._aiRepository.revokeCredentials(orgId, identifier, true, tx);
+      await this._aiRepository.deleteAllVersions(orgId, identifier, tx);
+      await this._mediaRepository.deleteAllVersions(orgId, identifier, tx);
+    };
+    if (this._transaction) {
+      await this._transaction.model.$transaction((tx: any) => run(tx));
+    } else {
+      await run(undefined);
+    }
+    this._resolution.invalidate('ai', identifier, orgId);
+    this._resolution.invalidate('media', identifier, orgId);
+  }
 }
+
+export const isCredentialLinkedProvider = (identifier: string) => LINKED_PROVIDERS.has(identifier);

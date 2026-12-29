@@ -36,6 +36,11 @@ export class UpdateCalendarShareDto extends CalendarShareTargetDto {
   @IsOptional()
   @IsISO8601()
   expiresAt?: string;
+
+  // B3: generate a new link while the current one is active.
+  @IsOptional()
+  @IsBoolean()
+  rotateToken?: boolean;
 }
 
 export class PublicCalendarShareQueryDto {

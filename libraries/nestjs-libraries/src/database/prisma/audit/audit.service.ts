@@ -41,7 +41,7 @@ export class AuditService {
 
   /** Repository-shaped passthrough (back-compat for migrated callers). */
   create(data: {
-    organizationId: string;
+    organizationId: string | null;
     userId?: string;
     action: string;
     entity: string;

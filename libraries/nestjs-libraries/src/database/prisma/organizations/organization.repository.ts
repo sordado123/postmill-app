@@ -1,3 +1,6 @@
+import { DEFAULT_LOCALE, ORGANICAT, DEFAULT_TIMEZONE } from '@postmill-ai/helpers/branding';import { trialClaimCutoff, trialSignalHash } from '../subscriptions/trial-claim.repository';
+import { organicatBR } from '../subscriptions/pricing';
+import { newOrganicatTrial } from '../subscriptions/subscription.liveness';
 import { PrismaRepository, PrismaService, PrismaTransaction } from '@postmill-ai/nestjs-libraries/database/prisma/prisma.service';
 import { ShortLinkPreference, SubscriptionTier, Provider, StorageProviderType, Prisma } from '@prisma/client';
 import { BadRequestException, HttpException, HttpStatus, Injectable, Logger, NotFoundException } from '@nestjs/common';
@@ -165,6 +168,11 @@ export class OrganizationRepository {
             subscription: {
               select: {
                 subscriptionTier: true,
+                provider: true,
+                trialEndsAt: true,
+                cancelAt: true,
+                gracePeriodEnd: true,
+                deletedAt: true,
                 totalChannels: true,
                 isLifetime: true,
               },
@@ -258,6 +266,11 @@ export class OrganizationRepository {
         subscription: {
           select: {
             subscriptionTier: true,
+            provider: true,
+            trialEndsAt: true,
+            cancelAt: true,
+            gracePeriodEnd: true,
+            deletedAt: true,
             totalChannels: true,
             isLifetime: true,
             createdAt: true,
@@ -725,7 +738,8 @@ export class OrganizationRepository {
             create: {
               name: body.name || null,
               lastName: body.lastName || null,
-              preferredLanguage: body.preferredLanguage || null,
+              preferredLanguage: body.preferredLanguage || DEFAULT_LOCALE,
+              ...(ORGANICAT ? { timezone: DEFAULT_TIMEZONE } : {}),
             },
           },
         },
@@ -755,7 +769,8 @@ export class OrganizationRepository {
     });
     const data = {
       name: body.company,
-      allowTrial: true,
+      allowTrial: !organicatBR,
+      ...(organicatBR ? { subscription: { create: newOrganicatTrial() } } : {}),
       isTrailing: true,
       users: {
         create: {
@@ -779,7 +794,8 @@ export class OrganizationRepository {
                 create: {
                   name: body.name || null,
                   lastName: body.lastName || null,
-                  preferredLanguage: body.preferredLanguage || null,
+                  preferredLanguage: body.preferredLanguage || DEFAULT_LOCALE,
+              ...(ORGANICAT ? { timezone: DEFAULT_TIMEZONE } : {}),
                 },
               },
             },
@@ -808,16 +824,41 @@ export class OrganizationRepository {
     const create = (client: Pick<PrismaService, 'organization'>) =>
       client.organization.create({ data, select });
 
-    if (!options.enforceBootstrapLimit) {
+    if (!options.enforceBootstrapLimit && !organicatBR) {
       return create(this._organization.model);
     }
 
     return this._transaction.model.$transaction(async (tx) => {
-      // Wait for any concurrent bootstrap transaction to commit before counting:
-      // the second caller then sees the tenant created by the first and refuses.
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${FIRST_REGISTRATION_LOCK_KEY}))::text`;
-      if ((await tx.organization.count()) > 0) {
-        throw new Error('Registration is disabled');
+      // A4 (audit 2026-12-28): the global bootstrap lock is only for the
+      // empty-instance exception. Taking it on every Organicat signup
+      // serialized ALL registrations behind one advisory lock — a slow or
+      // hung signup blocked every other one until the tx timed out. Normal
+      // Organicat signups only need the per-signal trial lock below (same
+      // normalized email serializes, different emails proceed in parallel;
+      // TrialClaim.signalHash PK is the backstop). Lock order when both
+      // apply is unchanged: bootstrap first, then signal.
+      if (options.enforceBootstrapLimit) {
+        // Wait for any concurrent bootstrap transaction to commit before
+        // counting: the second caller then sees the tenant created by the
+        // first and refuses.
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${FIRST_REGISTRATION_LOCK_KEY}))::text`;
+        if ((await tx.organization.count()) > 0) {
+          throw new Error('Registration is disabled');
+        }
+      }
+      if (organicatBR) {
+        const signalHash = trialSignalHash('email', body.email);
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${signalHash}))::text`;
+        let used = await tx.trialClaim.findUnique({ where: { signalHash } });
+        if (used && used.createdAt < trialClaimCutoff()) {
+          // Retention TTL (audit billing M16): expired claim is replaced.
+          await tx.trialClaim.delete({ where: { signalHash } });
+          used = null;
+        }
+        if (used) { delete data.subscription; data.isTrailing = false; }
+        const result = await create(tx);
+        if (!used) await tx.trialClaim.create({ data: { signalHash, organizationId: result.id } });
+        return result;
       }
       return create(tx);
     });

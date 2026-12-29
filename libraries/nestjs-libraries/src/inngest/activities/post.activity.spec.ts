@@ -43,7 +43,13 @@ const build = (over: Partial<Record<string, any>> = {}) => {
       run: vi.fn(async (_integration: any, operation: () => any) => operation()),
     },
     _campaignsRepository: {},
-    _postsRepository: { isDeleted: vi.fn().mockResolvedValue(false) },
+    _pilot: { assertCanSend: vi.fn() },
+    _postsRepository: {
+      isDeleted: vi.fn().mockResolvedValue(false),
+      reserveDelivery: vi.fn().mockResolvedValue({ acquired: true }),
+      finishDelivery: vi.fn(),
+      markPublicationUnknown: vi.fn(),
+    },
     ...over,
   };
   const activity = new PostActivity(
@@ -57,6 +63,7 @@ const build = (over: Partial<Record<string, any>> = {}) => {
     deps._subscriptionService,
     deps._channelEgressService,
     deps._campaignsRepository,
+    deps._pilot,
     deps._postsRepository
   );
   return { activity, deps };
@@ -79,7 +86,7 @@ describe('PostActivity.claimForPublish (0.7)', () => {
 
     const result = await activity.claimForPublish('post-1', 'org-1', 'run-1');
 
-    expect(claimForPublish).toHaveBeenCalledWith('post-1', 'org-1', 'run-1');
+    expect(claimForPublish).toHaveBeenCalledWith('post-1', 'org-1', 'run-1', undefined, undefined);
     expect(result).toBe(1);
   });
 });
@@ -94,7 +101,7 @@ describe('PostActivity.claimChildForPublish (KAN-2817)', () => {
     expect(claimChildForPublish).toHaveBeenCalledWith(
       'child-1',
       'org-1',
-      'run-1'
+      'run-1', undefined, undefined
     );
     expect(result).toBe(1);
   });
@@ -939,9 +946,10 @@ describe('postSocial provider circuit breaker (KAN-830)', () => {
     for (let attempt = 0; attempt < 5; attempt++) {
       await expect(
         activity.postSocial(integration('int-a', 'channel-a', 'TOKEN-A'), [
-          post('p-a'),
+          post('p-a-' + attempt),
         ])
-      ).rejects.toThrow('upstream 503');
+      ).resolves.toMatchObject([{ status: 'outcome_unknown' }]);
+      expect(sendMock).not.toHaveBeenCalled();
     }
 
     await expect(

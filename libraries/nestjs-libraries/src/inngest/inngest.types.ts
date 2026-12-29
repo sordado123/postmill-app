@@ -2,6 +2,7 @@ import { eventType, staticSchema } from 'inngest';
 import type { ChannelSnapshotIntegrationRef } from './activities/analytics.activity';
 
 export type InngestEvents = {
+  'pilot/execute': { data: { organizationId: string; kind: 'OPERATION' | 'RUN' | 'LEARNING'; id: string } };
   'post/publish': {
     data: {
       postId: string;
@@ -239,3 +240,5 @@ export const orgPortabilityImportEvent = eventType('org/portability.import', {
 export const agentDigestOrgEvent = eventType('agent/digest-org', {
   schema: staticSchema<InngestEvents['agent/digest-org']['data']>(),
 });
+
+export const pilotExecuteEvent = eventType('pilot/execute', { schema: staticSchema<InngestEvents['pilot/execute']['data']>() });

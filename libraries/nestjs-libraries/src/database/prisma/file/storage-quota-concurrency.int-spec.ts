@@ -1,3 +1,4 @@
+import { pricing } from '../subscriptions/pricing';
 import { inject } from 'vitest';
 import { HttpException } from '@nestjs/common';
 import {
@@ -56,9 +57,9 @@ describe('Storage quota — concurrent saves (integration)', () => {
     const org = await prisma.organization.create({
       data: { name: 'quota-race-int' },
     });
-    // No subscription row → STARTER (1 GB cap). Each save is smaller than the
+    // No subscription row → STARTER (catalog storage cap). Each save is smaller than the
     // remaining quota; together they exceed it.
-    const each = 600 * 1024 * 1024;
+    const each = Math.ceil(pricing.STARTER.storage_gb * 1024 * 1024 * 1024 * 0.6);
 
     const save = (name: string) =>
       fileService.saveFile(

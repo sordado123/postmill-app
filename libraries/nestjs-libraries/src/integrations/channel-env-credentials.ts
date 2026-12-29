@@ -38,7 +38,7 @@ export const CHANNEL_ENV_MAPPINGS: ProviderEnvMapping[] = [
   { identifier: 'linkedin-page', clientIdEnv: 'LINKEDIN_PAGE_CLIENT_ID', clientSecretEnv: 'LINKEDIN_PAGE_CLIENT_SECRET' },
   { identifier: 'facebook', clientIdEnv: 'FACEBOOK_APP_ID', clientSecretEnv: 'FACEBOOK_APP_SECRET', configIdEnv: 'FACEBOOK_CONFIG_ID' },
   { identifier: 'instagram', clientIdEnv: 'FACEBOOK_APP_ID', clientSecretEnv: 'FACEBOOK_APP_SECRET', configIdEnv: 'FACEBOOK_CONFIG_ID' },
-  { identifier: 'instagram-standalone', clientIdEnv: 'INSTAGRAM_APP_ID', clientSecretEnv: 'INSTAGRAM_APP_SECRET' },
+  { identifier: 'instagram-standalone', clientIdEnv: 'INSTAGRAM_APP_ID', clientSecretEnv: 'INSTAGRAM_APP_SECRET', configIdEnv: 'INSTAGRAM_CONFIG_ID' },
   { identifier: 'discord', clientIdEnv: 'DISCORD_CLIENT_ID', clientSecretEnv: 'DISCORD_CLIENT_SECRET', tokenEnv: 'DISCORD_BOT_TOKEN' },
   { identifier: 'slack', clientIdEnv: 'SLACK_ID', clientSecretEnv: 'SLACK_SECRET' },
   { identifier: 'tiktok', clientIdEnv: 'TIKTOK_CLIENT_ID', clientSecretEnv: 'TIKTOK_CLIENT_SECRET' },
@@ -127,4 +127,27 @@ export function getEnvEnabledIdentifiers(): string[] {
   return CHANNEL_ENV_MAPPINGS.filter((m) => isEnvEnabled(m.identifier)).map(
     (m) => m.identifier
   );
+}
+
+// SaaS operator guardrail: providers where SOME platform env is set but the
+// pair is incomplete (e.g. FACEBOOK_APP_ID without FACEBOOK_APP_SECRET) —
+// click-connect silently falls back to the per-org key form, which reads as
+// "the SaaS asks customers for app keys". Bootstrap logs these so ops fixes
+// the deployment env instead. Returns identifier + missing env var names.
+export function getIncompletePlatformApps(): Array<{
+  identifier: string;
+  missing: string[];
+}> {
+  const out: Array<{ identifier: string; missing: string[] }> = [];
+  for (const m of CHANNEL_ENV_MAPPINGS) {
+    const vars = [m.clientIdEnv, m.clientSecretEnv].filter(Boolean) as string[];
+    const set = vars.filter((v) => process.env[v]);
+    if (set.length > 0 && set.length < vars.length) {
+      out.push({
+        identifier: m.identifier,
+        missing: vars.filter((v) => !process.env[v]),
+      });
+    }
+  }
+  return out;
 }

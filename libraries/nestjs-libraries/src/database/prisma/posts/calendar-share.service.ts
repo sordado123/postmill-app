@@ -1,10 +1,14 @@
 import {
   BadRequestException,
   ForbiddenException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
-import { createHmac, randomBytes, timingSafeEqual } from 'crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'crypto';
+import { AuthService } from '@postmill-ai/helpers/auth/auth.service';
 import type { CalendarShareScope, State } from '@prisma/client';
 import { sanitizePostContent } from '@postmill-ai/helpers/utils/sanitize.post.content';
 import { isVideoPath } from '@postmill-ai/helpers/utils/video.extensions';
@@ -13,14 +17,24 @@ import { BrandsService } from '@postmill-ai/nestjs-libraries/brands/brands.servi
 import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
 import {
   CalendarShareRepository,
-  PENDING_REVIEW_PAGE_SIZE,
   type CalendarShareTarget,
 } from './calendar-share.repository';
+import { SubscriptionRepository } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/subscription.repository';
+import {
+  orgIsReadOnly,
+  READ_ONLY_MESSAGE_PT_BR,
+} from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/read-only';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_MS = 7 * DAY_MS;
 const MAX_EXPIRY_MS = 365 * DAY_MS;
 const MAX_RANGE_MS = 92 * DAY_MS;
+/**
+ * Audit 2026-12-28 (channels A3): recurring roots expand up to 92 occurrences
+ * each in the public window, so the expanded payload is capped too; overflow
+ * is surfaced as `truncated` on the response.
+ */
+export const MAX_PUBLIC_OCCURRENCES = 1000;
 
 export interface CalendarShareInput {
   scope: CalendarShareScope;
@@ -32,6 +46,8 @@ export interface SaveCalendarShareInput extends CalendarShareInput {
   enabled?: boolean;
   approvalsEnabled?: boolean;
   expiresAt?: string;
+  // B3: mint a fresh link without disabling first (old link dies at once).
+  rotateToken?: boolean;
 }
 
 interface ShareRecord extends CalendarShareTarget {
@@ -41,13 +57,17 @@ interface ShareRecord extends CalendarShareTarget {
   approvalsEnabled: boolean;
   expiresAt: Date;
   campaign: { id: string; name: string; deletedAt: Date | null } | null;
-  brand: { id: string; name: string | null } | null;
+  brand: { id: string; name: string | null; enabled?: boolean } | null;
   organization: { pausedAt: Date | null };
 }
 
 interface PostRecord {
+  group: string;
+  contentRevision: number;
   id: string;
   campaignId: string | null;
+  brandId: string | null;
+  integrationId: string | null;
   content: string;
   image: string | null;
   publishDate: Date;
@@ -74,6 +94,9 @@ export class CalendarShareService {
     private readonly _campaigns: CampaignsService,
     private readonly _brands: BrandsService,
     private readonly _audit: AuditService,
+    // layering: sanctioned leaf-read — F1-10 read-only check for external
+    // approval (token route has no org session for the HTTP guard).
+    @Optional() private readonly _subscriptions?: SubscriptionRepository,
   ) {}
 
   private async _target(
@@ -82,10 +105,10 @@ export class CalendarShareService {
   ): Promise<CalendarShareTarget> {
     if (input.scope === 'CAMPAIGN') {
       if (!input.campaignId || input.brandId) {
-        throw new BadRequestException('A campaign scope requires only campaignId');
+        throw new BadRequestException('Um link de campanha exige somente o campaignId.');
       }
       const campaign = await this._campaigns.get(input.campaignId, organizationId);
-      if (!campaign) throw new NotFoundException('Campaign not found');
+      if (!campaign) throw new NotFoundException('Campanha não encontrada.');
       return {
         organizationId,
         scope: input.scope,
@@ -96,7 +119,7 @@ export class CalendarShareService {
     }
     if (input.scope === 'BRAND') {
       if (!input.brandId || input.campaignId) {
-        throw new BadRequestException('A brand scope requires only brandId');
+        throw new BadRequestException('Um link de marca exige somente o brandId.');
       }
       await this._brands.getBrandOwnedStrict(organizationId, input.brandId);
       return {
@@ -109,7 +132,7 @@ export class CalendarShareService {
     }
     if (input.scope === 'ALL') {
       if (input.campaignId || input.brandId) {
-        throw new BadRequestException('An all-posts scope accepts no target id');
+        throw new BadRequestException('Um link de todas as publicações não aceita campaignId nem brandId.');
       }
       return {
         organizationId,
@@ -119,7 +142,7 @@ export class CalendarShareService {
         brandId: null,
       };
     }
-    throw new BadRequestException('Invalid calendar share scope');
+    throw new BadRequestException('Escopo de compartilhamento inválido.');
   }
 
   private _expiry(value: string | undefined, fallback?: Date): Date {
@@ -128,17 +151,32 @@ export class CalendarShareService {
       : new Date(value);
     const now = Date.now();
     if (!Number.isFinite(candidate.getTime()) || candidate.getTime() <= now) {
-      throw new BadRequestException('Expiry must be in the future');
+      throw new BadRequestException('A data de expiração deve estar no futuro.');
     }
     if (candidate.getTime() > now + MAX_EXPIRY_MS) {
-      throw new BadRequestException('Expiry cannot be more than one year in the future');
+      throw new BadRequestException('A expiração não pode passar de um ano.');
     }
     return candidate;
   }
 
+  // B3: the DB never holds a usable plaintext link for new/rotated rows:
+  // `token` is AES-GCM encrypted (so the owner can re-display the link)
+  // and `tokenHash` is the SHA-256 lookup key. Legacy plaintext rows are
+  // read as-is and upgraded on the next save/rotation.
+  private _storedToken(plain: string) {
+    return {
+      token: AuthService.fixedEncryption(plain),
+      tokenHash: createHash('sha256').update(plain).digest('hex'),
+    };
+  }
+
+  private _plainToken(stored: string): string {
+    return stored.startsWith('v2:') ? AuthService.fixedDecryption(stored) : stored;
+  }
+
   private _managementShare(share: ShareRecord) {
     return {
-      token: share.token,
+      token: this._plainToken(share.token),
       scope: share.scope,
       campaignId: share.campaignId,
       brandId: share.brandId,
@@ -162,7 +200,11 @@ export class CalendarShareService {
     ) as ShareRecord | null;
     const enabled = input.enabled ?? existing?.enabled ?? true;
     const approvalsEnabled = input.approvalsEnabled ?? existing?.approvalsEnabled ?? false;
-    const expiresAt = this._expiry(input.expiresAt, existing?.expiresAt);
+    // B4: turning a link off never needs a future expiry — an already
+    // expired link must still be disableable via PUT, not only DELETE.
+    const expiresAt = input.enabled === false && input.expiresAt === undefined && existing
+      ? existing.expiresAt
+      : this._expiry(input.expiresAt, existing?.expiresAt);
     // A settings save writes `enabled` only to disable. The update below runs
     // only while the row read was enabled (re-enabling rotates through
     // rotateTokenIfDisabled), so writing `true` could only resurrect a link a
@@ -171,6 +213,13 @@ export class CalendarShareService {
       approvalsEnabled,
       expiresAt,
       ...(input.enabled === false ? { enabled: false } : {}),
+      // B3: explicit rotation while enabled, or opportunistic upgrade of a
+      // legacy plaintext row on any settings save.
+      ...(existing && enabled && input.rotateToken
+        ? this._storedToken(randomBytes(32).toString('hex'))
+        : existing && !existing.token.startsWith('v2:')
+          ? this._storedToken(existing.token)
+          : {}),
     };
 
     // First save: create once. A concurrent request may win the unique
@@ -178,7 +227,7 @@ export class CalendarShareService {
     // replacing the token its successful response already returned.
     if (!existing) {
       const created = await this._repository.createShareIfAbsent(target, {
-        token: randomBytes(32).toString('hex'),
+        ...this._storedToken(randomBytes(32).toString('hex')),
         enabled,
         approvalsEnabled,
         expiresAt,
@@ -190,7 +239,7 @@ export class CalendarShareService {
       organizationId,
       target.scopeKey,
     ) as ShareRecord | null;
-    if (!current) throw new NotFoundException('Calendar share not found');
+    if (!current) throw new NotFoundException('Link de compartilhamento não encontrado.');
 
     // Re-enable rotates the token exactly once. If a concurrent re-enable wins
     // the conditional write, fall through and return the token it persisted so
@@ -200,7 +249,7 @@ export class CalendarShareService {
         organizationId,
         target.scopeKey,
         {
-          token: randomBytes(32).toString('hex'),
+          ...this._storedToken(randomBytes(32).toString('hex')),
           enabled: true,
           approvalsEnabled,
           expiresAt,
@@ -220,7 +269,7 @@ export class CalendarShareService {
       organizationId,
       target.scopeKey,
     ) as ShareRecord | null;
-    if (!persisted) throw new NotFoundException('Calendar share not found');
+    if (!persisted) throw new NotFoundException('Link de compartilhamento não encontrado.');
     return this._managementShare(persisted);
   }
 
@@ -235,27 +284,51 @@ export class CalendarShareService {
     if (
       !share ||
       (share.scope === 'CAMPAIGN' && (!share.campaign || share.campaign.deletedAt)) ||
-      (share.scope === 'BRAND' && !share.brand)
+      // B4: a disabled brand's link stops resolving, like a deleted campaign.
+      (share.scope === 'BRAND' && (!share.brand || share.brand.enabled === false))
     ) {
-      throw new NotFoundException('Calendar preview unavailable');
+      throw new NotFoundException('Calendário indisponível ou expirado.');
     }
-    return share;
+    try {
+      return { ...share, token: this._plainToken(share.token) };
+    } catch {
+      throw new NotFoundException('Calendário indisponível ou expirado.');
+    }
   }
 
   private _range(startDate: string, endDate: string) {
     const start = new Date(startDate);
     const end = new Date(endDate);
     if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || start > end) {
-      throw new BadRequestException('Invalid calendar date range');
+      throw new BadRequestException('Período do calendário inválido.');
     }
     if (end.getTime() - start.getTime() > MAX_RANGE_MS) {
-      throw new BadRequestException('Calendar date range cannot exceed 92 days');
+      throw new BadRequestException('O período do calendário não pode passar de 92 dias.');
     }
     return { start, end };
   }
 
-  private _reference(token: string, postId: string): string {
-    return createHmac('sha256', token).update(postId).digest('base64url');
+  // M11: the reference embeds the post id + revision (base64url, so the raw
+  // id never appears) signed with the share token. Resolving it is one
+  // indexed lookup; a forged/garbage reference is rejected without scanning
+  // every pending draft. References are minted fresh on each calendar load,
+  // so no legacy-format fallback is kept.
+  private _reference(token: string, postId: string, revision: number): string {
+    const signature = createHmac('sha256', token).update(postId + ":" + revision).digest('base64url');
+    return Buffer.from(postId).toString('base64url') + '.' + revision + '.' + signature;
+  }
+
+  private _parseReference(token: string, reference: string): { postId: string; revision: number } | null {
+    const parts = reference.split('.');
+    if (parts.length !== 3) return null;
+    let postId: string;
+    try { postId = Buffer.from(parts[0], 'base64url').toString('utf8'); } catch { return null; }
+    const revision = Number(parts[1]);
+    if (!postId || postId.length > 100 || !Number.isInteger(revision) || revision < 0) return null;
+    const expected = Buffer.from(createHmac('sha256', token).update(postId + ":" + revision).digest('base64url'));
+    const actual = Buffer.from(parts[2]);
+    if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return null;
+    return { postId, revision };
   }
 
   private _assetPath(value: string | null): string | null {
@@ -291,7 +364,8 @@ export class CalendarShareService {
     const pendingApproval =
       !post.approvalStatus || post.approvalStatus === 'pending';
     return {
-      reference: this._reference(share.token, post.id),
+      reference: this._reference(share.token, post.id, post.contentRevision),
+      contentRevision: post.contentRevision,
       content: sanitizePostContent(post.content),
       media: this._media(post.image),
       platform: post.integration ? {
@@ -339,53 +413,75 @@ export class CalendarShareService {
   async getPublicCalendar(token: string, startDate: string, endDate: string) {
     const share = await this._activeShare(token);
     const { start, end } = this._range(startDate, endDate);
-    const posts = await this._repository.listPublicPosts(share, start, end);
-    const occurrences = this._occurrencesInRange(
+    const { posts, truncated: postsTruncated } =
+      await this._repository.listPublicPosts(share, start, end);
+    const expanded = this._occurrencesInRange(
       posts as unknown as PostRecord[],
       start,
       end,
     );
+    const occurrences = expanded.slice(0, MAX_PUBLIC_OCCURRENCES);
+    const truncated = postsTruncated || expanded.length > occurrences.length;
+    const threadRows = await this._repository.publicThreadItems(
+      share,
+      occurrences.map(post => post.group),
+    );
+    const threadByGroup = new Map<string, typeof threadRows>();
+    for (const item of threadRows) {
+      const rows = threadByGroup.get(item.group);
+      if (rows) rows.push(item);
+      else threadByGroup.set(item.group, [item]);
+    }
     return {
-      title: share.campaign?.name || share.brand?.name || 'All posts',
+      title: share.campaign?.name || share.brand?.name || 'Todos os posts',
       scope: share.scope,
       expiresAt: share.expiresAt,
       approvalsEnabled: share.approvalsEnabled,
-      posts: occurrences.map((post) => this._publicPost(share, post)),
+      truncated,
+      posts: occurrences.map(post => {
+        // M10: a reply only belongs to this root when its campaign/brand/
+        // integration match the root's (null = legacy child of the root).
+        const related = (threadByGroup.get(post.group) ?? []).filter(item =>
+          (!item.campaignId || item.campaignId === post.campaignId) &&
+          (!item.brandId || item.brandId === post.brandId) &&
+          (!item.integrationId || !post.integrationId || item.integrationId === post.integrationId));
+        const ordered = [];
+        const seen = new Set<string>();
+        let parent = post.id;
+        for (;;) {
+          const item = related.find(row => row.parentPostId === parent && !seen.has(row.id));
+          if (!item || ordered.length >= 100) break;
+          seen.add(item.id); parent = item.id;
+          ordered.push({ content: sanitizePostContent(item.content), media: this._media(item.image), contentRevision: item.contentRevision, delay: item.delay });
+        }
+        const incomplete = threadRows.length > 5000 || ordered.length !== related.length;
+        const result = this._publicPost(share, post);
+        return { ...result, reviewable: result.reviewable && !incomplete, thread: ordered, threadIncomplete: incomplete };
+      }),
     };
   }
 
   private _name(value: string): string {
     const name = value.trim();
-    if (!name) throw new BadRequestException('Name is required');
-    if (name.length > 80) throw new BadRequestException('Name is too long');
+    if (!name) throw new BadRequestException('Informe seu nome.');
+    if (name.length > 80) throw new BadRequestException('O nome é longo demais.');
     return name;
   }
 
   private async _resolveReviewPost(
     share: ShareRecord,
     reference: string,
-  ): Promise<{ id: string; campaignId: string; campaignName?: string }> {
-    const expected = Buffer.from(reference);
-    let cursor: string | undefined;
-
-    for (;;) {
-      const posts = await this._repository.listPendingReviewPosts(share, cursor);
-      const match = posts.find((post) => {
-        const actual = Buffer.from(this._reference(share.token, post.id));
-        return actual.length === expected.length && timingSafeEqual(actual, expected);
-      });
-      if (match?.campaignId) {
-        return {
-          id: match.id,
-          campaignId: match.campaignId,
-          campaignName: match.campaign?.name,
-        };
-      }
-      if (posts.length < PENDING_REVIEW_PAGE_SIZE) {
-        throw new NotFoundException('Post unavailable');
-      }
-      cursor = posts[posts.length - 1].id;
-    }
+  ): Promise<{ id: string; campaignId: string; campaignName?: string; contentRevision: number }> {
+    const parsed = this._parseReference(share.token, reference);
+    if (!parsed) throw new NotFoundException('Publicação indisponível.');
+    const match = await this._repository.findPendingReviewPost(share, parsed.postId, parsed.revision);
+    if (!match?.campaignId) throw new NotFoundException('Publicação indisponível.');
+    return {
+      id: match.id,
+      contentRevision: match.contentRevision,
+      campaignId: match.campaignId,
+      campaignName: match.campaign?.name,
+    };
   }
 
   async reviewPost(
@@ -396,14 +492,24 @@ export class CalendarShareService {
     note?: string,
   ) {
     const share = await this._activeShare(token);
-    if (!share.approvalsEnabled) throw new ForbiddenException('Approvals are disabled');
+    if (!share.approvalsEnabled) throw new ForbiddenException('As aprovações por este link estão desativadas.');
+    // F1-10: external approval is an editorial mutation. A read-only org's
+    // public calendar stays readable, but approve/request-changes wait for
+    // the plan to be regularized.
+    if (await orgIsReadOnly(this._subscriptions, share.organizationId)) {
+      throw new HttpException(
+        READ_ONLY_MESSAGE_PT_BR,
+        HttpStatus.PAYMENT_REQUIRED
+      );
+    }
     const name = this._name(reviewerName);
     const trimmedNote = note?.trim() || null;
     if (trimmedNote && trimmedNote.length > 2000) {
-      throw new BadRequestException('Change note is too long');
+      throw new BadRequestException('A observação é longa demais.');
     }
-    const { id: postId, campaignId, campaignName } = await this._resolveReviewPost(share, reference);
+    const { id: postId, campaignId, campaignName, contentRevision } = await this._resolveReviewPost(share, reference);
     const now = new Date();
+    // M8: audit row commits in the same transaction as the transition.
     const result = await this._repository.transitionReview(
       share,
       postId,
@@ -411,19 +517,16 @@ export class CalendarShareService {
       name,
       trimmedNote,
       now,
+      contentRevision,
+      {
+        organizationId: share.organizationId,
+        action: action === 'approve' ? 'campaign.draft.client_approve' : 'campaign.draft.client_request_changes',
+        entityId: campaignId,
+        entityName: campaignName || undefined,
+        details: JSON.stringify({ postId, contentRevision, clientName: name }),
+      },
     );
-    if (!result.count) throw new NotFoundException('Post unavailable');
-    await this._audit.create({
-      organizationId: share.organizationId,
-      action:
-        action === 'approve'
-          ? 'campaign.draft.client_approve'
-          : 'campaign.draft.client_request_changes',
-      entity: 'campaign',
-      entityId: campaignId,
-      entityName: campaignName || undefined,
-      details: JSON.stringify({ postId, clientName: name }),
-    });
+    if (!result.count) throw new HttpException('A versão mudou, já foi revisada ou o link foi revogado. Atualize o calendário.', HttpStatus.CONFLICT);
     return action === 'approve'
       ? {
           approvalStatus: 'approved',

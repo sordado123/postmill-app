@@ -116,6 +116,7 @@ export class DesignerAssistantContextDto {
 }
 
 export class GenerateDesignerCopyDto {
+  @IsOptional() @IsString() @MaxLength(100) brandId?: string;
   @IsEnum(DesignerCopyKind)
   kind!: DesignerCopyKind;
 
@@ -135,6 +136,7 @@ export class GenerateDesignerCopyDto {
 }
 
 export class DesignerSuggestionsDto {
+  @IsOptional() @IsString() @MaxLength(100) brandId?: string;
   @IsOptional()
   @IsString()
   @MaxLength(2000)

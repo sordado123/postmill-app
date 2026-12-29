@@ -1,6 +1,6 @@
-import { SUPPORTED_LANGUAGES } from '@postmill-ai/helpers/translation/languages';
+import { DEFAULT_LOCALE } from '@postmill-ai/helpers/branding';import { SUPPORTED_LANGUAGES } from '@postmill-ai/helpers/translation/languages';
 
-export const fallbackLng = 'en';
+export const fallbackLng = DEFAULT_LOCALE;
 export const languages = [...SUPPORTED_LANGUAGES];
 
 export const defaultNS = 'translation';

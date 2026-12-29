@@ -235,3 +235,150 @@ describe('InstagramStandaloneProvider comment APIs', () => {
     );
   });
 });
+
+describe('InstagramStandaloneProvider unified login', () => {
+  const saved = process.env.FRONTEND_URL;
+  const unifiedCreds = {
+    client_id: '30366575046262319',
+    client_secret: 'secret',
+    configId: '1873539730458417',
+  } as any;
+  beforeEach(() => {
+    process.env.FRONTEND_URL = 'https://organicat.memly.site';
+  });
+  afterEach(() => {
+    if (saved === undefined) delete process.env.FRONTEND_URL;
+    else process.env.FRONTEND_URL = saved;
+  });
+
+  it('generateAuthUrl uses facebook dialog with config_id and no scope', async () => {
+    const provider = new InstagramStandaloneProvider();
+    const { url } = await provider.generateAuthUrl(unifiedCreds);
+    expect(url).toContain('https://www.facebook.com/v20.0/dialog/oauth');
+    expect(url).toContain('config_id=1873539730458417');
+    expect(url).toContain(
+      encodeURIComponent(
+        'https://organicat.memly.site/integrations/social/instagram-standalone'
+      )
+    );
+    expect(url).not.toContain('scope=');
+    expect(url).not.toContain('instagram.com/oauth');
+  });
+
+  it('generateAuthUrl without configId keeps legacy Instagram Login URL', async () => {
+    const provider = new InstagramStandaloneProvider();
+    const { url } = await provider.generateAuthUrl({
+      client_id: 'ig-id',
+      client_secret: 's',
+    } as any);
+    expect(url).toContain('https://www.instagram.com/oauth/authorize');
+    expect(url).toContain('instagram_business_basic');
+  });
+
+  const unifiedFetch = () =>
+    vi.fn(async (url: string) => {
+      if (url.startsWith('https://graph.facebook.com/v20.0/oauth/access_token')) {
+        return json({ access_token: 'EAGsystemuser', token_type: 'bearer' });
+      }
+      if (url.includes('/me/permissions')) {
+        return json({
+          data: [
+            'instagram_basic',
+            'instagram_content_publish',
+            'instagram_manage_comments',
+            'instagram_manage_messages',
+          ].map((permission) => ({ permission, status: 'granted' })),
+        });
+      }
+      if (url.includes('fields=client_business_id')) {
+        return json({ client_business_id: '1234567890' });
+      }
+      if (url.includes('/me/assigned_instagram_accounts')) {
+        return json({
+          data: [
+            { id: '17841400000000002', username: 'oshopbox', name: 'Shop Box', profile_picture_url: 'https://p/ig.png' },
+            { id: '17841400000000003', username: 'other', name: 'Other', profile_picture_url: '' },
+          ],
+        });
+      }
+      throw new Error(`unexpected fetch ${url}`);
+    });
+
+  it('authenticate exchanges code on graph.facebook.com and discovers assigned accounts', async () => {
+    const provider = new InstagramStandaloneProvider();
+    (provider as any).fetch = unifiedFetch();
+    const result = await provider.authenticate(
+      { code: 'c', codeVerifier: 'v', refresh: '' },
+      unifiedCreds
+    );
+    expect(result).toMatchObject({
+      id: '17841400000000002',
+      username: 'oshopbox',
+      accessToken: 'EAGsystemuser',
+      clientBusinessId: '1234567890',
+    });
+    expect(result.expiresIn).toBeGreaterThan(365 * 24 * 3600);
+  });
+
+  it('pages + fetchPageInformation select among shared accounts', async () => {
+    const provider = new InstagramStandaloneProvider();
+    (provider as any).fetch = unifiedFetch();
+    const pages = await provider.pages('EAGsystemuser');
+    expect(pages.map((p: any) => p.id)).toEqual([
+      '17841400000000002',
+      '17841400000000003',
+    ]);
+    const info = await provider.fetchPageInformation('EAGsystemuser', {
+      pageId: '17841400000000003',
+      id: '17841400000000003',
+    });
+    expect(info).toMatchObject({ id: '17841400000000003', username: 'other', access_token: 'EAGsystemuser' });
+    await expect(
+      provider.fetchPageInformation('EAGsystemuser', { pageId: 'x', id: 'x' })
+    ).rejects.toThrow(/não foi compartilhada/);
+  });
+
+  it('pages falls back to /me/accounts IG link when none assigned (cross-portfolio)', async () => {
+    const provider = new InstagramStandaloneProvider();
+    (provider as any).fetch = vi.fn(async (url: string) => {
+      if (url.includes('/me/assigned_instagram_accounts')) return json({ data: [] });
+      if (url.includes('/me/accounts')) {
+        return json({
+          data: [
+            {
+              id: 'page-1',
+              name: 'Shop Box',
+              instagram_business_account: {
+                id: '17841400000000002',
+                username: 'oshopbox',
+                name: 'Shop Box',
+                profile_picture_url: '',
+              },
+            },
+          ],
+        });
+      }
+      throw new Error(`unexpected fetch ${url}`);
+    });
+    const pages = await provider.pages('EAGsystemuser');
+    expect(pages.map((p: any) => p.id)).toEqual(['17841400000000002']);
+  });
+
+  it('refreshToken is a no-op for system-user tokens', async () => {
+    const provider = new InstagramStandaloneProvider();
+    (provider as any).fetch = vi.fn(async () => {
+      throw new Error('must not fetch');
+    });
+    const result = await provider.refreshToken('EAGsystemuser', unifiedCreds);
+    expect(result.accessToken).toBe('EAGsystemuser');
+  });
+
+  it('routes post/comments to graph.facebook.com in unified mode', async () => {
+    const provider = new InstagramStandaloneProvider();
+    const fetchMock = vi.fn(async () => json({ data: [], paging: {} }));
+    (provider as any).instagramProvider.fetch = fetchMock;
+    await provider.fetchComments('ig-1', 'EAGsystemuser', 'media-1', undefined, {} as any, unifiedCreds);
+    const urls = (fetchMock.mock.calls as unknown as [string][]).map(([url]) => url);
+    expect(urls[0]).toContain('https://graph.facebook.com/');
+  });
+});

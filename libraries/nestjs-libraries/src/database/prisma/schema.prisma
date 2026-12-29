@@ -9,6 +9,31 @@ datasource db {
 }
 
 model Organization {
+  postVersions PostVersion[]
+  publicationDeliveries PublicationDelivery[]
+  pilotSpends PilotSpend[]
+  crmContacts CrmContact[]
+  crmInteractions CrmInteraction[]
+  salesPages SalesPage[]
+  salesPageEvents SalesPageEvent[]
+  abExperiments AbExperiment[]
+  saleRecords SaleRecord[]
+  automationRules AutomationRule[]
+  agencyPortalLinks AgencyPortalLink[]
+  brandPersonalizations BrandPersonalization[]
+  couponRedemptions AdminCouponRedemption[]
+  planGrants PlanGrant[]
+  abuseCases AbuseCase[]
+  pilotPolicies PilotPolicy[]
+  pilotOperations PilotOperation[]
+  recipes ProductionRecipe[]
+  productionProjects ProductionProject[]
+  productionAssets ProductionAsset[]
+  researchSources ResearchSource[]
+  researchObservations ResearchObservation[]
+  researchIdeas ResearchIdea[]
+  researchStrategies ResearchStrategy[]
+  researchSlots ResearchStrategySlot[]
   id                  String               @id @default(uuid())
   name                String
   description         String?
@@ -169,6 +194,13 @@ model User {
   agent                 String?
   tosAcceptedAt         DateTime?
   tosVersion            String?
+  consentRecords        ConsentRecord[]
+  productionOutputApprovals ProductionOutput[]
+  productionTaskResets  ProductionTask[]
+  pilotRunApprovals     PilotRun[]
+  pilotEvents           PilotEvent[]
+  pilotSpendReconciliations PilotSpend[]
+  crmContactsOwned      CrmContact[]
   comments              Comments[]
   organizations         UserOrganization[]
   oauthAuthorizations   OAuthAuthorization[]
@@ -268,6 +300,7 @@ model File {
   // save cleanup closed until BackfillService reconciles them; the partial
   // stale-keys index lives in migration 20261220000030_file_storage_identity_keys_v5_idx.
   storageIdentityKeys String[]           @default([])
+  productionAssets    ProductionAsset[]
   organizationId     String
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
@@ -483,6 +516,19 @@ model SubscriptionCancellationFeedback {
 
 // Webhook idempotency ledger for every payment provider. Mapped onto the
 // historical StripeEvent table; `id` is the raw vendor event id.
+// Trial anti-abuse (Organicat F1-02): one row per identity signal that has
+// consumed a free trial. signalHash is a salted SHA-256 of the normalized
+// email or CPF/CNPJ digits — raw values are never stored. No FK: claims must
+// survive organization deletion, otherwise deleting the org resets the trial.
+model TrialClaim {
+  signalHash     String   @id
+  organizationId String
+  createdAt      DateTime @default(now())
+
+  @@index([organizationId])
+  @@index([createdAt])
+}
+
 model PaymentEvent {
   id          String    @id // vendor event id (Stripe evt_…, PayPal WH-…, Apple notificationUUID, Pub/Sub messageId)
   type        String
@@ -575,6 +621,7 @@ model Integration {
   postingTimes          String                 @default("[{\"time\":120}, {\"time\":400}, {\"time\":700}]")
   customInstanceDetails String?
   rootInternalId        String?
+  clientBusinessId      String?
   additionalSettings    String?                @default("[]")
   providerConfigId      String?
   providerVersion       String                 @default("v1")
@@ -764,6 +811,14 @@ model Comments {
 }
 
 model Post {
+  productionKey String?
+  contentRevision Int @default(0)
+  approvedRevision Int?
+  publishOutcome String?
+  versions PostVersion[]
+  deliveries PublicationDelivery[]
+  productionOutputs ProductionOutput[]
+  @@unique([organizationId, productionKey])
   id                         String                    @id @default(cuid())
   state                      State                     @default(QUEUE)
   publishDate                DateTime?
@@ -810,7 +865,7 @@ model Post {
   commentCount               Int                       @default(0)
   campaignId                 String?
   campaign                   Campaign?                 @relation(fields: [campaignId], references: [id])
-  approvalStatus             String?                   // campaign draft approval: pending|approved|rejected
+  approvalStatus             String?                   // campaign draft approval: pending|approved|rejected|not_required (null = never approved)
   approvedById               String?
   approvedAt                 DateTime?
   clientApprovedBy           String?
@@ -847,6 +902,12 @@ model Post {
   @@index([approvedById])
   @@index([createdById])
   @@index([brandId])
+  // Audit 2026-12-28 lows B6: operations overview, channel health and the
+  // public calendar's campaign/brand windows.
+  @@index([organizationId, publishOutcome, updatedAt])
+  @@index([integrationId, state, updatedAt])
+  @@index([organizationId, campaignId, publishDate])
+  @@index([organizationId, brandId, publishDate])
 }
 
 model SocialComment {
@@ -1296,6 +1357,30 @@ model OrgProviderConfiguration {
   @@unique([organizationId, identifier, name, version])
   @@index([organizationId])
   @@index([organizationId, identifier])
+}
+
+// ── Organicat SaaS: platform-owned OAuth apps (one-click connect) ──
+// One row per channel identifier, owned by the instance operator (super
+// admin), NOT by any tenant org. Credentials are AES-GCM encrypted exactly
+// like OrgProviderConfiguration, so an org config can be "promoted" by
+// copying the encrypted values server-side — secrets never leave the server
+// and are never returned to the frontend. Resolution order for an unbound
+// connect: platform DB config → platform env → org config (advanced/BYO).
+model PlatformProviderConfiguration {
+  id               String   @id @default(cuid())
+  identifier       String   @unique // 'facebook', 'instagram-standalone', …
+  name             String
+  enabled          Boolean  @default(false)
+  clientId         String?  // AES-GCM encrypted
+  clientSecret     String?  // AES-GCM encrypted
+  additionalConfig String?  // AES-GCM encrypted JSON (Meta configId, bot token, …)
+  version          String   @default("v1")
+  // Provenance only (no FK: deleting the source org must not delete the
+  // platform app every tenant connects through).
+  promotedFromOrgId String?
+  updatedByUserId   String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 }
 
 // ── v3.6.0: DB-backed audit log for credential & storage mutations ──
@@ -2037,6 +2122,25 @@ model ContentPackConfig {
 
 // Per-org brand voice / custom instructions + localization
 model AIBrandProfile {
+  recipes ProductionRecipe[]
+  productionProjects ProductionProject[]
+  productionAssets ProductionAsset[]
+  researchSources ResearchSource[]
+  researchObservations ResearchObservation[]
+  researchIdeas ResearchIdea[]
+  researchStrategies ResearchStrategy[]
+  researchSlots ResearchStrategySlot[]
+  pilotOperations PilotOperation[]
+  crmContacts CrmContact[]
+  crmInteractions CrmInteraction[]
+  salesPages SalesPage[]
+  abExperiments AbExperiment[]
+  saleRecords SaleRecord[]
+  automationRules AutomationRule[]
+  agencyPortalLinks AgencyPortalLink[]
+  brandPersonalizations BrandPersonalization[]
+  businessProfile Json @default("{}")
+  businessProfileRevision Int @default(0)
   id                String       @id @default(cuid())
   organizationId    String
   instructions      String?
@@ -2367,6 +2471,8 @@ model WatchedAccountMetric {
 }
 
 model Campaign {
+  researchSlots ResearchStrategySlot[]
+  crmInteractions CrmInteraction[]
   id             String   @id @default(uuid())
   organizationId String
   name           String
@@ -2421,6 +2527,9 @@ model CalendarShare {
   campaignId      String?
   brandId         String?
   token           String             @unique
+  // B3: SHA-256 lookup hash; `token` holds the AES-GCM-encrypted link
+  // for owner re-display (legacy rows: plaintext until next save/rotate).
+  tokenHash       String?            @unique
   enabled         Boolean            @default(true)
   approvalsEnabled Boolean           @default(false)
   expiresAt       DateTime
@@ -2536,6 +2645,7 @@ model Design {
   batch           DesignBatch?  @relation(fields: [batchId], references: [id], onDelete: SetNull)
   folder          FileFolder?   @relation(fields: [folderId], references: [id], onDelete: SetNull)
   versions        DesignVersion[]
+  productionOutputs ProductionOutput[]
   recentOpens     DesignerRecentOpen[]
   share           DesignShare?
   templateStoreSubmissions TemplateStoreSubmission[]
@@ -2822,4 +2932,741 @@ model OrgPortabilityJob {
   @@index([organizationId, createdAt])
   @@index([ownerId, createdAt])
   @@index([status, expiresAt])
+}
+
+model PostVersion {
+  id String @id @default(cuid())
+  postId String
+  organizationId String
+  revision Int
+  snapshot Json
+  createdAt DateTime @default(now())
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  @@unique([postId, revision])
+  @@index([organizationId, postId])
+}
+model PublicationDelivery {
+  key String @id
+  postId String
+  organizationId String
+  kind String
+  occurrence String
+  status String
+  result Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  @@index([organizationId, postId])
+  // Partial index PublicationDelivery_stuck_idx (status, createdAt)
+  // WHERE status IN ('started','unknown') lives in migration
+  // 20261229120000_audit_schema_hardening; Prisma cannot express it and
+  // migrate diff ignores partial indexes (agents/database.md).
+}
+
+model ResearchSource {
+  id String @id @default(cuid())
+  organizationId String
+  brandId String
+  name String
+  kind String
+  url String?
+  targetKey String
+  rights String @default("UNVERIFIED")
+  permissionNote String @default("")
+  authorized Boolean @default(false)
+  permissionExpiresAt DateTime?
+  enabled Boolean @default(true)
+  feeCents Int?
+  costNote String @default("")
+  revision Int @default(0)
+  lastCollectedAt DateTime?
+  lastErrorCode String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand AIBrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  observations ResearchObservation[]
+  @@unique([organizationId, brandId, targetKey])
+  @@index([brandId])
+}
+model ResearchObservation {
+  id String @id @default(cuid())
+  organizationId String
+  brandId String
+  sourceId String
+  externalId String
+  title String
+  url String?
+  author String @default("")
+  topic String @default("")
+  format String
+  evidenceText String @default("")
+  publishedAt DateTime?
+  measuredAt DateTime
+  windowHours Int @default(0)
+  views Float?
+  durationSeconds Float?
+  measurementReliable Boolean @default(false)
+  enabled Boolean @default(true)
+  createdAt DateTime @default(now())
+  source ResearchSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand AIBrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  @@unique([sourceId, externalId, windowHours, measuredAt])
+  @@index([organizationId, brandId, measuredAt])
+  @@index([brandId])
+}
+model ResearchIdea {
+  id String @id @default(cuid())
+  organizationId String
+  brandId String
+  title String
+  topic String
+  hook String
+  angle String
+  pillar String
+  fingerprint String
+  observationIds Json @default("[]")
+  analysis Json @default("{}")
+  status String @default("CANDIDATE")
+  revision Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand AIBrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  @@unique([organizationId, brandId, fingerprint])
+  @@index([organizationId, brandId, status])
+  @@index([organizationId, brandId, updatedAt])
+  @@index([brandId])
+}
+model ResearchStrategy {
+  id String @id @default(cuid())
+  organizationId String
+  brandId String
+  settings Json @default("{}")
+  revision Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand AIBrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  slots ResearchStrategySlot[]
+  @@unique([organizationId, brandId])
+  @@index([brandId])
+}
+model ResearchStrategySlot {
+  id String @id @default(cuid())
+  organizationId String
+  brandId String
+  strategyId String
+  localDate String
+  plannedAt DateTime
+  title String
+  hypothesis String
+  contextRevision String?
+  pillar String
+  goal String
+  observationIds Json @default("[]")
+  estimatedCostCents Int?
+  costStatus String @default("UNKNOWN")
+  campaignId String?
+  status String @default("PLANNED")
+  origin String @default("AUTO")
+  pinned Boolean @default(false)
+  revision Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  strategy ResearchStrategy @relation(fields: [strategyId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand AIBrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  campaign Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  productionProjects ProductionProject[]
+  @@unique([strategyId, localDate])
+  @@index([organizationId, brandId, plannedAt])
+  @@index([organizationId, brandId, status, plannedAt], map: "ResearchStrategySlot_organizationId_brandId_status_plannedAt_id")
+  @@index([brandId])
+  @@index([campaignId])
+}
+
+model ProductionRecipe {
+  id String @id @default(cuid())
+  organizationId String
+  brandId String
+  data Json
+  revision Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand AIBrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  @@index([organizationId, brandId])
+  @@index([brandId])
+}
+
+model ProductionProject {
+  sourceSlotId String?
+  id String @id @default(cuid())
+  organizationId String
+  brandId String
+  data Json
+  revision Int @default(1)
+  status String @default("DRAFT")
+  batchKey String
+  batchIndex Int
+  createdById String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand AIBrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  sourceSlot ResearchStrategySlot? @relation(fields: [sourceSlotId], references: [id], onDelete: SetNull)
+  outputs ProductionOutput[]
+  tasks ProductionTask[]
+  pilotRuns PilotRun[]
+  @@unique([organizationId, brandId, batchKey, batchIndex])
+  @@index([organizationId, brandId, updatedAt])
+  @@index([organizationId, brandId, status, updatedAt])
+  @@index([brandId])
+  @@index([sourceSlotId])
+}
+
+model ProductionAsset {
+  id String @id @default(cuid())
+  organizationId String
+  brandId String
+  fileId String
+  data Json
+  revision Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand AIBrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  file File @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  @@unique([organizationId, brandId, fileId])
+  @@index([brandId])
+}
+
+model ProductionOutput {
+  id String @id @default(cuid())
+  projectId String
+  projectRevision Int
+  format String
+  designId String?
+  approvedHash String?
+  approvedById String?
+  approvedAt DateTime?
+  jobId String?
+  renderHash String?
+  artifactIds Json @default("[]")
+  postId String?
+  createdAt DateTime @default(now())
+  project ProductionProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  design Design? @relation(fields: [designId], references: [id], onDelete: SetNull)
+  approvedBy User? @relation(fields: [approvedById], references: [id], onDelete: SetNull)
+  post Post? @relation(fields: [postId], references: [id], onDelete: SetNull)
+  pilotRuns PilotRun[]
+  @@unique([projectId, projectRevision, format])
+  @@index([designId])
+  @@index([postId])
+}
+
+model ProductionTask {
+  id String @id @default(cuid())
+  projectId String
+  key String
+  status String @default("RUNNING")
+  result Json?
+  leaseUntil DateTime?
+  attempts Int @default(0)
+  resetById String?
+  resetAt DateTime?
+  resetNote String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  project ProductionProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  resetBy User? @relation(fields: [resetById], references: [id], onDelete: SetNull)
+  @@unique([projectId, key])
+  @@index([status, updatedAt])
+}
+
+model PilotPolicy {
+  id String @id @default(cuid())
+  organizationId String
+  scopeKey String
+  data Json
+  revision Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  @@unique([organizationId, scopeKey])
+}
+model PilotOperation {
+  id String @id @default(cuid())
+  organizationId String
+  brandId String
+  createdById String
+  data Json
+  revision Int @default(1)
+  enabled Boolean @default(false)
+  activeTest String?
+  simulatedHash String?
+  nextAt DateTime?
+  dispatchUntil DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand AIBrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  runs PilotRun[]
+  events PilotEvent[]
+  @@index([organizationId, brandId])
+  @@index([enabled, nextAt])
+  @@index([brandId])
+}
+model PilotRun {
+  briefId String?
+  briefRevision Int?
+  strategyKey String? @unique
+  id String @id @default(cuid())
+  operationId String
+  projectId String?
+  projectRevision Int
+  operationRevision Int
+  scheduledAt DateTime
+  origin String
+  config Json @default("{}")
+  stage String @default("PREPARE")
+  status String @default("QUEUED")
+  outputId String?
+  fingerprint String?
+  quality Json?
+  approvedFingerprint String?
+  approvedById String?
+  postIds Json @default("[]")
+  postProofs Json @default("{}")
+  attempts Int @default(0)
+  leaseUntil DateTime?
+  leaseToken String?
+  waitDeadline DateTime?
+  dispatchUntil DateTime?
+  nextAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  operation PilotOperation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  project ProductionProject? @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  output ProductionOutput? @relation(fields: [outputId], references: [id], onDelete: SetNull)
+  approvedBy User? @relation(fields: [approvedById], references: [id], onDelete: SetNull)
+  events PilotEvent[]
+  spends PilotSpend[]
+  learning Json @default("{}")
+  @@unique([operationId, projectId, projectRevision])
+  @@index([projectId])
+  @@index([outputId])
+  @@index([status, nextAt])
+  @@index([status, leaseUntil])
+  @@index([status, createdAt])
+}
+model PilotEvent {
+  id String @id @default(cuid())
+  operationId String
+  runId String?
+  actorId String?
+  code String
+  detail Json
+  createdAt DateTime @default(now())
+  operation PilotOperation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  run PilotRun? @relation(fields: [runId], references: [id], onDelete: Cascade)
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  @@index([operationId, createdAt])
+  @@index([runId, createdAt])
+  @@index([createdAt])
+}
+model PilotSpend {
+  id String @id @default(cuid())
+  organizationId String
+  runId String
+  key String
+  scopeKeys String[] @default([])
+  tariff Json
+  result Json?
+  reservedCents Int
+  actualCents Int?
+  status String @default("RESERVED")
+  receipt String?
+  note String?
+  reconciledById String?
+  createdAt DateTime @default(now())
+  settledAt DateTime?
+  run PilotRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  reconciledBy User? @relation(fields: [reconciledById], references: [id], onDelete: SetNull)
+  @@unique([runId, key])
+  @@index([organizationId, status, createdAt])
+  @@index([scopeKeys], type: Gin)
+}
+
+// Organicat Phase 8: community, sales and agency (additive).
+model CrmContact {
+  socialReplyIdentity String?
+  socialReplyAuthorizedAt DateTime?
+  id String @id @default(cuid())
+  organizationId String
+  brandId String
+  identityKey String?
+  name String
+  email String?
+  phone String?
+  handle String?
+  origin String @default("MANUAL")
+  consentStatus String @default("UNKNOWN")
+  consentAt DateTime?
+  // Double opt-in (decisão 2026-12-28): lead de página pública só vira
+  // contactável (GRANTED) após confirmar pelo link enviado ao e-mail.
+  // Only the SHA-256 hash of the token is stored, never the token itself.
+  optInTokenHash String? @unique
+  optInTokenExpiresAt DateTime?
+  optInLastSentAt DateTime?
+  optInSendCount Int @default(0)
+  optInSendWindowStartAt DateTime?
+  optInConfirmedAt DateTime?
+  ownerId String?
+  stage String @default("NOVO")
+  tags String[] @default([])
+  data Json @default("{}")
+  revision Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand AIBrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  owner User? @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  interactions CrmInteraction[]
+  sales SaleRecord[]
+  salesPageEvents SalesPageEvent[]
+  @@unique([organizationId, brandId, socialReplyIdentity])
+  @@unique([organizationId, brandId, identityKey])
+  @@index([organizationId, brandId, stage])
+  @@index([organizationId, brandId, updatedAt])
+  @@index([ownerId])
+  @@index([brandId])
+}
+model CrmInteraction {
+  aiState String?
+  replyState String?
+  replyRuleId String?
+  replyClaimedAt DateTime?
+  replyRemoteId String?
+  id String @id @default(cuid())
+  organizationId String
+  brandId String
+  contactId String?
+  source String
+  externalId String?
+  author String?
+  content String
+  intent String @default("OUTRO")
+  confidence Float @default(0)
+  route String @default("INBOX")
+  status String @default("OPEN")
+  permitted Boolean @default(false)
+  campaignId String?
+  data Json @default("{}")
+  occurredAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand AIBrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  contact CrmContact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  campaign Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  @@unique([organizationId, brandId, source, externalId])
+  @@index([organizationId, brandId, status, occurredAt])
+  @@index([organizationId, brandId, occurredAt])
+  @@index([brandId])
+  @@index([contactId])
+  @@index([campaignId])
+}
+// Slug is unique per organization, not per brand (audit L4, confirmed
+// intended): the public path is /share/p/<id>/<slug>, the id resolves the
+// page and the slug is decorative; CommerceService rejects a slug already
+// used anywhere in the organization.
+model SalesPage {
+  id String @id @default(cuid())
+  organizationId String
+  brandId String
+  slug String
+  title String
+  status String @default("DRAFT")
+  data Json @default("{}")
+  revision Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand AIBrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  events SalesPageEvent[]
+  experiments AbExperiment[]
+  @@unique([organizationId, brandId, slug])
+  @@index([organizationId, brandId])
+  @@index([organizationId, brandId, updatedAt])
+  @@index([brandId])
+}
+model SalesPageEvent {
+  id String @id @default(cuid())
+  organizationId String
+  pageId String
+  kind String
+  variant String?
+  experimentId String?
+  contactId String?
+  trackingConsent Boolean @default(false)
+  utm Json @default("{}")
+  data Json @default("{}")
+  createdAt DateTime @default(now())
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  page SalesPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  experiment AbExperiment? @relation(fields: [experimentId], references: [id], onDelete: SetNull)
+  contact CrmContact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  @@index([organizationId, pageId, kind, createdAt])
+  @@index([experimentId, variant])
+  @@index([pageId, createdAt])
+  @@index([contactId])
+}
+model AbExperiment {
+  id String @id @default(cuid())
+  organizationId String
+  brandId String
+  pageId String?
+  name String
+  status String @default("DRAFT")
+  data Json @default("{}")
+  revision Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand AIBrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  page SalesPage? @relation(fields: [pageId], references: [id], onDelete: SetNull)
+  salesPageEvents SalesPageEvent[]
+  @@index([organizationId, brandId, status])
+  @@index([organizationId, brandId, updatedAt])
+  @@index([brandId])
+  @@index([pageId])
+}
+model SaleRecord {
+  id String @id @default(cuid())
+  organizationId String
+  brandId String
+  source String
+  externalId String
+  contactId String?
+  status String @default("PAID")
+  amountCents Int
+  currency String @default("BRL")
+  utm Json @default("{}")
+  data Json @default("{}")
+  occurredAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand AIBrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  contact CrmContact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  @@unique([organizationId, brandId, source, externalId])
+  @@index([organizationId, brandId, occurredAt])
+  @@index([brandId])
+  @@index([contactId])
+}
+model AutomationRule {
+  authorizedById String?
+  id String @id @default(cuid())
+  organizationId String
+  brandId String
+  name String
+  priority Int @default(100)
+  enabled Boolean @default(false)
+  data Json @default("{}")
+  revision Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand AIBrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  @@index([organizationId, brandId, enabled, priority])
+  @@index([brandId])
+}
+model AgencyPortalLink {
+  id String @id @default(cuid())
+  organizationId String
+  brandId String
+  tokenHash String @unique
+  label String
+  createdById String
+  expiresAt DateTime
+  revokedAt DateTime?
+  lastUsedAt DateTime?
+  data Json @default("{}")
+  createdAt DateTime @default(now())
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand AIBrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  @@index([organizationId, brandId])
+  @@index([brandId])
+  @@index([expiresAt])
+}
+model BrandPersonalization {
+  id String @id @default(cuid())
+  organizationId String
+  brandId String
+  data Json @default("{}")
+  revision Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand AIBrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  @@unique([organizationId, brandId])
+  @@index([brandId])
+}
+
+// Organicat Phase 9 slice A (F9-01/F9-02): operator coupons, plan grants with
+// reason/expiry, audited impersonation sessions and bulk-publishing abuse
+// cases. Actor/target ids are scalars (no FK) so the audit trail survives
+// user/org deletion; organization links cascade with the org.
+model AdminCoupon {
+  id String @id @default(cuid())
+  code String @unique
+  kind String // PERCENT | FIXED (centavos)
+  value Int
+  tier String?
+  maxRedemptions Int?
+  redeemedCount Int @default(0)
+  validFrom DateTime?
+  validUntil DateTime?
+  active Boolean @default(true)
+  createdById String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  redemptions AdminCouponRedemption[]
+}
+model AdminCouponRedemption {
+  id String @id @default(cuid())
+  couponId String
+  organizationId String
+  redeemedById String
+  tier String
+  priceCents Int
+  discountCents Int
+  createdAt DateTime @default(now())
+  coupon AdminCoupon @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  @@unique([couponId, organizationId])
+  @@index([organizationId])
+}
+model PlanGrant {
+  id String @id @default(cuid())
+  organizationId String
+  tier String
+  reason String
+  status String @default("PENDING") // PENDING | ACTIVE | FAILED | EXPIRED | REVOKED
+  grantedById String
+  startsAt DateTime @default(now())
+  expiresAt DateTime?
+  endedAt DateTime?
+  endedById String?
+  endReason String?
+  lastError String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  @@index([organizationId, status])
+  @@index([status, expiresAt])
+}
+model ImpersonationSession {
+  id String @id @default(cuid())
+  actorId String
+  targetUserId String
+  organizationId String?
+  reason String
+  startedAt DateTime @default(now())
+  expiresAt DateTime
+  endedAt DateTime?
+  endReason String?
+  @@index([actorId, startedAt])
+  @@index([targetUserId, startedAt])
+  @@index([endedAt, expiresAt])
+}
+model AbuseCase {
+  id String @id @default(cuid())
+  organizationId String
+  integrationId String?
+  level String // WARN | CONTAIN
+  status String @default("OPEN") // OPEN | REVIEWED | RELEASED
+  reasons Json @default("[]")
+  signals Json @default("{}")
+  containmentUntil DateTime?
+  notifiedAt DateTime?
+  reviewedById String?
+  reviewedAt DateTime?
+  reviewNote String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  @@index([organizationId, status])
+  @@index([status, containmentUntil])
+}
+
+// Organicat Phase 9 slice B (F9-03/F9-06). Consent history is append-only:
+// the latest record per purpose wins; required purposes cannot be revoked
+// while the account exists (enforced in the privacy service/core).
+model ConsentRecord {
+  id String @id @default(cuid())
+  userId String
+  organizationId String?
+  purpose String // TERMOS | PRIVACIDADE | MARKETING | RASTREAMENTO
+  documentVersion String
+  status String // GRANTED | REVOKED
+  source String @default("app") // app | cadastro | portal | importacao
+  ipHash String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, purpose, createdAt])
+  @@index([organizationId])
+}
+// Erasure tombstone: deliberately NO foreign key and NO personal data (only a
+// salted hash of the subject id), so it survives the deletion it proves. The
+// operator exports this list outside the backup; after a restore it is
+// reapplied so erased subjects are erased again (idempotent).
+model ErasureTombstone {
+  id String @id @default(cuid())
+  subjectType String // USER | ORGANIZATION
+  subjectHash String @unique
+  scope String // CONTA | ORGANIZACAO
+  status String @default("PENDING") // PENDING | COMPLETED | REAPPLIED
+  retentions Json @default("[]")
+  requestedAt DateTime @default(now())
+  deletedAt DateTime?
+  reappliedAt DateTime?
+  @@index([status, requestedAt])
+}
+// Alert state for health observability: dedupe + cooldown + resolution.
+model ObservabilityAlert {
+  id String @id @default(cuid())
+  dedupeKey String @unique
+  severity String // critico | aviso
+  event String
+  message String
+  status String @default("FIRING") // FIRING | RESOLVED
+  correlationId String?
+  firstSeenAt DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  lastNotifiedAt DateTime?
+  resolvedAt DateTime?
+  @@index([status, lastSeenAt])
+}
+
+// Legal hold (retenção 90 dias, decisão 2026-12-28): while ACTIVE, the
+// org-data retention purge must skip the organization. organizationId is a
+// scalar with NO foreign key on purpose: the hold record (and its release
+// history) must survive the purge it delayed, like ErasureTombstone.
+model LegalHold {
+  id String @id @default(cuid())
+  organizationId String
+  reason String
+  status String @default("ACTIVE") // ACTIVE | RELEASED
+  createdById String?
+  createdAt DateTime @default(now())
+  releasedAt DateTime?
+  releasedById String?
+  @@index([organizationId, status])
+  @@index([status, createdAt])
 }

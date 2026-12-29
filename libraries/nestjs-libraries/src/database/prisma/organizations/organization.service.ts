@@ -1,3 +1,4 @@
+import { authenticationEmail } from '@postmill-ai/nestjs-libraries/emails/authentication-email';
 import { CreateOrgUserDto } from '@postmill-ai/nestjs-libraries/dtos/auth/create.org.user.dto';
 import {
   BadRequestException,
@@ -207,8 +208,7 @@ export class OrganizationService {
     if (body.sendEmail) {
       await this._notificationsService.sendEmail(
         body.email,
-        'You have been invited to join an organization',
-        `You have been invited to join an organization. Click <a href="${url}">here</a> to join.<br />The link will expire in 1 hour.`
+        ...authenticationEmail('invitation', url)
       );
     }
     return { url };
@@ -397,10 +397,7 @@ export class OrganizationService {
   }
 
   async completeSetup(orgId: string) {
-    const activeProvider = await this._orgAiSettingsService.getActiveProvider(orgId);
-    if (!activeProvider) {
-      throw new BadRequestException('An active LLM provider is required before completing setup.');
-    }
+    // BYOK is optional. Completing setup must never require a paid AI call.
     return this._organizationRepository.markSetupCompleted(orgId);
   }
 }

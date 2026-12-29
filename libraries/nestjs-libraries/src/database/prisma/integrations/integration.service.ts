@@ -221,7 +221,8 @@ export class IntegrationService {
     providerConfigId?: string,
     providerVersion?: string,
     rootInternalId?: string,
-    refreshIntegrationId?: string
+    refreshIntegrationId?: string,
+    clientBusinessId?: string
   ) {
     // Detect a brand-new social channel connect (vs a re-auth / token refresh of
     // an existing row) so we only kick off the 90-day analytics backfill once.
@@ -255,7 +256,8 @@ export class IntegrationService {
       providerConfigId,
       providerVersion,
       rootInternalId,
-      refreshIntegrationId
+      refreshIntegrationId,
+      clientBusinessId
     );
 
     // Pictures already stored for this org are the normal refresh path — never
@@ -368,6 +370,23 @@ export class IntegrationService {
 
   getIntegrationsHealth(org: string) {
     return this._integrationRepository.getIntegrationsHealth(org);
+  }
+
+  async getOperationsHealth(org: string) {
+    const channels = await this._integrationRepository.getOperationsHealth(org);
+    const now = Date.now();
+    return channels.map(({ posts, ...channel }) => {
+      const expired = !!channel.tokenExpiration && channel.tokenExpiration.getTime() <= now;
+      const soon = !!channel.tokenExpiration && channel.tokenExpiration.getTime() > now && channel.tokenExpiration.getTime() <= now + 3 * 86400000;
+      return { ...channel, status: channel.inBetweenSteps ? 'selection_required' : channel.disabled ? 'disabled'
+        : expired || channel.refreshNeeded ? 'reconnect_required' : soon ? 'expiring' : 'connected',
+        expiryStatus: !channel.tokenExpiration ? 'not_reported' : expired ? 'expired' : soon ? 'expiring' : 'known',
+        // M6: an error older than the latest successful publication is
+        // history, not the channel's current health.
+        lastError: (() => { const latest = posts[0]; return latest && (latest.state === 'ERROR' || latest.publishOutcome === 'unknown')
+          ? { code: latest.publishOutcome === 'unknown' ? 'PUBLICATION_UNCERTAIN' : 'PUBLICATION_FAILED', at: latest.updatedAt, postId: latest.id } : null; })(),
+        recoveryPath: '/settings/channels' };
+    });
   }
 
   async getHealthSummary(org: string) {

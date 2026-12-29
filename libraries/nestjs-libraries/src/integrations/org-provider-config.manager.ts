@@ -1,7 +1,8 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import type { Redis } from 'ioredis';
 import { OrgProviderConfigService } from '@postmill-ai/nestjs-libraries/database/prisma/provider-configs/org-provider-config.service';
+import { PlatformProviderConfigService } from '@postmill-ai/nestjs-libraries/database/prisma/provider-configs/platform-provider-config.service';
 import { replaceCredentialsMap, clearOrgCredentials, type CredentialEntry } from '@postmill-ai/nestjs-libraries/integrations/credentials';
 import {
   CHANNEL_ENV_MAPPINGS,
@@ -50,7 +51,10 @@ export class OrgProviderConfigManager implements OnModuleInit, OnModuleDestroy {
   private readonly _instanceId = randomUUID();
   private _subscriber: Redis | null = null;
 
-  constructor(private _orgProviderConfigService: OrgProviderConfigService) {}
+  constructor(
+    private _orgProviderConfigService: OrgProviderConfigService,
+    @Optional() private _platformApps?: PlatformProviderConfigService
+  ) {}
 
   onModuleInit() {
     const client = ioRedis as any;
@@ -193,6 +197,23 @@ export class OrgProviderConfigManager implements OnModuleInit, OnModuleDestroy {
     // channel list) read this cache via getOrgCredential, and an org using the
     // click-connect platform app has NO org config row to draw from. Org configs
     // always win over env for the same identifier.
+    // Platform DB apps fill gaps before env (same order as connect).
+    const platformIds = await this._platformApps
+      ?.getEnabledIdentifiers()
+      .catch(() => [] as string[]);
+    for (const identifier of platformIds || []) {
+      if (newCredentials.has(identifier)) continue;
+      const info = await this._platformApps
+        ?.getClientInfo(identifier)
+        .catch(() => undefined);
+      if (info) {
+        newCredentials.set(identifier, {
+          clientId: info.client_id,
+          clientSecret: info.client_secret,
+          ...(info.token ? { token: info.token } : {}),
+        });
+      }
+    }
     for (const mapping of CHANNEL_ENV_MAPPINGS) {
       if (newCredentials.has(mapping.identifier)) continue;
       const envInfo = getEnvClientInfo(mapping.identifier);

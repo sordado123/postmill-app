@@ -1,6 +1,6 @@
+import { createHash } from 'crypto';
 import { describe, expect, inject, it, vi } from 'vitest';
 import { NotFoundException } from '@nestjs/common';
-import { createHmac } from 'crypto';
 import { getTestPrisma } from '@postmill-ai/nestjs-libraries/testing/test-db';
 import { PrismaRepository, PrismaService } from '@postmill-ai/nestjs-libraries/database/prisma/prisma.service';
 import { CalendarShareRepository, type CalendarShareTarget } from './calendar-share.repository';
@@ -32,8 +32,7 @@ describe('CalendarShare (integration)', () => {
     };
     const campaigns = { get: async (id: string, org: string) => id === campaignId && org === orgId ? { id, name: 'Launch' } : null };
     const brands = { getBrandOwnedStrict: async () => ({ id: brandId, name: 'Sunny' }) };
-    const auditEntries: any[] = [];
-    const audit = { create: async (entry: any) => { auditEntries.push(entry); return entry; } };
+    const audit = { create: vi.fn() };
     const service = new CalendarShareService(repository, campaigns as any, brands as any, audit as any);
 
     try {
@@ -129,7 +128,7 @@ describe('CalendarShare (integration)', () => {
       expect(JSON.stringify(calendar)).not.toContain(token);
       expect(JSON.stringify(calendar)).not.toContain('private');
 
-      const reference = createHmac('sha256', token).update(channellessPostId).digest('base64url');
+      const reference = channellessPost!.reference;
       const approved = await service.reviewPost(token, reference, 'approve', 'Client Name');
       expect(approved.approvalStatus).toBe('approved');
       const approvedPost = await prisma.post.findUniqueOrThrow({ where: { id: channellessPostId } });
@@ -141,6 +140,7 @@ describe('CalendarShare (integration)', () => {
         clientApprovedBy: 'Client Name',
       });
       expect(approvedPost.clientApprovedAt).not.toBeNull();
+      const auditEntries = await prisma.auditLog.findMany({ where: { organizationId: orgId, entityId: campaignId } });
       expect(auditEntries).toHaveLength(1);
       expect(auditEntries[0]).toMatchObject({
         organizationId: orgId,
@@ -173,7 +173,7 @@ describe('CalendarShare (integration)', () => {
       await expect(service.getPublicCalendar(token, start.toISOString(), end.toISOString())).rejects.toBeInstanceOf(NotFoundException);
       await expect(service.getPublicCalendar(enabled.token, start.toISOString(), end.toISOString())).resolves.toMatchObject({ title: 'Launch' });
 
-      await prisma.calendarShare.update({ where: { token: enabled.token }, data: { expiresAt: new Date(Date.now() - 1000) } });
+      await prisma.calendarShare.update({ where: { tokenHash: createHash('sha256').update(enabled.token).digest('hex') }, data: { expiresAt: new Date(Date.now() - 1000) } });
       await expect(service.getPublicCalendar(enabled.token, start.toISOString(), end.toISOString())).rejects.toBeInstanceOf(NotFoundException);
     } finally {
       await prisma.organization.deleteMany({ where: { id: { in: [orgId, otherOrgId] } } });

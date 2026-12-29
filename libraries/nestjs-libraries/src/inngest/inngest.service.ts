@@ -1,3 +1,5 @@
+import { CommerceActivity } from './activities/commerce.activity';
+import { PilotActivity } from './activities/pilot.activity';
 import { Injectable } from '@nestjs/common';
 import { inngest } from './inngest.client';
 import { PostActivity } from './activities/post.activity';
@@ -27,6 +29,8 @@ export class InngestService {
   private readonly functions: InngestFunction.Any[];
 
   constructor(
+    commerceActivity: CommerceActivity,
+    pilotActivity: PilotActivity,
     postActivity: PostActivity,
     analyticsActivity: AnalyticsActivity,
     commentsActivity: CommentsActivity,
@@ -54,6 +58,8 @@ export class InngestService {
     // depends on this service and is therefore instantiated after it — see the
     // populated list. Nest runs every constructor before any onModuleInit hook.
     this.functions = createFunctions({
+      commerceActivity,
+      pilotActivity,
       postActivity,
       analyticsActivity,
       commentsActivity,

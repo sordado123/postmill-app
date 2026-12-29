@@ -1,10 +1,11 @@
+import { BYOK_GUIDES } from './byok-guides';
 import { describe, expect, it, vi } from 'vitest';
 import { openaiMediaModule } from '@postmill-ai/provider-openai/v1/media.adapter';
 import { OPENAI_MEDIA_CAPABILITIES, openaiMediaManifest } from '@postmill-ai/provider-openai/v1/media.manifest';
 import { ProviderCatalogService } from './provider-catalog.service';
 
 describe('ProviderCatalogService setup guidance', () => {
-  it('projects cost notes and setup steps with the existing key and free-tier metadata', async () => {
+  it('projects cost notes and setup steps; guided BYOK suppresses free-tier badge (audit A12)', async () => {
     const manifest = {
       domain: 'ai',
       providerId: 'google',
@@ -28,9 +29,9 @@ describe('ProviderCatalogService setup guidance', () => {
     expect(entry).toMatchObject({
       providerId: 'google',
       keysUrl: 'https://aistudio.google.com/apikey',
-      freeTier: true,
-      costNote: 'Free tier covers light use; after that you pay Google directly.',
-      setupSteps: ['Open AI Studio', 'Create a key'],
+      freeTier: false,
+      costNote: BYOK_GUIDES.google.costNote,
+      setupSteps: BYOK_GUIDES.google.setupSteps,
     });
   });
 
@@ -43,7 +44,8 @@ describe('ProviderCatalogService setup guidance', () => {
 
     expect(entry).toMatchObject({
       providerId: 'openai',
-      docsUrl: 'https://platform.openai.com/docs',
+      docsUrl: BYOK_GUIDES.openai.docsUrl,
+      setupSteps: BYOK_GUIDES.openai.mediaSetupSteps,
       credentialFields: openaiMediaManifest.credentialFields,
       capabilities: OPENAI_MEDIA_CAPABILITIES,
     });

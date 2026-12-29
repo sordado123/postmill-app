@@ -106,6 +106,16 @@ export class SubscriptionRepository {
     });
   }
 
+  updateProviderSubscriptionRef(
+    organizationId: string,
+    providerSubscriptionRef: string
+  ) {
+    return this._subscription.model.subscription.updateMany({
+      where: { organizationId, deletedAt: null },
+      data: { providerSubscriptionRef },
+    });
+  }
+
   updateCustomerId(organizationId: string, customerId: string, provider: string) {
     return this._organization.model.organization.update({
       where: {
@@ -450,11 +460,58 @@ export class SubscriptionRepository {
         provider: { notIn: ['manual', 'stripe'] },
         OR: [
           { trialEndsAt: { gte: now, lte: trialBefore } },
-          {
-            period: 'YEARLY',
-            currentPeriodEnd: { gte: now, lte: renewalBefore },
-          },
+          // Organicat F1-07: monthly renewals are reminded too; the
+          // service narrows monthly rows to its 3-day window.
+          { currentPeriodEnd: { gte: now, lte: renewalBefore } },
         ],
+      },
+      include: {
+        organization: {
+          select: { id: true, paymentId: true, paymentProvider: true, isTrailing: true },
+        },
+      },
+      orderBy: { id: 'asc' },
+      take: limit,
+    });
+  }
+
+  // Audit billing M6: local (manual) signup trials ending within the
+  // reminder window OR already expired with isTrailing still set (the
+  // sweep reminds the former and clears the marker on the latter).
+  // Cursor-paginated by id like the other reminder sweeps.
+  findLocalTrialCandidates(now: Date, trialBefore: Date, limit = 200, afterId?: string) {
+    return this._subscription.model.subscription.findMany({
+      where: {
+        id: afterId ? { gt: afterId } : undefined,
+        deletedAt: null,
+        cancelAt: null,
+        isLifetime: false,
+        provider: 'manual',
+        trialEndsAt: { lte: trialBefore },
+        organization: { isTrailing: true },
+      },
+      include: {
+        organization: {
+          select: { id: true, paymentId: true, paymentProvider: true, isTrailing: true },
+        },
+      },
+      orderBy: { id: 'asc' },
+      take: limit,
+    });
+  }
+
+  // Organicat F1-07: subscriptions inside dunning grace whose grace ends
+  // within the reminder window. Cursor-paginated by id (like
+  // findReminderCandidates): the old take-200 with no cursor silently
+  // dropped every candidate past 200 in the window (audit billing M9).
+  findGraceEndingCandidates(now: Date, until: Date, limit = 200, afterId?: string) {
+    return this._subscription.model.subscription.findMany({
+      where: {
+        id: afterId ? { gt: afterId } : undefined,
+        deletedAt: null,
+        isLifetime: false,
+        provider: { not: 'manual' },
+        gracePeriodEnd: { gt: now, lte: until },
       },
       include: {
         organization: {
@@ -557,6 +614,28 @@ export class SubscriptionRepository {
     return this._subscription.model.subscription.updateMany({
       where: { organizationId, deletedAt: null },
       data: { expiryCheckedAt: checkedAt },
+    });
+  }
+
+  // Rows whose dunning grace window has LAPSED (audit H8): the org is
+  // already read-only, but the vendor subscription is still alive and
+  // keeps generating a new charge every cycle. The grace-expiry sweep
+  // cancels it at the vendor and tears the row down. Same rotation
+  // contract as findExpiredCancellations: each swept row stamps
+  // `expiryCheckedAt`, never-checked rows first, so rows that can never
+  // be cancelled (no paymentId, provider unconfigured, vendor outage)
+  // cannot pin the cap and starve newer lapsed rows.
+  findExpiredGraceSubscriptions(now: Date, limit = 200) {
+    return this._subscription.model.subscription.findMany({
+      where: {
+        gracePeriodEnd: { lt: now },
+        deletedAt: null,
+        isLifetime: false,
+        provider: { not: 'manual' },
+      },
+      include: { organization: { select: { id: true, paymentId: true, paymentProvider: true } } },
+      orderBy: [{ expiryCheckedAt: { sort: 'asc', nulls: 'first' } }, { gracePeriodEnd: 'asc' }],
+      take: limit,
     });
   }
 

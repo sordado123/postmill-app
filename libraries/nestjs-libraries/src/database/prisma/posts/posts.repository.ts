@@ -18,12 +18,15 @@ import { v4 as uuidv4 } from 'uuid';
 import { CreateTagDto } from '@postmill-ai/nestjs-libraries/dtos/posts/create.tag.dto';
 import { decryptPostIntegrationTokens } from '@postmill-ai/nestjs-libraries/database/prisma/integrations/integration-token.utils';
 import { isVideoPath } from '@postmill-ai/helpers/utils/video.extensions';
-import { redactSecrets } from '@postmill-ai/provider-kernel';
+import { splitReleaseUrls } from '@postmill-ai/helpers/utils/release.urls';
+import { splitReleaseIds, redactSecrets } from '@postmill-ai/provider-kernel';
 import type { PostRelease, SocialPublishedPost } from '@postmill-ai/provider-kernel';
 import {
+  APPROVAL_NOT_REQUIRED,
   ATTACHED_CAMPAIGN_APPROVAL_RESET,
   campaignAssignmentApprovalReset,
   DETACHED_CAMPAIGN_APPROVAL_RESET,
+  NOT_REQUIRED_CAMPAIGN_APPROVAL_RESET,
 } from '@postmill-ai/nestjs-libraries/database/prisma/posts/campaign-approval';
 import {
   comparePublicPostIds,
@@ -159,8 +162,20 @@ export const STALE_PUBLISHING_BATCH_SIZE = 50;
 
 @Injectable()
 export class PostsRepository {
+  pilotPost(org: string, key: string) { return this._post.model.post.findFirst({ where: { organizationId: org, productionKey: key }, select: { id: true } }); }
+
+  createProductionDraft(org: string, brand: string, key: string, content: string, media: unknown[], user: string) {
+    return this._post.model.post.upsert({
+      where: { organizationId_productionKey: { organizationId: org, productionKey: key } },
+      update: {},
+      create: { productionKey: key, organizationId: org, brandId: brand, content,
+        image: JSON.stringify(media), state: 'DRAFT', group: uuidv4(), creationMethod: 'WEB', createdById: user },
+      select: { id: true, state: true },
+    });
+  }
+
   constructor(
-    private _post: PrismaRepository<'post'>,
+    private _post: PrismaRepository<'post' | 'postVersion' | 'publicationDelivery'>,
     private _popularPosts: PrismaRepository<'popularPosts'>,
     private _comments: PrismaRepository<'comments'>,
     private _tags: PrismaRepository<'tags'>,
@@ -170,6 +185,128 @@ export class PostsRepository {
     private _postCommentRead: PrismaRepository<'postCommentRead'>,
     private _transaction: PrismaTransaction
   ) {}
+
+  async hasUncertainPosts(orgId: string, ids: string[], groups: string[]) {
+    if (!ids.length && !groups.length) return false;
+    return !!await this._post.model.post.findFirst({ where: { organizationId: orgId, publishOutcome: 'unknown',
+      OR: [...(ids.length ? [{ id: { in: ids } }] : []), ...(groups.length ? [{ group: { in: groups } }] : [])] }, select: { id: true } });
+  }
+
+  // M6: capped at 100 with an explicit truncated flag (one probe row past
+  // the cap) and no `content` payload the operations UI never renders.
+  async publicationOverview(orgId: string) {
+    const posts = await this._post.model.post.findMany({
+      where: { organizationId: orgId, deletedAt: null, creationMethod: { not: CreationMethod.IMPORT },
+        OR: [{ state: 'ERROR' }, { publishOutcome: 'unknown' }] },
+      orderBy: { updatedAt: 'desc' }, take: 101,
+      select: { id: true, state: true, contentRevision: true, approvedRevision: true, publishOutcome: true,
+        publishDate: true, updatedAt: true, releaseURL: true,
+        integration: { select: { id: true, name: true, providerIdentifier: true } } },
+    });
+    return { posts: posts.slice(0, 100), truncated: posts.length > 100, limit: 100 };
+  }
+
+  async restorePostVersion(orgId: string, postId: string, revision: number, audit?: { userId: string }) {
+    return this._transaction.model.$transaction(async tx => {
+      const [post, version] = await Promise.all([
+        tx.post.findFirst({ where: { id: postId, organizationId: orgId, deletedAt: null, state: 'DRAFT' } }),
+        tx.postVersion.findFirst({ where: { organizationId: orgId, postId, revision } }),
+      ]);
+      if (!post || !version || post.publishOutcome === 'unknown') throw new BadRequestException('Restaure somente um rascunho disponível e sem resultado incerto.');
+      const previous = version.snapshot as any;
+      const changed = await tx.post.updateMany({
+        where: { id: post.id, organizationId: orgId, state: 'DRAFT', contentRevision: post.contentRevision, updatedAt: post.updatedAt },
+        data: { content: previous.content, image: previous.image, settings: previous.settings,
+          title: previous.title, description: previous.description, delay: previous.delay, state: 'DRAFT' },
+      });
+      if (!changed.count) throw new BadRequestException('A versão mudou. Recarregue antes de restaurar.');
+      // M8: audit inside the same transaction — a failed audit write must
+      // not leave the restore applied while the caller sees an error.
+      if (audit) await tx.auditLog.create({ data: { organizationId: orgId, userId: audit.userId, action: 'post.version.restore', entity: 'post', entityId: postId, details: JSON.stringify({ revision }) } });
+      return { id: postId, restoredFrom: revision, state: 'DRAFT' };
+    });
+  }
+
+  async publicationHistory(orgId: string, postId: string) {
+    const post = await this._post.model.post.findFirst({
+      where: { id: postId, organizationId: orgId, deletedAt: null },
+      select: { id: true, group: true, contentRevision: true, approvedRevision: true, publishOutcome: true, state: true,
+        releaseId: true, releaseURL: true, content: true, image: true, settings: true },
+    });
+    if (!post) throw new BadRequestException('Publicação não encontrada.');
+    // M6: deliveries for the whole thread group (root + replies), matching
+    // the versions query — a reply delivery must not be invisible here.
+    const groupPosts = await this._post.model.post.findMany({
+      where: { organizationId: orgId, group: post.group, deletedAt: null }, select: { id: true, state: true }, take: 101,
+    });
+    const [versions, deliveries] = await Promise.all([
+      this._post.model.postVersion.findMany({ where: { organizationId: orgId, post: { organizationId: orgId, group: post.group } }, orderBy: { createdAt: 'desc' }, take: 50 }),
+      this._post.model.publicationDelivery.findMany({ where: { organizationId: orgId, postId: { in: groupPosts.map(p => p.id) } }, orderBy: { createdAt: 'desc' }, take: 50,
+        select: { key: true, postId: true, kind: true, occurrence: true, status: true, result: true, createdAt: true, updatedAt: true } }),
+    ]);
+    // B9: per-post state so the UI only offers restore on versions whose
+    // own post (root or reply) is a draft, not merely when the root is.
+    return { post, versions, deliveries,
+      postStates: Object.fromEntries(groupPosts.map(p => [p.id, p.state])) };
+  }
+
+  async reserveDelivery(orgId: string, postId: string, key: string, kind: string, occurrence: string) {
+    const post = await this._post.model.post.findFirst({ where: { id: postId, organizationId: orgId, deletedAt: null }, select: { id: true, publishOutcome: true } });
+    if (!post) throw new BadRequestException('Publicação indisponível.');
+    if (post.publishOutcome === 'unknown') return { acquired: false, status: 'unknown', result: null };
+    const inserted = await this._post.model.publicationDelivery.createMany({
+      data: [{ key, postId, organizationId: orgId, kind, occurrence, status: 'started', updatedAt: new Date() }], skipDuplicates: true,
+    });
+    if (inserted.count) return { acquired: true, status: 'started', result: null };
+    const existing = await this._post.model.publicationDelivery.findUniqueOrThrow({ where: { key } });
+    if (existing.status === 'rejected') {
+      const claimed = await this._post.model.publicationDelivery.updateMany({
+        where: { key, organizationId: orgId, status: 'rejected' }, data: { status: 'started', result: Prisma.DbNull },
+      });
+      if (claimed.count) return { acquired: true, status: 'started', result: null };
+    }
+    return { acquired: false, status: existing.status, result: existing.result, updatedAt: existing.updatedAt };
+  }
+
+  async finishDelivery(orgId: string, key: string, status: string, result: Prisma.InputJsonValue) {
+    await this._post.model.publicationDelivery.updateMany({
+      where: { key, organizationId: orgId, status: 'started' }, data: { status, result },
+    });
+  }
+
+  async markPublicationUnknown(orgId: string, postId: string) {
+    await this._post.model.post.updateMany({ where: { id: postId, organizationId: orgId, deletedAt: null }, data: { publishOutcome: 'unknown' } });
+  }
+
+  async reconcilePublication(orgId: string, postId: string, outcome: 'published' | 'not-published', remoteId?: string, remoteUrl?: string, audit?: { userId: string; details: string }) {
+    return this._transaction.model.$transaction(async tx => {
+      const post = await tx.post.findFirst({ where: { id: postId, organizationId: orgId, publishOutcome: 'unknown', state: { in: ['ERROR', 'PUBLISHED'] }, deletedAt: null } });
+      if (!post) throw new BadRequestException('Esta publicação não está pendente de verificação.');
+      const uncertain = await tx.publicationDelivery.findMany({ where: { organizationId: orgId, postId, status: { in: ['started','unknown'] } } });
+      const known = uncertain.flatMap(row => Array.isArray(row.result) ? row.result as any[] : []).flatMap(row => [row, ...(Array.isArray(row.additionalReleases) ? row.additionalReleases : [])]);
+      const confirmedReceipts = [...known, ...(outcome === 'published' ? [{ id: postId, postId: remoteId!, releaseURL: remoteUrl!, status: 'completed' }] : [])];
+      const releaseIds = [...new Set([...(post.releaseId ? splitReleaseIds(post.releaseId) : []), ...confirmedReceipts.flatMap(row => row.postId ? splitReleaseIds(String(row.postId)) : [])])].join(',');
+      const releaseUrls = [...new Set([...splitReleaseUrls(post.releaseURL || ''), ...confirmedReceipts.flatMap(row => splitReleaseUrls(String(row.releaseURL || '')))])].join(',');
+      // M1: 'not-published' on an already-PUBLISHED post (or with confirmed
+      // receipts) used to confirm the post while rejecting its deliveries —
+      // a contradictory final state. Refuse the combination outright.
+      if (outcome === 'not-published' && (post.state === 'PUBLISHED' || post.releaseId || known.some(row => !!row.postId))) throw new BadRequestException('Há destinos confirmados. Confira os links e registre o resultado publicado, sem reenviar o conjunto.');
+      const changed = await tx.post.updateMany({
+        where: { id: post.id, organizationId: orgId, publishOutcome: 'unknown', state: post.state },
+        data: post.state === 'PUBLISHED' ? { publishOutcome: 'confirmed' } : outcome === 'published'
+          ? { publishOutcome: 'confirmed', state: 'PUBLISHED', releaseId: releaseIds, releaseURL: releaseUrls, error: null }
+          : { publishOutcome: 'not_published', state: 'DRAFT', error: null },
+      });
+      if (!changed.count) throw new BadRequestException('A publicação mudou. Recarregue antes de confirmar.');
+      await tx.publicationDelivery.updateMany({
+        where: { organizationId: orgId, postId, status: { in: ['started','unknown'] } },
+        data: { status: outcome === 'published' ? 'confirmed' : 'rejected',
+          result: outcome === 'published' ? JSON.parse(JSON.stringify(confirmedReceipts)) : [] },
+      });
+      if (audit) await tx.auditLog.create({ data: { organizationId: orgId, userId: audit.userId, action: 'post.publication.reconcile', entity: 'post', entityId: postId, details: audit.details } });
+      return { id: postId, state: post.state === 'PUBLISHED' || outcome === 'published' ? 'PUBLISHED' : 'DRAFT' };
+    });
+  }
 
   private async _enrichWithUnreadComments(posts: any[], userId: string): Promise<void> {
     const postIds = posts.map(p => p.id);
@@ -1419,7 +1556,9 @@ export class PostsRepository {
   async claimForPublish(
     id: string,
     orgId: string,
-    runId?: string
+    runId?: string,
+    expectedRevision?: number,
+    expectedPublishDate?: string,
   ): Promise<number> {
     const { count } = await this._post.model.post.updateMany({
       where: {
@@ -1429,7 +1568,14 @@ export class PostsRepository {
         state: 'QUEUE',
         pausedAt: null,
         deletedAt: null,
-        publishDate: { not: null },
+        publishDate: expectedPublishDate ? new Date(expectedPublishDate) : { not: null },
+        ...(expectedRevision === undefined ? {} : { contentRevision: expectedRevision }),
+        // Audit 2026-12-28 (channels A2): a campaign post with no stored
+        // approval status is a legacy draft the client never approved — it
+        // must not publish. Campaign posts that legitimately skip the
+        // approval flow (directly scheduled, pilot, tagged while queued)
+        // carry the explicit 'not_required' marker instead of null.
+        AND: [{ OR: [{ publishOutcome: null }, { publishOutcome: { not: 'unknown' } }] }, { OR: [{ campaignId: null, approvalStatus: null }, { approvalStatus: 'not_required' }, { approvalStatus: 'approved', approvedRevision: { equals: this._post.model.post.fields.contentRevision } }] }],
         integrationId: { not: null },
       },
       data: {
@@ -1453,7 +1599,9 @@ export class PostsRepository {
   async claimChildForPublish(
     id: string,
     orgId: string,
-    runId?: string
+    runId?: string,
+    expectedRevision?: number,
+    expectedPublishDate?: string,
   ): Promise<number> {
     const { count } = await this._post.model.post.updateMany({
       where: {
@@ -1464,7 +1612,9 @@ export class PostsRepository {
         state: { in: [State.QUEUE, State.DRAFT, State.ERROR] },
         pausedAt: null,
         deletedAt: null,
-        publishDate: { not: null },
+        publishDate: expectedPublishDate ? new Date(expectedPublishDate) : { not: null },
+        ...(expectedRevision === undefined ? {} : { contentRevision: expectedRevision }),
+        AND: [{ OR: [{ publishOutcome: null }, { publishOutcome: { not: 'unknown' } }] }],
         integrationId: { not: null },
       },
       data: {
@@ -1877,7 +2027,7 @@ export class PostsRepository {
 
     const updated = await this._post.model.post.updateManyAndReturn({
       where: staleWhere(flagRows.map((row) => row.id)),
-      data: { state: 'ERROR', error: STALE_PUBLISHING_REVIEW_MESSAGE },
+      data: { state: 'ERROR', error: STALE_PUBLISHING_REVIEW_MESSAGE, publishOutcome: 'unknown' },
       select: { id: true },
     });
     const updatedIds = new Set(updated.map((row) => row.id));
@@ -2210,6 +2360,7 @@ export class PostsRepository {
     brandId: string | undefined,
     createdById: string | undefined,
     group: string,
+    productionKey?: string,
   ) {
     const posts: Prisma.PostGetPayload<{
       select: {
@@ -2226,6 +2377,40 @@ export class PostsRepository {
     }>[] = [];
 
     for (const value of body.value) {
+      // Audit 2026-12-28 (channels A2): scheduling through the composer must
+      // not bypass campaign approval. A campaign draft that is not approved
+      // (pending/rejected, or a legacy draft with no stored status) cannot
+      // be scheduled here — same gate as changePostStatus/promoteDrafts.
+      // Roots scheduled directly into a campaign instead get the explicit
+      // 'not_required' marker so null stays reserved for unapproved drafts.
+      let approvalWrite: { approvalStatus: string } | undefined;
+      if (state === 'draft' && campaignId) {
+        approvalWrite = { approvalStatus: 'pending' };
+      } else if (
+        (state === 'schedule' || state === 'now') &&
+        posts.length === 0
+      ) {
+        const existing = value.id
+          ? await db.post.findFirst({
+              where: { id: value.id, organizationId: orgId },
+              select: { state: true, campaignId: true, approvalStatus: true },
+            })
+          : null;
+        if (
+          existing?.state === 'DRAFT' &&
+          (existing.campaignId || campaignId) &&
+          existing.approvalStatus !== 'approved' &&
+          existing.approvalStatus !== APPROVAL_NOT_REQUIRED
+        ) {
+          throw new BadRequestException('Draft not approved');
+        }
+        if (
+          (campaignId || existing?.campaignId) &&
+          existing?.approvalStatus !== 'approved'
+        ) {
+          approvalWrite = { approvalStatus: APPROVAL_NOT_REQUIRED };
+        }
+      }
       const updateData = (type: 'create' | 'update') => ({
         publishDate: date ? dayjs.utc(date).toDate() : null,
         ...(body.integration?.id
@@ -2260,7 +2445,7 @@ export class PostsRepository {
         group,
         intervalInDays: inter ? +inter : null,
 
-        ...(type === 'create' ? { creationMethod } : {}),
+        ...(type === 'create' ? { creationMethod, ...(productionKey && posts.length === 0 ? { productionKey } : {}) } : {}),
         ...(type === 'create' && createdById ? { createdById } : {}),
         ...(state === 'update'
           ? {}
@@ -2270,7 +2455,7 @@ export class PostsRepository {
             }),
         image: JSON.stringify(value.image),
         settings: JSON.stringify(body.settings),
-        ...(state === 'draft' && campaignId ? { approvalStatus: 'pending' as const } : {}),
+        ...(approvalWrite ?? {}),
         organization: {
           connect: {
             id: orgId,
@@ -2528,9 +2713,16 @@ export class PostsRepository {
     campaignId?: string,
     brandId?: string,
     createdById?: string,
+    productionKey?: string,
   ) {
     return this._transaction.model.$transaction(
       async (tx) => {
+        if (productionKey) {
+          if (bodies.length !== 1 || bodies[0].value.length !== 1) throw new BadRequestException('Uma chave de piloto deve identificar um único destino e conteúdo.');
+          await tx.$queryRawUnsafe('SELECT id FROM "Organization" WHERE id = $1 FOR UPDATE', orgId);
+          const prior = await tx.post.findFirst({ where: { organizationId: orgId, productionKey }, select: { id: true, state: true, integration: { select: { id: true, providerIdentifier: true, providerVersion: true } } } });
+          if (prior) return [{ previousPost: undefined, posts: [prior] }];
+        }
         const db = {
           post: tx.post,
           tagsPosts: tx.tagsPosts,
@@ -2575,7 +2767,8 @@ export class PostsRepository {
             campaignId,
             brandId,
             createdById,
-            group
+            group,
+            productionKey
           );
           upserted.push({ posts });
         }
@@ -2614,6 +2807,33 @@ export class PostsRepository {
       },
     });
     return decryptPostIntegrationTokens(post);
+  }
+
+  /**
+   * Batch twin of getPostById (audit channels M5): one `id IN` query for a
+   * promote batch instead of two sequential getPostById calls per draft.
+   * Same org/deleted scoping and token decryption; missing ids are absent.
+   */
+  async getPostsByIds(ids: string[], org: string) {
+    if (!ids.length) return [];
+    const posts = await this._post.model.post.findMany({
+      where: { id: { in: ids }, organizationId: org, deletedAt: null },
+      include: { integration: true },
+    });
+    return posts.map(decryptPostIntegrationTokens);
+  }
+
+  /** Batch twin of getPostsByGroup for promote validation (M5). */
+  getPostsByGroups(orgId: string, groups: string[]) {
+    if (!groups.length) return Promise.resolve([]);
+    return this._post.model.post.findMany({
+      where: { group: { in: groups }, organizationId: orgId, deletedAt: null },
+      include: {
+        integration: true,
+        analyticsSnapshots: { orderBy: { createdAt: 'desc' }, take: 1, select: { createdAt: true } },
+        tags: { select: { tag: true } },
+      },
+    }).then((posts) => posts.map(decryptPostIntegrationTokens));
   }
 
   findAllExistingCategories() {
@@ -2993,6 +3213,17 @@ export class PostsRepository {
     });
   }
 
+  getResearchHistory(orgId: string, brandId: string) {
+    return this._post.model.post.findMany({ where: { organizationId: orgId,brandId,state: 'PUBLISHED',deletedAt: null,parentPostId: null },
+      orderBy: { publishDate: 'desc' },take: 100,
+      select: { id: true,content: true,image: true,publishDate: true,updatedAt: true,releaseURL: true,lastViews: true,integration: { select: { providerIdentifier: true } } } });
+  }
+  getBrandCommitments(orgId: string,brandId: string,start: Date,end: Date) {
+    return this._post.model.post.findMany({ where: { organizationId: orgId,brandId,deletedAt: null,parentPostId: null,publishDate: { gte: start,lte: end },state: { in: ['QUEUE','PUBLISHED','DRAFT','PUBLISHING'] } },
+      // M4: ordered + a cap sized for a 7-day window, so a busy day cannot
+      // silently hide commitments on later days from strategy planning.
+      orderBy: { publishDate: 'asc' },select: { id: true,publishDate: true,state: true },take: 5000 });
+  }
   getTopPosts(orgId: string, since: Date, limit: number) {
     return this._post.model.post.findMany({
       where: {
@@ -3158,6 +3389,9 @@ export class PostsRepository {
         ],
       },
       orderBy: { publishDate: 'asc' },
+      // M5: bounded payload (earliest drafts first); promotion is already
+      // capped at 100 ids per request.
+      take: 500,
       include,
     });
     if (!roots.length) return roots;
@@ -3170,6 +3404,7 @@ export class PostsRepository {
         group: { in: [...new Set(roots.map((root) => root.group))] },
       },
       orderBy: { createdAt: 'asc' },
+      take: 2000,
       include,
     });
     return [...roots, ...followUps];
@@ -3188,6 +3423,7 @@ export class PostsRepository {
         ],
       },
       orderBy: { publishDate: 'desc' },
+      take: 500,
       include: {
         integration: { select: { id: true, name: true, providerIdentifier: true, picture: true } },
       },
@@ -3198,12 +3434,14 @@ export class PostsRepository {
     id: string,
     orgId: string,
     status: 'pending' | 'approved' | 'rejected',
-    approvedById?: string
+    approvedById?: string,
+    expectedRevision?: number,
   ) {
     return this._post.model.post.updateMany({
-      where: { id, organizationId: orgId, state: State.DRAFT },
+      where: { id, organizationId: orgId, state: State.DRAFT, ...(expectedRevision === undefined ? {} : { contentRevision: expectedRevision }) },
       data: {
         approvalStatus: status,
+        ...(status !== 'approved' ? { approvedRevision: null } : {}),
         approvedById: status === 'approved' ? approvedById : null,
         approvedAt: status === 'approved' ? new Date() : null,
         clientApprovedBy: null,
@@ -3265,10 +3503,12 @@ export class PostsRepository {
       } else {
         // A group can mix campaigns and DRAFT/non-draft rows, so approval is
         // compared per row. Any DRAFT coming from a different campaign (or
-        // detached) starts a fresh destination-campaign review; non-draft rows
-        // moving between campaigns clear approval state to null instead of
-        // becoming pending approval. Rows already in the destination and
-        // detached non-draft rows attaching keep their approval state.
+        // detached) starts a fresh destination-campaign review. Queued/failed
+        // rows attaching or moving were scheduled outside the approval flow
+        // and get the explicit 'not_required' marker (audit A2: null on a
+        // campaign post means unapproved legacy draft and cannot publish);
+        // published/publishing rows just clear approval state. Rows already
+        // in the destination keep their approval state.
         operations.push(
           this._post.model.post.updateMany({
             where: {
@@ -3283,7 +3523,17 @@ export class PostsRepository {
           this._post.model.post.updateMany({
             where: {
               ...groupWhere,
-              state: { not: State.DRAFT },
+              state: { in: [State.QUEUE, State.ERROR] },
+              OR: [{ campaignId: null }, { campaignId: { not: campaignId } }],
+            },
+            data: { campaignId, ...NOT_REQUIRED_CAMPAIGN_APPROVAL_RESET },
+          })
+        );
+        operations.push(
+          this._post.model.post.updateMany({
+            where: {
+              ...groupWhere,
+              state: { notIn: [State.DRAFT, State.QUEUE, State.ERROR] },
               campaignId: { not: null },
               NOT: { campaignId },
             },
@@ -3296,7 +3546,10 @@ export class PostsRepository {
               ...groupWhere,
               OR: [
                 { campaignId },
-                { campaignId: null, state: { not: State.DRAFT } },
+                {
+                  campaignId: null,
+                  state: { notIn: [State.DRAFT, State.QUEUE, State.ERROR] },
+                },
               ],
             },
             data: { campaignId },

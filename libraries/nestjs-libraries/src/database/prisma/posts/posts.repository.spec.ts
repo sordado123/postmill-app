@@ -18,7 +18,9 @@ describe('PostsRepository', () => {
     it('flips exactly a QUEUE, non-deleted row to PUBLISHING and returns the count', async () => {
       const updateMany = vi.fn().mockResolvedValue({ count: 1 });
       const repository = Object.create(PostsRepository.prototype) as PostsRepository;
-      (repository as any)._post = { model: { post: { updateMany } } };
+      (repository as any)._post = {
+        model: { post: { updateMany, fields: { contentRevision: 'contentRevision-field' } } },
+      };
 
       const count = await repository.claimForPublish('post-1', 'org-1');
 
@@ -32,6 +34,19 @@ describe('PostsRepository', () => {
           pausedAt: null,
           deletedAt: null,
           publishDate: { not: null },
+          AND: [
+            { OR: [{ publishOutcome: null }, { publishOutcome: { not: 'unknown' } }] },
+            {
+              OR: [
+                { campaignId: null, approvalStatus: null },
+                { approvalStatus: 'not_required' },
+                {
+                  approvalStatus: 'approved',
+                  approvedRevision: { equals: 'contentRevision-field' },
+                },
+              ],
+            },
+          ],
           integrationId: { not: null },
         },
         data: {
@@ -47,6 +62,7 @@ describe('PostsRepository', () => {
       const repository = Object.create(PostsRepository.prototype) as PostsRepository;
       (repository as any)._post = { model: { post: { updateMany } } };
 
+      (repository as any)._post.model.post.fields = { contentRevision: 'contentRevision-field' };
       await repository.claimForPublish('post-1', 'org-1', 'run-1');
 
       expect(updateMany).toHaveBeenCalledWith(
@@ -66,6 +82,7 @@ describe('PostsRepository', () => {
       const repository = Object.create(PostsRepository.prototype) as PostsRepository;
       (repository as any)._post = { model: { post: { updateMany } } };
 
+      (repository as any)._post.model.post.fields = { contentRevision: 'contentRevision-field' };
       expect(await repository.claimForPublish('post-1', 'org-1')).toBe(0);
     });
 
@@ -74,6 +91,7 @@ describe('PostsRepository', () => {
       const repository = Object.create(PostsRepository.prototype) as PostsRepository;
       (repository as any)._post = { model: { post: { updateMany } } };
 
+      (repository as any)._post.model.post.fields = { contentRevision: 'contentRevision-field' };
       await repository.claimForPublish('post-1', 'org-a');
 
       expect(updateMany).toHaveBeenCalledWith({
@@ -85,6 +103,19 @@ describe('PostsRepository', () => {
           pausedAt: null,
           deletedAt: null,
           publishDate: { not: null },
+          AND: [
+            { OR: [{ publishOutcome: null }, { publishOutcome: { not: 'unknown' } }] },
+            {
+              OR: [
+                { campaignId: null, approvalStatus: null },
+                { approvalStatus: 'not_required' },
+                {
+                  approvalStatus: 'approved',
+                  approvedRevision: { equals: 'contentRevision-field' },
+                },
+              ],
+            },
+          ],
           integrationId: { not: null },
         },
         data: {
@@ -119,6 +150,7 @@ describe('PostsRepository', () => {
           pausedAt: null,
           deletedAt: null,
           publishDate: { not: null },
+          AND: [{ OR: [{ publishOutcome: null }, { publishOutcome: { not: 'unknown' } }] }],
           integrationId: { not: null },
         },
         data: {
@@ -362,6 +394,7 @@ describe('PostsRepository', () => {
       expect(flagged.data).toEqual({
         state: 'ERROR',
         error: expect.stringContaining('Publish outcome unknown'),
+        publishOutcome: 'unknown',
       });
       expect(flagged.select).toEqual({ id: true });
     });
@@ -408,6 +441,7 @@ describe('PostsRepository', () => {
       expect(flagged.data).toEqual({
         state: 'ERROR',
         error: expect.stringContaining('Publish outcome unknown'),
+        publishOutcome: 'unknown',
       });
       expect(findMany.mock.calls[0][0].select.parentPostId).toBe(true);
     });
@@ -1317,6 +1351,10 @@ describe('PostsRepository', () => {
       ...pendingApprovalReset,
       approvalStatus: null,
     };
+    const notRequiredApprovalReset = {
+      ...pendingApprovalReset,
+      approvalStatus: 'not_required',
+    };
     const expectCampaignMoveUpdates = (
       updateMany: ReturnType<typeof vi.fn>,
       campaignId: string
@@ -1334,12 +1372,27 @@ describe('PostsRepository', () => {
           ...pendingApprovalReset,
         },
       });
+      // Audit A2: queued/failed rows attaching or moving get the explicit
+      // 'not_required' marker; published/publishing rows just clear.
       expect(updateMany).toHaveBeenNthCalledWith(2, {
         where: {
           organizationId: 'org-1',
           group: 'group-1',
           deletedAt: null,
-          state: { not: 'DRAFT' },
+          state: { in: ['QUEUE', 'ERROR'] },
+          OR: [{ campaignId: null }, { campaignId: { not: campaignId } }],
+        },
+        data: {
+          campaignId,
+          ...notRequiredApprovalReset,
+        },
+      });
+      expect(updateMany).toHaveBeenNthCalledWith(3, {
+        where: {
+          organizationId: 'org-1',
+          group: 'group-1',
+          deletedAt: null,
+          state: { notIn: ['DRAFT', 'QUEUE', 'ERROR'] },
           campaignId: { not: null },
           NOT: { campaignId },
         },
@@ -1348,19 +1401,22 @@ describe('PostsRepository', () => {
           ...clearedApprovalReset,
         },
       });
-      expect(updateMany).toHaveBeenNthCalledWith(3, {
+      expect(updateMany).toHaveBeenNthCalledWith(4, {
         where: {
           organizationId: 'org-1',
           group: 'group-1',
           deletedAt: null,
           OR: [
             { campaignId },
-            { campaignId: null, state: { not: 'DRAFT' } },
+            {
+              campaignId: null,
+              state: { notIn: ['DRAFT', 'QUEUE', 'ERROR'] },
+            },
           ],
         },
         data: { campaignId },
       });
-      expect(updateMany).toHaveBeenCalledTimes(3);
+      expect(updateMany).toHaveBeenCalledTimes(4);
     };
 
     it('checks both direct ids and every supplied group for published rows', async () => {
@@ -1641,12 +1697,12 @@ describe('PostsRepository', () => {
     });
 
     it.each([
-      ['PUBLISHED', 'a published post'],
-      ['QUEUE', 'a queued post'],
-      ['ERROR', 'a failed post'],
+      ['PUBLISHED', 'a published post', null],
+      ['QUEUE', 'a queued post', 'not_required'],
+      ['ERROR', 'a failed post', 'not_required'],
     ] as const)(
-      'clears approval state without setting pending when reassigning %s to another campaign',
-      async (state) => {
+      'resets approval state without setting pending when reassigning %s to another campaign (audit A2)',
+      async (state, _label, approvalStatus) => {
         const findFirst = vi.fn().mockResolvedValue({ campaignId: 'campaign-a', state });
         const updateMany = vi.fn().mockResolvedValue({ count: 1 });
         const repository = Object.create(PostsRepository.prototype) as PostsRepository;
@@ -1658,7 +1714,7 @@ describe('PostsRepository', () => {
           where: { id: 'post-1', organizationId: 'org-1' },
           data: {
             campaignId: 'campaign-b',
-            approvalStatus: null,
+            approvalStatus,
             approvedById: null,
             approvedAt: null,
             clientApprovedBy: null,
@@ -1960,7 +2016,19 @@ describe('PostsRepository', () => {
       const postUpdate = vi.fn().mockResolvedValue({ id: 'post-1' });
 
       const repository = Object.create(PostsRepository.prototype) as PostsRepository;
-      (repository as any)._post = { model: { post: { upsert, update: postUpdate } } };
+      (repository as any)._post = {
+        model: {
+          post: {
+            upsert,
+            update: postUpdate,
+            findFirst: vi.fn().mockResolvedValue({
+              state: 'QUEUE',
+              campaignId: null,
+              approvalStatus: null,
+            }),
+          },
+        },
+      };
       (repository as any)._tagsPosts = {
         model: { tagsPosts: { deleteMany: tagsDeleteMany } },
       };
@@ -2049,6 +2117,74 @@ describe('PostsRepository', () => {
       });
       expect(upsert.mock.calls[0][0].create.brand).toEqual({
         connect: { id: 'brand-1', organizationId: 'org-1' },
+      });
+      // Audit A2: directly scheduling into a campaign records the explicit
+      // marker instead of leaving approvalStatus null.
+      expect(upsert.mock.calls[0][0].create.approvalStatus).toBe('not_required');
+      expect(upsert.mock.calls[0][0].update.approvalStatus).toBe('not_required');
+    });
+
+    describe('campaign approval gate (audit A2)', () => {
+      const buildRepository = (existing: unknown) => {
+        const upsert = vi.fn().mockResolvedValue({ id: 'post-1' });
+        const findFirst = vi.fn().mockResolvedValue(existing);
+        const repository = Object.create(PostsRepository.prototype) as PostsRepository;
+        (repository as any)._post = { model: { post: { upsert, findFirst } } };
+        (repository as any)._tagsPosts = {
+          model: { tagsPosts: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) } },
+        };
+        return { repository, upsert, findFirst };
+      };
+      const scheduleExisting = (repository: PostsRepository) =>
+        repository.createOrUpdatePost(
+          'schedule',
+          'org-1',
+          '2030-01-01T00:00:00.000Z',
+          {
+            integration: { id: 'int-1' },
+            settings: {},
+            value: [{ id: 'post-1', content: 'hello', image: [] }],
+          } as any,
+          [],
+          'WEB' as any,
+          undefined,
+          'campaign-1'
+        );
+
+      it.each([null, 'pending', 'rejected'])(
+        'refuses to schedule a campaign draft with approvalStatus %s',
+        async (approvalStatus) => {
+          const { repository, upsert } = buildRepository({
+            state: 'DRAFT',
+            campaignId: 'campaign-1',
+            approvalStatus,
+          });
+          await expect(scheduleExisting(repository)).rejects.toBeInstanceOf(
+            BadRequestException
+          );
+          expect(upsert).not.toHaveBeenCalled();
+        }
+      );
+
+      it('schedules an approved campaign draft without overwriting its approval', async () => {
+        const { repository, upsert } = buildRepository({
+          state: 'DRAFT',
+          campaignId: 'campaign-1',
+          approvalStatus: 'approved',
+        });
+        await scheduleExisting(repository);
+        expect(upsert).toHaveBeenCalledTimes(1);
+        expect(upsert.mock.calls[0][0].update).not.toHaveProperty('approvalStatus');
+      });
+
+      it('marks a legacy queued campaign post not_required when rescheduled', async () => {
+        const { repository, upsert } = buildRepository({
+          state: 'QUEUE',
+          campaignId: 'campaign-1',
+          approvalStatus: null,
+        });
+        await scheduleExisting(repository);
+        expect(upsert.mock.calls[0][0].update.approvalStatus).toBe('not_required');
       });
     });
   });
@@ -2976,5 +3112,20 @@ describe('PostsRepository.deleteImportedPostsByGroup', () => {
     expect(tx.errors.deleteMany).not.toHaveBeenCalled();
     expect(tx.tagsPosts.deleteMany).not.toHaveBeenCalled();
     expect(tx.post.deleteMany).not.toHaveBeenCalled();
+  });
+});
+
+describe('PostsRepository.reconcilePublication (audit channels M1)', () => {
+  it('refuses not-published on an already PUBLISHED post instead of contradicting its deliveries', async () => {
+    const repository: any = Object.create(PostsRepository.prototype);
+    const tx = {
+      post: { findFirst: vi.fn().mockResolvedValue({ id: 'p1', state: 'PUBLISHED', releaseId: 'r1', releaseURL: 'https://x.test/1' }), updateMany: vi.fn() },
+      publicationDelivery: { findMany: vi.fn().mockResolvedValue([]), updateMany: vi.fn() },
+      auditLog: { create: vi.fn() },
+    };
+    repository._transaction = { model: { $transaction: (fn: any) => fn(tx) } };
+    await expect(repository.reconcilePublication('org-1', 'p1', 'not-published')).rejects.toThrow(/destinos confirmados/);
+    expect(tx.post.updateMany).not.toHaveBeenCalled();
+    expect(tx.publicationDelivery.updateMany).not.toHaveBeenCalled();
   });
 });

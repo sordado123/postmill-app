@@ -3,6 +3,7 @@ import {
   Inject,
   Injectable,
   Logger,
+  Optional,
 } from '@nestjs/common';
 import { AutopostRepository } from '@postmill-ai/nestjs-libraries/database/prisma/autopost/autopost.repository';
 import { AutopostDto } from '@postmill-ai/nestjs-libraries/dtos/autopost/autopost.dto';
@@ -25,6 +26,8 @@ import {
   isInngestEnabled,
 } from '@postmill-ai/nestjs-libraries/inngest/inngest.client';
 import { safeFetch } from '@postmill-ai/nestjs-libraries/dtos/webhooks/safe.fetch';
+import { SubscriptionRepository } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/subscription.repository';
+import { orgIsReadOnly } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/read-only';
 const parser = new Parser();
 
 interface WorkflowChannelsState {
@@ -63,7 +66,11 @@ export class AutopostService {
     private _postsService: PostsService,
     @Inject(forwardRef(() => AIModelProvider))
     private _aiModelProvider: AIModelProvider,
-    private _aiMediaService: AiMediaService
+    private _aiMediaService: AiMediaService,
+    // layering: sanctioned leaf-read — F1-10: the hourly autopost job must
+    // not create/schedule posts for a read-only org (publishing itself is
+    // already blocked at publish time; creation is paid automation too).
+    @Optional() private _subscriptions?: SubscriptionRepository
   ) {}
 
   async stopAll(org: string) {
@@ -341,6 +348,9 @@ export class AutopostService {
   async startAutopost(id: string, organizationId: string) {
     const getPost = await this._autopostsRepository.getAutopost(id, organizationId);
     if (!getPost || !getPost.active) {
+      return;
+    }
+    if (await orgIsReadOnly(this._subscriptions, organizationId)) {
       return;
     }
 

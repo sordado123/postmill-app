@@ -4,6 +4,13 @@ import { RetentionRepository } from '@postmill-ai/nestjs-libraries/database/pris
 import { FileService } from '@postmill-ai/nestjs-libraries/database/prisma/file/file.service';
 import { StorageCleanupService } from '@postmill-ai/nestjs-libraries/database/prisma/storage/storage-cleanup.service';
 import { BackfillService } from '@postmill-ai/nestjs-libraries/database/seeds/backfill.service';
+import { DeletionService } from '@postmill-ai/nestjs-libraries/database/prisma/users/deletion.service';
+import {
+  ORG_DATA_RETENTION_DAYS,
+  isOrgRetentionPurgeDue,
+  orgRetentionAnchor,
+  orgRetentionPurgeDueAt,
+} from '@postmill-ai/helpers/organicat/privacy-observability';
 
 const MS_PER_DAY = 86_400_000;
 
@@ -30,7 +37,8 @@ export class RetentionActivity {
     private readonly _retentionRepository: RetentionRepository,
     private readonly _fileService: FileService,
     private readonly _storageCleanup: StorageCleanupService,
-    @Optional() private readonly _backfill?: BackfillService
+    @Optional() private readonly _backfill?: BackfillService,
+    @Optional() private readonly _deletion?: DeletionService
   ) {}
 
   async runRetention(): Promise<Record<string, number>> {
@@ -134,8 +142,152 @@ export class RetentionActivity {
       return result.removed;
     });
 
+    // Org-data retention purge (decisão 2026-12-28): organizations whose
+    // subscription ended >= 90 days ago are erased through the same
+    // DeletionService path as a manual organization deletion (tombstone
+    // first, storage cleanup queued, audit tombstone in-transaction).
+    // Fiscal/payment ledgers without an org FK (PaymentEvent,
+    // PaymentRefundDecision, TrialClaim) and the ErasureTombstone survive
+    // by design; orgs under an ACTIVE legal hold are skipped.
+    await this._safe('orgDataPurge', counts, async () => {
+      const result = await this.purgeExpiredOrganizations(new Date(now));
+      counts.orgDataPurgeHeld = result.held;
+      counts.orgDataPurgeDryRun = result.dryRun ? result.candidates : 0;
+      return result.purged;
+    });
+
     this._logger.log(`Retention sweep complete: ${JSON.stringify(counts)}`);
     return counts;
+  }
+
+  /**
+   * Purge organizations past the retention window (90 days after
+   * cancellation / paid-period end / grace, whichever is latest).
+   *
+   * Safety rails:
+   * - Dry-run: ORG_DATA_RETENTION_DRY_RUN=true scans + audits candidates
+   *   and deletes nothing (operator rehearsal before enabling live).
+   * - Legal holds: orgs with an ACTIVE LegalHold are skipped + audited;
+   *   if holds cannot be checked (migration pending) the whole step
+   *   aborts fail-closed via _safe.
+   * - Reactivation re-check: each candidate's subscription is re-read
+   *   immediately before deletion; a returning customer (cancelAt
+   *   cleared / new period) is skipped.
+   * - Bounded: at most ORG_DATA_RETENTION_MAX_PER_RUN orgs per sweep
+   *   (default 20, clamped 1..100); the next daily tick continues.
+   * - Retention days: ORG_DATA_RETENTION_DAYS may only extend the decided
+   *   90-day window, never shorten it.
+   * Every candidate decision (purged / held / dry-run / skipped) writes an
+   * audit row that survives the purge (organizationId null, org id in
+   * entityId/details, no personal data).
+   */
+  async purgeExpiredOrganizations(now: Date): Promise<{
+    candidates: number;
+    purged: number;
+    held: number;
+    skipped: number;
+    dryRun: boolean;
+  }> {
+    const dryRun = process.env.ORG_DATA_RETENTION_DRY_RUN === 'true';
+    const retentionDays = Math.max(
+      ORG_DATA_RETENTION_DAYS,
+      this._days('ORG_DATA_RETENTION_DAYS', ORG_DATA_RETENTION_DAYS)
+    );
+    const maxPerRun = Math.min(
+      100,
+      Math.max(
+        1,
+        Math.floor(
+          Number(process.env.ORG_DATA_RETENTION_MAX_PER_RUN) || 20
+        )
+      )
+    );
+    const anchorCutoff = new Date(now.getTime() - retentionDays * MS_PER_DAY);
+    // Scan a wider window than the purge cap so held/skipped orgs at the
+    // head of the queue cannot starve later candidates forever.
+    const candidates = await this._retentionRepository.findOrgRetentionCandidates(
+      anchorCutoff,
+      maxPerRun * 5
+    );
+    const heldIds = await this._retentionRepository.activeLegalHoldOrgIds(
+      candidates.map((c) => c.organizationId)
+    );
+    let purged = 0;
+    let held = 0;
+    let skipped = 0;
+    for (const candidate of candidates) {
+      if (purged >= maxPerRun) break;
+      const organizationId = candidate.organizationId;
+      const anchor = orgRetentionAnchor(candidate);
+      const dueAt = orgRetentionPurgeDueAt(candidate, retentionDays);
+      const auditDetails = {
+        retentionDays,
+        anchorAt: anchor?.toISOString() ?? null,
+        purgeDueAt: dueAt?.toISOString() ?? null,
+        dryRun,
+      };
+      if (heldIds.has(organizationId)) {
+        held++;
+        await this._retentionRepository.auditOrgRetention(
+          'organization.retention_held',
+          organizationId,
+          auditDetails
+        );
+        continue;
+      }
+      if (dryRun) {
+        await this._retentionRepository.auditOrgRetention(
+          'organization.retention_dry_run',
+          organizationId,
+          auditDetails
+        );
+        continue;
+      }
+      if (!this._deletion) {
+        throw new Error(
+          'DeletionService unavailable; org retention purge cannot run.'
+        );
+      }
+      // Re-check right before the irreversible step: a reactivated
+      // subscription (or a hold placed after the scan) aborts this org.
+      const fresh =
+        await this._retentionRepository.subscriptionForOrgRetention(
+          organizationId
+        );
+      const freshHeld =
+        await this._retentionRepository.activeLegalHoldOrgIds([
+          organizationId,
+        ]);
+      if (
+        !fresh ||
+        !isOrgRetentionPurgeDue(fresh, now, retentionDays) ||
+        freshHeld.has(organizationId)
+      ) {
+        skipped++;
+        await this._retentionRepository.auditOrgRetention(
+          'organization.retention_skipped',
+          organizationId,
+          { ...auditDetails, reason: 'recheck' }
+        );
+        continue;
+      }
+      await this._retentionRepository.auditOrgRetention(
+        'organization.retention_purge_started',
+        organizationId,
+        auditDetails
+      );
+      await this._deletion.deleteOrganization(organizationId);
+      await this._retentionRepository.auditOrgRetention(
+        'organization.retention_purged',
+        organizationId,
+        auditDetails
+      );
+      purged++;
+    }
+    this._logger.log(
+      `Org retention purge: candidates=${candidates.length} purged=${purged} held=${held} skipped=${skipped} dryRun=${dryRun} retentionDays=${retentionDays}`
+    );
+    return { candidates: candidates.length, purged, held, skipped, dryRun };
   }
 
   purgeMediaQueueArtifacts(): Promise<number> {

@@ -2,8 +2,10 @@ import { Injectable, Logger, NotFoundException, OnModuleInit } from '@nestjs/com
 import { PaymentsCapability } from '@postmill-ai/provider-kernel';
 import {
   PAYMENT_PROVIDER_ENV,
+  PAYMENT_PROVIDER_IDS,
   PaymentProviderId,
   billingEnabled,
+  billingEnabledWithoutProvider,
   configuredPaymentProviders,
   isPaymentProviderConfigured,
   isPaymentProviderId,
@@ -28,17 +30,36 @@ export class PaymentsConfigService implements OnModuleInit {
 
   onModuleInit() {
     const configured = configuredPaymentProviders();
-    if (configured.length === 0) {
-      this._logger.log('No payment provider configured — billing is off (self-host mode).');
-      return;
-    }
-    for (const id of configured) {
+    // Warn about partially-configured providers even when they fail closed
+    // and never reach `configured` (Asaas API key without webhook token, or
+    // an invalid ASAAS_ENV): silently selling nothing is safe, silently
+    // saying nothing about why is not.
+    for (const id of PAYMENT_PROVIDER_IDS) {
       const missing = missingPaymentProviderKeys(id);
       if (missing.length) {
         this._logger.warn(
-          `Payment provider ${id} is enabled by ${PAYMENT_PROVIDER_ENV[id].enabledBy} but ${missing.join(', ')} ${missing.length === 1 ? 'is' : 'are'} not set.`,
+          `Payment provider ${id} is enabled by ${PAYMENT_PROVIDER_ENV[id].enabledBy} but ${missing.join(', ')} ${missing.length === 1 ? 'is' : 'are'} not set correctly${configured.includes(id) ? '' : ' — the provider is NOT configured and will not sell'}.`,
         );
       }
+    }
+    if (billingEnabled() && !process.env.FRONTEND_URL) {
+      // Audit billing M12: billing notices embed FRONTEND_URL links; empty
+      // means relative /billing links in emails that go nowhere.
+      this._logger.error(
+        'FRONTEND_URL is not set while billing is enabled — billing notice emails will contain broken relative links. Set FRONTEND_URL to the public frontend origin.',
+      );
+    }
+    if (configured.length === 0) {
+      if (billingEnabledWithoutProvider()) {
+        // Audit billing M10: flag-only billing gates orgs read-only after
+        // the trial with no checkout to regularize through. Loud, not silent.
+        this._logger.error(
+          'NEXT_PUBLIC_ORGANICAT_BR=true but NO payment provider is configured — trial/gating are ON and orgs will go read-only with no way to pay. Configure Asaas (ASAAS_API_KEY + ASAAS_WEBHOOK_TOKEN) before selling.',
+        );
+      } else {
+        this._logger.log('No payment provider configured — billing is off (self-host mode).');
+      }
+      return;
     }
     const resolved = resolveDefaultWebPaymentProvider();
     if (resolved.reason === 'ambiguous' || resolved.reason === 'invalid') {

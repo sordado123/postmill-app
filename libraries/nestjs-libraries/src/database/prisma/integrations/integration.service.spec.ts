@@ -58,6 +58,27 @@ describe('IntegrationService.getIntegrationsHealth', () => {
   });
 });
 
+describe('IntegrationService.getOperationsHealth (audit channels M6)', () => {
+  const base = { id: 'c1', name: 'C', providerIdentifier: 'x', providerVersion: 'v1', disabled: false, refreshNeeded: false, inBetweenSteps: false, tokenExpiration: null, updatedAt: new Date() };
+  const serviceWith = (posts: any[]) => new IntegrationService(
+    { getOperationsHealth: vi.fn().mockResolvedValue([{ ...base, posts }]) } as any,
+    {} as any, {} as any, {} as any, {} as any, {} as any, {} as any
+  );
+  it('an error older than the latest success is not current health', async () => {
+    const [channel] = await serviceWith([
+      { id: 'ok', state: 'PUBLISHED', publishOutcome: 'confirmed', updatedAt: new Date('2026-12-28T12:00:00Z') },
+      { id: 'err', state: 'ERROR', publishOutcome: null, updatedAt: new Date('2026-12-27T12:00:00Z') },
+    ]).getOperationsHealth('org-1');
+    expect(channel.lastError).toBeNull();
+  });
+  it('a PUBLISHED post with unknown outcome surfaces as uncertain', async () => {
+    const [channel] = await serviceWith([
+      { id: 'unk', state: 'PUBLISHED', publishOutcome: 'unknown', updatedAt: new Date('2026-12-28T12:00:00Z') },
+    ]).getOperationsHealth('org-1');
+    expect(channel.lastError).toMatchObject({ code: 'PUBLICATION_UNCERTAIN', postId: 'unk' });
+  });
+});
+
 describe('IntegrationService.hasActiveIntegration', () => {
   it('delegates the organization-scoped probe to the repository', async () => {
     const repository = {

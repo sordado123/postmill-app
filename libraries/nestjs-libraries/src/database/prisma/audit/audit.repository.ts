@@ -18,7 +18,7 @@ export class AuditRepository {
     private _auditLog: PrismaRepository<'auditLog'>
   ) {}
 
-  create(data: AuditLogCreateData & { organizationId: string }) {
+  create(data: AuditLogCreateData) {
     return this._auditLog.model.auditLog.create({ data });
   }
 

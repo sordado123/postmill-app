@@ -23,7 +23,7 @@ import { Integration } from '@prisma/client';
 import { Rules } from '../social-rules-decorator';
 import { hasExtension } from '@postmill-ai/helpers/utils/has.extension';
 import { Logger } from '@nestjs/common';
-import { isMetaGraphTokenError } from '../meta-graph-errors';
+import { mapMetaGraphError } from '../meta-graph-errors';
 import { redactError } from '../media-guards';
 
 /** Maximum number of status checks while waiting for a single media upload to finish. */
@@ -152,12 +152,9 @@ export class InstagramProvider
     // Any Graph OAuthException with code 190 means the token is dead (expired,
     // revoked, or unparsable) — the channel must reconnect. Graph varies the
     // message, so match the code instead of a specific string.
-    if (isMetaGraphTokenError(body)) {
-      return {
-        type: 'refresh-token' as const,
-        value:
-          'Your Instagram access token is invalid or has expired, please re-authenticate',
-      };
+    const mapped = mapMetaGraphError(body);
+    if (mapped) {
+      return mapped;
     }
 
     if (body.indexOf('An unknown error occurred') > -1) {
@@ -571,10 +568,17 @@ export class InstagramProvider
       )
     ).json();
 
-    const permissions = data
+    const permissions = (data || [])
       .filter((d: any) => d.status === 'granted')
       .map((p: any) => p.permission);
-    this.checkScopes(this.scopes, permissions);
+    // Facebook Login for Business configurations bundle a fixed permission
+    // set; a configuration without comments/insights/business_management
+    // must still connect (publishing works, those features degrade) instead
+    // of failing the whole connect with a silent NotEnoughScopes (409).
+    this.checkScopes(
+      ['instagram_basic', 'pages_show_list', 'instagram_content_publish'],
+      permissions
+    );
 
     const { id, name, picture } = await (
       await this.fetch(

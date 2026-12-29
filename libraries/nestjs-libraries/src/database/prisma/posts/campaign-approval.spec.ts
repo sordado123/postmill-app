@@ -3,6 +3,7 @@ import {
   ATTACHED_CAMPAIGN_APPROVAL_RESET,
   campaignAssignmentApprovalReset,
   DETACHED_CAMPAIGN_APPROVAL_RESET,
+  NOT_REQUIRED_CAMPAIGN_APPROVAL_RESET,
 } from './campaign-approval';
 
 describe('campaignAssignmentApprovalReset', () => {
@@ -33,21 +34,29 @@ describe('campaignAssignmentApprovalReset', () => {
     ).toEqual({});
   });
 
-  it('keeps state when attaching a detached non-draft post', () => {
+  it('marks queued/failed posts attached to a campaign as approval not required (audit A2)', () => {
+    // Null on a campaign post means an unapproved legacy draft and cannot
+    // publish; a post scheduled outside the approval flow must say so.
     expect(campaignAssignmentApprovalReset(null, 'campaign-1', 'QUEUE')).toEqual(
-      {}
+      NOT_REQUIRED_CAMPAIGN_APPROVAL_RESET
     );
+    expect(campaignAssignmentApprovalReset(null, 'campaign-1', 'ERROR')).toEqual(
+      NOT_REQUIRED_CAMPAIGN_APPROVAL_RESET
+    );
+    expect(
+      campaignAssignmentApprovalReset('campaign-1', 'campaign-1', 'QUEUE')
+    ).toEqual({});
   });
 
-  it('clears approval state without setting pending when moving a non-draft post', () => {
+  it('marks queued/failed posts moved between campaigns as not required, clears published', () => {
     expect(
       campaignAssignmentApprovalReset('campaign-1', 'campaign-2', 'PUBLISHED')
     ).toEqual(DETACHED_CAMPAIGN_APPROVAL_RESET);
     expect(
       campaignAssignmentApprovalReset('campaign-1', 'campaign-2', 'QUEUE')
-    ).toEqual(DETACHED_CAMPAIGN_APPROVAL_RESET);
+    ).toEqual(NOT_REQUIRED_CAMPAIGN_APPROVAL_RESET);
     expect(
       campaignAssignmentApprovalReset('campaign-1', 'campaign-2', 'ERROR')
-    ).toEqual(DETACHED_CAMPAIGN_APPROVAL_RESET);
+    ).toEqual(NOT_REQUIRED_CAMPAIGN_APPROVAL_RESET);
   });
 });

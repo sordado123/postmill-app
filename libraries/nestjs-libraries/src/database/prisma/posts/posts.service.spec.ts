@@ -459,6 +459,7 @@ describe('PostsService analytics cache and failure backoff (KAN-2784)', () => {
   ) => {
     postAnalytics = vi.fn(postAnalyticsImpl);
     const postRepository = {
+    hasUncertainPosts: vi.fn(async () => false),
       getPostById: vi.fn(async (_postId: string, _orgId: string) => ({
         id: _postId,
         releaseId: `release-${_postId}`,
@@ -1053,8 +1054,15 @@ describe('PostsService Inngest dispatch', () => {
 
 function makePostsService(overrides: Record<string, any> = {}) {
   const postRepository = {
+    hasUncertainPosts: vi.fn(async () => false),
     getPost: vi.fn(),
     getPostById: vi.fn(),
+    // Batch twins (M5) derive from the per-id mocks each test installs, so
+    // promote tests keep stubbing getPostById/getPostsByGroup only.
+    getPostsByIds: vi.fn(async (ids: string[], org: string) =>
+      (await Promise.all(ids.map((id) => postRepository.getPostById(id, org)))).filter(Boolean)),
+    getPostsByGroups: vi.fn(async (org: string, groups: string[]) =>
+      (await Promise.all(groups.map((group) => postRepository.getPostsByGroup(org, group)))).flat()),
     getComments: vi.fn().mockResolvedValue([]),
     getPostsByGroup: vi.fn().mockResolvedValue([]),
     getGroupCreationMethods: vi.fn().mockResolvedValue([]),
@@ -2035,6 +2043,7 @@ describe('draft completeness guards', () => {
       undefined,
       undefined,
       undefined,
+      undefined,
       undefined
     );
     expect(startSpy).not.toHaveBeenCalled();
@@ -2417,6 +2426,14 @@ describe('KAN-2821 — re-queueing old posts bumps publishDate past the aged-out
 });
 
 describe('approveDraft campaign membership gate', () => {
+  it('B2: refuses approval without the reviewed revision', async () => {
+    const { service, postRepository } = makePostsService();
+    await expect(
+      service.approveDraft('org-1', 'p1', 'user-1', undefined as never)
+    ).rejects.toThrow('Informe a revisão conferida');
+    expect(postRepository.getPostById).not.toHaveBeenCalled();
+  });
+
   it('rejects approving a detached draft without updating approval status', async () => {
     const { service, postRepository, auditService } = makePostsService();
     postRepository.getPostById.mockResolvedValue({
@@ -2427,7 +2444,7 @@ describe('approveDraft campaign membership gate', () => {
     });
 
     await expect(
-      service.approveDraft('org-1', 'p1', 'user-1')
+      service.approveDraft('org-1', 'p1', 'user-1', 0)
     ).rejects.toThrow('Draft is not attached to a campaign');
     expect(postRepository.updateApprovalStatus).not.toHaveBeenCalled();
     expect(auditService.create).not.toHaveBeenCalled();
@@ -2440,6 +2457,7 @@ describe('approveDraft campaign membership gate', () => {
       id: 'p1',
       state: 'DRAFT',
       campaignId: 'camp-1',
+      contentRevision: 2,
       content: 'Campaign draft',
     });
     campaignsRepository.findById.mockResolvedValue({
@@ -2448,13 +2466,14 @@ describe('approveDraft campaign membership gate', () => {
     });
 
     await expect(
-      service.approveDraft('org-1', 'p1', 'user-1')
+      service.approveDraft('org-1', 'p1', 'user-1', 2)
     ).resolves.toEqual({ id: 'p1', approvalStatus: 'approved' });
     expect(postRepository.updateApprovalStatus).toHaveBeenCalledWith(
       'p1',
       'org-1',
       'approved',
-      'user-1'
+      'user-1',
+      2
     );
     expect(auditService.create).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -2984,6 +3003,24 @@ describe('queue-producing batches enforce the remaining monthly budget', () => {
       ['existing-1', 'existing-2'],
     );
     expect(ctx.postRepository.createOrUpdatePosts).toHaveBeenCalledTimes(1);
+  });
+
+  it('promote loads drafts and thread groups in batch, not per id (M5)', async () => {
+    const { service, postRepository, campaignsRepository } = makePostsService();
+    postRepository.getPostsByIds.mockImplementation(async (ids: string[]) =>
+      ids.map((id) => ({ id, ...promotableDraft() })));
+    postRepository.getPostsByGroups.mockResolvedValue([]);
+    campaignsRepository.findById.mockResolvedValue({ id: 'campaign-1', name: 'Campaign' });
+    vi.spyOn(service, 'validatePosts').mockResolvedValue([validValidation]);
+    vi.spyOn(service, 'changePostStatus').mockResolvedValue({} as any);
+
+    await expect(
+      service.promoteDrafts('org-1', 'campaign-1', ['p1', 'p2', 'p3']),
+    ).resolves.toHaveLength(3);
+    expect(postRepository.getPostsByIds).toHaveBeenCalledTimes(1);
+    expect(postRepository.getPostsByIds).toHaveBeenCalledWith(['p1', 'p2', 'p3'], 'org-1');
+    expect(postRepository.getPostById).not.toHaveBeenCalled();
+    expect(postRepository.getPostsByGroup).not.toHaveBeenCalled();
   });
 
   it('rejects an over-budget promotion before promoting any draft', async () => {
@@ -5902,6 +5939,7 @@ describe('PostsService.checkPostAnalytics — refresh retry bound', () => {
 describe('PostsService.checkPostAnalytics — thread children', () => {
   const buildService = (post: Record<string, any>) => {
     const postRepository = {
+    hasUncertainPosts: vi.fn(async () => false),
       getPostById: vi.fn().mockResolvedValue(post),
     };
     const integrationManager = {

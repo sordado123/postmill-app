@@ -421,6 +421,7 @@ export class OrgPortabilityService {
       secrets.push({ model, id: row.id, field, value });
       clean[field] = null;
     }
+    if (model === 'CalendarShare') clean.tokenHash = null;
     for (const field of ORG_PORTABILITY_REGENERATED_TOKEN_FIELDS[model] || []) {
       clean[field] = null;
     }

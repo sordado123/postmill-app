@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { OrgProviderConfigRepository } from './org-provider-config.repository';
 import { TelegramBotTokenConflictRepository } from './telegram-bot-token-conflict.repository';
 import { EncryptionService } from '@postmill-ai/nestjs-libraries/encryption/encryption.service';
@@ -6,6 +6,7 @@ import { OrgVpnConfigService } from '@postmill-ai/nestjs-libraries/vpn/org-vpn-c
 import { ProviderResolutionService } from '@postmill-ai/nestjs-libraries/providers/provider-resolution.service';
 import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audit/audit.service';
 import { getEnvClientInfo } from '@postmill-ai/nestjs-libraries/integrations/channel-env-credentials';
+import { PlatformProviderConfigService } from './platform-provider-config.service';
 
 // Optional VPN egress selection stored (as JSON) on the channel config. Not a
 // secret — just which enabled org VPN provider×region the channel routes through.
@@ -63,7 +64,8 @@ export class OrgProviderConfigService {
     private _vpn: OrgVpnConfigService,
     private _resolution: ProviderResolutionService,
     private _audit: AuditService,
-    private _telegramBotConflicts: TelegramBotTokenConflictRepository
+    private _telegramBotConflicts: TelegramBotTokenConflictRepository,
+    @Optional() private _platformApps?: PlatformProviderConfigService
   ) {}
 
   // No secrets — orgId/userId/action/provider identity only (#59).
@@ -226,6 +228,7 @@ export class OrgProviderConfigService {
       data.enabled &&
       !data.clientId?.trim() &&
       !getEnvClientInfo(data.identifier) &&
+      !(await this._platformApps?.isEnabled(data.identifier).catch(() => false)) &&
       !this.#isDirectChannel(data.identifier)
     ) {
       throw new BadRequestException(
@@ -303,6 +306,7 @@ export class OrgProviderConfigService {
         !hasNewClientId &&
         !existing.clientId?.trim() &&
         !getEnvClientInfo(existing.identifier) &&
+        !(await this._platformApps?.isEnabled(existing.identifier).catch(() => false)) &&
         !this.#isDirectChannel(existing.identifier)
       ) {
         throw new BadRequestException(

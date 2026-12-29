@@ -159,6 +159,14 @@ export type AuthTokenDetails = {
    * carry the app-scoped id, so this is what they are matched against.
    */
   rootId?: string;
+  /**
+   * Meta client business id (`GET /me?fields=client_business_id`) for
+   * Facebook Login for Business / Instagram Unified Login tokens. One token
+   * is minted per client business; this id is required by Meta's Token
+   * Management API to refresh/revoke it. Persisted as
+   * `Integration.clientBusinessId`; absent for classic/legacy logins.
+   */
+  clientBusinessId?: string;
   name: string;
   error?: string;
   accessToken: string; // The obtained access token

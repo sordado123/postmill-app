@@ -1,3 +1,4 @@
+import { pricing } from '../subscriptions/pricing';
 import 'reflect-metadata';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { HttpException } from '@nestjs/common';
@@ -271,7 +272,7 @@ describe('Storage quota — aggregate, BYO waiver, add-on GB', () => {
     it('throws 402 when usage plus incoming exceeds the plan cap', async () => {
       const { service, fileRepository } = buildStorageService();
       const gb = 1024 * 1024 * 1024;
-      fileRepository.getStorageBytes.mockResolvedValue(gb);
+      fileRepository.getStorageBytes.mockResolvedValue(pricing.STARTER.storage_gb * gb);
 
       await expect(service.assertWithinQuota('org-1', 1)).rejects.toThrow(
         HttpException
@@ -405,11 +406,11 @@ describe('Storage quota — aggregate, BYO waiver, add-on GB', () => {
         extraStorageGb: 5,
       });
       const gb = 1024 * 1024 * 1024;
-      fileRepository.getStorageBytes.mockResolvedValue(5 * gb + 1 * gb - 1);
+      fileRepository.getStorageBytes.mockResolvedValue((5 + pricing.STARTER.storage_gb) * gb - 1);
 
       await expect(service.assertWithinQuota('org-1', 1)).resolves.toBeUndefined();
 
-      fileRepository.getStorageBytes.mockResolvedValue(5 * gb + 1 * gb);
+      fileRepository.getStorageBytes.mockResolvedValue((5 + pricing.STARTER.storage_gb) * gb);
       await expect(service.assertWithinQuota('org-1', 1)).rejects.toThrow(
         HttpException
       );
@@ -742,7 +743,7 @@ describe('Storage quota — aggregate, BYO waiver, add-on GB', () => {
       fileRepository.withOrgQuotaLock.mockImplementation(
         async (_org: string, fn: (t: unknown) => Promise<unknown>) => fn(tx)
       );
-      fileRepository.getStorageBytes.mockResolvedValue(gb - 1);
+      fileRepository.getStorageBytes.mockResolvedValue(pricing.STARTER.storage_gb * gb - 1);
       const write = vi.fn(async () => 'saved');
 
       await expect(
@@ -764,7 +765,7 @@ describe('Storage quota — aggregate, BYO waiver, add-on GB', () => {
     it('throws the existing 402 and never inserts when usage already fills the cap', async () => {
       process.env.STRIPE_PUBLISHABLE_KEY = 'pk_test';
       const { service, fileRepository } = buildStorageService();
-      fileRepository.getStorageBytes.mockResolvedValue(gb);
+      fileRepository.getStorageBytes.mockResolvedValue(pricing.STARTER.storage_gb * gb);
       const write = vi.fn();
 
       const err = await service
@@ -853,7 +854,7 @@ describe('Storage quota — aggregate, BYO waiver, add-on GB', () => {
       process.env.STRIPE_PUBLISHABLE_KEY = 'pk_test';
       const { service, fileRepository } = buildStorageService();
       const tx = { file: {} } as any;
-      fileRepository.getStorageBytes.mockResolvedValue(gb);
+      fileRepository.getStorageBytes.mockResolvedValue(pricing.STARTER.storage_gb * gb);
 
       const err = await service
         .assertHostedStorageQuotaInTransaction(tx, 'org-1', 1)
@@ -871,7 +872,7 @@ describe('Storage quota — aggregate, BYO waiver, add-on GB', () => {
       process.env.STRIPE_PUBLISHABLE_KEY = 'pk_test';
       const { service, fileRepository } = buildStorageService();
       const tx = { file: {} } as any;
-      fileRepository.getStorageBytes.mockResolvedValue(gb - 10);
+      fileRepository.getStorageBytes.mockResolvedValue(pricing.STARTER.storage_gb * gb - 10);
 
       await expect(
         service.assertHostedStorageQuotaInTransaction(tx, 'org-1', 10)
@@ -909,7 +910,7 @@ describe('Storage quota — aggregate, BYO waiver, add-on GB', () => {
       const gb = 1024 * 1024 * 1024;
       // One byte below the STARTER cap is still admitted; the artifact-size
       // check runs again at save time.
-      fileRepository.getStorageBytes.mockResolvedValue(gb - 1);
+      fileRepository.getStorageBytes.mockResolvedValue(pricing.STARTER.storage_gb * gb - 1);
 
       await expect(service.assertStorageHeadroom('org-1')).resolves.toBeUndefined();
     });
@@ -917,7 +918,7 @@ describe('Storage quota — aggregate, BYO waiver, add-on GB', () => {
     it('refuses an org exactly at its hosted cap (the STORAGE policy boundary)', async () => {
       const { service, fileRepository } = buildStorageService();
       const gb = 1024 * 1024 * 1024;
-      fileRepository.getStorageBytes.mockResolvedValue(gb);
+      fileRepository.getStorageBytes.mockResolvedValue(pricing.STARTER.storage_gb * gb);
 
       await expect(service.assertStorageHeadroom('org-1')).rejects.toThrow(
         HttpException
@@ -930,7 +931,7 @@ describe('Storage quota — aggregate, BYO waiver, add-on GB', () => {
     it('refuses an org above its hosted cap', async () => {
       const { service, fileRepository } = buildStorageService();
       const gb = 1024 * 1024 * 1024;
-      fileRepository.getStorageBytes.mockResolvedValue(gb + 1);
+      fileRepository.getStorageBytes.mockResolvedValue(pricing.STARTER.storage_gb * gb + 1);
 
       await expect(service.assertStorageHeadroom('org-1')).rejects.toMatchObject({
         status: 402,

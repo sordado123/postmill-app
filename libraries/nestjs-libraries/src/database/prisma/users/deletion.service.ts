@@ -6,6 +6,7 @@ import { AuditService } from '@postmill-ai/nestjs-libraries/database/prisma/audi
 import { lockOwnerMembershipChanges } from '@postmill-ai/nestjs-libraries/database/prisma/owner-membership.guard';
 import { lockOrganizationForMembership } from '@postmill-ai/nestjs-libraries/database/prisma/organization-lock';
 import { StorageCleanupService } from '@postmill-ai/nestjs-libraries/database/prisma/storage/storage-cleanup.service';
+import { completeTombstone, writeTombstone } from '@postmill-ai/nestjs-libraries/privacy/tombstone';
 import {
   PaymentsService,
   type OrganizationDeletionCancellationPlan,
@@ -239,6 +240,9 @@ export class DeletionService {
     orgId: string,
     actor?: { userId?: string }
   ): Promise<{ id: string }> {
+    // F9-03: tombstone first, so even a crash mid-erasure (or a later backup
+    // restore) leaves this organization on the reapplication list.
+    await writeTombstone(this._prisma, 'ORGANIZATION', orgId, 'ORGANIZACAO', this._logger);
     let cancelledVendor = false;
     if (this._payments) {
       const existing = await this._prisma.organizationDeletionIntent.findUnique({
@@ -369,6 +373,7 @@ export class DeletionService {
         `(storage objects queued: ${queued.queued}, removed: ${storage.removed}, ` +
         `still pending: ${storage.pending})`
     );
+    await completeTombstone(this._prisma, 'ORGANIZATION', orgId);
     return { id: orgId };
   }
 
@@ -447,6 +452,8 @@ export class DeletionService {
    * recorded on the intent for the retry to finish.
    */
   async deleteUser(userId: string): Promise<{ id: string }> {
+    // F9-03: tombstone first (see deleteOrganization).
+    await writeTombstone(this._prisma, 'USER', userId, 'CONTA', this._logger);
     const memberships = await this._prisma.userOrganization.findMany({
       where: { userId },
       select: DELETION_MEMBERSHIP_SELECT,
@@ -709,6 +716,7 @@ export class DeletionService {
     }
 
     this._logger.log(`Deleted user ${userId} and owned data`);
+    await completeTombstone(this._prisma, 'USER', userId);
     return { id: userId };
   }
 

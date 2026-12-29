@@ -52,6 +52,7 @@ describe('ProviderCredentialLinkService (§11.4 auto-config live-link)', () => {
         credentials: `enc(${JSON.stringify({ apiKey: 'sk-123' })})`,
       },
       'v1',
+      undefined,
     );
   });
 
@@ -67,6 +68,7 @@ describe('ProviderCredentialLinkService (§11.4 auto-config live-link)', () => {
       'openai',
       expect.objectContaining({ enabled: true }),
       'v2',
+      undefined,
     );
     expect(resolution.latestActiveVersion).not.toHaveBeenCalled();
   });
@@ -83,6 +85,7 @@ describe('ProviderCredentialLinkService (§11.4 auto-config live-link)', () => {
       'openai',
       expect.objectContaining({ enabled: false }),
       'v1',
+      undefined,
     );
   });
 
@@ -105,6 +108,7 @@ describe('ProviderCredentialLinkService (§11.4 auto-config live-link)', () => {
         credentials: `enc(${JSON.stringify({ apiKey: 'mm-key' })})`,
       },
       'v1',
+      undefined,
     );
   });
 
@@ -116,12 +120,74 @@ describe('ProviderCredentialLinkService (§11.4 auto-config live-link)', () => {
     expect(aiRepository.upsert).not.toHaveBeenCalled();
   });
 
-  it('is non-fatal when the mirror write fails', async () => {
+  it('reports mirror write failures without exposing vendor errors', async () => {
     const { service, mediaRepository, aiRepository } = makeService();
     mediaRepository.upsert.mockRejectedValue(new Error('db down'));
     aiRepository.upsert.mockRejectedValue(new Error('db down'));
 
-    await expect(service.syncFromAiProvider('org-1', 'openai', { apiKey: 'k' })).resolves.toBeUndefined();
-    await expect(service.syncFromMediaProvider('org-1', 'openai', { apiKey: 'k' })).resolves.toBeUndefined();
+    await expect(service.syncFromAiProvider('org-1', 'openai', { apiKey: 'k' })).rejects.toThrow('Não foi possível sincronizar as credenciais. Tente salvar novamente.');
+    await expect(service.syncFromMediaProvider('org-1', 'openai', { apiKey: 'k' })).rejects.toThrow('Não foi possível sincronizar as credenciais. Tente salvar novamente.');
+  });
+});
+
+describe('ProviderCredentialLinkService atomicity (audit auth A1/A2)', () => {
+  function makeTxService() {
+    const mediaRepository = {
+      upsert: vi.fn().mockResolvedValue({}),
+      findAnyByIdentifier: vi.fn().mockResolvedValue(null),
+      deleteAllVersions: vi.fn().mockResolvedValue({ count: 1 }),
+    };
+    const aiRepository = {
+      upsert: vi.fn().mockResolvedValue({}),
+      findAnyByIdentifier: vi.fn().mockResolvedValue(null),
+      revokeCredentials: vi.fn().mockResolvedValue(undefined),
+      deleteAllVersions: vi.fn().mockResolvedValue({ count: 1 }),
+    };
+    const encryption = { encrypt: vi.fn((v: string) => `enc(${v})`) };
+    const resolution = {
+      latestActiveVersion: vi.fn().mockReturnValue('v1'),
+      invalidate: vi.fn(),
+    };
+    // Fake $transaction: runs the callback with a tx sentinel; a throw
+    // inside is the rollback signal (primary write received the same tx).
+    const tx = { sentinel: true };
+    const transaction = {
+      model: { $transaction: vi.fn(async (fn: any) => fn(tx)) },
+    };
+    const service = new ProviderCredentialLinkService(
+      mediaRepository as never,
+      aiRepository as never,
+      encryption as never,
+      resolution as never,
+      transaction as never,
+    );
+    return { service, mediaRepository, aiRepository, transaction, tx };
+  }
+
+  it('A1: primary and mirror share one transaction', async () => {
+    const { service, mediaRepository, tx } = makeTxService();
+    const writePrimary = vi.fn(async (t: any) => ({ ok: true, t }));
+    const result = await service.saveFromAi('org-1', 'openai', { apiKey: 'k' }, writePrimary);
+    expect(writePrimary).toHaveBeenCalledWith(tx);
+    expect(mediaRepository.upsert).toHaveBeenCalledWith(
+      'org-1', 'openai', expect.anything(), 'v1', tx
+    );
+    expect(result.ok).toBe(true);
+  });
+
+  it('A1: mirror failure propagates inside the tx (primary rolls back)', async () => {
+    const { service, mediaRepository } = makeTxService();
+    mediaRepository.upsert.mockRejectedValue(new Error('mirror down'));
+    await expect(
+      service.saveFromAi('org-1', 'openai', { apiKey: 'k' }, async () => ({}))
+    ).rejects.toThrow(/sincronizar as credenciais/);
+  });
+
+  it('A2: deleteLinked revokes and deletes both surfaces in one tx', async () => {
+    const { service, mediaRepository, aiRepository, tx } = makeTxService();
+    await service.deleteLinked('org-1', 'openai');
+    expect(aiRepository.revokeCredentials).toHaveBeenCalledWith('org-1', 'openai', true, tx);
+    expect(aiRepository.deleteAllVersions).toHaveBeenCalledWith('org-1', 'openai', tx);
+    expect(mediaRepository.deleteAllVersions).toHaveBeenCalledWith('org-1', 'openai', tx);
   });
 });

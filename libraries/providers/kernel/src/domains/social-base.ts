@@ -771,10 +771,16 @@ export abstract class SocialAbstract {
     }
 
     const handleError = this.handleErrors(json || '{}', request.status);
+    if (request.status >= 500 && !isIdempotentMethod(options.method)) {
+      // Keep the typed HTTP status for adapters that reconcile ambiguous writes.
+      throw new _ports!.BadBodyError(
+        identifier, '{}', '', 'Provider write outcome requires verification', request.status
+      );
+    }
     // HTTP 500 is ambiguous even when the body looks rate-limited or a provider
     // maps it to a retryable error: the write may already have landed. Only
     // idempotent methods may retry a 500, whether mapped, rate-limited, or
-    // unmapped. Non-500 provider retries keep their existing behaviour.
+    // unmapped. Non-5xx provider retries keep their existing behaviour.
     const rateLimited =
       isRateLimited(request.status, json) &&
       (request.status !== 500 || isIdempotentMethod(options.method));

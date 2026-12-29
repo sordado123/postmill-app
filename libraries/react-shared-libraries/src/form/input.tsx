@@ -6,6 +6,7 @@ import {
   InputHTMLAttributes,
   ReactNode,
   useEffect,
+  useId,
   useMemo,
 } from 'react';
 import { clsx } from 'clsx';
@@ -63,19 +64,23 @@ export const Input: FC<
     if (error) return error;
     return fieldError;
   }, [fieldError, error]);
+  // A11y (audit frontend M12): associate label/error with the control.
+  const autoId = useId();
+  const fieldId = rest.id || autoId;
+  const errorId = fieldId + '-error';
   return (
     <div className="flex flex-col gap-[6px]">
       {form && customUpdate && (
         <WatchTrigger name={props.name} customUpdate={customUpdate} />
       )}
       {!!label && (
-        <div className={`text-[14px]`}>
+        <label htmlFor={fieldId} className={`text-[14px]`}>
           <TranslatedLabel
             label={label}
             translationKey={translationKey}
             translationParams={translationParams}
           />
-        </div>
+        </label>
       )}
       <div
         className={clsx(
@@ -92,10 +97,13 @@ export const Input: FC<
           )}
           {...(disableForm ? {} : form.register(props.name))}
           {...rest}
+          id={fieldId}
+          aria-invalid={err ? true : undefined}
+          aria-describedby={err ? errorId : rest['aria-describedby']}
         />
       </div>
       {!removeError && (
-        <div className="text-red-400 text-[12px]">{err || <>&nbsp;</>}</div>
+        <div id={errorId} role={err ? 'alert' : undefined} className="text-red-400 text-[12px]">{err || <>&nbsp;</>}</div>
       )}
     </div>
   );

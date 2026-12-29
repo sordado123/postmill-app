@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { PRODUCT_NAME, DEFAULT_LOCALE } from '@postmill-ai/helpers/branding';import { Injectable, Logger } from '@nestjs/common';
 import { SubscriptionTier } from '@prisma/client';
 import { normalizeSupportedLanguage } from '@postmill-ai/helpers/translation/languages';
 import { getTranslationCatalog } from '@postmill-ai/react/translation/get.translation.catalog';
@@ -301,7 +301,7 @@ export class NotificationService {
       );
     }
 
-    const subject = `[Postmill] ${
+    const subject = `[${PRODUCT_NAME}] ${
       cadence === 'weekly' ? 'Weekly' : 'Daily'
     } digest`;
     const organizationIds = await this._digestService.getOrganizationIdsForUser(userId);
@@ -706,7 +706,9 @@ export class NotificationService {
   }
 
   async sendEmail(to: string, subject: string, html: string, replyTo?: string) {
-    await this._emailService.sendEmail(to, subject, html, 'top', replyTo);
+    // Return the enqueue result so transactional callers (e.g. lead double
+    // opt-in) can tell queued from skipped (email infra not configured).
+    return this._emailService.sendEmail(to, subject, html, 'top', replyTo);
   }
 
   // NOTIF-01 / KAN-1401: `message` is plain text that becomes the email's HTML
@@ -986,7 +988,7 @@ export class NotificationService {
     await Promise.all(
       owners.map(async (owner) => {
         const language =
-          normalizeSupportedLanguage(owner.user.profile?.preferredLanguage) || 'en';
+          normalizeSupportedLanguage(owner.user.profile?.preferredLanguage) || DEFAULT_LOCALE;
         const catalog = await getTranslationCatalog(language);
         const translate: Parameters<typeof renderSubscriptionCancellationEmail>[0]['t'] = (
           key,

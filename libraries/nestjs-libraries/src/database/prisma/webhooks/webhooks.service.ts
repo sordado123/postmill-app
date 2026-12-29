@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 import { WebhooksRepository } from '@postmill-ai/nestjs-libraries/database/prisma/webhooks/webhooks.repository';
 import { IntegrationRepository } from '@postmill-ai/nestjs-libraries/database/prisma/integrations/integration.repository';
 import { WebhooksDto } from '@postmill-ai/nestjs-libraries/dtos/webhooks/webhooks.dto';
@@ -8,6 +8,8 @@ import {
   SUPPORTED_WEBHOOK_EVENTS,
   WebhookEventType,
 } from '@postmill-ai/nestjs-libraries/dtos/webhooks/webhooks.events';
+import { SubscriptionRepository } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/subscription.repository';
+import { orgIsReadOnly } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/read-only';
 
 export { WebhookEventType };
 
@@ -20,6 +22,9 @@ export class WebhooksService {
     // layering: sanctioned leaf-read of IntegrationRepository (ownership check needs
     // only the org's integration ids — getIntegrationIds is id-only, no token decrypt)
     private _integrationRepository: IntegrationRepository,
+    // layering: sanctioned leaf-read — F1-10: outbound webhook dispatch is
+    // paid automation and stops while the org is read-only.
+    @Optional() private _subscriptions?: SubscriptionRepository,
   ) {}
 
   getSupportedEventTypes(): string[] {
@@ -50,6 +55,9 @@ export class WebhooksService {
   }
 
   async dispatchEvent(orgId: string, eventType: string, payload: Record<string, any>): Promise<void> {
+    if (await orgIsReadOnly(this._subscriptions, orgId)) {
+      return;
+    }
     // A webhook with an empty events list predates event subscriptions and
     // receives every event; otherwise it must be subscribed to eventType.
     const webhooks = (await this._webhooksRepository.getWebhooks(orgId)).filter(

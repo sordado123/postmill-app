@@ -78,11 +78,12 @@ describe('OrganizationService', () => {
   });
 
   describe('completeSetup', () => {
-    it('throws BadRequestException when no active LLM provider exists', async () => {
+    it('completes manual setup without an AI provider', async () => {
       mockOrgAiSettingsService.getActiveProvider.mockResolvedValue(null);
 
-      await expect(service.completeSetup('org-1')).rejects.toThrow('active LLM provider is required');
-      expect(mockRepo.markSetupCompleted).not.toHaveBeenCalled();
+      await service.completeSetup('org-1');
+      expect(mockRepo.markSetupCompleted).toHaveBeenCalledWith('org-1');
+      expect(mockOrgAiSettingsService.getActiveProvider).not.toHaveBeenCalled();
     });
 
     it('marks setup completed when an active LLM provider exists', async () => {

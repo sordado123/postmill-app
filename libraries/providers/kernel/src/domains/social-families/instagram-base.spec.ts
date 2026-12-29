@@ -935,7 +935,7 @@ describe('InstagramProvider', () => {
       expect(provider.handleErrors(body, 400)).toEqual({
         type: 'refresh-token',
         value:
-          'Your Instagram access token is invalid or has expired, please re-authenticate',
+          'A conexão com a Meta expirou ou foi revogada. Reconecte o canal para continuar publicando.',
       });
     });
 

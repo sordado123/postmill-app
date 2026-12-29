@@ -98,7 +98,7 @@ describe('CampaignItemRepository.setPostCampaign', () => {
         where: { id: 'p1', organizationId: 'org1', deletedAt: null },
         data: {
           campaignId: 'c2',
-          approvalStatus: null,
+          approvalStatus: state === 'PUBLISHED' ? null : 'not_required',
           approvedById: null,
           approvedAt: null,
           clientApprovedBy: null,

@@ -56,7 +56,7 @@ describe('Subscription add-ons & limit overrides (integration)', () => {
       // STARTER cap of 3 now fits 18.
       const merged = mergeEffectiveLimits(pricing.STARTER, withExtras);
       expect(merged.channel).toBe(18);
-      expect(merged.storage_gb).toBe(51);
+      expect(merged.storage_gb).toBe(pricing.STARTER.storage_gb + 50);
       expect(merged.team_members).toBe(pricing.STARTER.team_members);
 
       // 3. Manual override replaces base + add-ons.

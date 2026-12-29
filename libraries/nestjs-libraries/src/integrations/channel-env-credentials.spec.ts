@@ -5,6 +5,7 @@ import {
   getEnvEnabledIdentifiers,
   isTokenOnlyChannel,
   isIdOnlyChannel,
+  getIncompletePlatformApps,
 } from './channel-env-credentials';
 
 describe('channel-env-credentials', () => {
@@ -19,6 +20,9 @@ describe('channel-env-credentials', () => {
     'FACEBOOK_APP_ID',
     'FACEBOOK_APP_SECRET',
     'FACEBOOK_CONFIG_ID',
+    'INSTAGRAM_APP_ID',
+    'INSTAGRAM_APP_SECRET',
+    'INSTAGRAM_CONFIG_ID',
     'DISCORD_CLIENT_ID',
     'DISCORD_CLIENT_SECRET',
     'DISCORD_BOT_TOKEN',
@@ -171,5 +175,31 @@ describe('channel-env-credentials', () => {
     const info = getEnvClientInfo('discord');
     expect(info?.client_id).toBe('dc-id');
     expect(info).not.toHaveProperty('token');
+  });
+
+  it('flags half-configured platform apps (id without secret)', () => {
+    process.env.FACEBOOK_APP_ID = 'fid';
+    const incomplete = getIncompletePlatformApps();
+    expect(incomplete).toContainEqual({
+      identifier: 'facebook',
+      missing: ['FACEBOOK_APP_SECRET'],
+    });
+    // instagram shares the Facebook env pair, so it is flagged too.
+    expect(incomplete.map((i) => i.identifier)).toContain('instagram');
+  });
+
+  it('does not flag complete or absent platform apps', () => {
+    process.env.INSTAGRAM_APP_ID = 'iid';
+    process.env.INSTAGRAM_APP_SECRET = 'isecret';
+    process.env.INSTAGRAM_CONFIG_ID = 'cfg';
+    expect(getEnvClientInfo('instagram-standalone')).toEqual({
+      client_id: 'iid',
+      client_secret: 'isecret',
+      instanceUrl: '',
+      configId: 'cfg',
+    });
+    expect(
+      getIncompletePlatformApps().map((i) => i.identifier)
+    ).not.toContain('instagram-standalone');
   });
 });

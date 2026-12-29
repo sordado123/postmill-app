@@ -434,6 +434,7 @@ export class IntegrationRepository {
     providerConfigId?: string,
     providerVersion?: string,
     rootInternalId?: string,
+    clientBusinessId?: string,
     // Set by refresh/re-auth callers (background token rotation, extension
     // cookie re-auth) to identify the existing row they are rotating. A
     // refresh-only call that misses its still-live row (concurrent delete or
@@ -473,6 +474,9 @@ export class IntegrationRepository {
       // Backfill the platform-level id on reconnect for rows created before
       // the provider reported it (rootInternalId defaulted to internalId).
       ...(rootInternalId ? { rootInternalId } : {}),
+      // Only overwrite when the provider reported one: reconnect/refresh
+      // paths that omit it must preserve the stored client business id.
+      ...(clientBusinessId ? { clientBusinessId } : {}),
       ...(customInstanceDetails ? { customInstanceDetails } : {}),
       ...(providerConfigId ? { providerConfigId } : {}),
       type: type as any,
@@ -599,6 +603,7 @@ export class IntegrationRepository {
             refreshNeeded: false,
             commentsRefreshNeeded: false,
             rootInternalId: rootInternalId || internalId,
+            ...(clientBusinessId ? { clientBusinessId } : {}),
             ...(customInstanceDetails ? { customInstanceDetails } : {}),
             ...(providerConfigId ? { providerConfigId } : {}),
             // A brand-new row starts on the version the caller connected with
@@ -826,6 +831,24 @@ export class IntegrationRepository {
       select: { id: true },
     });
     return rows.map((row) => row.id);
+  }
+
+  getOperationsHealth(org: string) {
+    // M6: latest relevant posts (error, uncertain — including PUBLISHED
+    // posts with an unknown outcome — or a success) so the service can tell
+    // whether an old failure is still the channel's latest word. No
+    // providerConfigId in the payload; ordered and capped (plan max is 100
+    // enabled channels, disabled rows included here).
+    return this._integration.model.integration.findMany({
+      where: { organizationId: org, deletedAt: null },
+      orderBy: { name: 'asc' }, take: 200,
+      select: { id: true, name: true, providerIdentifier: true, providerVersion: true,
+        disabled: true, refreshNeeded: true, inBetweenSteps: true, tokenExpiration: true, updatedAt: true,
+        posts: { where: { deletedAt: null, creationMethod: { not: 'IMPORT' },
+            OR: [{ state: 'ERROR' }, { publishOutcome: 'unknown' }, { state: 'PUBLISHED' }] },
+          orderBy: { updatedAt: 'desc' }, take: 5,
+          select: { id: true, state: true, publishOutcome: true, updatedAt: true } } },
+    });
   }
 
   getIntegrationsHealth(org: string) {

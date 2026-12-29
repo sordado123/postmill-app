@@ -1,0 +1,16 @@
+-- CreateIndex
+-- Additive GIN index on PilotSpend.scopeKeys (audit 2026-12-28 schema-infra
+-- index table P2): the spend-reserve path filters reserved spends by scope
+-- key, and the ledger only grows. Declared in schema.prisma as
+-- `@@index([scopeKeys], type: Gin)` (same pattern as
+-- File.storageIdentityKeys); the index name is Prisma's default.
+-- Single statement with CONCURRENTLY, following
+-- 20261215120100_file_storage_identity_keys_gin_idx, so the build never
+-- takes a write-blocking lock if a deployment already has a large ledger;
+-- CONCURRENTLY cannot run inside the transaction Prisma wraps
+-- multi-statement migrations in. Schedule in a low-traffic window.
+-- Note: the index only pays off once the reserve query filters in SQL
+-- (`"scopeKeys" @> ARRAY[...]`) instead of loading rows and filtering in
+-- memory; that query change is app code and intentionally not in this
+-- migration.
+CREATE INDEX CONCURRENTLY IF NOT EXISTS "PilotSpend_scopeKeys_idx" ON "PilotSpend" USING GIN ("scopeKeys");

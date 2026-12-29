@@ -1,3 +1,4 @@
+import { checkConnection, connectionFailure } from '@postmill-ai/nestjs-libraries/providers/connection-result';
 import { forwardRef, Injectable, Logger, Optional, Inject, HttpException, NotFoundException } from '@nestjs/common';
 import { OrgMediaProviderSettingsRepository } from '@postmill-ai/nestjs-libraries/database/prisma/media-providers/org-media-provider-settings.repository';
 import { EncryptionService } from '@postmill-ai/nestjs-libraries/encryption/encryption.service';
@@ -10,9 +11,9 @@ import {
   VIRTUAL_LOCAL_STORAGE_PROVIDER_ID,
 } from '@postmill-ai/nestjs-libraries/database/prisma/storage/storage.service';
 import { DefaultsSeedService } from '@postmill-ai/nestjs-libraries/ai/defaults/defaults-seed.service';
-import { ProviderCredentialLinkService } from '@postmill-ai/nestjs-libraries/database/prisma/media-providers/provider-credential-link.service';
+import { ProviderCredentialLinkService, isCredentialLinkedProvider } from '@postmill-ai/nestjs-libraries/database/prisma/media-providers/provider-credential-link.service';
 import { OrgAiSettingsRepository } from '@postmill-ai/nestjs-libraries/database/prisma/ai-settings/org-ai-settings.repository';
-import { isSafePublicHttpsUrl } from '@postmill-ai/nestjs-libraries/dtos/webhooks/webhook.url.validator';
+import { assertBaseUrlSafe } from '@postmill-ai/nestjs-libraries/providers/base-url';
 import { ioRedis } from '@postmill-ai/nestjs-libraries/redis/redis.service';
 import { MediaProviderAdapter } from '@postmill-ai/nestjs-libraries/media/media-provider-adapter.interface';
 
@@ -196,17 +197,9 @@ export class OrgMediaProviderSettingsService {
     // AIOrgProviderConfig (§11.4 live-link), where a private `baseURL` would be
     // fetched by the AI-SDK's global dispatcher — the exact hole 3.2 closed on
     // the AI route must not stay open through the media side door.
-    const baseURL = data.credentials?.baseURL;
-    if (
-      typeof baseURL === 'string' &&
-      baseURL.trim() &&
-      !(await isSafePublicHttpsUrl(baseURL))
-    ) {
-      throw new HttpException(
-        'Base URL must be a public HTTPS URL (private, loopback, and non-HTTPS hosts are not allowed)',
-        400,
-      );
-    }
+    // Audit A6: same gate as the AI surface — no userinfo/query/fragment
+    // secrets in baseURL (it mirrors verbatim for linked providers).
+    await assertBaseUrlSafe(data.credentials?.baseURL);
 
     // OpenAI/MiniMax credentials live-link to the AI surface inside the service (§11.4).
     // `enabled` defaults to true (configuring enables); the kit's On/Off toggle sends
@@ -377,25 +370,27 @@ export class OrgMediaProviderSettingsService {
         ? null
         : data.storageProviderId;
 
-    const result = await this._repository.upsert(
-      orgId,
-      identifier,
-      {
-        enabled: data.enabled,
-        credentials: encryptedCredentials,
-        storageProviderId,
-        storageRootFolderId: data.storageRootFolderId,
-      },
-      version,
-    );
+    // §11.4 auto-config + audit auth A1: primary + AI mirror atomically.
+    const writePrimary = (tx?: any) =>
+      this._repository.upsert(
+        orgId,
+        identifier,
+        {
+          enabled: data.enabled,
+          credentials: encryptedCredentials,
+          storageProviderId,
+          storageRootFolderId: data.storageRootFolderId,
+        },
+        version,
+        tx,
+      );
+    const result =
+      data.credentials && this._credentialLink
+        ? await this._credentialLink.saveFromMedia(orgId, identifier, data.credentials, writePrimary)
+        : await writePrimary(undefined);
 
     if (data.storageProviderId && data.storageRootFolderId) {
       await this.ensureStandardFolders(orgId, data.storageRootFolderId);
-    }
-
-    // §11.4 auto-config: OpenAI/MiniMax media credentials live-link to the AI surface.
-    if (data.credentials && this._credentialLink) {
-      await this._credentialLink.syncFromMediaProvider(orgId, identifier, data.credentials);
     }
 
     // 1.3a: evict the cached capability so the next resolve rebuilds with fresh creds.
@@ -405,7 +400,15 @@ export class OrgMediaProviderSettingsService {
   }
 
   async delete(orgId: string, identifier: string) {
-    const result = await this._repository.delete(orgId, identifier);
+    // Audit auth A2: linked delete is one idempotent transaction across
+    // both surfaces; non-linked deletes all version rows (the old code
+    // also ignored the pinned version here).
+    if (isCredentialLinkedProvider(identifier) && this._credentialLink) {
+      await this._credentialLink.deleteLinked(orgId, identifier);
+      this._resolution.invalidate('media', identifier, orgId);
+      return { count: 1 };
+    }
+    const result = await this._repository.deleteAllVersions(orgId, identifier);
     // 1.3a: evict the cached capability for the deleted config.
     this._resolution.invalidate('media', identifier, orgId);
     return result;
@@ -553,6 +556,7 @@ export class OrgMediaProviderSettingsService {
     credentials?: Record<string, string>,
   ) {
     if (credentials) {
+      await assertBaseUrlSafe(credentials.baseURL);
       const adapter = this._resolution.resolveMedia(identifier, {
         credentials,
         orgId,
@@ -570,6 +574,7 @@ export class OrgMediaProviderSettingsService {
     }
 
     const testCredentials = this._decryptCredentials(config.credentials);
+    await assertBaseUrlSafe(testCredentials.baseURL);
     const adapter = this._resolution.resolveMedia(identifier, {
       version: config.version,
       credentials: testCredentials,
@@ -580,20 +585,8 @@ export class OrgMediaProviderSettingsService {
   }
 
   private async _runAdapterTest(adapter: MediaProviderAdapter, credentials: Record<string, string>) {
-    try {
-      // Prefer the adapter's own auth check; only image-capable providers can be
-      // verified via generateImage. Without either, the key can't be actively tested.
-      if (adapter.testConnection) {
-        return await adapter.testConnection({ credentials });
-      }
-      if (adapter.capabilities.image) {
-        await adapter.generateImage('test', { credentials });
-        return { ok: true, message: 'Connection successful' };
-      }
-      return { ok: true, message: 'Credentials saved (no live connection test for this provider)' };
-    } catch (err) {
-      return { ok: false, message: (err as Error).message };
-    }
+    if (!adapter.testConnection) return connectionFailure(null, 'TEST_UNAVAILABLE');
+    return checkConnection(() => adapter.testConnection!({ credentials }));
   }
 
   // Decrypt the org's AI provider credentials for a universal-credential provider. Per-org

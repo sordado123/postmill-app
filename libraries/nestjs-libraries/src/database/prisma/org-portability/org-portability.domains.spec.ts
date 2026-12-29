@@ -7,6 +7,12 @@ import {
 import { ORG_PORTABILITY_IGNORED_LEGACY_DOMAINS } from './org-portability.types';
 
 describe('organization portability domains', () => {
+  it('keeps trial anti-abuse claims out of export and import', () => {
+    expect(orgPortabilityModelNames()).not.toContain('TrialClaim');
+    expect(orgPortabilityDomainNames()).not.toContain('TrialClaim');
+    expect(orgPortabilityImportOrder()).not.toContain('TrialClaim');
+  });
+
   it('does not export or import Template Store submission runtime state', () => {
     expect(orgPortabilityModelNames()).not.toContain('TemplateStoreSubmission');
     expect(orgPortabilityDomainNames()).not.toContain('TemplateStoreSubmission');

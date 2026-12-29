@@ -81,6 +81,7 @@ describe('thread publishing after status changes and retries (integration)', () 
       {} as any,
       { run: vi.fn(async (_integration: any, fn: () => any) => fn()) } as any,
       {} as any,
+      { assertCanSend: vi.fn() } as any,
       repository
     );
 

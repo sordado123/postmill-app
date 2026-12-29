@@ -381,12 +381,12 @@ describe('PostsRepository metadata (integration)', () => {
       expect(byId.get('metadata-mixed-queue')).toMatchObject({
         campaignId: 'metadata-mixed-campaign',
         state: 'QUEUE',
-        approvalStatus: null,
+        approvalStatus: 'not_required',
       });
       expect(byId.get('metadata-mixed-queue-root')).toMatchObject({
         campaignId: 'metadata-mixed-campaign',
         state: 'QUEUE',
-        approvalStatus: null,
+        approvalStatus: 'not_required',
       });
       expect(byId.get('metadata-mixed-draft-sibling')).toMatchObject({
         campaignId: 'metadata-mixed-campaign',
@@ -733,7 +733,7 @@ describe('PostsRepository metadata (integration)', () => {
       expect(byId.get('metadata-move-mixed-queue')).toMatchObject({
         campaignId: 'metadata-move-campaign-b',
         state: 'QUEUE',
-        approvalStatus: null,
+        approvalStatus: 'not_required',
         approvedById: null,
         approvedAt: null,
         clientApprovedBy: null,
@@ -950,7 +950,7 @@ describe('PostsRepository metadata (integration)', () => {
             id: queuedId,
             campaignId: campaignB,
             state: 'QUEUE',
-            approvalStatus: null,
+            approvalStatus: 'not_required',
             approvedById: null,
             approvedAt: null,
             clientApprovedBy: null,
@@ -1057,7 +1057,7 @@ describe('PostsRepository metadata (integration)', () => {
             id: queueId,
             campaignId: campaignB,
             state: 'QUEUE',
-            approvalStatus: null,
+            approvalStatus: 'not_required',
             approvedById: null,
             approvedAt: null,
             clientApprovedBy: null,
@@ -1164,7 +1164,7 @@ describe('PostsRepository metadata (integration)', () => {
             id: queueId,
             campaignId: campaignB,
             state: 'QUEUE',
-            approvalStatus: null,
+            approvalStatus: 'not_required',
             approvedById: null,
             approvedAt: null,
             clientApprovedBy: null,

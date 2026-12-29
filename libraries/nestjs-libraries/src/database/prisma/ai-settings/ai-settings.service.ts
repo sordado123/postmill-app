@@ -274,6 +274,16 @@ export class AiSettingsService {
     return toOrgAiBudget(await this._repository.updateOrgBudget(organizationId, data));
   }
 
+  async getUsageEntries(organizationId: string) {
+    const rows = await this._repository.getUsageEntries(organizationId);
+    return rows.map(row => ({
+      ...row, currency: 'USD',
+      // Audit A8: negative rows are credits, not estimated spend.
+      costStatus: row.costUsd > 0 ? 'estimated' : row.costUsd < 0 ? 'credit' : 'unknown',
+      unit: row.inputTokens || row.outputTokens ? 'tokens' : 'record',
+    }));
+  }
+
   async getUsageSummary(organizationId: string) {
     // Keep these windows in UTC so the Usage headline and breakdowns reset with
     // the budget guard (`ai/governance/budget.service.ts`, which uses server

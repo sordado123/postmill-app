@@ -6,6 +6,18 @@ import { METRIC_REGISTRY } from '@postmill-ai/nestjs-libraries/integrations/soci
 
 @Injectable()
 export class AnalyticsRepository {
+  async pilotMeasurements(org: string, postIds: string[], metric: string) {
+    // B7: cap from the newest side — ascending take:5000 silently dropped
+    // the most recent snapshots once history passed the cap, which are
+    // exactly the 48h/168h learning windows. Restored to ascending here.
+    const rows = await this._postAnalyticsSnapshot.model.postAnalyticsSnapshot.findMany({
+      where: { organizationId: org, postId: { in: postIds }, metric, post: { organizationId: org, state: 'PUBLISHED', deletedAt: null, creationMethod: { not: 'IMPORT' } } },
+      select: { postId: true, metric: true, value: true, createdAt: true, post: { select: { publishDate: true, integrationId: true, brandId: true } } },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 5000,
+    });
+    return rows.reverse();
+  }
+
   constructor(
     private _analyticsSnapshot: PrismaRepository<'analyticsSnapshot'>,
     private _postAnalyticsSnapshot: PrismaRepository<'postAnalyticsSnapshot'>,

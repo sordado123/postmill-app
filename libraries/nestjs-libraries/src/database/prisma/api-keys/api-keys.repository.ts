@@ -39,6 +39,12 @@ export class ApiKeysRepository {
                 deletedAt: true,
                 gracePeriodEnd: true,
                 cancelAt: true,
+                // A10: provider+trialEndsAt complete the liveness columns so
+                // PoliciesGuard can reuse this row (request.org.subscription)
+                // instead of re-querying; without them an expired manual
+                // trial would look live until cancelAt+24h.
+                provider: true,
+                trialEndsAt: true,
               },
             },
           },

@@ -23,14 +23,29 @@ export const ATTACHED_CAMPAIGN_APPROVAL_RESET = {
 } satisfies Prisma.PostUpdateManyMutationInput;
 
 /**
+ * Audit 2026-12-28 (channels A2): a campaign post that never entered the
+ * draft-approval flow — scheduled directly, created by the pilot, or tagged
+ * into a campaign while already queued/failed — carries this explicit marker
+ * instead of null. Null on a campaign post now unambiguously means a legacy
+ * draft that was never approved, and the publish claim refuses it.
+ */
+export const APPROVAL_NOT_REQUIRED = 'not_required';
+
+export const NOT_REQUIRED_CAMPAIGN_APPROVAL_RESET = {
+  ...DETACHED_CAMPAIGN_APPROVAL_RESET,
+  approvalStatus: APPROVAL_NOT_REQUIRED,
+} satisfies Prisma.PostUpdateManyMutationInput;
+
+/**
  * Approval-field reset for a campaign assignment change. Detaching clears the
  * whole approval state. Assigning a draft to a different campaign, including
  * attaching a detached draft, returns it to pending and clears its reviewer
- * fields so the destination campaign must review it. Moving a non-draft post
- * between two campaigns clears approval state to null instead: approval only
- * applies to drafts, and a published/queued/failed post must not become
- * displayable as pending approval. Attaching a detached non-draft post and
- * saving the same campaign keep the current state.
+ * fields so the destination campaign must review it. A queued/failed post
+ * attached to (or moved between) campaigns was already scheduled outside the
+ * approval flow, so it gets the explicit 'not_required' marker — never null,
+ * which the publish claim now treats as an unapproved legacy draft (A2).
+ * Published/publishing posts keep the plain clear: approval no longer gates
+ * anything for them and they must not display as pending.
  */
 export function campaignAssignmentApprovalReset(
   previousCampaignId: string | null | undefined,
@@ -44,6 +59,11 @@ export function campaignAssignmentApprovalReset(
     return previousCampaignId !== nextCampaignId
       ? ATTACHED_CAMPAIGN_APPROVAL_RESET
       : {};
+  }
+  if (state === 'QUEUE' || state === 'ERROR') {
+    return previousCampaignId === nextCampaignId
+      ? {}
+      : NOT_REQUIRED_CAMPAIGN_APPROVAL_RESET;
   }
   if (previousCampaignId && previousCampaignId !== nextCampaignId) {
     return DETACHED_CAMPAIGN_APPROVAL_RESET;

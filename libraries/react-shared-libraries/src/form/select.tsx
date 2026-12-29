@@ -5,6 +5,7 @@ import {
   FC,
   forwardRef,
   SelectHTMLAttributes,
+  useId,
 } from 'react';
 import { clsx } from 'clsx';
 import { RegisterOptions, useFormContext } from 'react-hook-form';
@@ -42,15 +43,18 @@ export const Select: FC<
     (form && form.formState.errors[props?.name!]
       ? (form?.formState?.errors?.[props?.name!]?.message as string)
       : undefined);
+  const autoId = useId();
+  const fieldId = rest.id || autoId;
+  const errorId = fieldId + '-error';
   return (
     <div className={clsx('flex flex-col', label ? 'gap-[6px]' : '')}>
-      <div className={`text-[14px]`}>
+      <label htmlFor={fieldId} className={`text-[14px]`}>
         <TranslatedLabel
           label={label}
           translationKey={translationKey}
           translationParams={translationParams}
         />
-      </div>
+      </label>
       <select
         ref={ref}
         {...(disableForm ? {} : form.register(props.name, extraForm))}
@@ -59,9 +63,12 @@ export const Select: FC<
           className
         )}
         {...rest}
+        id={fieldId}
+        aria-invalid={err ? true : undefined}
+        aria-describedby={err ? errorId : rest['aria-describedby']}
       />
       {!hideErrors && (
-        <div className="text-red-400 text-[12px]">{err || <>&nbsp;</>}</div>
+        <div id={errorId} role={err ? 'alert' : undefined} className="text-red-400 text-[12px]">{err || <>&nbsp;</>}</div>
       )}
     </div>
   );

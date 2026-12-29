@@ -136,6 +136,14 @@ export class AiSettingsRepository {
     return this._aiSpendLog.model.aISpendLog.create({ data });
   }
 
+  getUsageEntries(organizationId: string) {
+    return this._aiSpendLog.model.aISpendLog.findMany({
+      where: { organizationId }, take: 100, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: { id: true, provider: true, model: true, scope: true,
+        inputTokens: true, outputTokens: true, costUsd: true, createdAt: true },
+    });
+  }
+
   getSpendSummary(organizationId?: string, since?: Date) {
     return this._aiSpendLog.model.aISpendLog.groupBy({
       by: ['scope', 'provider'],

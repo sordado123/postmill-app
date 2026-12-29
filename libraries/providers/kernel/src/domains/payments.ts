@@ -57,6 +57,39 @@ export interface PaymentsCapabilityFlags {
   periodEndCancel: boolean;
   /** `changePlan` — the web app can move an existing subscription between tiers. */
   planChange: boolean;
+  /**
+   * `setCancelAtPeriodEnd(ref, false)` can undo a scheduled cancellation
+   * even when `periodEndCancel` is false (the adapter recreates the vendor
+   * subscription for the period end). Absent/false hides resume in the UI.
+   */
+  resumeAfterCancel?: boolean;
+}
+
+/**
+ * Local subscription facts the orchestrator hands an adapter that must
+ * recreate a vendor subscription to undo a cancellation (Asaas deletes at
+ * cancel time). Adapters with native period-end cancel ignore it.
+ */
+export interface PaymentsResumeContext {
+  orgId: string;
+  tier: PaymentsTier;
+  period: PaymentsPeriod;
+  /** Full period price in centavos (catalog), for the recreated subscription. */
+  amountCents: number;
+  /** Scheduled cancellation instant = next charge date of the recreation. */
+  nextDueDate: Date;
+  identifier?: string;
+  /**
+   * A deferred downgrade/period switch scheduled before the cancel (audit
+   * billing M4): the recreated subscription must carry it, or the customer
+   * renews at the full current-tier price and the downgrade is lost.
+   * `amountCents` is then the PENDING plan's price (what the renewal charge
+   * must be), not the current tier's.
+   */
+  pendingTier?: PaymentsTier;
+  pendingPeriod?: PaymentsPeriod;
+  /** Trial still running at cancel time: recreation keeps the trial end. */
+  trialEndsAt?: Date;
 }
 
 /** Browser-safe view of a configured provider. Never carries a secret. */
@@ -81,6 +114,8 @@ export interface NormalizedSubscriptionState {
   cancelAt?: Date | null;
   /** A downgrade the vendor will apply at the next renewal. */
   pendingTier?: PaymentsTier | null;
+  /** Billing period the pending change applies with (audit billing M3). */
+  pendingPeriod?: PaymentsPeriod | null;
   /** Store-side entitlement expiry, when the vendor exposes it. */
   expiresAt?: Date | null;
   /** End of the current free trial, when the vendor exposes it. */
@@ -129,6 +164,20 @@ export type NormalizedPaymentEvent =
        * the state is not `incomplete` (an incomplete subscription creates no row).
        */
       requiresCardCheck?: boolean;
+      /**
+       * This snapshot is the paid prorated upgrade charge landing, not a
+       * renewal (audit billing M2): it must not commit or clear a scheduled
+       * downgrade — that still applies at the next renewal payment.
+       */
+      isProration?: boolean;
+      /**
+       * Vendor write that must happen as part of applying this event, run
+       * by the orchestrator INSIDE the webhook ledger claim (guarded
+       * effect), never during webhook translation (audit billing M1:
+       * translation runs before the claim, so a redelivery of an
+       * already-processed event re-executed the write). Must be idempotent.
+       */
+      deferredVendorWrite?: () => Promise<void>;
     })
   | (NormalizedEventBase & {
       type: 'subscription.past_due';
@@ -167,6 +216,12 @@ export type NormalizedPaymentEvent =
       userIdHint?: string;
       /** `metadata.ud` — the tracking cookie captured at checkout. */
       trackingRef?: string;
+      /**
+       * Standalone prorated upgrade charge (audit billing M2): paying it
+       * does not commit a scheduled downgrade, clear dunning grace or
+       * discard a pending approval — only a renewal/first payment does.
+       */
+      isProration?: boolean;
     })
   | (NormalizedEventBase & {
       type: 'payment.failed';
@@ -325,6 +380,8 @@ export type PaymentsPlanChangeResult =
 
 export interface PaymentsCharge {
   id: string;
+  /** Vendor charge status, normalized (audit billing M13). Absent = succeeded (historical adapters). */
+  status?: 'succeeded' | 'pending' | 'failed' | 'refunded' | 'partially_refunded';
   amountCents: number;
   currency: string;
   createdAt: Date;
@@ -369,6 +426,10 @@ export interface PaymentsCapability {
     orgName: string;
     email: string;
     existingRef: string | null;
+    /** Payer legal name, when checkout collected it (Asaas customer creation). */
+    payerName?: string;
+    /** Payer tax id digits (CPF/CNPJ), validated by the orchestrator; never persisted. */
+    taxId?: string;
   }): Promise<string | null>;
   createCheckout?(request: PaymentsCheckoutRequest): Promise<PaymentsCheckoutResult>;
   changePlan?(request: PaymentsPlanChangeRequest): Promise<PaymentsPlanChangeResult>;
@@ -377,6 +438,13 @@ export interface PaymentsCapability {
     customerRef: string,
     tier: PaymentsTier,
     providerSubscriptionRef?: string,
+    /**
+     * Full price of the pending plan being committed, centavos. Adapters
+     * whose vendor value may have been overwritten after the downgrade was
+     * scheduled (a prorated upgrade in between, audit billing M2/M3) set
+     * the vendor value from this; others ignore it.
+     */
+    amountCents?: number,
   ): Promise<void>;
   previewProration?(input: {
     customerRef: string;
@@ -393,7 +461,14 @@ export interface PaymentsCapability {
   setCancelAtPeriodEnd?(
     customerRef: string,
     cancel: boolean | 'toggle',
-  ): Promise<{ cancelAt: Date | null; cancelAtPeriodEnd: boolean; canceledNow: boolean }>;
+    resumeContext?: PaymentsResumeContext,
+  ): Promise<{
+    cancelAt: Date | null;
+    cancelAtPeriodEnd: boolean;
+    canceledNow: boolean;
+    /** Set when resume recreated the vendor subscription under a new ref. */
+    providerSubscriptionRef?: string;
+  }>;
   /** Immediate teardown; reports whether the vendor still had anything to cancel. */
   cancelNow?(customerRef: string): Promise<PaymentsCancelResult>;
   /**

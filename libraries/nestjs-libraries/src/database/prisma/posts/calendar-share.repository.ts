@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
+import { createHash } from 'crypto';
 import type { CalendarShareScope, Prisma } from '@prisma/client';
 import { PrismaRepository } from '@postmill-ai/nestjs-libraries/database/prisma/prisma.service';
 
 export interface CalendarShareTarget {
+  token?: string;
   organizationId: string;
   scope: CalendarShareScope;
   scopeKey: string;
@@ -22,22 +24,40 @@ export interface CalendarShareUpdateData {
   enabled?: boolean;
   approvalsEnabled: boolean;
   expiresAt: Date;
+  // B3: token rotation while the link stays enabled.
+  token?: string;
+  tokenHash?: string;
 }
 
 export interface CalendarShareWriteData extends CalendarShareSettings {
+  tokenHash?: string;
   token: string;
 }
 export const PUBLIC_POST_PAGE_SIZE = 1000;
 
+/**
+ * Audit 2026-12-28 (channels A3): the public calendar is an unauthenticated
+ * endpoint throttled only by IP, so its payload needs a hard ceiling. At
+ * most this many in-window roots plus this many recurring roots are loaded;
+ * anything beyond is reported via `truncated` instead of silently paging
+ * the whole 92-day window into memory and the response.
+ */
+export const MAX_PUBLIC_POSTS = 1000;
+export const MAX_PUBLIC_RECURRING_POSTS = 250;
+
 const shareInclude = {
   campaign: { select: { id: true, name: true, deletedAt: true } },
-  brand: { select: { id: true, name: true } },
+  brand: { select: { id: true, name: true, enabled: true } },
   organization: { select: { pausedAt: true } },
 } satisfies Prisma.CalendarShareInclude;
 
 const postSelect = {
   id: true,
+  contentRevision: true,
+  group: true,
   campaignId: true,
+  brandId: true,
+  integrationId: true,
   content: true,
   image: true,
   publishDate: true,
@@ -73,8 +93,12 @@ export class CalendarShareRepository {
   }
 
   findActiveByToken(token: string, now: Date) {
-    return this._prisma.model.calendarShare.findUnique({
-      where: { token },
+    // B3: new rows store only a SHA-256 lookup hash (plus the token
+    // AES-GCM-encrypted for re-display); legacy plaintext rows still
+    // resolve by the token column until they are rotated/re-saved.
+    const tokenHash = createHash('sha256').update(token).digest('hex');
+    return this._prisma.model.calendarShare.findFirst({
+      where: { OR: [{ tokenHash }, { token }] },
       include: shareInclude,
     }).then((share) => share?.enabled && share.expiresAt > now ? share : null);
   }
@@ -155,6 +179,7 @@ export class CalendarShareRepository {
     startDate: Date,
     endDate: Date,
     cursor?: string,
+    take: number = PUBLIC_POST_PAGE_SIZE,
   ) {
     return this._prisma.model.post.findMany({
       where: {
@@ -167,27 +192,29 @@ export class CalendarShareRepository {
       // visited exactly once regardless of how its publish date sorts. The
       // publish-date order is restored on the complete result below.
       orderBy: { id: 'asc' },
-      take: PUBLIC_POST_PAGE_SIZE,
+      take,
     });
   }
 
   /**
-   * Every post in the share's window, not just the first page. A whole-org or
-   * brand share can exceed one page, and silently returning 1,000 rows hides
-   * posts from the client calendar. Keyset pagination keeps each query bounded
-   * while the caller receives the complete window.
+   * Posts in the share's window, capped (audit A3): up to MAX_PUBLIC_POSTS
+   * in-window roots and MAX_PUBLIC_RECURRING_POSTS recurring roots. One extra
+   * row is probed past each cap so overflow is reported as `truncated`
+   * instead of silently dropping posts or returning an unbounded payload
+   * from this unauthenticated endpoint.
    */
   async listPublicPosts(target: CalendarShareTarget, startDate: Date, endDate: Date) {
-    let page = await this._publicPostsPage(target, startDate, endDate);
-    const posts = [...page];
-    while (page.length === PUBLIC_POST_PAGE_SIZE) {
-      page = await this._publicPostsPage(
+    const posts = await this._publicPostsPage(target, startDate, endDate);
+    let truncated = false;
+    if (posts.length >= MAX_PUBLIC_POSTS) {
+      const probe = await this._publicPostsPage(
         target,
         startDate,
         endDate,
-        page[page.length - 1].id,
+        posts[posts.length - 1].id,
+        1,
       );
-      posts.push(...page);
+      truncated = probe.length > 0;
     }
     const recurringPosts = await this._prisma.model.post.findMany({
       where: {
@@ -197,14 +224,50 @@ export class CalendarShareRepository {
       },
       select: postSelect,
       orderBy: [{ publishDate: 'asc' }, { id: 'asc' }],
+      take: MAX_PUBLIC_RECURRING_POSTS + 1,
     });
+    if (recurringPosts.length > MAX_PUBLIC_RECURRING_POSTS) {
+      truncated = true;
+      recurringPosts.length = MAX_PUBLIC_RECURRING_POSTS;
+    }
     const postIds = new Set(posts.map((post) => post.id));
-    return posts
-      .concat(recurringPosts.filter((post) => !postIds.has(post.id)))
-      .sort((a, b) =>
-        (a.publishDate?.getTime() ?? 0) - (b.publishDate?.getTime() ?? 0) ||
-        (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
-      );
+    return {
+      posts: posts
+        .concat(recurringPosts.filter((post) => !postIds.has(post.id)))
+        .sort((a, b) =>
+          (a.publishDate?.getTime() ?? 0) - (b.publishDate?.getTime() ?? 0) ||
+          (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+        ),
+      truncated,
+    };
+  }
+
+  publicThreadItems(target: CalendarShareTarget, groups: string[]) {
+    // M10: children are scoped like roots (campaign/brand when the share is,
+    // integration inside the org) — a coinciding `group` in another
+    // brand/campaign of the same org must not leak its replies into this
+    // link. Legacy children with null campaign/brand stay visible; the
+    // service additionally filters each reply against its root.
+    return this._prisma.model.post.findMany({ where: { organizationId: target.organizationId, group: { in: [...new Set(groups)] }, deletedAt: null, parentPostId: { not: null },
+        OR: [{ integrationId: null }, { integration: { deletedAt: null, organizationId: target.organizationId } }],
+        ...(target.scope === 'CAMPAIGN' ? { AND: [{ OR: [{ campaignId: target.campaignId! }, { campaignId: null }] }] } : {}),
+        ...(target.scope === 'BRAND' ? { AND: [{ OR: [{ brandId: target.brandId! }, { brandId: null }] }] } : {}) },
+      select: { id: true, group: true, parentPostId: true, campaignId: true, brandId: true, integrationId: true, content: true, image: true, contentRevision: true, delay: true }, take: 5001 });
+  }
+
+  // M11: resolve a signed reference by id instead of scanning every pending
+  // draft. Same scope/pending predicates as listPendingReviewPosts.
+  findPendingReviewPost(target: CalendarShareTarget, id: string, revision: number) {
+    return this._prisma.model.post.findFirst({
+      where: {
+        ...this._postScope(target),
+        id, contentRevision: revision,
+        campaignId: target.scope === 'CAMPAIGN' ? target.campaignId! : { not: null },
+        state: 'DRAFT',
+        AND: [{ OR: [{ approvalStatus: 'pending' }, { approvalStatus: null }] }],
+      },
+      select: { id: true, contentRevision: true, campaignId: true, campaign: { select: { name: true } } },
+    });
   }
 
   listPendingReviewPosts(target: CalendarShareTarget, cursor?: string) {
@@ -218,25 +281,29 @@ export class CalendarShareRepository {
         // campaign later) have no stored status and are treated as pending.
         AND: [{ OR: [{ approvalStatus: 'pending' }, { approvalStatus: null }] }],
       },
-      select: { id: true, campaignId: true, campaign: { select: { name: true } } },
+      select: { id: true, contentRevision: true, campaignId: true, campaign: { select: { name: true } } },
       orderBy: { id: 'asc' },
       take: PENDING_REVIEW_PAGE_SIZE,
     });
   }
 
-  transitionReview(
+  async transitionReview(
     target: CalendarShareTarget,
     postId: string,
     action: 'approve' | 'request-changes',
     reviewerName: string,
     note: string | null,
     now: Date,
+    expectedRevision: number,
+    audit?: { organizationId: string; action: string; entityId: string; entityName?: string; details: string },
   ) {
     const approved = action === 'approve';
-    return this._prisma.model.post.updateMany({
+    const write = (client: any) => client.post.updateMany({
       where: {
         ...this._postScope(target),
         id: postId,
+        contentRevision: expectedRevision,
+        ...(target.token ? { organization: { calendarShares: { some: { OR: [{ tokenHash: createHash('sha256').update(target.token).digest('hex') }, { token: target.token }], enabled: true, approvalsEnabled: true, expiresAt: { gt: now } } } } } : {}),
         campaignId: target.scope === 'CAMPAIGN' ? target.campaignId! : { not: null },
         state: 'DRAFT',
         AND: [{ OR: [{ approvalStatus: 'pending' }, { approvalStatus: null }] }],
@@ -262,6 +329,17 @@ export class CalendarShareRepository {
             clientChangesRequestedAt: now,
             clientChangeNote: note,
           },
+    });
+    // M8: transition + audit commit together; without an audit payload the
+    // plain conditional write is kept (existing callers/tests).
+    if (!audit) return write(this._prisma.model);
+    const client = this._prisma.model as any;
+    return client.$transaction(async (tx: any) => {
+      const result = await write(tx);
+      if (result.count) {
+        await tx.auditLog.create({ data: { organizationId: audit.organizationId, action: audit.action, entity: 'campaign', entityId: audit.entityId, entityName: audit.entityName, details: audit.details } });
+      }
+      return result;
     });
   }
 }

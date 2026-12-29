@@ -1,3 +1,4 @@
+import { ORGANICAT } from '@postmill-ai/helpers/branding';
 import { createHash } from 'crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { EmailAdapterRegistry } from '@postmill-ai/nestjs-libraries/emails/email-adapter.registry';
@@ -118,8 +119,8 @@ export class EmailService {
     }
 
     const preferences = campaign?.notificationPreferences ?? {
-      before: 'You can change your notification preferences in your ',
-      link: 'account settings.',
+      before: ORGANICAT ? 'Altere suas preferências de notificação nas ' : 'You can change your notification preferences in your ',
+      link: ORGANICAT ? 'configurações da conta.' : 'account settings.',
       after: '',
     };
     const preferencesUrl = `${process.env.FRONTEND_URL}/user/me/notifications`;
@@ -167,7 +168,7 @@ export class EmailService {
                         font-weight: 600;
                         color: #1f2937;
                         margin: 0;
-                    ">${process.env.EMAIL_FROM_NAME}</h2>
+                    ">${escapeHtml(process.env.EMAIL_FROM_NAME || "")}</h2>
                     <div style="font-size: 12px">
                       ${preferences.before}<a href="${preferencesUrl}">${preferences.link}</a>${preferences.after}
                      </div>

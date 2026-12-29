@@ -607,7 +607,8 @@ describe('organization portability across two deployments', () => {
         where: { organizationId_scopeKey: { organizationId: destinationOrg.id, scopeKey: 'all' } },
       });
       expect(importedCalendarShare.token).not.toBe(sourceCalendarShare.token);
-      expect(importedCalendarShare.token).toMatch(/^[0-9a-f]{64}$/);
+      expect(importedCalendarShare.token).toMatch(/^v2:/);
+      expect(importedCalendarShare.tokenHash).toMatch(/^[0-9a-f]{64}$/);
       expect(importedCalendarShare.enabled).toBe(false);
       expect(importedCalendarShare.scope).toBe('ALL');
       expect(importedCalendarShare.approvalsEnabled).toBe(true);

@@ -1,3 +1,5 @@
+import { PilotService } from '../../pilot/pilot.service';
+import { publicationOnce, PublicationRejectedError } from '@postmill-ai/nestjs-libraries/inngest/publication-once';
 import { Injectable, Logger } from '@nestjs/common';
 import { PostsService } from '@postmill-ai/nestjs-libraries/database/prisma/posts/posts.service';
 import { OrganizationService } from '@postmill-ai/nestjs-libraries/database/prisma/organizations/organization.service';
@@ -110,6 +112,7 @@ export class PostActivity {
     private _campaignsRepository: CampaignsRepository,
     // layering: sanctioned leaf-read — atomic publish claim delegates straight
     // to the repo (mirrors the injected _campaignsRepository above).
+    private _pilot: PilotService,
     private _postsRepository: PostsRepository
   ) {}
 
@@ -119,15 +122,16 @@ export class PostActivity {
   // KAN-948: the same write records the claim marker + Inngest run id so a later
   // recovery sweep knows the row was at least claimed. The attempt stamp is
   // written separately, immediately before the provider call.
-  async claimForPublish(id: string, orgId: string, runId?: string) {
-    return this._postsRepository.claimForPublish(id, orgId, runId);
+  async claimForPublish(id: string, orgId: string, runId?: string, revision?: number, publishDate?: string) {
+    await this._pilot.assertCanSend(orgId, id);
+    return this._postsRepository.claimForPublish(id, orgId, runId, revision, publishDate);
   }
 
   // KAN-2817: follow-up thread children use this claim when the run has just
   // published or seeded their parent. It accepts QUEUE, DRAFT and ERROR, and
   // leaves PUBLISHING/PUBLISHED rows to their owner / repost rule.
-  async claimChildForPublish(id: string, orgId: string, runId?: string) {
-    return this._postsRepository.claimChildForPublish(id, orgId, runId);
+  async claimChildForPublish(id: string, orgId: string, runId?: string, revision?: number, publishDate?: string) {
+    return this._postsRepository.claimChildForPublish(id, orgId, runId, revision, publishDate);
   }
 
   async markPublishAttempt(id: string, orgId: string) {
@@ -389,7 +393,11 @@ export class PostActivity {
     });
 
     if (rejected) {
-      throw new BadBodyError(
+      // Only an entirely rejected batch can release a reservation.
+      const ErrorType = responses!.every(item =>
+        ['error', 'failed'].includes(String(item?.status).toLowerCase()) && !item.postId
+      ) ? PublicationRejectedError : BadBodyError;
+      throw new ErrorType(
         providerIdentifier,
         '{}',
         '',
@@ -575,7 +583,8 @@ export class PostActivity {
     // that can't do polls.
     this._assertPollSupported(integration.providerIdentifier, commentPayload);
 
-    return this._channelEgressService.run(integration, async () =>
+    await this._pilot.assertCanSend(integration.organizationId, posts[0].id);
+    return publicationOnce(this._postsRepository, integration.organizationId, posts[0], 'comment', publishedAt, () => this._channelEgressService.run(integration, async () =>
       this._assertPostResponsesAccepted(
         await getIntegration.comment(
           integration.internalId,
@@ -588,7 +597,7 @@ export class PostActivity {
         ),
         integration.providerIdentifier
       )
-    );
+    ), JSON.stringify([postId, lastPostId]));
   }
 
   async postThreadFinisher(
@@ -621,7 +630,8 @@ export class PostActivity {
     integration: Integration,
     firstComment: string,
     originalSettings?: Record<string, unknown>,
-    publishedAt?: string
+    publishedAt?: string,
+    localPostId?: string
   ) {
     // 2.5: re-read the decrypted token (slimmed out of step state).
     integration = await this._withDecryptedIntegration(integration);
@@ -638,7 +648,7 @@ export class PostActivity {
       integration.providerConfigId
     ).catch(() => undefined);
 
-    return this._channelEgressService.run(integration, async () =>
+    const send = () => this._channelEgressService.run(integration, async () =>
       this._assertPostResponsesAccepted(
         await getIntegration.comment(
           integration.internalId,
@@ -670,6 +680,8 @@ export class PostActivity {
         integration.providerIdentifier
       )
     );
+    if (localPostId) await this._pilot.assertCanSend(integration.organizationId, localPostId);
+    return localPostId ? publicationOnce(this._postsRepository, integration.organizationId, { id: localPostId }, 'first-comment', publishedAt, send, postId) : send();
   }
 
   private async _maybeAppendUtm(content: string, campaignId: string | null, organizationId: string, providerIdentifier: string): Promise<string> {
@@ -800,15 +812,20 @@ export class PostActivity {
 
     let postNow;
     try {
-      postNow = await runWithVpnDispatcher(vpnDispatcher, () =>
-        getIntegration.post(
+      await this._pilot.assertCanSend(integration.organizationId, posts[0].id);
+      postNow = await publicationOnce(this._postsRepository, integration.organizationId, posts[0], 'post', publishedAt, async () => runWithVpnDispatcher(vpnDispatcher, async () =>
+        this._assertPostResponsesAccepted(await getIntegration.post(
           integration.internalId,
           integration.token,
           postPayload,
           integration,
           clientInformation
-        )
-      );
+        ), integration.providerIdentifier)
+      ));
+      if (postNow.some(item => item.status === 'outcome_unknown')) {
+        this._socialBreaker.recordFailure(breakerKey);
+        return postNow;
+      }
       this._socialBreaker.recordSuccess(breakerKey);
     } catch (err) {
       // Only count infra-class failures (timeouts, 5xx, network) toward the breaker.

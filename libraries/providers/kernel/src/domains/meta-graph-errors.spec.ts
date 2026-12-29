@@ -46,3 +46,30 @@ describe('isMetaGraphTokenError', () => {
     expect(isMetaGraphTokenError('')).toBe(false);
   });
 });
+
+import { classifyMetaToken, mapMetaGraphError } from './meta-graph-errors';
+
+describe('classifyMetaToken', () => {
+  it('classifies system-user, user and legacy instagram tokens', () => {
+    expect(classifyMetaToken('EAGabc')).toBe('system-user');
+    expect(classifyMetaToken('EAAabc')).toBe('user');
+    expect(classifyMetaToken('IGAAabc')).toBe('instagram-login');
+    expect(classifyMetaToken('')).toBe('unknown');
+  });
+});
+
+describe('mapMetaGraphError', () => {
+  it('maps 190 to pt-BR reconnect', () => {
+    const r = mapMetaGraphError(JSON.stringify({ error: { code: 190 } }));
+    expect(r?.type).toBe('refresh-token');
+    expect(r?.value).toContain('Reconecte');
+  });
+  it('maps 200 permission to reconnect sharing assets', () => {
+    const r = mapMetaGraphError(JSON.stringify({ error: { code: 200 } }));
+    expect(r?.type).toBe('refresh-token');
+    expect(r?.value).toContain('permissão');
+  });
+  it('maps rate limit to retry', () => {
+    expect(mapMetaGraphError(JSON.stringify({ error: { code: 613 } }))?.type).toBe('retry');
+  });
+});

@@ -1,6 +1,6 @@
 'use client';
 
-import { DetailedHTMLProps, FC, InputHTMLAttributes } from 'react';
+import { DetailedHTMLProps, FC, InputHTMLAttributes, useId } from 'react';
 import clsx from 'clsx';
 import { useFormContext } from 'react-hook-form';
 import { TranslatedLabel } from '../translation/translated-label';
@@ -33,6 +33,9 @@ export const Textarea: FC<
     (form && form.formState.errors[props?.name!]
       ? (form?.formState?.errors?.[props?.name!]?.message as string)
       : undefined);
+  const autoId = useId();
+  const fieldId = rest.id || autoId;
+  const errorId = fieldId + '-error';
   return (
     <div
       className={clsx(
@@ -40,13 +43,13 @@ export const Textarea: FC<
         props.disabled && 'opacity-50'
       )}
     >
-      <div className={`text-[14px]`}>
+      <label htmlFor={fieldId} className={`text-[14px]`}>
         <TranslatedLabel
           label={label}
           translationKey={translationKey}
           translationParams={translationParams}
         />
-      </div>
+      </label>
       <textarea
         {...(disableForm ? {} : form.register(props.name))}
         className={clsx(
@@ -54,8 +57,11 @@ export const Textarea: FC<
           className
         )}
         {...rest}
+        id={fieldId}
+        aria-invalid={err ? true : undefined}
+        aria-describedby={err ? errorId : rest['aria-describedby']}
       />
-      <div className="text-red-400 text-[12px]">{err || <>&nbsp;</>}</div>
+      <div id={errorId} role={err ? 'alert' : undefined} className="text-red-400 text-[12px]">{err || <>&nbsp;</>}</div>
     </div>
   );
 };

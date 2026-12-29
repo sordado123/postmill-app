@@ -292,7 +292,7 @@ describe('SocialAbstract.fetch', () => {
     expect(undiciFetch).toHaveBeenCalledTimes(2);
   });
 
-  it('still retries a non-idempotent POST when a provider maps a non-500 response to retry', async () => {
+  it('does not replay an ambiguous POST even if the provider maps 503 to retry', async () => {
     const undiciFetch = vi
       .fn()
       .mockResolvedValueOnce(
@@ -301,13 +301,11 @@ describe('SocialAbstract.fetch', () => {
       .mockResolvedValueOnce(new Response('{}', { status: 200 }));
     setPorts(undiciFetch);
 
-    const result = await new MappedRetryProvider().fetch(
+    await expect(new MappedRetryProvider().fetch(
       'https://api.linkedin.com/rest/posts',
       { method: 'POST', body: '{}' }
-    );
-
-    expect(result.status).toBe(200);
-    expect(undiciFetch).toHaveBeenCalledTimes(2);
+    )).rejects.toMatchObject({ status: 503 });
+    expect(undiciFetch).toHaveBeenCalledTimes(1);
   });
 
   it.each(['GET', 'PUT', 'DELETE'])(

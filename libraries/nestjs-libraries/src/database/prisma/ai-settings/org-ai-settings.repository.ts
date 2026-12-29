@@ -12,6 +12,24 @@ export class OrgAiSettingsRepository {
     private _transaction: PrismaTransaction,
   ) {}
 
+  async revokeCredentials(orgId: string, identifier: string, linkedMedia = false, tx?: any) {
+    const run = async (client: any) => {
+      await lockProviderActivation(client, orgId);
+      await client.aIOrgProviderConfig.updateMany({
+        where: { organizationId: orgId, identifier },
+        data: { credentials: null, enabled: false, isActive: false },
+      });
+      if (linkedMedia) await client.mediaProviderConfig.updateMany({
+        where: { organizationId: orgId, identifier },
+        data: { credentials: null, enabled: false, isActive: false },
+      });
+    };
+    // Audit auth A1/A2: caller may supply the encompassing transaction so
+    // revoke+delete (or primary+mirror) commit or roll back together.
+    if (tx) return run(tx);
+    return this._transaction.model.$transaction(run);
+  }
+
   getByOrg(orgId: string) {
     return this._aiOrgProviderConfig.model.aIOrgProviderConfig.findMany({
       where: { organizationId: orgId },
@@ -29,8 +47,8 @@ export class OrgAiSettingsRepository {
   // wrongly falls through to latestActive. Enabled rows first (a disabled
   // rollback row must not shadow the enabled pin), then newest. Mirrors
   // OrgShortLinkSettingsRepository.getByIdentifier (findFirst, no version).
-  findAnyByIdentifier(orgId: string, identifier: string) {
-    return this._aiOrgProviderConfig.model.aIOrgProviderConfig.findFirst({
+  findAnyByIdentifier(orgId: string, identifier: string, tx?: any) {
+    return (tx ?? this._aiOrgProviderConfig.model).aIOrgProviderConfig.findFirst({
       where: { organizationId: orgId, identifier },
       orderBy: [{ enabled: 'desc' }, { createdAt: 'desc' }],
     });
@@ -72,17 +90,27 @@ export class OrgAiSettingsRepository {
       budgetAlertThresholdPct?: number | null;
     },
     version = 'v1',
+    tx?: any,
   ) {
-    return this._aiOrgProviderConfig.model.aIOrgProviderConfig.upsert({
+    return (tx ?? this._aiOrgProviderConfig.model).aIOrgProviderConfig.upsert({
       where: { organizationId_identifier_version: { organizationId: orgId, identifier, version } },
       create: { organizationId: orgId, identifier, version, ...data },
       update: data,
     });
   }
 
-  delete(orgId: string, identifier: string, version = 'v1') {
-    return this._aiOrgProviderConfig.model.aIOrgProviderConfig.delete({
-      where: { organizationId_identifier_version: { organizationId: orgId, identifier, version } },
+  delete(orgId: string, identifier: string, version = 'v1', tx?: any) {
+    // Audit auth A2: idempotent deleteMany — a missing row is success,
+    // never P2025→500 after credentials were already revoked.
+    return (tx ?? this._aiOrgProviderConfig.model).aIOrgProviderConfig.deleteMany({
+      where: { organizationId: orgId, identifier, version },
+    });
+  }
+
+  /** Delete every version row for the provider (audit auth A2). */
+  deleteAllVersions(orgId: string, identifier: string, tx?: any) {
+    return (tx ?? this._aiOrgProviderConfig.model).aIOrgProviderConfig.deleteMany({
+      where: { organizationId: orgId, identifier },
     });
   }
 

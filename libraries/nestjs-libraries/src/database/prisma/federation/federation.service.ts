@@ -1,10 +1,17 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { FederationRepository } from '@postmill-ai/nestjs-libraries/database/prisma/federation/federation.repository';
 import { DesignService } from '@postmill-ai/nestjs-libraries/database/prisma/design/design.service';
 import { RolesService } from '@postmill-ai/nestjs-libraries/database/prisma/roles/roles.service';
 import { EncryptionService } from '@postmill-ai/nestjs-libraries/encryption/encryption.service';
 import { isPlaceholderLoginEmail } from '@postmill-ai/nestjs-libraries/database/prisma/users/email-verification';
 import { makeId } from '@postmill-ai/nestjs-libraries/services/make.is';
+// layering: sanctioned leaf-read — read-only (billing) check for the
+// token-resolved org, which the HTTP guard cannot see (audit auth A3).
+import { SubscriptionRepository } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/subscription.repository';
+import {
+  orgIsReadOnly,
+  READ_ONLY_MESSAGE_PT_BR,
+} from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/read-only';
 import { sign } from 'jsonwebtoken';
 import crypto from 'crypto';
 
@@ -57,7 +64,8 @@ export class FederationService {
     private _federationRepository: FederationRepository,
     private _encryptionService: EncryptionService,
     private _designService: DesignService,
-    private _rolesService: RolesService
+    private _rolesService: RolesService,
+    @Optional() private _subscriptions?: SubscriptionRepository
   ) {}
 
   private lookupHash(value: string) {
@@ -587,6 +595,16 @@ export class FederationService {
       grant.userId,
       grant.user?.isSuperAdmin === true
     );
+
+    // Audit auth A3: the org is resolved from the posf_ token, outside
+    // the HTTP read-only guard — a token granted before suspension must
+    // not keep installing (write + upload) into a read-only org.
+    if (await orgIsReadOnly(this._subscriptions, grant.organizationId)) {
+      throw new HttpException(
+        { error: 'subscription_required', error_description: READ_ONLY_MESSAGE_PT_BR },
+        HttpStatus.PAYMENT_REQUIRED
+      );
+    }
 
     const design = await this._designService.importDesign(
       grant.organizationId,

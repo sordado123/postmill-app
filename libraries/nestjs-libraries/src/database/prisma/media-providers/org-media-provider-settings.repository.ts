@@ -28,8 +28,8 @@ export class OrgMediaProviderSettingsRepository {
   // of findUnique defaulting to v1 and returning null. Enabled rows first (an org
   // holding an enabled v1 + a disabled v2 rollback row must resolve the enabled
   // one), then newest.
-  findAnyByIdentifier(orgId: string, identifier: string) {
-    return this._mediaProviderConfig.model.mediaProviderConfig.findFirst({
+  findAnyByIdentifier(orgId: string, identifier: string, tx?: any) {
+    return (tx ?? this._mediaProviderConfig.model).mediaProviderConfig.findFirst({
       where: { organizationId: orgId, identifier },
       orderBy: [{ enabled: 'desc' }, { createdAt: 'desc' }],
     });
@@ -58,8 +58,9 @@ export class OrgMediaProviderSettingsRepository {
       version?: string;
     },
     version = 'v1',
+    tx?: any,
   ) {
-    return this._mediaProviderConfig.model.mediaProviderConfig.upsert({
+    return (tx ?? this._mediaProviderConfig.model).mediaProviderConfig.upsert({
       where: { organizationId_identifier_version: { organizationId: orgId, identifier, version } },
       create: { organizationId: orgId, identifier, version, ...data },
       update: data,
@@ -88,9 +89,17 @@ export class OrgMediaProviderSettingsRepository {
     });
   }
 
-  delete(orgId: string, identifier: string, version = 'v1') {
-    return this._mediaProviderConfig.model.mediaProviderConfig.delete({
-      where: { organizationId_identifier_version: { organizationId: orgId, identifier, version } },
+  delete(orgId: string, identifier: string, version = 'v1', tx?: any) {
+    // Audit auth A2: idempotent deleteMany (see AI repository).
+    return (tx ?? this._mediaProviderConfig.model).mediaProviderConfig.deleteMany({
+      where: { organizationId: orgId, identifier, version },
+    });
+  }
+
+  /** Delete every version row for the provider (audit auth A2). */
+  deleteAllVersions(orgId: string, identifier: string, tx?: any) {
+    return (tx ?? this._mediaProviderConfig.model).mediaProviderConfig.deleteMany({
+      where: { organizationId: orgId, identifier },
     });
   }
 

@@ -61,7 +61,11 @@ export class DesignerAssistantService {
     private readonly _brandsService: BrandsService,
   ) {}
 
-  private async _brandStyle(orgId: string) {
+  private async _brandStyle(orgId: string, brandId?: string) {
+    if (brandId) {
+      const brand = await this._brandsService.getBrandStrict(orgId, brandId);
+      return { name: brand.name, palette: brand.palette, fontFamilies: brand.fontFamilies };
+    }
     const brand = await this._brandsService.getDefaultBrand(orgId) ||
       (await this._brandsService.getBrands(orgId))[0];
     return {
@@ -77,6 +81,7 @@ export class DesignerAssistantService {
     schema: z.ZodType<T>,
     orgId: string,
     system: string,
+    brandId?: string,
   ): Promise<T> {
     for (let attempt = 1; attempt <= 2; attempt++) {
       const response = await this._aiModelProvider.generateObject<unknown>(
@@ -85,7 +90,7 @@ export class DesignerAssistantService {
           ? prompt
           : `${prompt}\n\nSCHEMA CORRECTION: the previous response did not match the exact JSON response contract above. Return a new JSON object that follows it exactly, without explanation or additional fields.`,
         undefined,
-        { orgId, system },
+        { orgId, system, brandId },
       );
       const parsed = schema.safeParse(response);
       if (parsed.success) {
@@ -100,7 +105,7 @@ export class DesignerAssistantService {
   }
 
   async generateCopy(orgId: string, input: GenerateDesignerCopyDto) {
-    const brand = await this._brandStyle(orgId);
+    const brand = await this._brandStyle(orgId, input.brandId);
     const labels: Record<DesignerCopyKind, string> = {
       headline: 'short headline',
       promotion: 'promotional copy',
@@ -119,11 +124,12 @@ export class DesignerAssistantService {
       copySchema,
       orgId,
       'You are a senior marketing copywriter embedded in a visual design editor. Return only the requested structured alternatives.',
+      input.brandId,
     );
   }
 
   async getSuggestions(orgId: string, input: DesignerSuggestionsDto) {
-    const brand = await this._brandStyle(orgId);
+    const brand = await this._brandStyle(orgId, input.brandId);
     return this._generateValidated(
       'suggestions',
       `Review this design and recommend font pairings, color combinations, layout, and spacing improvements.\n\n` +
@@ -135,6 +141,7 @@ export class DesignerAssistantService {
       suggestionsSchema,
       orgId,
       'You are an art director giving concise, brand-aware design feedback. Return only structured suggestions and whitelisted semantic actions, not free-form document operations.',
+      input.brandId,
     );
   }
 }
