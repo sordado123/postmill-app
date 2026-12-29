@@ -12,7 +12,7 @@ Jira-style internal discussion thread. Sibling docs: `agents/backend.md`,
 | Model | Purpose | Key fields |
 |---|---|---|
 | `Campaign` | The grouping entity. Soft-deleted. | `organizationId`, `name`, `color?`, `description?`, `startDate?`, `endDate?`, `archived`, `createdById?`, `brandId?` (nullable Brand Kit relation, SetNull on brand deletion), `client?`, `project?`, `tags Json?` (string[]), `goals Json?` (`[{metric, target}]`), `shareToken? @unique` (CSPRNG), `shareEnabled`, `utmEnabled`, `copyIdempotencyKey?` (copy-retry fingerprint, `@@unique` with org), `copyCompletedAt?` (set only when a copy is fully committed; failed claims are released, stale claims reclaimed), `deletedAt?` |
-| `CalendarShare` | One revocable client calendar link per campaign, brand, or whole org. Separate from the analytics report. | `organizationId`, `scope`, server-derived `scopeKey`, `campaignId?`, `brandId?`, `token @unique` (CSPRNG), `enabled`, `approvalsEnabled`, `expiresAt`; `@@unique([organizationId, scopeKey])` |
+| `CalendarShare` | One revocable client calendar link per campaign, brand, or whole org. Separate from the analytics report. | `organizationId`, `scope`, server-derived `scopeKey`, `campaignId?`, `brandId?`, `token @unique` (CSPRNG link, AES-GCM-encrypted at rest; `tokenHash @unique` SHA-256 lookup, legacy plaintext rows upgrade on next save/rotate), `enabled`, `approvalsEnabled`, `expiresAt`; `@@unique([organizationId, scopeKey])` |
 | `CampaignItem` | Polymorphic tag of a campaign onto any of the 9 non-post entity types. **No FK to source tables** — orphans are skipped on read and reaped by cron. | `campaignId`, `organizationId`, `entityType CampaignEntityType`, `entityId`, `createdById?`; `@@unique([campaignId, entityType, entityId])` |
 | `CampaignNote` | Internal discussion ("Discussion" tab), sanitized rich HTML, **one level** of threading (`parentId` must be top-level). Distinct from synced social `SocialComment`. Soft-deleted. | `campaignId`, `organizationId`, `createdById`, `parentId?`, `content`, `mentions Json?` (userIds), `pinned`, `resolvedAt?`, `resolvedById?`, `editedAt?`, `deletedAt?` |
 | `CampaignNoteReaction` | Emoji reactions on notes. | `noteId`, `userId`, `emoji`; `@@unique([noteId, userId, emoji])` |
@@ -193,7 +193,9 @@ Two unrelated "utm" codepaths — do not conflate:
   that already 404s. A settings save writes `enabled` only to disable. The `updateShare`
   branch runs only while the row read was enabled (re-enabling goes through
   `rotateTokenIfDisabled`), so it must never write `true`: a save that interleaves with a
-  disable could otherwise resurrect the revoked link on its old token.
+  disable could otherwise resurrect the revoked link on its old token. Explicit
+  `rotateToken: true` on a settings save is the one deliberate exception: it mints a
+  fresh link while enabled and the old link dies immediately (audit low B3).
 - `CampaignItem` has no FKs: never join it; resolve through
   `CampaignItemResolverRepository`, skip orphans, let the purge cron reap them.
 - Changing the UTM format requires editing both `post.activity.ts` and
@@ -209,3 +211,7 @@ Two unrelated "utm" codepaths — do not conflate:
   pre-window baseline. Never `_sum` snapshots — that inflates totals by collection frequency.
 - Schema changes to campaign models follow the migration workflow in
   `agents/database.md`; new DTO fields must be declared or the global pipe 400s.
+
+## Revision-bound review
+
+CalendarShare references are signed `base64url(postId).revision.hmac(token, postId:revision)` values minted fresh on each calendar load, so review resolution is one scoped lookup and a forged reference never scans pending drafts. Public transitions compare that revision atomically, recheck the active token, expiry and approvals flag, and commit the audit row in the same transaction. Thread edits invalidate the root review at commit, and replies are scoped to the root's campaign/brand/integration. Rescheduling a draft inside the approval flow (or moving it between campaigns) invalidates approval back to `pending` via the editorial trigger (migration `20261229160000`, not yet applied). Internal approve/reject/promote require the `approvals` plan entitlement (Profissional+). Public calendars expose sanitized thread replies, disable review on incomplete previews, and remain readable for read-only subscriptions. Internal approval requires the reviewed revision (audit low B2, closing D-15): the DTO, `PostsService.approveDraft` and the chat approve tool all refuse approval without it, so a reviewer can never approve a revision they did not see. Approval itself never schedules a post.

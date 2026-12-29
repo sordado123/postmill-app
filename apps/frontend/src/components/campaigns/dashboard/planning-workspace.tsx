@@ -32,6 +32,7 @@ const GridIcon = (
 );
 
 interface DraftPost {
+  contentRevision?: number;
   id: string;
   group?: string;
   content?: string;
@@ -114,6 +115,7 @@ export const PlanningWorkspace: FC<{
       try {
         const res = await fetch(`/campaigns/${campaignId}/drafts/${postId}/approve`, {
           method: 'POST',
+          body: JSON.stringify({ revision: flatPosts.find(post => post.id === postId)?.contentRevision }),
         });
         if (!res.ok) {
           toast.show(t('approve_failed', 'Failed to approve draft'), 'warning');
@@ -126,7 +128,7 @@ export const PlanningWorkspace: FC<{
         toast.show(t('approve_failed', 'Failed to approve draft'), 'warning');
       }
     },
-    [campaignId, canUpdate, fetch, mutate, onMutate, t, toast]
+    [campaignId, canUpdate, fetch, mutate, onMutate, t, toast, flatPosts]
   );
 
   const handleReject = useCallback(

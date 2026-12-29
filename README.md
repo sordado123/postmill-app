@@ -219,6 +219,43 @@ Our mission is to make professional content creation, social media management, a
 
 We believe in open-source software, freedom of choice, and empowering people with the tools to succeed on their own terms. Rather than adding another subscription to an already fragmented market, we're building a unified platform that removes barriers, reduces costs, and puts powerful capabilities within everyone's reach.
 
+## Organicat (fork brasileiro)
+
+Este repositório é o fork **Organicat**: uma adaptação brasileira do Postmill
+para venda como SaaS em reais — planos mensais em BRL com cobrança via Asaas
+(Pix, boleto e cartão), trial com anti-abuso, BYOK de IA por organização e
+interface/documentação operacional em português. O código upstream do
+Postmill continua sendo a base; as mudanças da Organicat vivem neste fork.
+
+- **Idioma das páginas públicas:** no lançamento, as páginas públicas da
+  Organicat — página de venda (`/conheca` e páginas de venda
+  compartilhadas), portal do cliente, aprovação/revisão por link e
+  calendário público — são **somente em português brasileiro (pt-BR)**,
+  independentemente do idioma do navegador ou da preferência de idioma da
+  conta; a tradução dessas páginas vem depois. A área logada mantém os
+  idiomas da interface upstream.
+- **Instalação (desenvolvimento):** o Quick Start acima vale para o fork
+  (`pnpm install`, `cp .env.example .env`, Postgres/Redis de dev,
+  `pnpm run dev:minimal`), com `NEXT_PUBLIC_ORGANICAT_BR=true` no `.env`
+  para ligar a marca e os planos BRL. Sem essa variável, sobe como Postmill.
+- **Produção:** ainda não há deploy. O roteiro (Compose com Caddy/HTTPS,
+  validação fail-closed de ambiente, backup diário externo e restore) está
+  em [`organicat/DEPLOY.md`](organicat/DEPLOY.md), com exemplos em
+  [`organicat/deploy/`](organicat/deploy/); os bloqueantes de lançamento
+  estão em [`organicat/LANCAMENTO.md`](organicat/LANCAMENTO.md). Não use o
+  `docker-compose.yaml` da raiz para a Organicat — ele puxa a imagem pública
+  do Postmill, sem o código deste fork.
+- **Fonte correspondente (AGPL-3.0):** a Organicat é software livre sob a
+  mesma AGPL-3.0 do Postmill. Quem operar uma instância acessível pela rede
+  deve oferecer aos usuários o código-fonte correspondente exato da revisão
+  em produção (incluindo as modificações deste fork), preservando LICENSE e
+  avisos de copyright. Este repositório é essa fonte; ao lançar, publique o
+  link para a revisão deployada.
+- **Avisos:** canais sociais exigem apps OAuth próprios e, em vários casos,
+  review/aprovação de cada plataforma; cobrança exige conta Asaas homologada
+  (sandbox antes de produção). Nada disso está configurado por padrão, e
+  segredos reais nunca devem ser commitados — ver `.env.example`.
+
 ## License
 
 This repository's source code is available under the [AGPL-3.0 license](LICENSE).

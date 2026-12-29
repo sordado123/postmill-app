@@ -1,4 +1,4 @@
-import { Body, Controller, Param, Post, Res } from '@nestjs/common';
+import { Body, Controller, Optional, Param, Post, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { AuthService } from '@postmill-ai/helpers/auth/auth.service';
@@ -11,6 +11,8 @@ import { ApiKeysService } from '@postmill-ai/nestjs-libraries/database/prisma/ap
 import { IntegrationService } from '@postmill-ai/nestjs-libraries/database/prisma/integrations/integration.service';
 import { PostsService } from '@postmill-ai/nestjs-libraries/database/prisma/posts/posts.service';
 import { isEmail } from 'class-validator';
+import { SubscriptionRepository } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/subscription.repository';
+import { orgIsReadOnly } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/read-only';
 
 const SAAS_NAME_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9_-]{0,62}[A-Za-z0-9])?$/;
 
@@ -22,7 +24,10 @@ export class EnterpriseController {
     private _organizationService: OrganizationService,
     private _apiKeysService: ApiKeysService,
     private _integrationService: IntegrationService,
-    private _postsService: PostsService
+    private _postsService: PostsService,
+    // Audit auth A3: url/delete-channel resolve the org from its API key,
+    // outside the HTTP read-only guard.
+    @Optional() private _subscriptions?: SubscriptionRepository
   ) {}
 
   @Post('/create-user')
@@ -85,6 +90,9 @@ export class EnterpriseController {
       if (!org) {
         throw new Error('Organization not found');
       }
+      if (await orgIsReadOnly(this._subscriptions, org.id)) {
+        return undefined;
+      }
 
       if (
         !this._integrationManager
@@ -142,6 +150,9 @@ export class EnterpriseController {
       const org = apiKey?.organization || null;
 
       if (!org) {
+        return { success: false };
+      }
+      if (await orgIsReadOnly(this._subscriptions, org.id)) {
         return { success: false };
       }
 

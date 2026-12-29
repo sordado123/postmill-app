@@ -347,3 +347,7 @@ Per `agents/providers/overview.md`, the full add-a-provider sequence is: create 
 9. [ ] Frontend: create `apps/frontend/src/components/composer/providers/<id>/<id>.provider.tsx` with `withProvider`, register in `show.all.providers.tsx` `Providers` array, and add `apps/frontend/public/icons/platforms/<identifier>.png`.
 10. [ ] Add adapter unit tests; run `vitest run --root libraries/providers/<id>` and `vitest run --root libraries/providers/kernel` (conformance + oauth-state guards).
 11. [ ] Update the maintained docs site per repo policy (channels count, new env vars if any).
+
+## Organicat final-write delivery ledger
+
+The scheduled publishing path wraps final writes in publicationOnce. Keep returned identifiers and public release links stable so confirmed receipts can replay without another call. Never include credentials in PostResponse fields. In the shared transport, any 5xx for a non-idempotent HTTP method is ambiguous and cannot retry automatically, including provider-mapped retry errors. Explicit rate-limit and auth rejections remain distinct from ambiguous writes. Multi-target comment adapters must retain structured partial receipts so only pending targets resume. New providers still require live account homologation; a local build does not establish OAuth approval or publication capability.

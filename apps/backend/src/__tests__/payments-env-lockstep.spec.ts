@@ -5,6 +5,7 @@ import {
   PAYMENT_PROVIDER_ENV,
   PAYMENT_PROVIDER_IDS,
   isPaymentProviderConfigured,
+  paymentProviderEnv,
 } from '@postmill-ai/helpers/billing/payments.env';
 
 /**
@@ -34,7 +35,7 @@ describe('payments env table ↔ kernel modules lockstep', () => {
     const id = mod.manifest.providerId as keyof typeof PAYMENT_PROVIDER_ENV;
     describe(id, () => {
       const capability = mod.create(ctx) as PaymentsCapability;
-      const row = PAYMENT_PROVIDER_ENV[id];
+      const row = paymentProviderEnv(id);
 
       it('declares the same required env keys, in the same order', () => {
         expect(capability.requiredEnvKeys).toEqual([...row.required]);
@@ -45,7 +46,7 @@ describe('payments env table ↔ kernel modules lockstep', () => {
         expect(row.required).toContain(row.enabledBy);
       });
 
-      it('isConfigured() flips on exactly the enabling key', () => {
+      it('isConfigured() flips on the enabling key (complete config where required)', () => {
         const saved: Record<string, string | undefined> = {};
         for (const key of row.required) {
           saved[key] = process.env[key];
@@ -55,6 +56,17 @@ describe('payments env table ↔ kernel modules lockstep', () => {
           expect(capability.isConfigured()).toBe(false);
           expect(isPaymentProviderConfigured(id, process.env)).toBe(false);
           process.env[row.enabledBy] = 'x';
+          if (row.requiresCompleteConfig) {
+            // Audit H6 (Asaas): the enabling key alone must NOT configure —
+            // selling without the webhook token takes payment and grants
+            // nothing. Only the complete required set flips it on, in both
+            // the adapter and the env table.
+            expect(capability.isConfigured()).toBe(false);
+            expect(isPaymentProviderConfigured(id, process.env)).toBe(false);
+            for (const key of row.required) {
+              process.env[key] = 'x';
+            }
+          }
           expect(capability.isConfigured()).toBe(true);
           expect(isPaymentProviderConfigured(id, process.env)).toBe(true);
         } finally {

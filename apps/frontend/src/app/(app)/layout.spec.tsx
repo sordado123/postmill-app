@@ -3,9 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 const cookieGet = vi.hoisted(() => vi.fn());
+const headerGet = vi.hoisted(() => vi.fn());
 
 vi.mock('next/headers', () => ({
   cookies: async () => ({ get: cookieGet }),
+  headers: async () => ({ get: headerGet }),
 }));
 
 vi.mock('next/script', () => ({ default: (): null => null }));
@@ -73,12 +75,17 @@ vi.mock('@postmill-ai/frontend/components/layout/chunk-error-recovery', () => ({
   ChunkErrorRecovery: (): null => null,
 }));
 
-import { cookieName } from '@postmill-ai/react/translation/i18n.config';
+import {
+  cookieName,
+  headerName,
+} from '@postmill-ai/react/translation/i18n.config';
 import AppLayout from './layout';
 
 describe('authenticated app document', () => {
   beforeEach(() => {
     cookieGet.mockReset();
+    headerGet.mockReset();
+    headerGet.mockReturnValue(null);
   });
 
   const renderDocument = async () =>
@@ -116,6 +123,20 @@ describe('authenticated app document', () => {
     const tag = htmlTag(await renderDocument());
 
     expect(tag).toContain('lang="fr"');
+    expect(tag).toContain('dir="ltr"');
+  });
+
+  it('lets the proxy language header pin public pages to pt-BR over the cookie', async () => {
+    cookieGet.mockImplementation((name: string) =>
+      name === cookieName ? { value: 'ar' } : undefined
+    );
+    headerGet.mockImplementation((name: string) =>
+      name === headerName ? 'pt' : null
+    );
+
+    const tag = htmlTag(await renderDocument());
+
+    expect(tag).toContain('lang="pt-BR"');
     expect(tag).toContain('dir="ltr"');
   });
 

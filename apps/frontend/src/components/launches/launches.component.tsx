@@ -1,4 +1,5 @@
 'use client';
+import dynamic from 'next/dynamic';
 
 import { FC, useCallback, useEffect, useMemo, useRef } from 'react';
 import { orderBy } from 'lodash';
@@ -22,6 +23,16 @@ import { useGuidedTourRegistration } from '@postmill-ai/frontend/components/guid
 import { POSTS_TOUR } from '@postmill-ai/frontend/components/guided-tour/definitions';
 import { useBrands } from '@postmill-ai/frontend/components/settings/brand/use-brands';
 import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
+
+// Lazy: research slots are a collapsed <details> panel, not part of the
+// calendar's first paint — keep research-copy/dayjs-tz out of this chunk.
+const ResearchCalendar = dynamic(
+  () =>
+    import('@postmill-ai/frontend/components/research/research-calendar').then(
+      (m) => m.ResearchCalendar
+    ),
+  { ssr: false }
+);
 
 // Kept as a shared export — imported by agents/agent.tsx.
 export const SVGLine = () => {
@@ -234,6 +245,7 @@ export const LaunchesComponent = () => {
         <LaunchesAgentContext />
         <PostDeepLink />
         <div className="bg-newBgColorInner flex-1 min-w-0 flex-col flex p-[20px] mobile:p-[12px] gap-[12px]">
+          <ResearchCalendar />
           <UndatedDraftsTray />
           {error ? (
             <div className="flex-1 flex items-center justify-center">

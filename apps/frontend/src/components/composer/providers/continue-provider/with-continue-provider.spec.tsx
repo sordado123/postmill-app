@@ -129,4 +129,32 @@ describe('withContinueProvider', () => {
     expect(mocks.lastOptions).toEqual({ enabled: false });
     expect(screen.getByText('Preselected Page')).toBeTruthy();
   });
+
+  it('marks the selected item with pressed state, strong border and a check', () => {
+    mocks.state = {
+      items: [
+        { id: 'p1', name: 'Acme Page' },
+        { id: 'p2', name: 'Beta Page' },
+      ],
+      error: null,
+      loading: false,
+      reload: mocks.reload,
+    };
+
+    render(<Continue onSave={vi.fn()} existingId={[]} />);
+
+    const acme = screen.getByText('Acme Page').closest('[role="button"]')!;
+    const beta = screen.getByText('Beta Page').closest('[role="button"]')!;
+    expect(acme.getAttribute('aria-pressed')).toBe('false');
+
+    fireEvent.click(acme);
+
+    expect(acme.getAttribute('aria-pressed')).toBe('true');
+    expect(beta.getAttribute('aria-pressed')).toBe('false');
+    expect(acme.className).toContain('border-btnPrimary');
+    expect(acme.className).toContain('bg-btnPrimary/25');
+    expect(acme.className).toContain('ring-btnPrimary');
+    expect(acme.textContent).toContain('✓');
+    expect(beta.textContent).not.toContain('✓');
+  });
 });

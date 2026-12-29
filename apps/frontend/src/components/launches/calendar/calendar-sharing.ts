@@ -18,6 +18,9 @@ export interface CalendarShareSettings {
 }
 
 export interface PublicCalendarPost {
+  contentRevision: number;
+  thread?: Array<{ content: string; media: Array<{ path: string; kind: "image" | "video" }>; contentRevision: number; delay: number }>;
+  threadIncomplete?: boolean;
   reference: string;
   content: string;
   media: Array<{ path: string; kind: 'image' | 'video' }>;
@@ -28,7 +31,7 @@ export interface PublicCalendarPost {
   } | null;
   publishDate: string;
   state: 'QUEUE' | 'PUBLISHED' | 'ERROR' | 'DRAFT' | 'PUBLISHING';
-  approvalStatus: 'pending' | 'approved' | 'rejected' | null;
+  approvalStatus: 'pending' | 'approved' | 'rejected' | 'not_required' | null;
   paused: boolean;
   reviewable: boolean;
   clientApprovedBy: string | null;
@@ -43,6 +46,8 @@ export interface PublicCalendarData {
   scope: CalendarShareScope;
   expiresAt: string;
   approvalsEnabled: boolean;
+  /** True when the payload hit the public-calendar cap (audit A3). */
+  truncated?: boolean;
   posts: PublicCalendarPost[];
 }
 

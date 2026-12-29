@@ -8,7 +8,7 @@ member allowed?" — see `agents/backend.md` / `agents/security.md`). Sibling do
 
 ## The billing master switch
 
-Billing is **on iff at least one payment provider is configured** — `billingEnabled()` from
+Billing is **on when a payment provider is configured or NEXT_PUBLIC_ORGANICAT_BR=true** — `billingEnabled()` from
 `libraries/helpers/src/billing/payments.env.ts` (pure, reads `process.env` on every call, no
 cached config; for Stripe that is still just `STRIPE_PUBLISHABLE_KEY`). Never test a vendor key
 directly — a grep-guard spec fails the build on a raw `process.env.STRIPE_*` read outside the
@@ -35,6 +35,51 @@ Stripe adapter.
   billing pages only when an address is configured. The settings nav gates the subscription
   section on `billingEnabled && isGeneral` (`components/settings/settings-nav.config.tsx`).
 - Which provider serves web checkout: `PAYMENTS_PROVIDER` (see `agents/providers/payments.md`).
+- **Asaas fails closed on incomplete config** (audit 2026-12-28 H6): `requiresCompleteConfig`
+  in the env table means Asaas is configured only with `ASAAS_API_KEY` **and**
+  `ASAAS_WEBHOOK_TOKEN` and a valid `ASAAS_ENV` (`production`|`sandbox`; unset = production,
+  any other value unconfigures it instead of falling through to the live API). The adapter's
+  `isConfigured()` mirrors this; the boot log warns about the missing pieces. Selling without
+  the webhook token would take payment and grant nothing.
+- **Capability flags gate the service, not just the UI** (H2): `PaymentsService` refuses
+  plan change (`startCheckout` plan-change branch, `changePlan`, undo) when
+  `capabilities.planChange` is off and prorate preview when `capabilities.proration` is off,
+  with a pt-BR `PaymentsUnsupportedOperationError`. Re-subscribing a non-live row is a fresh
+  checkout, not a plan change, and is not blocked by the flag.
+- **Checkout/cancel are serialized per org** (H1/H4) through the same Redis+in-process lock
+  as add-ons (`billing:checkout:<org>`, `billing:cancel:<org>`). The Asaas adapter additionally
+  reuses a live same-plan subscription's pending invoice, cancels never-paid different-plan
+  leftovers, and refuses checkout against a paid different plan — a repeated checkout never
+  mints a second charging subscription.
+- **Cancel preserves paid time and is idempotent** (H4/H5, D08): a future local `cancelAt`
+  makes re-cancel a no-op returning the same date; for immediate-cancel adapters the
+  orchestrator pre-writes `cancelAt` before the vendor delete (rolled back on vendor failure)
+  so a `SUBSCRIPTION_DELETED` webhook delivered mid-request preserves access, and the webhook
+  handler itself infers paid time from `trialEndsAt`/`currentPeriodEnd` when no `cancelAt`
+  was recorded yet (never when a grace marker says the last charge failed).
+- **Trial anti-abuse salt fails closed** (H3): `trialSignalHash` is HMAC-SHA-256 keyed by
+  `TRIAL_SIGNAL_SALT`; there is no public default — outside explicit `development`/`test` a
+  missing or <16-char salt throws. Rotating the salt resets trial-claim history.
+- **Trial claim is reserved before the vendor checkout** (H7):
+  `TrialClaimRepository.reserve` inserts the identity-signal hashes
+  (`createMany` + `skipDuplicates` on the unique `signalHash` PK) and re-reads
+  ownership before `createCheckout` is called, so two orgs racing the same
+  email/CPF cannot both get a trial and a claim failure never grants one
+  unrecorded. A denied/failed reservation removes the trial, never the
+  purchase (checkout proceeds paid); no claim store or no identity signal also
+  fails closed. Signals reserved by an attempt whose vendor checkout then
+  fails are released; a created-but-abandoned trial checkout keeps its claim,
+  and same-org retries still grant.
+- **Lapsed grace is terminal** (H8): `PaymentsService.expireGracePeriods`
+  (daily, in the `payments-expire-canceled` Inngest run) cancels the vendor
+  subscription once the 5-day grace lapses — after the grace-entry and
+  grace-ending notices — tears the local row down via `subscription.canceled`,
+  and notifies owners they can re-subscribe; charges already issued may stay
+  open. It re-reads the row first (a recovery that cleared the marker wins)
+  and a verified live `active`/`trialing` state clears the marker instead of
+  cancelling a paying customer. Providers without server-side cancel (native
+  stores) are counted/logged as failed and stay read-only until the customer
+  cancels in the store.
 
 ## Enabling billing on an existing deployment (rollout)
 
@@ -85,9 +130,9 @@ is stored on the failed post (`Post.error`) so the calendar/post detail shows wh
 |---|---|---|
 | `@CheckPolicies(...handlers)` | `apps/backend/src/services/auth/permissions/permissions.ability.ts` | Metadata decorator; a handler is `[AuthorizationActions, Sections]`. Binds every caller |
 | `@CheckIntegratorPolicies(...handlers)` | same file | Same handler shape, but enforced only for public-API credentials (API key / `pos_` OAuth token) — never for the dashboard session cookie. Use on dual-consumed public routes (e.g. `/public/v1/analytics/*` mutations) where the dashboard must stay ungated |
-| `PoliciesGuard` | `apps/backend/src/services/auth/permissions/permissions.guard.ts` | Skips paths containing `/auth`, `/integrations/social-connect`, `/integrations/provider`, `/api/inngest`; no-op when the handler has no effective policies; waives **read-only** policies for public-API API-key/OAuth callers (read parity) but still enforces every non-read policy; merges in `@CheckIntegratorPolicies` for header credentials only; throws `SubscriptionException` on the first failing policy |
+| `PoliciesGuard` | `apps/backend/src/services/auth/permissions/permissions.guard.ts` | **Organicat read-only (F1-10) first**: billing on + no live subscription (`PermissionsService.isReadOnly`) blocks every mutating request (incl. write-like connect GETs and routes with no `@CheckPolicies`) with 402 `Sections.READ_ONLY`, except the allowlist (billing, auth, user self-service, org lifecycle/deletion, notifications, org-portability export — not import — admin/enterprise, inbound vendor webhooks); reads always pass. Then: skips paths containing `/auth`, `/integrations/social-connect`, `/integrations/provider`, `/api/inngest`; no-op when neither handler nor controller class has effective policies (class-level `@CheckPolicies` merges with the handler's, deduped — audit D-05); waives **read-only** policies for public-API API-key/OAuth callers (read parity) but still enforces every non-read policy; merges in `@CheckIntegratorPolicies` for header credentials only; throws `SubscriptionException` on the first failing policy. Non-HTTP entry points gate separately: scheduled publishing (`hasActivePublishingPlan`), API keys/OAuth (`PublicAuthMiddleware`), MCP/agent (`checkAssistantAccess`), external approval (`CalendarShareService.reviewPost`), outbound webhook dispatch (`WebhooksService.dispatchEvent`), autopost job (`AutopostService.startAutopost`) |
 | `SubscriptionException` | `apps/backend/src/services/auth/permissions/permission.exception.class.ts` | `HttpException` with `HttpStatus.PAYMENT_REQUIRED` (**402**), body `{section, action}` |
-| `Sections` enum (14) | same file | `CHANNEL`, `POSTS_PER_MONTH`, `TEAM_MEMBERS`, `BRANDS`, `CAMPAIGNS`, `API`, `MCP`, `COMPETITORS`, `ADMIN`, `WEBHOOKS`, `MEDIA`, `VIDEO_EXPORTS`, `STORAGE`, `BYO_STORAGE` |
+| `Sections` enum (22) | `permission.exception.class.ts` | `CHANNEL`, `POSTS_PER_MONTH`, `TEAM_MEMBERS`, `BRANDS`, `CAMPAIGNS`, `API`, `MCP`, `COMPETITORS`, `ADMIN`, `WEBHOOKS`, `MEDIA`, `VIDEO_EXPORTS`, `STORAGE`, `BYO_STORAGE`, `PDF_REPORTS`, `EXTERNAL_LINK`, `APPROVALS`, `INTELLIGENCE`, `PILOT`, `STUDIO`, `AGENCY`, `READ_ONLY` |
 | `AuthorizationActions` enum | same file | `Create` / `Read` / `Update` / `Delete` |
 | `PermissionsService` | `apps/backend/src/services/auth/permissions/permissions.service.ts` | Builds the CASL ability per request: `getPackageOptions` (delegates tier + liveness downgrade (`isSubscriptionLive`) to `resolvePlanOptions`) → `getEffectiveLimits` (merges add-on extras + `limitOverrides` via `mergeEffectiveLimits`, detects `byoStorageActive`) → per-section limit checks |
 
@@ -150,6 +195,16 @@ Per-section enforcement inside `check()`:
   `{ id: null }`), while a new invited registration gets a 400 and creates nothing.
 - `WEBHOOKS`, `BRANDS`, `COMPETITORS` — row counts vs. plan numbers.
 - `CAMPAIGNS`, `API`, `MCP`, `BYO_STORAGE` — boolean plan flags. `CAMPAIGNS` also gates Pro+ management of client calendar-share links; existing valid public links expire or are disabled explicitly.
+- `INTELLIGENCE` (F5) + `PILOT` (F7) from Profissional, `STUDIO` (F6) + `AGENCY` (F8
+  agência/multicliente) from Agência — boolean plan flags (decision 2026-12-28). Controllers
+  gate mutations (plus the consolidated `/commerce/agency` read); existing-data reads and
+  safety/financial actions (pilot pause/abandon/reconcile/disable, portal-link revoke, contact
+  delete/export) stay open on downgrade. Single-brand commerce core (CRM, interactions, sales
+  pages, experiments, sales import, rules, personalization, HTML report) is deliberately NOT
+  agency-gated; portal-link creation (`EXTERNAL_LINK`) and PDF reports (`PDF_REPORTS`) already
+  are Agência+. Non-HTTP pilot execution re-checks `pilot` in `PilotService.gate` (held, not
+  failed, so routines resume on upgrade); production service internals stay ungated because the
+  Profissional+ pilot builds through them. Brand nav hides the gated tabs by the same flags.
 - `MEDIA` — never paywalled (always granted; guard still enforces auth/org).
 - `STORAGE` — plan capability only (`storage_gb > 0` or `byo_storage`). The hosted
   **byte** cap is destination-aware and enforced at write time in
@@ -748,3 +803,11 @@ one. No app route or setup is usable before that. The rule lives in:
 - **`NEXT_PUBLIC_ADDON_*` mirrors are build-time** — changing a backend `ADDON_*` without
   rebuilding the frontend with matching mirrors leaves the UI showing stale pack
   sizes/prices. Never call `addonPackSize()`/`addonPriceCents()` client-side.
+
+
+## Organicat local trial
+NEXT_PUBLIC_ORGANICAT_BR=true enables a local Profissional trial at registration without a provider call. Organization and normalized email TrialClaim are created in one PostgreSQL transaction. TrialClaim survives organization deletion. Apply the TrialClaim migration (`20261226000000_trial_claim`, via `prisma migrate deploy`) before enabling the flag. Keep TRIAL_SIGNAL_SALT private and stable across restarts. TrialClaim retention is a stated decision, not forever: claims expire after `TRIAL_CLAIM_TTL_DAYS` (default 730) and are purged by the daily billing sweep (index migration `20261229210000_trial_claim_retention_index`). Local manual trial entitlement ends exactly at trialEndsAt. Billing stays enabled without Asaas keys so quota and expiry gates remain active. Rebuild the frontend after changing the public flag. Asaas acceptance still requires sandbox credentials and HTTPS webhook delivery.
+
+## Organicat BYOK usage
+
+GET /settings/ai/usage/entries is organization-scoped and settings:read gated. The last 100 ledger records expose provider, model, tokens or record unit, and estimated USD cost. A zero or unavailable cost is shown as unknown, never as a free generation. Stable spend IDs are deduplicated under the organization transaction lock before accumulating spend or emitting alerts. Replaying an ID with different attributes fails. This is usage visibility, not a token-credit product.

@@ -21,7 +21,7 @@ Add co-located Vitest specs that pass the package suite, the coverage ratchet, a
    `vi.mock(...)` stubs (redis, Stripe) can't leak across files. `libraries/nestjs-libraries` also loads
    `setupFiles: ['./vitest.setup.ts']` (unit mocks) and includes `src/**/*.spec.ts` + `src/**/*.eval.ts`.
 3. **DB-backed integration specs** live in `libraries/nestjs-libraries` as `*.int-spec.ts` and run under
-   `vitest-integration.config.ts` (`globalSetup: ['./vitest-integration.global.ts']`, `maxWorkers: 1`,
+   `vitest-integration.config.ts` (`pool: 'forks'`, `testTimeout: 60000`, `hookTimeout: 120000`, `globalSetup: ['./vitest-integration.global.ts']`, `maxWorkers: 1`,
    **no setupFiles** — they hit a real DB and must not load the unit mocks). The harness is
    `libraries/nestjs-libraries/src/testing/test-db.ts`: `createTestDatabase()` → `{ url, drop }` creates
    one throwaway `postmill_test_${process.pid}` database per run and pushes the full schema;

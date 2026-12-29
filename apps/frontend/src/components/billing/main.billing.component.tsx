@@ -1,6 +1,7 @@
 'use client';
 
 import { Slider } from '@postmill-ai/react/form/slider';
+import { formatPlanPrice, ORGANICAT } from '@postmill-ai/helpers/branding';
 import React, { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@postmill-ai/react/form/button';
 import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
@@ -37,6 +38,11 @@ import { BillingContact } from '@postmill-ai/frontend/components/billing/billing
 import { billingErrorMessage } from '@postmill-ai/frontend/components/billing/billing-error';
 import { usePermissions } from '@postmill-ai/frontend/components/layout/use-permissions';
 import { SubscriptionStatusNotice } from '@postmill-ai/frontend/components/billing/subscription-status-notice';
+import {
+  PayerIdentityFields,
+  payerIdentityError,
+  payerIdentityPayload,
+} from '@postmill-ai/frontend/components/billing/payer-identity';
 import {
   getSubscriptionLifecycleState,
   isCancelScheduled,
@@ -120,7 +126,7 @@ export const Prorate: FC<{
   }
   return (
     <div className="text-[12px] flex pt-[12px]">
-      ({t('pay_today', 'Pay Today')} ${(price < 0 ? 0 : price).toFixed(1)})
+      ({t('pay_today', 'Pay Today')} {formatPlanPrice(Math.max(0, price))})
     </div>
   );
 };
@@ -139,7 +145,10 @@ export const Features: FC<{
   const currentPricing = pricing[pack];
 
   const features: FeatureRow[] = useMemo(() => {
-    const unlimited = (n: number) => n >= 10000;
+    // > 10,000: Agência+ posts quota is exactly 10,000 (decided
+    // 2026-12-28) and must render as a number; only the 1,000,000
+    // sentinel (brand_kits/webhooks) is "unlimited".
+    const unlimited = (n: number) => n > 10000;
 
     return [
       {
@@ -185,6 +194,22 @@ export const Features: FC<{
       {
         label: t('billing_campaigns', 'Campaigns'),
         badge: currentPricing.campaigns ? 'yes' : 'no',
+      },
+      {
+        label: t('billing_intelligence', 'Intelligence & strategy'),
+        badge: currentPricing.intelligence ? 'yes' : 'no',
+      },
+      {
+        label: t('billing_pilot', 'Autopilot'),
+        badge: currentPricing.pilot ? 'yes' : 'no',
+      },
+      {
+        label: t('billing_studio', 'Production studio'),
+        badge: currentPricing.studio ? 'yes' : 'no',
+      },
+      {
+        label: t('billing_agency', 'Agency / multi-client'),
+        badge: currentPricing.agency ? 'yes' : 'no',
       },
       {
         label: t('billing_api_and_mcp', 'API & MCP'),
@@ -395,6 +420,12 @@ export const MainBillingComponent: FC<{
   const manualOrLifetime =
     !!subscription &&
     (subscription.isLifetime || subscription.provider === 'manual');
+  const localTrial = subscription?.provider === 'manual' && !!subscription.trialEndsAt && !subscription.isLifetime;
+  // Audit billing M6: an expired local trial is not a running trial.
+  const localTrialExpired =
+    localTrial &&
+    !!subscription?.trialEndsAt &&
+    new Date(subscription.trialEndsAt).getTime() <= Date.now();
   const cancelScheduled = isCancelScheduled(subscription);
   const lifecycle = manualOrLifetime
     ? 'active'
@@ -412,9 +443,18 @@ export const MainBillingComponent: FC<{
     canManageBilling &&
     configReady &&
     !managedByStore &&
-    !cancelScheduled &&
-    (!subscription || can('planChange'));
+    (!cancelScheduled || localTrial) &&
+    (!subscription || localTrial || can('planChange'));
   const [loading, setLoading] = useState<boolean>(false);
+  // Asaas needs payer name + CPF/CNPJ to create the customer (F1-05), i.e.
+  // only on a first purchase (no subscription, or a manual row taking the
+  // checkout path). Plan changes for existing customers never ask again.
+  const requiresPayerIdentity =
+    billingConfig?.org?.provider === 'asaas' &&
+    (!subscription || subscription.provider === 'manual');
+  const [payerName, setPayerName] = useState('');
+  const [taxId, setTaxId] = useState('');
+  const [payerAttempted, setPayerAttempted] = useState(false);
 
   const [period, setPeriod] = useState<'MONTHLY' | 'YEARLY'>(
     normalizePeriod(subscription?.period)
@@ -457,7 +497,7 @@ export const MainBillingComponent: FC<{
   const manageUrl = billingConfig?.org?.manageUrl;
 
   const currentPackage = useMemo(() => {
-    if (!subscription) {
+    if (!subscription || (subscription.provider === 'manual' && subscription.trialEndsAt && !subscription.isLifetime)) {
       return '';
     }
     if (period === 'YEARLY' && monthlyOrYearly === 'off') {
@@ -591,7 +631,7 @@ export const MainBillingComponent: FC<{
   const moveToCheckout = useCallback(
     (billing: TierKey) => async () => {
       const messages = [];
-      const currentTier = subscription?.subscriptionTier as TierKey | undefined;
+      const currentTier = localTrial ? undefined : subscription?.subscriptionTier as TierKey | undefined;
       const isDowngrade = !!currentTier && tierRank(billing) < tierRank(currentTier);
       const selectedPeriod =
         monthlyOrYearly === 'on' ? 'YEARLY' : 'MONTHLY';
@@ -616,6 +656,17 @@ export const MainBillingComponent: FC<{
         );
       }
 
+      if (requiresPayerIdentity && payerIdentityError(payerName, taxId)) {
+        setPayerAttempted(true);
+        toast.show(
+          t(
+            'billing_payer_identity_required',
+            'Informe o nome e um CPF/CNPJ válido do pagador para assinar via Asaas.'
+          ),
+          'warning'
+        );
+        return;
+      }
       if (
         messages.length &&
         !(await deleteDialog(
@@ -633,6 +684,9 @@ export const MainBillingComponent: FC<{
           utm,
           billing,
           ...(dub ? { dub } : {}),
+          ...(requiresPayerIdentity
+            ? payerIdentityPayload(payerName, taxId)
+            : {}),
         }),
       });
       const body = await res.json().catch(() => ({}));
@@ -701,7 +755,7 @@ export const MainBillingComponent: FC<{
       }
       setLoading(false);
     },
-    [dub, fetch, monthlyOrYearly, mutate, period, subscription, t, toast, track, utm]
+    [dub, fetch, monthlyOrYearly, mutate, period, subscription, localTrial, t, toast, track, utm, requiresPayerIdentity, payerName, taxId]
   );
 
   if (user?.isLifetime) {
@@ -718,6 +772,8 @@ export const MainBillingComponent: FC<{
           'Manage your subscription and plan'
         )}
         action={
+          // Yearly = 10x monthly, sold from launch (João, 2026-12-28):
+          // the period toggle is always available.
           <div className="flex items-center gap-[16px]">
             <div>{t('monthly', 'MONTHLY')}</div>
             <div>
@@ -765,6 +821,17 @@ export const MainBillingComponent: FC<{
           }
         />
       )}
+      {requiresPayerIdentity && canPurchase && (
+        <div className="bg-newBgColorInner border border-newTableBorder rounded-[4px] p-[24px] max-w-[560px]">
+          <PayerIdentityFields
+            payerName={payerName}
+            taxId={taxId}
+            onPayerNameChange={setPayerName}
+            onTaxIdChange={setTaxId}
+            showErrors={payerAttempted}
+          />
+        </div>
+      )}
       <div className="flex gap-[16px] [@media(max-width:1024px)]:flex-col [@media(max-width:1024px)]:text-center">
         {Object.entries(pricing).map(([name, values]) => (
           <div
@@ -790,7 +857,7 @@ export const MainBillingComponent: FC<{
               )}
             <div className="text-[38px] flex gap-[2px] items-center">
               <div>
-                ${monthlyOrYearly === 'on' ? values.year_price : values.month_price}
+                {formatPlanPrice(monthlyOrYearly === 'on' ? values.year_price : values.month_price)}
               </div>
               <div className={`text-[14px] text-newTableText`}>
                 {monthlyOrYearly === 'on'
@@ -805,7 +872,7 @@ export const MainBillingComponent: FC<{
               !manualOrLifetime ? (
                 <div className="gap-[3px] flex flex-col">
                   <div>
-                    {can('periodEndCancel') ? (
+                    {can('periodEndCancel') || can('resumeAfterCancel') ? (
                       <Button
                         onClick={handleCancelOrReactivate(true)}
                         loading={loading}
@@ -839,10 +906,12 @@ export const MainBillingComponent: FC<{
                   {currentPackage === name.toUpperCase()
                     ? t('billing_current_plan', 'Current Plan')
                     : user?.allowTrial && !isLapsedOldPlan(name.toUpperCase())
-                      ? t(
-                          'start_30_days_free_trial',
-                          'Start 30 days free trial'
-                        )
+                      ? ORGANICAT
+                        ? t(
+                            'start_14_days_free_trial',
+                            'Start 14 days free trial'
+                          )
+                        : t('start_free_trial', 'Start free trial')
                       : t('billing_purchase', 'Purchase')}
                 </Button>
               )}
@@ -909,7 +978,9 @@ export const MainBillingComponent: FC<{
       )}
       {manualOrLifetime && (
         <div className="text-center mt-[20px] text-textItemBlur">
-          {t('billing_managed_by_admin', 'Managed by your administrator')}
+          {localTrialExpired
+            ? t('billing_local_trial_expired', 'Your free trial has ended. Choose a plan to continue.')
+            : localTrial ? (ORGANICAT ? t('billing_card_free_trial', 'Teste gratuito de 14 dias sem cartão') : t('billing_card_free_trial_generic', 'Free trial, no card required')) : t('billing_managed_by_admin', 'Managed by your administrator')}
         </div>
       )}
       {cancelScheduled && subscription?.cancelAt && (

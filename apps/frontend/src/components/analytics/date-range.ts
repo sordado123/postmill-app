@@ -1,4 +1,5 @@
 import i18next from 'i18next';
+import { fallbackLng } from '@postmill-ai/react/translation/i18n.config';
 import { normalizeSupportedLanguage } from '@postmill-ai/helpers/translation/languages';
 import { getTimezone, newDayjs } from '@postmill-ai/frontend/components/layout/set.timezone';
 
@@ -7,7 +8,7 @@ export function formatAnalyticsDate(
   compact = false,
   language: string | null | undefined = i18next.resolvedLanguage
 ) {
-  const locale = normalizeSupportedLanguage(language) || 'en';
+  const locale = normalizeSupportedLanguage(language) || fallbackLng;
   return new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'short',

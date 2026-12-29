@@ -1,3 +1,4 @@
+import { ORGANICAT } from '@postmill-ai/helpers/branding';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getCookieUrlFromDomain } from '@postmill-ai/helpers/subdomain/subdomain.management';
@@ -15,6 +16,10 @@ import {
   headerName,
   languages,
 } from '@postmill-ai/react/translation/i18n.config';
+import {
+  forcedPublicLanguage,
+  isPublicPtBrPath,
+} from '@postmill-ai/helpers/translation/public-locale';
 acceptLanguage.languages(languages);
 
 // This function can be marked `async` if using `await` inside
@@ -36,7 +41,7 @@ export async function proxy(request: NextRequest) {
   if (nextUrl.pathname === '/.well-known/postmill-identity') {
     const backendUrl = process.env.BACKEND_INTERNAL_URL!.replace(/\/+$/, '');
     return NextResponse.rewrite(
-      `${backendUrl}${nextUrl.pathname}${nextUrl.search}`
+      `${backendUrl}${nextUrl.pathname}${nextUrl.search}`,
     );
   }
 
@@ -44,14 +49,41 @@ export async function proxy(request: NextRequest) {
     request.cookies.get('auth') ||
     request.headers.get('auth') ||
     nextUrl.searchParams.get('loggedAuth');
-  const lng = request.cookies.has(cookieName)
-    ? acceptLanguage.get(request.cookies.get(cookieName).value)
-    : acceptLanguage.get(
-        request.headers.get('Accept-Language') ||
-          request.headers.get('accept-language')
-      );
+  if (
+    ORGANICAT &&
+    nextUrl.pathname === '/' &&
+    !authCookie &&
+    !['org', 'code', 'state', 'loggedAuth'].some((key) =>
+      nextUrl.searchParams.has(key),
+    )
+  ) {
+    const landing = nextUrl.clone();
+    landing.pathname = '/conheca';
+    // Preserve only campaign attribution; arbitrary query params do not
+    // ride the landing redirect (frontend low).
+    for (const key of [...landing.searchParams.keys()])
+      if (!key.startsWith('utm_')) landing.searchParams.delete(key);
+    return NextResponse.redirect(landing);
+  }
+  // Public pages are pt-BR only at Organicat launch (2026-12-28): neither
+  // the app language cookie nor Accept-Language may leak into the sales,
+  // portal, approval or public-calendar surfaces. The cookie itself is
+  // left untouched, so the signed-in app keeps the user's language.
+  const lng =
+    forcedPublicLanguage(nextUrl.pathname, ORGANICAT) ||
+    (request.cookies.has(cookieName)
+      ? acceptLanguage.get(request.cookies.get(cookieName).value)
+      : ORGANICAT
+        ? 'pt'
+        : acceptLanguage.get(
+            request.headers.get('Accept-Language') ||
+              request.headers.get('accept-language'),
+          ));
 
   const requestHeaders = new Headers(request.headers);
+  // The language header is proxy-owned (layouts/getT trust it): a client
+  // must not be able to spoof it past the public pt-BR pin above.
+  requestHeaders.delete(headerName);
   if (lng) {
     requestHeaders.set(headerName, lng);
   }
@@ -71,9 +103,9 @@ export async function proxy(request: NextRequest) {
   }
 
   if (
+    isPublicPtBrPath(nextUrl.pathname) ||
     nextUrl.pathname.startsWith('/uploads/') ||
     nextUrl.pathname.startsWith('/provider/') ||
-    nextUrl.pathname.startsWith('/share/') ||
     nextUrl.pathname.startsWith('/icons/') ||
     nextUrl.pathname.startsWith('/fonts/')
   ) {
@@ -153,14 +185,20 @@ export async function proxy(request: NextRequest) {
     // Next.js listener when the app sits behind a reverse proxy.
     const target = nextUrl.pathname + nextUrl.search;
     return NextResponse.redirect(
-      new URL(`/auth/login?returnUrl=${encodeURIComponent(target)}`, nextUrl.href)
+      new URL(
+        `/auth/login?returnUrl=${encodeURIComponent(target)}`,
+        nextUrl.href,
+      ),
     );
   }
 
   if (nextUrl.pathname === '/settings/templates/callback' && !authCookie) {
     const target = nextUrl.pathname + nextUrl.search;
     return NextResponse.redirect(
-      new URL(`/auth/login?returnUrl=${encodeURIComponent(target)}`, nextUrl.href)
+      new URL(
+        `/auth/login?returnUrl=${encodeURIComponent(target)}`,
+        nextUrl.href,
+      ),
     );
   }
 
@@ -203,9 +241,10 @@ export async function proxy(request: NextRequest) {
     // replaying the URL afterwards would fail, while the real destination (if
     // any) is already parked from the page that started the sign-in. Invite
     // links (`?org=`) keep their own join flow and are not preserved.
-    const destination = isOAuthCallback || nextUrl.searchParams.has('org')
-      ? null
-      : safeDestination(`${nextUrl.pathname}${nextUrl.search}`);
+    const destination =
+      isOAuthCallback || nextUrl.searchParams.has('org')
+        ? null
+        : safeDestination(`${nextUrl.pathname}${nextUrl.search}`);
     // `/` needs no destination: signing in lands on the dashboard anyway.
     const returnUrl = destination === '/' ? null : destination;
 
@@ -222,11 +261,12 @@ export async function proxy(request: NextRequest) {
       params.set('provider', provider);
     }
     const query = params.toString();
-    const authPath = isOAuthCallback || nextUrl.searchParams.has('org')
-      ? '/auth'
-      : '/auth/login';
+    const authPath =
+      isOAuthCallback || nextUrl.searchParams.has('org')
+        ? '/auth'
+        : '/auth/login';
     return NextResponse.redirect(
-      new URL(`${authPath}${query ? `?${query}` : ''}`, nextUrl.href)
+      new URL(`${authPath}${query ? `?${query}` : ''}`, nextUrl.href),
     );
   }
 
@@ -244,9 +284,7 @@ export async function proxy(request: NextRequest) {
       return topResponse;
     }
     const returnUrl = safeReturnUrl(nextUrl.searchParams);
-    return NextResponse.redirect(
-      new URL(returnUrl ?? `/${url}`, nextUrl.href)
-    );
+    return NextResponse.redirect(new URL(returnUrl ?? `/${url}`, nextUrl.href));
   }
   if (nextUrl.pathname.startsWith('/auth') && !authCookie) {
     if (org) {
@@ -281,7 +319,7 @@ export async function proxy(request: NextRequest) {
         })
       ).json();
       const redirect = NextResponse.redirect(
-        new URL(`/?added=true`, nextUrl.href)
+        new URL(`/?added=true`, nextUrl.href),
       );
       if (id) {
         redirect.cookies.set('showorg', id, {
@@ -300,9 +338,7 @@ export async function proxy(request: NextRequest) {
       return redirect;
     }
     if (nextUrl.pathname === '/') {
-      return NextResponse.redirect(
-        new URL('/dashboard', nextUrl.href)
-      );
+      return NextResponse.redirect(new URL('/dashboard', nextUrl.href));
     }
 
     return topResponse;

@@ -2,6 +2,11 @@ import 'reflect-metadata';
 import { BadRequestException } from '@nestjs/common';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { PaymentsUnsupportedOperationError } from '@postmill-ai/provider-kernel';
+// The import graph reaches image-to-pdf (LinkedIn provider) -> pdfkit ->
+// fontkit, whose build imports applyDecoratedDescriptor from @swc/helpers
+// (removed in the hoisted 0.5.x). PDF rendering is not under test here.
+vi.mock('image-to-pdf', () => ({ default: vi.fn() }));
+
 import { BillingController } from './billing.controller';
 
 describe('BillingController — POST /finish-trial', () => {
@@ -26,7 +31,7 @@ describe('BillingController — POST /finish-trial', () => {
   it('acknowledges only after the provider has finished the trial', async () => {
     const { controller, finishTrial } = buildController();
 
-    await expect(controller.finishTrial(org)).resolves.toEqual({ finish: true });
+    await expect(controller.finishTrial(org)).resolves.toEqual({ finish: true, localTrial: false });
     expect(finishTrial).toHaveBeenCalledWith(org);
   });
 

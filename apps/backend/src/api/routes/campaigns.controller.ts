@@ -1,11 +1,14 @@
+import { ApprovePostRevisionDto } from '@postmill-ai/nestjs-libraries/dtos/posts/publication-review.dto';
 import {
   Body,
   Controller,
   Delete,
+  BadRequestException,
   ForbiddenException,
   Get,
   Headers,
   NotFoundException,
+  Optional,
   Param,
   Post,
   Put,
@@ -48,6 +51,9 @@ import {
   Sections,
 } from '@postmill-ai/backend/services/auth/permissions/permission.exception.class';
 import { RequirePermission } from '@postmill-ai/backend/services/auth/rbac/require-permission.decorator';
+import { PermissionsService } from '@postmill-ai/backend/services/auth/permissions/permissions.service';
+import { SubscriptionException } from '@postmill-ai/backend/services/auth/permissions/permission.exception.class';
+import { billingEnabled } from '@postmill-ai/helpers/billing/payments.env';
 
 // J2 — hard cap for the campaigns list (default page size == max).
 const CAMPAIGNS_MAX_LIMIT = 100;
@@ -62,6 +68,10 @@ export class CampaignsController {
     private _reportService: CampaignReportService,
     private _noteService: CampaignNoteService,
     private _analyticsService: AnalyticsService,
+    // B1: fail closed — a missing PermissionsService must never turn the
+    // PDF entitlement gate off (manual spec constructions may omit it,
+    // but then PDF is refused below, not served ungated).
+    @Optional() private _permissionsService?: PermissionsService,
   ) {}
 
   private _parseGoals(goals?: CampaignGoalDto[] | null): any {
@@ -197,7 +207,7 @@ export class CampaignsController {
     @Query('to') toStr?: string,
   ) {
     const campaign = await this._campaignsService.get(id, org.id);
-    if (!campaign) throw new NotFoundException('Campaign not found');
+    if (!campaign) throw new NotFoundException('Campanha não encontrada.');
 
     // Default window: last 90 days (D5 — until the Phase-6 weekly rollup lands,
     // series are bounded to the 90-day post-snapshot retention). Callers may
@@ -240,6 +250,27 @@ export class CampaignsController {
     @Query('format') format: 'json' | 'csv' | 'pdf' = 'json',
     @Res({ passthrough: true }) res: Response,
   ) {
+    if (!['json', 'csv', 'pdf'].includes(format)) {
+      throw new BadRequestException('Formato de relatório inválido. Use json, csv ou pdf.');
+    }
+    // PDF reports are an Agência+ feature (F1-04); json/csv stay available.
+    // B1: without the permissions service the gate cannot be evaluated, so
+    // refuse the PDF instead of serving it ungated.
+    if (format === 'pdf' && billingEnabled()) {
+      if (!this._permissionsService) {
+        throw new SubscriptionException({
+          section: Sections.PDF_REPORTS,
+          action: AuthorizationActions.Read,
+        });
+      }
+      const { options } = await this._permissionsService.getEffectiveLimits(org.id);
+      if (!options.pdf_reports) {
+        throw new SubscriptionException({
+          section: Sections.PDF_REPORTS,
+          action: AuthorizationActions.Read,
+        });
+      }
+    }
     const report = await this._reportService.dispatchReport(id, org.id, format, res);
     if (format === 'pdf') {
       // A raw Buffer returned through the Express adapter's object branch is
@@ -311,23 +342,24 @@ export class CampaignsController {
 
   @Post('/:id/drafts/:postId/approve')
   @RequirePermission('posts', 'update')
-  @CheckPolicies([AuthorizationActions.Update, Sections.POSTS_PER_MONTH])
+  @CheckPolicies([AuthorizationActions.Update, Sections.APPROVALS])
   async approveDraft(
     @GetOrgFromRequest() org: Organization,
     @GetUserFromRequest() user: User,
     @Param('id') id: string,
     @Param('postId') postId: string,
+    @Body() body: ApprovePostRevisionDto,
   ) {
     const post = await this._postsService.getPostById(postId, org.id);
     if (!post || post.campaignId !== id) {
-      throw new ForbiddenException('Post does not belong to this campaign');
+      throw new ForbiddenException('A publicação não pertence a esta campanha.');
     }
-    return this._postsService.approveDraft(org.id, postId, user.id);
+    return this._postsService.approveDraft(org.id, postId, user.id, body?.revision as number);
   }
 
   @Post('/:id/drafts/:postId/reject')
   @RequirePermission('posts', 'update')
-  @CheckPolicies([AuthorizationActions.Update, Sections.POSTS_PER_MONTH])
+  @CheckPolicies([AuthorizationActions.Update, Sections.APPROVALS])
   async rejectDraft(
     @GetOrgFromRequest() org: Organization,
     @GetUserFromRequest() user: User,
@@ -336,7 +368,7 @@ export class CampaignsController {
   ) {
     const post = await this._postsService.getPostById(postId, org.id);
     if (!post || post.campaignId !== id) {
-      throw new ForbiddenException('Post does not belong to this campaign');
+      throw new ForbiddenException('A publicação não pertence a esta campanha.');
     }
     return this._postsService.rejectDraft(org.id, postId, user.id);
   }
@@ -345,7 +377,7 @@ export class CampaignsController {
   @RequirePermission('posts', 'update')
   // Promotion moves approved drafts into the scheduled queue, so it consumes
   // post allowance: Create is the only POSTS_PER_MONTH action the cap blocks.
-  @CheckPolicies([AuthorizationActions.Create, Sections.POSTS_PER_MONTH])
+  @CheckPolicies([AuthorizationActions.Create, Sections.POSTS_PER_MONTH], [AuthorizationActions.Update, Sections.APPROVALS])
   async promoteDrafts(
     @GetOrgFromRequest() org: Organization,
     @GetUserFromRequest() user: User,

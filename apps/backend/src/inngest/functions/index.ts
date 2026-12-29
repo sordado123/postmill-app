@@ -1,3 +1,4 @@
+import { createCommerceSync } from './commerce';
 import { PostActivity } from '@postmill-ai/nestjs-libraries/inngest/activities/post.activity';
 import { AnalyticsActivity } from '@postmill-ai/nestjs-libraries/inngest/activities/analytics.activity';
 import { CommentsActivity } from '@postmill-ai/nestjs-libraries/inngest/activities/comments.activity';
@@ -16,6 +17,9 @@ import { InngestRunService } from '@postmill-ai/nestjs-libraries/inngest/inngest
 import { OrganizationService } from '@postmill-ai/nestjs-libraries/database/prisma/organizations/organization.service';
 import { OrgPortabilityService } from '@postmill-ai/nestjs-libraries/database/prisma/org-portability/org-portability.service';
 import { OrgImportService } from '@postmill-ai/nestjs-libraries/database/prisma/org-portability/org-import.service';
+import { createPilotExecute, createPilotTick, createPilotLearning } from './pilot';
+import { CommerceActivity } from '@postmill-ai/nestjs-libraries/inngest/activities/commerce.activity';
+import { PilotActivity } from '@postmill-ai/nestjs-libraries/inngest/activities/pilot.activity';
 import { createOrgPortabilityImport } from './org-portability-import';
 import { createTemplateStoreSubmission } from './template-store-submission';
 import { TemplateStoreSubmissionService } from '@postmill-ai/nestjs-libraries/database/prisma/template-store/template-store-submission.service';
@@ -61,6 +65,8 @@ import {
 } from './comms-matrix-sync';
 
 export interface InngestActivities {
+  commerceActivity: CommerceActivity;
+  pilotActivity: PilotActivity;
   postActivity: PostActivity;
   analyticsActivity: AnalyticsActivity;
   commentsActivity: CommentsActivity;
@@ -83,6 +89,10 @@ export interface InngestActivities {
 }
 
 export const createFunctions = (activities: InngestActivities): InngestFunction.Any[] => [
+  createCommerceSync(activities.commerceActivity, activities.inngestRunService),
+  createPilotTick(activities.pilotActivity, activities.inngestRunService),
+  createPilotExecute(activities.pilotActivity),
+  createPilotLearning(activities.pilotActivity, activities.inngestRunService),
   createAnalyticsCollection(activities.analyticsActivity, activities.inngestRunService),
   createAnalyticsSyncOrg(activities.analyticsActivity),
   createAnalyticsSyncIntegration(activities.analyticsActivity),

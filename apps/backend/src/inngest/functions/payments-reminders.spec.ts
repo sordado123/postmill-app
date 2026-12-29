@@ -12,7 +12,7 @@ import { createPaymentsReminders } from './payments-reminders';
 import { createMockStep, captureFunctionHandler } from '../test/step.mock';
 
 describe('createPaymentsReminders', () => {
-  let paymentsService: { sendUpcomingReminders: ReturnType<typeof vi.fn> };
+  let paymentsService: { sendUpcomingReminders: ReturnType<typeof vi.fn>; sendGraceEndingReminders: ReturnType<typeof vi.fn> };
   let runRepo: any;
   let getHandler: () => any;
 
@@ -20,6 +20,7 @@ describe('createPaymentsReminders', () => {
     vi.clearAllMocks();
     paymentsService = {
       sendUpcomingReminders: vi.fn().mockResolvedValue({ checked: 0, synced: 0, reminded: 0, failed: 0 }),
+      sendGraceEndingReminders: vi.fn().mockResolvedValue({ checked: 0, reminded: 0, failed: 0 }),
     };
     runRepo = {
       recordStart: vi.fn().mockResolvedValue('2020-01-01T00:00:00.000Z'),
@@ -45,6 +46,8 @@ describe('createPaymentsReminders', () => {
     await getHandler()({ step });
     expect(step.run).toHaveBeenCalledWith('send-upcoming-payment-reminders', expect.any(Function));
     expect(paymentsService.sendUpcomingReminders).toHaveBeenCalled();
+    expect(step.run).toHaveBeenCalledWith('send-grace-ending-reminders', expect.any(Function));
+    expect(paymentsService.sendGraceEndingReminders).toHaveBeenCalled();
     expect(runRepo.recordStart).toHaveBeenCalledWith('payments-renewal-reminders');
     expect(runRepo.recordComplete).toHaveBeenCalled();
   });

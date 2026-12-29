@@ -1,3 +1,4 @@
+import { productTitle } from '@postmill-ai/helpers/branding';
 export const dynamic = 'force-dynamic';
 
 import { Metadata } from 'next';
@@ -10,7 +11,7 @@ import {
 } from '@postmill-ai/frontend/lib/native-invite-outcome';
 
 export const metadata: Metadata = {
-  title: `Postmill Login`,
+  title: productTitle("Login", "Entrar"),
   description: '',
 };
 

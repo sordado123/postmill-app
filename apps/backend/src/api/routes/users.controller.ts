@@ -43,6 +43,7 @@ import { UserDetailDto } from '@postmill-ai/nestjs-libraries/dtos/users/user.det
 import { UserPreferredLanguageDto } from '@postmill-ai/nestjs-libraries/dtos/users/user-preferred-language.dto';
 
 import { ChangePasswordDto } from '@postmill-ai/nestjs-libraries/dtos/users/change-password.dto';
+import { ChangeOrgDto } from '@postmill-ai/nestjs-libraries/dtos/users/change-org.dto';
 import { HttpForbiddenException } from '@postmill-ai/nestjs-libraries/services/exception.filter';
 import { RealIP } from 'nestjs-real-ip';
 import { UserAgent } from '@postmill-ai/nestjs-libraries/user/user.agent';
@@ -51,6 +52,7 @@ import { TrackService } from '@postmill-ai/nestjs-libraries/track/track.service'
 import { makeId } from '@postmill-ai/nestjs-libraries/services/make.is';
 import crypto from 'crypto';
 import { billingEnabled } from '@postmill-ai/helpers/billing/payments.env';
+import { AdminOpsService } from '@postmill-ai/nestjs-libraries/admin-ops/admin-ops.service';
 
 @ApiTags('User')
 @Controller('/user')
@@ -66,7 +68,9 @@ export class UsersController {
     private _trackService: TrackService,
     private _auditService: AuditService,
     private _deletionService: DeletionService,
-    private _dataExportService: DataExportService
+    private _dataExportService: DataExportService,
+    // Phase 9 audited impersonation; trailing/optional for unit constructions.
+    private _adminOps?: AdminOpsService
   ) {}
 
   private _currentSessionId(req: Request) {
@@ -191,14 +195,24 @@ export class UsersController {
   async setImpersonate(
     @GetUserFromRequest() user: User,
     @GetOrgFromRequest() organization: Organization,
-    @Body('id') id: string,
+    @Body() body: { id?: string; reason?: string; minutes?: number },
     @Res({ passthrough: true }) response: Response
   ) {
     if (!user.isSuperAdmin) {
-      throw new HttpException('Unauthorized', 400);
+      throw new HttpException('Unauthorized', 403);
     }
-
-    response.cookie('impersonate', id, {
+    if (!this._adminOps) {
+      throw new HttpException('Impersonação indisponível.', 503);
+    }
+    // Reason + start + expiry are recorded (and audited) before the cookie
+    // exists; the auth resolver re-checks the session on every request, so
+    // expiry/end are enforced server-side, not just by the cookie.
+    const session = await this._adminOps.startImpersonation(
+      user,
+      organization?.id ?? null,
+      { targetUserId: body?.id, reason: body?.reason, minutes: body?.minutes }
+    );
+    response.cookie('impersonate', session.targetUserId, {
       domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),
       ...(!isNotSecuredDev(process.env)
         ? {
@@ -207,27 +221,37 @@ export class UsersController {
             sameSite: 'none',
           }
         : {}),
-      // Short-lived impersonation session (B5): 24h, not the 365-day cookie.
-      expires: new Date(Date.now() + 1000 * 60 * 60 * 24),
+      expires: session.expiresAt,
     });
-
-    // Audit the privileged action (B4): actor super-admin + impersonated target + org.
-    try {
-      await this._auditService.create({
-        organizationId: organization.id,
-        userId: user.id,
-        action: 'user.impersonate',
-        entity: 'user',
-        entityId: id,
-        details: JSON.stringify({ targetUserId: id, actorUserId: user.id }),
-      });
-    } catch (err) {
-      this._logger.warn(`Failed to audit impersonation: ${(err as any)?.message}`);
-    }
-
     if (isNotSecuredDev(process.env)) {
-      response.header('impersonate', id);
+      response.header('impersonate', session.targetUserId);
     }
+    return { sessionId: session.id, expiresAt: session.expiresAt };
+  }
+
+  @Post('/impersonate/end')
+  async endImpersonate(
+    @GetActorFromRequest() actor: User,
+    @GetOrgFromRequest() organization: Organization,
+    @Req() req: Request,
+    @Res({ passthrough: true }) response: Response
+  ) {
+    if (!actor.isSuperAdmin) {
+      throw new HttpException('Unauthorized', 403);
+    }
+    const target = (req.cookies?.impersonate || req.headers?.impersonate) as string | undefined;
+    const result = this._adminOps
+      ? await this._adminOps.endImpersonation(actor, target, organization?.id ?? null)
+      : { ended: 0 };
+    response.cookie('impersonate', '', {
+      domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),
+      ...(!isNotSecuredDev(process.env)
+        ? { secure: true, httpOnly: true, sameSite: 'none' }
+        : {}),
+      maxAge: -1,
+      expires: new Date(0),
+    });
+    return result;
   }
 
   @Post('/personal')
@@ -327,10 +351,15 @@ export class UsersController {
   }
 
   @Post('/change-org')
-  changeOrg(
-    @Body('id') id: string,
-    @Res({ passthrough: true }) response: Response
+  async changeOrg(
+    @Body() { id }: ChangeOrgDto,
+    @Res({ passthrough: true }) response: Response,
+    @GetUserFromRequest() user: User
   ) {
+    const organizations = await this._orgService.getOrgsByUserId(user.id);
+    if (!organizations.some(org => org.id === id && !org.users?.[0]?.disabled)) {
+      throw new ForbiddenException('Você não tem acesso a esta organização.');
+    }
     response.cookie('showorg', id, {
       domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),
       ...(!isNotSecuredDev(process.env)
@@ -364,6 +393,11 @@ export class UsersController {
     // refresh token cookie belongs to the administrator); a non-impersonated
     // logout keeps the existing all-session behaviour.
     const impersonating = actor.id !== user.id;
+    if (impersonating && this._adminOps) {
+      await this._adminOps
+        .endImpersonation(actor, user.id, null, 'logout')
+        .catch(() => undefined);
+    }
     const revokedCurrent =
       impersonating &&
       (await this.revokeCurrentSession(actor.id, req.cookies?.refresh_token));

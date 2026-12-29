@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import {
   billingEnabled,
+  billingEnabledWithoutProvider,
   configuredPaymentProviders,
+  isPaymentProviderConfigured,
+  isValidAsaasEnv,
   missingPaymentProviderKeys,
   publicPaymentsConfig,
   resolveDefaultNativePaymentProvider,
@@ -28,6 +31,33 @@ describe('payments env', () => {
       'STRIPE_SECRET_KEY',
       'STRIPE_SIGNING_KEY',
     ]);
+  });
+
+  it('H6: Asaas is configured only with API key + webhook token + valid ASAAS_ENV', () => {
+    const keyOnly = { ASAAS_API_KEY: 'k' };
+    expect(isPaymentProviderConfigured('asaas', keyOnly)).toBe(false);
+    expect(configuredPaymentProviders(keyOnly)).toEqual([]);
+    expect(billingEnabled(keyOnly)).toBe(false);
+    // The operator still gets told what is missing at boot.
+    expect(missingPaymentProviderKeys('asaas', keyOnly)).toEqual(['ASAAS_WEBHOOK_TOKEN']);
+
+    const complete = { ASAAS_API_KEY: 'k', ASAAS_WEBHOOK_TOKEN: 't' };
+    expect(isPaymentProviderConfigured('asaas', complete)).toBe(true);
+    expect(isPaymentProviderConfigured('asaas', { ...complete, ASAAS_ENV: 'sandbox' })).toBe(true);
+    expect(isPaymentProviderConfigured('asaas', { ...complete, ASAAS_ENV: 'production' })).toBe(true);
+
+    const typo = { ...complete, ASAAS_ENV: 'sandbx' };
+    expect(isValidAsaasEnv(typo)).toBe(false);
+    expect(isPaymentProviderConfigured('asaas', typo)).toBe(false);
+    expect(configuredPaymentProviders(typo)).toEqual([]);
+    expect(missingPaymentProviderKeys('asaas', typo)).toEqual([
+      'ASAAS_ENV (must be "production" or "sandbox")',
+    ]);
+    expect(resolveDefaultWebPaymentProvider({ ...typo, PAYMENTS_PROVIDER: 'asaas' })).toMatchObject({
+      providerId: null,
+      reason: 'invalid',
+      detail: expect.stringContaining('ASAAS_ENV'),
+    });
   });
 
   describe('resolveDefaultWebPaymentProvider', () => {
@@ -103,5 +133,26 @@ describe('payments env', () => {
       expect(JSON.stringify(cfg)).not.toContain(secret);
     }
     expect(publicPaymentsConfig({})).toEqual({ enabled: false, defaultProvider: null, providers: [] });
+  });
+
+  it('D-14: whitespace-only keys are not configured; provider id is case-insensitive; bad version suffix is invalid', () => {
+    expect(isPaymentProviderConfigured('stripe', { STRIPE_PUBLISHABLE_KEY: '   ' })).toBe(false);
+    expect(billingEnabled({ STRIPE_PUBLISHABLE_KEY: ' \t ' })).toBe(false);
+    expect(missingPaymentProviderKeys('stripe', { STRIPE_PUBLISHABLE_KEY: ' ' })).toEqual([]);
+    expect(resolveDefaultWebPaymentProvider({ ...stripe, PAYMENTS_PROVIDER: 'Stripe' })).toMatchObject({ providerId: 'stripe', reason: 'explicit' });
+    expect(resolveDefaultWebPaymentProvider({ ...stripe, PAYMENTS_PROVIDER: 'stripe@qualquer' })).toMatchObject({ providerId: 'stripe', reason: 'invalid' });
+    expect(resolveDefaultWebPaymentProvider({ ...stripe, PAYMENTS_PROVIDER: 'stripe@v2' })).toMatchObject({ providerId: 'stripe', reason: 'explicit' });
+  });
+
+  it('M10: flag-only billing is enabled, provider-less, and consistent in publicConfig', () => {
+    const env = { NEXT_PUBLIC_ORGANICAT_BR: 'true' };
+    expect(billingEnabled(env)).toBe(true);
+    expect(billingEnabledWithoutProvider(env)).toBe(true);
+    expect(publicPaymentsConfig(env)).toEqual({
+      enabled: true,
+      defaultProvider: null,
+      providers: [],
+    });
+    expect(billingEnabledWithoutProvider({ ...env, ...stripe })).toBe(false);
   });
 });

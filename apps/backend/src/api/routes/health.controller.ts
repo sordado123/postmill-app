@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Req } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import { HealthService } from '@postmill-ai/backend/services/health.service';
@@ -26,7 +26,7 @@ export class HealthController {
 
   @Get('/')
   @SkipThrottle()
-  async getHealth() {
-    return this.healthService.getHealth();
+  async getHealth(@Req() req: { requestId?: string }) {
+    return this.healthService.getHealth(req.requestId);
   }
 }

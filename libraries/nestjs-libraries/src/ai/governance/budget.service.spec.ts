@@ -944,6 +944,21 @@ describe('BudgetService', () => {
       expect(mockCreateSpendLog.mock.calls[0][0].data).not.toHaveProperty('fallbackCostUsd');
     });
 
+    it('replay with divergent cost conflicts and still releases the reservation (audit A7)', async () => {
+      mockFindUniqueSpendLog.mockResolvedValue({
+        id: 'evt-1', organizationId: 'org-1', userId: 'user-1', provider: 'openai',
+        model: 'gpt-4.1', scope: 'utility', inputTokens: 10, outputTokens: 10, costUsd: 0,
+      });
+      await expect(service.recordSpend({
+        id: 'evt-1', organizationId: 'org-1', userId: 'user-1', provider: 'openai',
+        model: 'gpt-4.1', scope: 'utility', inputTokens: 10, outputTokens: 10,
+        costUsd: 0.04, reservationId: 'reservation-9',
+      } as never)).rejects.toThrow('Conflicting usage event');
+      expect(mockReservationDeleteMany).toHaveBeenCalledWith({
+        where: { id: 'reservation-9', organizationId: 'org-1' },
+      });
+    });
+
     it('can be called multiple times in succession', async () => {
       for (let i = 0; i < 5; i++) {
         await service.recordSpend({

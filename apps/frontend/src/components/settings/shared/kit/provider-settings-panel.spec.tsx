@@ -130,7 +130,7 @@ describe('ProviderSettingsPanel setup presentation', () => {
     expect(screen.getByText('Writes posts')).toBeDefined();
     expect(screen.getByText('Makes images')).toBeDefined();
     expect(screen.getByText('Reads images')).toBeDefined();
-    expect(screen.getByText('Get a free Google Gemini key')).toBeDefined();
+    expect(screen.getByText('Connect Google Gemini')).toBeDefined();
     expect(screen.getByRole('link', { name: /get my key/i }).getAttribute('href')).toBe(
       'https://aistudio.google.com/apikey',
     );

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, type FC } from 'react';
+import { fallbackLng } from '@postmill-ai/react/translation/i18n.config';
 import { FormProvider, useForm } from 'react-hook-form';
 import useSWR from 'swr';
 import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
@@ -193,7 +194,7 @@ function parseUA(ua: string, t: ReturnType<typeof useT>) {
 
 function formatDate(iso: string) {
   try {
-    return new Intl.DateTimeFormat(i18next.resolvedLanguage || 'en', {
+    return new Intl.DateTimeFormat(i18next.resolvedLanguage || fallbackLng, {
       dateStyle: 'medium',
       timeStyle: 'short',
     }).format(new Date(iso));

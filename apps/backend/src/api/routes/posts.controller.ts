@@ -1,3 +1,4 @@
+import { ReconcilePublicationDto, RestorePostVersionDto } from '@postmill-ai/nestjs-libraries/dtos/posts/publication-review.dto';
 import {
   BadRequestException,
   Body,
@@ -115,6 +116,30 @@ export class PostsController {
     @Body() body: UpdateReleaseIdDto
   ) {
     return this._postsService.updateReleaseId(org.id, id, body.releaseId);
+  }
+
+  // RBAC-only on purpose (audit D-15): publication diagnosis/reconciliation
+  // visibility must stay readable on any plan and for read-only orgs; the
+  // mutating reconcile/restore routes below are blocked by the read-only
+  // guard for inactive subscriptions. No plan policy here.
+  @Get('/operations/overview')
+  @RequirePermission('posts', 'read')
+  publicationOverview(@GetOrgFromRequest() org: Organization) { return this._postsService.publicationOverview(org.id); }
+
+  @Get('/:id/publication-history')
+  @RequirePermission('posts', 'read')
+  publicationHistory(@GetOrgFromRequest() org: Organization, @Param('id', ParseCuidPipe) id: string) { return this._postsService.publicationHistory(org.id, id); }
+
+  @Post('/:id/reconcile')
+  @RequirePermission('posts', 'update')
+  reconcilePublication(@GetOrgFromRequest() org: Organization, @GetUserFromRequest() user: User, @Param('id', ParseCuidPipe) id: string, @Body() body: ReconcilePublicationDto) {
+    return this._postsService.reconcilePublication(org.id, id, user.id, body);
+  }
+
+  @Post('/:id/restore-version')
+  @RequirePermission('posts', 'update')
+  restorePostVersion(@GetOrgFromRequest() org: Organization, @GetUserFromRequest() user: User, @Param('id', ParseCuidPipe) id: string, @Body() body: RestorePostVersionDto) {
+    return this._postsService.restorePostVersion(org.id, id, body.revision, user.id);
   }
 
   @Post('/:id/retry')

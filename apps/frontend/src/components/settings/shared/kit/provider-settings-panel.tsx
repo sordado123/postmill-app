@@ -287,6 +287,7 @@ export function ProviderSettingsPanel<Meta = any>({
           />
         ),
         children: (close) => (
+          <div className="flex flex-col gap-[16px]">
           <ProviderConfigForm
             descriptor={descriptor}
             identifier={identifier}
@@ -312,6 +313,8 @@ export function ProviderSettingsPanel<Meta = any>({
             test={test}
             remove={remove}
           />
+          {!!configEntry?.setupSteps?.length && <ProviderSetupGuide entry={configEntry} id="provider-modal-key-guide" />}
+          </div>
         ),
       });
     },

@@ -19,6 +19,19 @@ const { mockFetch, mockOpenFeedback, mockDeleteDialog, mockToast, mockEvents, mo
   },
 }));
 
+// These specs assert Organicat (BRL) pricing; deployment flag is env-driven.
+vi.mock('@postmill-ai/helpers/branding', async (importOriginal) => {
+  const actual = await importOriginal<any>();
+  return {
+    ...actual,
+    formatPlanPrice: (amount: number) =>
+      new Intl.NumberFormat('pt-BR', {
+        style: 'currency', currency: 'BRL',
+        minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+        maximumFractionDigits: 2,
+      }).format(amount),
+  };
+});
 vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({ useFetch: () => mockFetch }));
 vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
   useT: () => (key: string, fallback: string) => mockTranslations[key] ?? fallback,
@@ -832,13 +845,13 @@ describe('Prorate stale responses (KAN-2772)', () => {
       yearly.resolve(response(5));
       await Promise.resolve();
     });
-    expect(await screen.findByText(/Pay Today \$5\.0/)).toBeTruthy();
+    expect(await screen.findByText(/Pay Today R\$\s*5(?!\d)/)).toBeTruthy();
 
     await act(async () => {
       monthly.resolve(response(10));
       await Promise.resolve();
     });
-    await waitFor(() => expect(screen.getByText(/Pay Today \$5\.0/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/Pay Today R\$\s*5(?!\d)/)).toBeTruthy());
     expect(screen.queryByText(/\$10\.0/)).toBeNull();
   });
 
@@ -862,7 +875,7 @@ describe('Prorate stale responses (KAN-2772)', () => {
       yearly.resolve(response(5));
       await Promise.resolve();
     });
-    expect(await screen.findByText(/Pay Today \$5\.0/)).toBeTruthy();
+    expect(await screen.findByText(/Pay Today R\$\s*5(?!\d)/)).toBeTruthy();
     expect(screen.queryByText(/\$10\.0/)).toBeNull();
   });
 
@@ -881,13 +894,13 @@ describe('Prorate stale responses (KAN-2772)', () => {
       yearly.resolve(response(5));
       await Promise.resolve();
     });
-    expect(await screen.findByText(/Pay Today \$5\.0/)).toBeTruthy();
+    expect(await screen.findByText(/Pay Today R\$\s*5(?!\d)/)).toBeTruthy();
 
     await act(async () => {
       monthly.resolve(errorResponse());
       await Promise.resolve();
     });
-    await waitFor(() => expect(screen.getByText(/Pay Today \$5\.0/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/Pay Today R\$\s*5(?!\d)/)).toBeTruthy());
     expect(screen.queryByText('An error occurred. Please try again.')).toBeNull();
   });
 
@@ -1012,5 +1025,27 @@ describe('MainBillingComponent endpoint errors', () => {
     );
     expect(screen.queryByText(/Pay Today/)).toBeNull();
     expect(screen.queryByText(/undefined/)).toBeNull();
+  });
+});
+
+describe('local card-free trial checkout', () => {
+  it.each([24, -24])('allows the same-plan first purchase when trial expiry is %s hours away', async hours => {
+    mockBillingConfig.mockReturnValue({
+      data: { org: { provider: 'asaas', checkoutMode: 'hosted', capabilities: {
+        ...mockCapabilities, planChange: false, proration: false,
+      } } },
+    });
+    mockFetch.mockResolvedValue({ ok: true, json: async () => ({ pending: true }) });
+    const trialEnd = new Date(Date.now() + hours * 3600000);
+    render(<MainBillingComponent sub={subscription(trialEnd, {
+      provider: 'manual', trialEndsAt: trialEnd,
+    })} />);
+    const button = within(screen.getByText('TEAM').parentElement!).getByRole('button', { name: 'Purchase' });
+    expect((button as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.change(document.querySelector('input[name=payerName]')!, { target: { value: 'Maria Silva' } });
+    fireEvent.change(document.querySelector('input[name=taxId]')!, { target: { value: '52998224725' } });
+    fireEvent.click(button);
+    await waitFor(() => expect(mockFetch).toHaveBeenCalledWith('/billing/subscribe', expect.objectContaining({ method: 'POST' })));
+    expect(mockFetch).not.toHaveBeenCalledWith('/billing/prorate', expect.anything());
   });
 });

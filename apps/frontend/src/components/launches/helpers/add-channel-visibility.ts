@@ -5,6 +5,7 @@ export type AddChannelProvider = {
   isWeb3?: boolean;
   isChromeExtension?: boolean;
   customFields?: unknown;
+  platformConfigured?: boolean;
   authType?: 'oauth1' | 'oauth2' | 'token' | 'direct' | null;
 };
 
@@ -36,3 +37,27 @@ export const canInviteFromAddChannel = (
   provider: AddChannelProvider
 ): boolean =>
   canConnectFromAddChannel(provider) && !hasOwnAddChannelFlow(provider);
+
+/**
+ * SaaS customer view of a channel: the customer only ever connects (one
+ * button → provider consent → pick account) or sees "coming soon".
+ * Credential/token entry is instance-admin territory, never customer UI.
+ * 'direct' channels keep their own account-login flow (handle + password is
+ * a login, not an app credential); external/web3/extension flows likewise.
+ */
+export type SaasChannelState = 'connect' | 'coming-soon' | 'own-flow';
+
+export const saasChannelState = (
+  provider: AddChannelProvider
+): SaasChannelState => {
+  if (provider.platformConfigured) return 'connect';
+  if (
+    provider.authType === 'direct' ||
+    provider.isExternal ||
+    provider.isWeb3 ||
+    provider.isChromeExtension
+  ) {
+    return 'own-flow';
+  }
+  return 'coming-soon';
+};

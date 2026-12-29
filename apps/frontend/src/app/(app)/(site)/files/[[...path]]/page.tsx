@@ -1,7 +1,8 @@
+import { productTitle } from '@postmill-ai/helpers/branding';
 import { FileManager } from '@postmill-ai/frontend/components/files/file-manager';
 import { Metadata } from 'next';
 export const metadata: Metadata = {
-  title: `Postmill Files`,
+  title: productTitle("Files", "Biblioteca"),
   description: '',
 };
 

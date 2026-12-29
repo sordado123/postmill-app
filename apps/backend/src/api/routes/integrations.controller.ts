@@ -91,6 +91,12 @@ export class IntegrationsController {
       : operation();
   }
 
+  // RBAC-only on purpose (audit D-15): operational diagnosis must stay
+  // readable on any plan and for read-only organizations; no plan policy.
+  @Get('/operations/health')
+  @RequirePermission('channels', 'read')
+  getOperationsHealth(@GetOrgFromRequest() org: Organization) { return this._integrationService.getOperationsHealth(org.id); }
+
   @Get('/')
   // The composer's "New Channel" dialog source. Authenticated so the org's own
   // (BYO) provider configs are merged with the platform-global enabled set —

@@ -1,9 +1,12 @@
 'use client';
 
 import { FC, useCallback, useMemo, useState } from 'react';
+import { fallbackLng } from '@postmill-ai/react/translation/i18n.config';
 import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
 import { useToaster } from '@postmill-ai/react/toaster/toaster';
 import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
+import i18next from 'i18next';
+import { htmlLangForLanguage } from '@postmill-ai/helpers/translation/public-locale';
 import { Button } from '@postmill-ai/react/form/button';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
@@ -136,7 +139,11 @@ const PRIMARY_METRIC_ORDER = ['views', 'impressions', 'video_views', 'likes', 'c
 
 const formatNumber = (value: number | null | undefined): string => {
   const n = typeof value === 'number' ? value : 0;
-  return n.toLocaleString();
+  // Page language, not the viewer's browser locale: public reports are
+  // pt-BR at Organicat launch even from an English browser.
+  return n.toLocaleString(
+    htmlLangForLanguage(i18next.resolvedLanguage || fallbackLng)
+  );
 };
 
 const formatDate = (value: string | Date | null | undefined, format: string): string => {

@@ -5,6 +5,10 @@ import { Reflector } from '@nestjs/core';
 
 vi.mock('@sentry/nestjs', () => ({ metrics: { count: vi.fn() } }));
 vi.mock('file-type', () => ({ fromBuffer: vi.fn() }));
+// The import graph reaches image-to-pdf (LinkedIn provider) -> pdfkit ->
+// fontkit, whose build imports applyDecoratedDescriptor from @swc/helpers
+// (removed in the hoisted 0.5.x). PDF rendering is not under test here.
+vi.mock('image-to-pdf', () => ({ default: vi.fn() }));
 vi.mock('@postmill-ai/nestjs-libraries/dtos/webhooks/safe.fetch', () => ({
   safeFetch: vi.fn().mockResolvedValue({ status: 200 }),
   webhookSignature: vi.fn(() => 'signature'),
@@ -32,9 +36,7 @@ const org = {
   users: [{ roleKey: 'owner' }],
 } as any;
 
-const reflector = {
-  get: (key: string, target: any) => Reflect.getMetadata(key, target),
-} as unknown as Reflector;
+const reflector = new Reflector();
 
 function subscriptionFixture(tier: 'STARTER' | 'PRO' | 'TEAM' | 'AGENCY') {
   return {

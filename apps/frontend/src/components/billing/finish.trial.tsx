@@ -15,6 +15,7 @@ export const FinishTrial: FC<{ close: () => void }> = (props) => {
   // translated fallback); otherwise the server's explanation.
   const [failure, setFailure] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [localTrial, setLocalTrial] = useState(false);
   const fetch = useFetch();
   const t = useT();
 
@@ -48,11 +49,20 @@ export const FinishTrial: FC<{ close: () => void }> = (props) => {
           method: 'POST',
         });
         if (!mounted) return;
+        const body =
+          res.ok || res.status < 500
+            ? await res.json().catch(() => ({}))
+            : {};
+        if (!mounted) return;
+        if (body?.localTrial) {
+          // Card-free local trial: no charge to bring forward — subscribing
+          // through checkout (the page behind this dialog) ends it.
+          setLocalTrial(true);
+          return;
+        }
         if (!res.ok) {
           // Nest's unhandled-error body is the untranslated "Internal server
           // error"; only 4xx messages are meant for the user.
-          const body =
-            res.status < 500 ? await res.json().catch(() => ({})) : {};
           setFailure(typeof body?.message === 'string' ? body.message : '');
           return;
         }
@@ -103,7 +113,22 @@ export const FinishTrial: FC<{ close: () => void }> = (props) => {
           <div className="relative h-[400px]">
             <div className="absolute left-0 top-0 w-full h-full overflow-hidden overflow-y-auto">
               <div className="mt-[10px] flex w-full justify-center items-center gap-[10px]">
-                {!finished && failure === null && (
+                {localTrial && (
+                  <div className="flex flex-col">
+                    <div>
+                      {t(
+                        'billing_local_trial_finish',
+                        'Your free trial has no card on file, so there is nothing to charge. Choose a plan on this page to subscribe and continue without interruption.'
+                      )}
+                    </div>
+                    <div className="flex gap-[10px] mt-[20px]">
+                      <Button className="flex-1" onClick={() => props.close()}>
+                        {t('billing_choose_plan', 'Choose a plan')}
+                      </Button>
+                    </div>
+                  </div>
+                )}
+                {!localTrial && !finished && failure === null && (
                   <LoadingComponent height={150} width={150} />
                 )}
                 {failure !== null && (

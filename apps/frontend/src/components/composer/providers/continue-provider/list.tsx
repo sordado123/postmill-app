@@ -8,6 +8,7 @@ import { YoutubeContinue } from '@postmill-ai/frontend/components/composer/provi
 
 export const continueProviderList = {
   instagram: InstagramContinue,
+  'instagram-standalone': InstagramContinue,
   facebook: FacebookContinue,
   'linkedin-page': LinkedinContinue,
   gmb: GmbContinue,

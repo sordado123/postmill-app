@@ -20,16 +20,23 @@ describe('CalendarShareController', () => {
   });
 
   it.each(['getShare', 'saveShare', 'disableShare'] as const)(
-    'requires posts:update, Pro+ campaign entitlement, and no-store for %s',
+    'requires posts:update and no-store for %s',
     (method) => {
       expect(Reflect.getMetadata(REQUIRE_PERMISSION_KEY, CalendarShareController.prototype[method]))
         .toEqual({ resource: 'posts', action: 'update' });
-      expect(Reflect.getMetadata(CHECK_POLICIES_KEY, CalendarShareController.prototype[method]))
-        .toEqual([[AuthorizationActions.Update, Sections.CAMPAIGNS]]);
       expect(Reflect.getMetadata(HEADERS_METADATA, CalendarShareController.prototype[method]))
         .toEqual([{ name: 'Cache-Control', value: 'private, no-store' }]);
     },
   );
+
+  it('plan-gates only creating/renewing; state read and revocation stay open (D-02)', () => {
+    expect(Reflect.getMetadata(CHECK_POLICIES_KEY, CalendarShareController.prototype.saveShare))
+      .toEqual([[AuthorizationActions.Update, Sections.EXTERNAL_LINK]]);
+    expect(Reflect.getMetadata(CHECK_POLICIES_KEY, CalendarShareController.prototype.getShare))
+      .toBeUndefined();
+    expect(Reflect.getMetadata(CHECK_POLICIES_KEY, CalendarShareController.prototype.disableShare))
+      .toBeUndefined();
+  });
 
   it('is registered for session auth and CSRF', () => {
     const moduleSource = readFileSync(new URL('../api.module.ts', import.meta.url), 'utf8');

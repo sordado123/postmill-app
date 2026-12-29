@@ -1,4 +1,5 @@
 'use client';
+import { ORGANICAT } from '@postmill-ai/helpers/branding';
 
 import React, { useCallback, useMemo, useState } from 'react';
 import useSWR from 'swr';
@@ -83,7 +84,7 @@ const seedProfiles = (initial?: BrandProfile): Record<string, NormalizedProfile>
     return out;
   }
   return {
-    [initial?.language || 'en']: {
+    [initial?.language || (ORGANICAT ? 'pt-BR' : 'en')]: {
       instructions: initial?.instructions || '',
       overrides: initial?.platformInstructions || {},
     },
@@ -98,7 +99,7 @@ const BrandVoiceForm = ({ initial, brandId, onMutate }: { initial?: BrandProfile
   const canEdit = !permissions.isResolved || permissions.hasPermission('brands', 'update');
 
   const [enabled, setEnabled] = useState(initial?.enabled ?? false);
-  const [language, setLanguage] = useState(initial?.language || 'en');
+  const [language, setLanguage] = useState(initial?.language || (ORGANICAT ? 'pt-BR' : 'en'));
   const [languageProfiles, setLanguageProfiles] = useState<Record<string, NormalizedProfile>>(
     () => seedProfiles(initial)
   );

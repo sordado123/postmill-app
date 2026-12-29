@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { fallbackLng } from '@postmill-ai/react/translation/i18n.config';
 import { useCalendar } from './context';
 import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
 
@@ -42,7 +43,7 @@ extend(isSameOrBefore);
 extend(localizedFormat);
 
 const updateDayjsLocale = () => {
-  const currentLanguage = i18next.resolvedLanguage || 'en';
+  const currentLanguage = i18next.resolvedLanguage || fallbackLng;
   dayjs.locale(currentLanguage);
 };
 

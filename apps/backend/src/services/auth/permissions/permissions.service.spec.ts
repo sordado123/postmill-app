@@ -1,5 +1,6 @@
 import 'reflect-metadata';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { PAYMENT_PROVIDER_ENV } from '@postmill-ai/helpers/billing/payments.env';
 import { PermissionsService } from './permissions.service';
 import { pricing } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/pricing';
 import {
@@ -9,6 +10,16 @@ import {
 import { StorageProviderType } from '@prisma/client';
 
 const orgId = 'org-1';
+
+// The host may enable billing by the Organicat flag alone or by any provider.
+// Each fixture sets its own billing mode independently of the developer environment.
+beforeEach(() => {
+  vi.stubEnv('NEXT_PUBLIC_ORGANICAT_BR', undefined);
+  for (const provider of Object.values(PAYMENT_PROVIDER_ENV)) {
+    vi.stubEnv(provider.enabledBy, undefined);
+  }
+});
+afterEach(() => { vi.unstubAllEnvs(); });
 
 function subscriptionFixture(
   tier: 'STARTER' | 'PRO' | 'TEAM' | 'AGENCY',
@@ -141,6 +152,21 @@ describe('PermissionsService — subscription matrix', () => {
   beforeEach(() => {
     delete process.env.STRIPE_PUBLISHABLE_KEY;
     vi.clearAllMocks();
+  });
+
+  it.each([
+    ['STARTER', false, false],
+    ['PRO', true, false],
+    ['TEAM', true, true],
+    ['AGENCY', true, true],
+  ] as const)('applies the Organicat feature gates for %s without a checkout provider', async (tier, professional, agency) => {
+    vi.stubEnv('NEXT_PUBLIC_ORGANICAT_BR', 'true');
+    const { service, subscriptionService } = buildService();
+    subscriptionService.getSubscriptionByOrganizationId.mockResolvedValue(subscriptionFixture(tier));
+    expect(await can(service, Sections.INTELLIGENCE, AuthorizationActions.Update)).toBe(professional);
+    expect(await can(service, Sections.PILOT, AuthorizationActions.Update)).toBe(professional);
+    expect(await can(service, Sections.STUDIO, AuthorizationActions.Update)).toBe(agency);
+    expect(await can(service, Sections.AGENCY, AuthorizationActions.Read)).toBe(agency);
   });
 
   describe('self-host (no Stripe)', () => {
@@ -278,9 +304,9 @@ describe('PermissionsService — subscription matrix', () => {
 
     it.each([
       { tier: 'STARTER', limit: 100 },
-      { tier: 'PRO', limit: 1000000 },
-      { tier: 'TEAM', limit: 1000000 },
-      { tier: 'AGENCY', limit: 1000000 },
+      { tier: 'PRO', limit: 1000 }, // Organicat F1-01: Profissional = 1.000 posts/mês
+      { tier: 'TEAM', limit: 3000 }, // Agência posts/month decided 2026-12-28
+      { tier: 'AGENCY', limit: 10000 },
     ] as const)('$tier allows up to $limit posts this cycle', async ({ tier, limit }) => {
       const { service, subscriptionService, postsService } = buildService();
       subscriptionService.getSubscriptionByOrganizationId.mockResolvedValue(
@@ -477,6 +503,41 @@ describe('PermissionsService — subscription matrix', () => {
       expect(await can(service, Sections.CAMPAIGNS)).toBe(campaigns);
       expect(await can(service, Sections.API)).toBe(api);
       expect(await can(service, Sections.MCP)).toBe(mcp);
+    });
+  });
+
+  describe('F5/F6/F7/F8 plan gates (decision 2026-12-28)', () => {
+    beforeEach(() => {
+      process.env.STRIPE_PUBLISHABLE_KEY = 'pk_test';
+    });
+
+    it.each([
+      { tier: 'STARTER', intelligence: false, pilot: false, studio: false, agency: false },
+      { tier: 'PRO', intelligence: true, pilot: true, studio: false, agency: false },
+      { tier: 'TEAM', intelligence: true, pilot: true, studio: true, agency: true },
+      { tier: 'AGENCY', intelligence: true, pilot: true, studio: true, agency: true },
+    ] as const)('$tier feature gates match plan', async ({ tier, intelligence, pilot, studio, agency }) => {
+      const { service, subscriptionService } = buildService();
+      subscriptionService.getSubscriptionByOrganizationId.mockResolvedValue(
+        subscriptionFixture(tier)
+      );
+
+      expect(await can(service, Sections.INTELLIGENCE, AuthorizationActions.Update)).toBe(intelligence);
+      expect(await can(service, Sections.PILOT, AuthorizationActions.Update)).toBe(pilot);
+      expect(await can(service, Sections.STUDIO, AuthorizationActions.Update)).toBe(studio);
+      expect(await can(service, Sections.AGENCY, AuthorizationActions.Read)).toBe(agency);
+    });
+
+    it('no subscription (STARTER fallback) gets none of F5-F8, posting core intact', async () => {
+      const { service, subscriptionService } = buildService();
+      subscriptionService.getSubscriptionByOrganizationId.mockResolvedValue(null);
+
+      for (const section of [Sections.INTELLIGENCE, Sections.PILOT, Sections.STUDIO, Sections.AGENCY]) {
+        expect(await can(service, section, AuthorizationActions.Update)).toBe(false);
+      }
+      // Essencial keeps the posting/scheduling core.
+      expect(await can(service, Sections.POSTS_PER_MONTH)).toBe(true);
+      expect(await can(service, Sections.CHANNEL)).toBe(true);
     });
   });
 
@@ -940,5 +1001,100 @@ describe('PermissionsService video-export allowance snapshot', () => {
       available: null,
     });
     expect(subscriptionService.getCreditsFrom).not.toHaveBeenCalled();
+  });
+});
+
+describe('PermissionsService.isReadOnly — A10 preloaded subscription', () => {
+  const liveRow = {
+    provider: 'asaas',
+    trialEndsAt: null,
+    gracePeriodEnd: null,
+    cancelAt: null,
+    deletedAt: null,
+  };
+
+  beforeEach(() => {
+    process.env.STRIPE_PUBLISHABLE_KEY = 'pk_test';
+    vi.clearAllMocks();
+  });
+
+  it('reuses a live preloaded subscription without querying', async () => {
+    const { service, subscriptionService } = buildService();
+    await expect(service.isReadOnly(orgId, liveRow)).resolves.toBe(false);
+    expect(
+      subscriptionService.getSubscriptionByOrganizationId
+    ).not.toHaveBeenCalled();
+  });
+
+  it('treats an explicit null preload (no subscription row) as read-only without querying', async () => {
+    const { service, subscriptionService } = buildService();
+    await expect(service.isReadOnly(orgId, null)).resolves.toBe(true);
+    expect(
+      subscriptionService.getSubscriptionByOrganizationId
+    ).not.toHaveBeenCalled();
+  });
+
+  it('treats a soft-deleted preloaded row as read-only (same as the deletedAt-filtered query returning null)', async () => {
+    const { service, subscriptionService } = buildService();
+    await expect(
+      service.isReadOnly(orgId, { ...liveRow, deletedAt: new Date() })
+    ).resolves.toBe(true);
+    expect(
+      subscriptionService.getSubscriptionByOrganizationId
+    ).not.toHaveBeenCalled();
+  });
+
+  it('treats an expired manual trial preload as read-only without querying', async () => {
+    const { service, subscriptionService } = buildService();
+    const past = new Date(Date.now() - 60_000);
+    await expect(
+      service.isReadOnly(orgId, {
+        provider: 'manual',
+        trialEndsAt: past,
+        gracePeriodEnd: null,
+        cancelAt: past,
+        deletedAt: null,
+      })
+    ).resolves.toBe(true);
+    expect(
+      subscriptionService.getSubscriptionByOrganizationId
+    ).not.toHaveBeenCalled();
+  });
+
+  it('falls back to the query when no subscription was preloaded (undefined)', async () => {
+    const { service, subscriptionService } = buildService();
+    subscriptionService.getSubscriptionByOrganizationId.mockResolvedValue(
+      liveRow
+    );
+    await expect(service.isReadOnly(orgId, undefined)).resolves.toBe(false);
+    expect(
+      subscriptionService.getSubscriptionByOrganizationId
+    ).toHaveBeenCalledWith(orgId);
+  });
+
+  it('never trusts a partial preload missing liveness columns — falls back to the query', async () => {
+    const { service, subscriptionService } = buildService();
+    // Narrow select without provider/trialEndsAt: an expired manual trial
+    // would look live, so the service must re-query instead of reusing it.
+    subscriptionService.getSubscriptionByOrganizationId.mockResolvedValue(null);
+    await expect(
+      service.isReadOnly(orgId, {
+        gracePeriodEnd: null,
+        cancelAt: null,
+        deletedAt: null,
+      } as any)
+    ).resolves.toBe(true);
+    expect(
+      subscriptionService.getSubscriptionByOrganizationId
+    ).toHaveBeenCalledWith(orgId);
+  });
+
+  it('is never read-only with billing off, preload or not, and does not query', async () => {
+    delete process.env.STRIPE_PUBLISHABLE_KEY;
+    const { service, subscriptionService } = buildService();
+    await expect(service.isReadOnly(orgId, null)).resolves.toBe(false);
+    expect(
+      subscriptionService.getSubscriptionByOrganizationId
+    ).not.toHaveBeenCalled();
   });
 });

@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ExecutionContext, ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { PoliciesGuard } from './permissions.guard';
+import { PoliciesGuard, isReadOnlyBlockedRequest } from './permissions.guard';
 import { PermissionsService } from './permissions.service';
 import {
   AbilityPolicy,
@@ -17,6 +17,7 @@ import {
 
 interface MockPermissionsService {
   check: ReturnType<typeof vi.fn>;
+  isReadOnly: ReturnType<typeof vi.fn>;
 }
 
 function buildContext(request: Record<string, unknown>): ExecutionContext {
@@ -50,6 +51,14 @@ function mockPolicies(
       return undefined;
     }
   );
+  // The guard merges handler + class metadata; by default the class carries
+  // none, so merged == handler policies. Tests for class-level policies
+  // override this mock.
+  (reflector as any).getAllAndMerge = vi.fn((key: string) => {
+    if (key === CHECK_POLICIES_KEY) return policies || [];
+    if (key === CHECK_INTEGRATOR_POLICIES_KEY) return integratorPolicies || [];
+    return [];
+  });
 }
 
 describe('PoliciesGuard', () => {
@@ -60,14 +69,41 @@ describe('PoliciesGuard', () => {
   beforeEach(() => {
     reflector = {
       get: vi.fn(),
+      // Default merge = handler metadata only; mockPolicies and the
+      // class-level test override this.
+      getAllAndMerge: vi.fn((key: string) =>
+        (reflector.get as ReturnType<typeof vi.fn>)(key) || []
+      ),
     } as unknown as Reflector;
     permissionsService = {
       check: vi.fn(),
+      isReadOnly: vi.fn().mockResolvedValue(false),
     };
     guard = new PoliciesGuard(
       reflector,
       permissionsService as unknown as PermissionsService
     );
+  });
+
+  it('enforces class-level @CheckPolicies merged with the handler (D-05)', async () => {
+    mockPolicies(reflector);
+    (reflector as any).getAllAndMerge = vi.fn((key: string) =>
+      key === CHECK_POLICIES_KEY
+        ? [[AuthorizationActions.Read, Sections.BRANDS]]
+        : []
+    );
+    permissionsService.check.mockResolvedValue(
+      buildAbility([[AuthorizationActions.Read, Sections.BRANDS]])
+    );
+    const result = await guard.canActivate(
+      buildContext({
+        path: '/research/brands/b1/workspace',
+        method: 'GET',
+        org: { id: 'o1', createdAt: new Date() },
+      })
+    );
+    expect(result).toBe(true);
+    expect(permissionsService.check).toHaveBeenCalledTimes(1);
   });
 
   it('allows requests with no @CheckPolicies metadata', async () => {
@@ -384,5 +420,166 @@ describe('PoliciesGuard', () => {
 
     expect(thrown).toBeInstanceOf(SubscriptionException);
     expect(thrown).not.toBeInstanceOf(ForbiddenException);
+  });
+
+  describe('Organicat F1-10 read-only org', () => {
+    const org = { id: 'o1', createdAt: new Date() };
+    beforeEach(() => {
+      mockPolicies(reflector);
+      permissionsService.isReadOnly.mockResolvedValue(true);
+    });
+
+    it.each([
+      ['POST', '/posts'],
+      ['PUT', '/posts/123/tags'],
+      ['DELETE', '/posts/group/abc'],
+      ['POST', '/autopost'],
+      ['POST', '/sets'],
+      ['PUT', '/signatures/1'],
+      ['PUT', '/webhooks'],
+      ['POST', '/webhooks/test-ping/1'],
+      ['POST', '/webhooks/send'],
+      ['POST', '/files/upload'],
+      ['POST', '/campaigns'],
+      ['POST', '/integrations/social-connect/instagram'],
+      ['GET', '/integrations/social-connect/instagram'],
+      ['POST', '/public/v1/posts'],
+      ['POST', '/org-portability/import-uploads'],
+      ['POST', '/settings/ai'],
+    ])('blocks %s %s with 402 even without @CheckPolicies', async (method, path) => {
+      await expect(
+        guard.canActivate(buildContext({ method, path, org }))
+      ).rejects.toBeInstanceOf(SubscriptionException);
+    });
+
+    it.each([
+      ['GET', '/posts'],
+      ['GET', '/campaigns/1/report'],
+      ['POST', '/billing/subscribe'],
+      ['POST', '/billing/cancel'],
+      ['POST', '/billing/resume'],
+      ['POST', '/org-portability/exports'],
+      ['POST', '/org-portability/jobs/1/download'],
+      ['DELETE', '/organizations/o1'],
+      ['POST', '/user/change-password'],
+      ['PATCH', '/notifications/1/read'],
+      ['POST', '/admin/orgs/o1/grant'],
+      ['POST', '/payments/webhooks/asaas'],
+    ])('allows %s %s (read, billing, export, data rights)', async (method, path) => {
+      await expect(
+        guard.canActivate(buildContext({ method, path, org }))
+      ).resolves.toBe(true);
+    });
+
+    it('does not block a live org', async () => {
+      permissionsService.isReadOnly.mockResolvedValue(false);
+      await expect(
+        guard.canActivate(buildContext({ method: 'POST', path: '/posts', org }))
+      ).resolves.toBe(true);
+    });
+
+    it('A10: passes the subscription already loaded on request.org to isReadOnly', async () => {
+      const subscription = {
+        provider: 'asaas',
+        trialEndsAt: null,
+        gracePeriodEnd: null,
+        cancelAt: null,
+        deletedAt: null,
+      };
+      permissionsService.isReadOnly.mockResolvedValue(false);
+      await expect(
+        guard.canActivate(
+          buildContext({
+            method: 'POST',
+            path: '/posts',
+            org: { ...org, subscription },
+          })
+        )
+      ).resolves.toBe(true);
+      expect(permissionsService.isReadOnly).toHaveBeenCalledWith(
+        'o1',
+        subscription
+      );
+    });
+
+    it('A10: passes explicit null when the loaded org has no subscription row', async () => {
+      await expect(
+        guard.canActivate(
+          buildContext({
+            method: 'POST',
+            path: '/posts',
+            org: { ...org, subscription: null },
+          })
+        )
+      ).rejects.toBeInstanceOf(SubscriptionException);
+      expect(permissionsService.isReadOnly).toHaveBeenCalledWith('o1', null);
+    });
+
+    it('A10: passes undefined when the org carries no loaded subscription (query fallback)', async () => {
+      permissionsService.isReadOnly.mockResolvedValue(false);
+      await expect(
+        guard.canActivate(buildContext({ method: 'POST', path: '/posts', org }))
+      ).resolves.toBe(true);
+      expect(permissionsService.isReadOnly).toHaveBeenCalledWith(
+        'o1',
+        undefined
+      );
+    });
+  });
+});
+
+describe('isReadOnlyBlockedRequest calendar-share revocation (docs D-02)', () => {
+  const req = (method: string, path: string) => ({ method, path }) as never;
+
+  it('lets a read-only org revoke its public calendar link', () => {
+    expect(isReadOnlyBlockedRequest(req('DELETE', '/calendar-share'))).toBe(false);
+    expect(isReadOnlyBlockedRequest(req('DELETE', '/api/calendar-share'))).toBe(false);
+  });
+
+  it('still blocks creating/renewing and other mutations', () => {
+    expect(isReadOnlyBlockedRequest(req('PUT', '/calendar-share'))).toBe(true);
+    expect(isReadOnlyBlockedRequest(req('DELETE', '/posts/123'))).toBe(true);
+    expect(isReadOnlyBlockedRequest(req('GET', '/calendar-share'))).toBe(false);
+  });
+});
+
+
+describe('isReadOnlyBlockedRequest commerce safety/LGPD (audit M9/M10)', () => {
+  const req = (method: string, path: string) => ({ method, path }) as never;
+
+  it('lets a read-only org revoke a portal link and erase a CRM contact', () => {
+    expect(isReadOnlyBlockedRequest(req('POST', '/commerce/brands/b1/portal-links/l1/revoke'))).toBe(false);
+    expect(isReadOnlyBlockedRequest(req('DELETE', '/commerce/brands/b1/contacts/c1'))).toBe(false);
+  });
+
+  it('still blocks creating portal links and other commerce mutations', () => {
+    expect(isReadOnlyBlockedRequest(req('POST', '/commerce/brands/b1/portal-links'))).toBe(true);
+    expect(isReadOnlyBlockedRequest(req('POST', '/commerce/brands/b1/contacts'))).toBe(true);
+    expect(isReadOnlyBlockedRequest(req('DELETE', '/commerce/brands/b1/pages/p1'))).toBe(true);
+  });
+});
+
+describe('isReadOnlyBlockedRequest credential minting (audit auth A3)', () => {
+  const req = (method: string, path: string) => ({ method, path }) as never;
+
+  it('blocks creating/rotating API keys and OAuth apps while read-only', () => {
+    expect(isReadOnlyBlockedRequest(req('POST', '/user/api-keys'))).toBe(true);
+    expect(isReadOnlyBlockedRequest(req('POST', '/user/api-keys/1/rotate'))).toBe(true);
+    expect(isReadOnlyBlockedRequest(req('POST', '/user/oauth-app'))).toBe(true);
+    expect(isReadOnlyBlockedRequest(req('PUT', '/user/oauth-app'))).toBe(true);
+    expect(isReadOnlyBlockedRequest(req('POST', '/user/oauth-app/rotate-secret'))).toBe(true);
+  });
+
+  it('still allows revoking credentials and account self-service', () => {
+    expect(isReadOnlyBlockedRequest(req('DELETE', '/user/api-keys/1'))).toBe(false);
+    expect(isReadOnlyBlockedRequest(req('DELETE', '/user/oauth-app'))).toBe(false);
+    expect(isReadOnlyBlockedRequest(req('POST', '/user/change-password'))).toBe(false);
+    expect(isReadOnlyBlockedRequest(req('GET', '/user/api-keys'))).toBe(false);
+  });
+
+  it('federation/enterprise mutations are no longer allowlisted', () => {
+    expect(isReadOnlyBlockedRequest(req('POST', '/federation/install-template'))).toBe(true);
+    expect(isReadOnlyBlockedRequest(req('POST', '/enterprise/url'))).toBe(true);
+    expect(isReadOnlyBlockedRequest(req('POST', '/enterprise/delete-channel'))).toBe(true);
   });
 });

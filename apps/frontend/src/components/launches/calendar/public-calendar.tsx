@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useRef, useState } from 'react';
+import { fallbackLng } from '@postmill-ai/react/translation/i18n.config';
 import dayjs from 'dayjs';
 import { formatDateForLanguage } from '@postmill-ai/frontend/components/dashboard/dayjs-locale';
 import isoWeek from 'dayjs/plugin/isoWeek';
@@ -8,6 +9,8 @@ import { Button } from '@postmill-ai/react/form/button';
 import { Input } from '@postmill-ai/react/form/input';
 import { Textarea } from '@postmill-ai/react/form/textarea';
 import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
+import i18next from 'i18next';
+import { htmlLangForLanguage } from '@postmill-ai/helpers/translation/public-locale';
 import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
 import { VideoOrImage } from '@postmill-ai/react/helpers/video.or.image';
 import SafeImage from '@postmill-ai/react/helpers/safe.image';
@@ -26,7 +29,10 @@ dayjs.extend(isoWeek);
 // viewer's browser zone. Label them with that same zone — not the app's stored
 // `timezone`, which a signed-in team member may have set to something else.
 const browserTimezoneAbbr = (date: dayjs.Dayjs) =>
-  new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' })
+  new Intl.DateTimeFormat(
+    htmlLangForLanguage(i18next.resolvedLanguage || fallbackLng),
+    { timeZoneName: 'short' }
+  )
     .formatToParts(date.toDate())
     .find((part) => part.type === 'timeZoneName')?.value || '';
 
@@ -188,13 +194,19 @@ export const PublicCalendar: React.FC<{ token: string }> = ({ token }) => {
       <main className="mx-auto grid max-w-[1440px] grid-cols-1 gap-[16px] p-[16px] lg:grid-cols-[minmax(0,1fr)_360px] lg:p-[24px]">
         <section className="min-w-0" aria-label={t('shared_calendar', 'Shared calendar')}>
           <div className="mb-[12px] flex flex-wrap items-center justify-between gap-[8px]">
-            <h2 className="text-[15px] font-[600]">{formatDateForLanguage(startDate, 'MMM D')} – {formatDateForLanguage(endDate, 'MMM D, YYYY')} ({browserTimezoneAbbr(startDate)})</h2>
+            <h2 className="text-[15px] font-[600]">{formatDateForLanguage(startDate, t('public_calendar_range_start_date_format', 'MMM D'))} – {formatDateForLanguage(endDate, t('public_calendar_range_end_date_format', 'MMM D, YYYY'))} ({browserTimezoneAbbr(startDate)})</h2>
             <div className="flex gap-[6px]">
               <Button secondary onClick={() => setReferenceDate(referenceDate.subtract(1, 'week'))}>{t('previous', 'Previous')}</Button>
               <Button secondary onClick={() => setReferenceDate(dayjs())}>{t('today', 'Today')}</Button>
               <Button secondary onClick={() => setReferenceDate(referenceDate.add(1, 'week'))}>{t('next', 'Next')}</Button>
             </div>
           </div>
+
+          {data.truncated ? (
+            <p className="mb-[12px] rounded-[8px] bg-newTableHeader px-[12px] py-[8px] text-[12px] text-newTableText" role="status">
+              {t('calendar_share_truncated', 'This calendar has more posts than can be shown at once. Some posts are not displayed — try a shorter date range.')}
+            </p>
+          ) : null}
 
           {data.posts.length === 0 ? (
             <EmptyState
@@ -232,7 +244,7 @@ export const PublicCalendar: React.FC<{ token: string }> = ({ token }) => {
                   if (!posts.length) return null;
                   return (
                     <section key={day.toISOString()} className="flex flex-col gap-[6px]">
-                      <h3 className="text-[13px] font-[600]">{formatDateForLanguage(day, 'dddd, MMM D')}</h3>
+                      <h3 className="text-[13px] font-[600]">{formatDateForLanguage(day, t('public_calendar_day_date_format', 'dddd, MMM D'))}</h3>
                       {posts.map((post) => (
                         <PublicPostCard
                           key={occurrenceKey(post)}
@@ -268,6 +280,7 @@ export const PublicCalendar: React.FC<{ token: string }> = ({ token }) => {
                   </div>
                 </div>
               </div>
+              <p className="text-[12px] text-newTableText">{t('ops_revision', 'Revision {{revision}}', { revision: selectedPost.contentRevision })}</p>
               <SafeContent content={selectedPost.content} className="whitespace-pre-wrap break-words text-[14px] leading-[22px]" />
               {!!selectedPost.media.length && (
                 <div className="grid grid-cols-1 gap-[8px]">
@@ -279,6 +292,15 @@ export const PublicCalendar: React.FC<{ token: string }> = ({ token }) => {
                 </div>
               )}
 
+              {!!selectedPost.thread?.length && <section className="grid gap-[12px]">
+                <h3>{t('ops_thread', 'Thread replies included in this review')}</h3>
+                {selectedPost.thread.map((item, index) => <article key={index} className="border border-newTableBorder rounded-[8px] p-[12px]">
+                  <p className="text-[12px] text-newTableText">{index + 1} · {t('ops_revision', 'Revision {{revision}}', { revision: item.contentRevision })}</p>
+                  <SafeContent content={item.content} className="whitespace-pre-wrap break-words" />
+                  {item.media.map((media, mediaIndex) => <VideoOrImage key={mediaIndex} src={media.path} autoplay={false} isContain />)}
+                </article>)}
+              </section>}
+              {selectedPost.threadIncomplete && <p role="alert">{t('ops_thread_incomplete', 'This thread could not be shown in full. Ask the team to review it before approval.')}</p>}
               {selectedPost.clientApprovedAt && (
                 <div className="rounded-[8px] bg-(--positive)/10 p-[12px] text-[12px] text-(--positive)" role="status">
                   {t('approved_by_on', 'Approved by {{name}} on {{date}}.', {
@@ -309,6 +331,8 @@ export const PublicCalendar: React.FC<{ token: string }> = ({ token }) => {
                   <div>
                     <h3 className="text-[14px] font-[600]">{t('your_review', 'Your review')}</h3>
                     <p className="text-[12px] text-newTableText">{t('approval_no_schedule', 'Approving marks this post as approved. Your team still schedules it.')}</p>
+                    {/* B10: bearer-link reviewer name is self-declared, not an identity. */}
+                    <p className="text-[12px] text-newTableText">{t('calendar_share_reviewer_self_declared', 'The name entered is self-declared by whoever holds the link; it does not verify the reviewer identity.')}</p>
                   </div>
                   <Input
                     name="reviewerName"

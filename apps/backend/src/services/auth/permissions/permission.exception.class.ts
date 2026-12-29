@@ -15,6 +15,19 @@ export enum Sections {
   VIDEO_EXPORTS = 'video_exports',
   STORAGE = 'storage',
   BYO_STORAGE = 'byo_storage',
+  PDF_REPORTS = 'pdf_reports',
+  EXTERNAL_LINK = 'external_link',
+  APPROVALS = 'approvals',
+  /** Organicat F5 Inteligência (Profissional+). */
+  INTELLIGENCE = 'intelligence',
+  /** Organicat F7 Piloto automático (Profissional+). */
+  PILOT = 'pilot',
+  /** Organicat F6 Estúdio de produção (Agência+). */
+  STUDIO = 'studio',
+  /** Organicat F8 Agência/multicliente consolidado (Agência+). */
+  AGENCY = 'agency',
+  /** Organicat F1-10: org without a live subscription is read-only. */
+  READ_ONLY = 'read_only',
 }
 
 export enum AuthorizationActions {
@@ -64,8 +77,24 @@ const SECTION_MESSAGES: Record<Sections, string> = {
     'Only an organization administrator can perform this action.',
   // Media management is not a billed dimension today, but the section exists
   // and must never surface an empty reason.
+  [Sections.PDF_REPORTS]:
+    'PDF reports are not included in your plan. Please upgrade your subscription to export PDF reports.',
+  [Sections.EXTERNAL_LINK]:
+    'External approval links are not included in your plan. Please upgrade your subscription to share approval links.',
+  [Sections.APPROVALS]:
+    'O fluxo de aprovação não está incluído no seu plano. Faça upgrade para o Profissional ou superior para aprovar e promover rascunhos de campanha.',
+  [Sections.INTELLIGENCE]:
+    'A Inteligência e estratégia não está incluída no seu plano. Faça upgrade para o Profissional ou superior para pesquisar, analisar ideias e gerar estratégia.',
+  [Sections.PILOT]:
+    'O Piloto automático não está incluído no seu plano. Faça upgrade para o Profissional ou superior para ativar rotinas automáticas.',
+  [Sections.STUDIO]:
+    'O Estúdio de produção não está incluído no seu plano. Faça upgrade para a Agência ou superior para criar e renderizar produções.',
+  [Sections.AGENCY]:
+    'A visão de agência/multicliente não está incluída no seu plano. Faça upgrade para a Agência ou superior para ver todos os clientes consolidados.',
   [Sections.MEDIA]:
     'Media tools are not included in your plan. Please upgrade your subscription to use media tools.',
+  [Sections.READ_ONLY]:
+    'Sua assinatura não está ativa. Você pode consultar e exportar seus dados, mas criar, editar e publicar exige regularizar o plano em Cobrança.',
 };
 
 const DEFAULT_SUBSCRIPTION_MESSAGE =

@@ -58,6 +58,7 @@ import { ChannelConfigPerTenantController } from '@postmill-ai/backend/api/route
 import { SocialCommentsController } from '@postmill-ai/backend/api/routes/social-comments.controller';
 import { AiSettingsController } from '@postmill-ai/backend/api/routes/ai-settings.controller';
 import { AdminDefaultsController } from '@postmill-ai/backend/api/routes/admin-defaults.controller';
+import { AdminPlatformAppsController } from '@postmill-ai/backend/api/routes/admin-platform-apps.controller';
 import { AiModerateController } from '@postmill-ai/backend/api/routes/ai-moderate.controller';
 import { AiUserController } from '@postmill-ai/backend/api/routes/ai-user.controller';
 import { CampaignsController } from '@postmill-ai/backend/api/routes/campaigns.controller';
@@ -71,6 +72,11 @@ import { ContentPackController } from '@postmill-ai/backend/api/routes/content-p
 import { MediaProviderController } from '@postmill-ai/backend/api/routes/media-provider.controller';
 import { MediaDefaultsController } from '@postmill-ai/backend/api/routes/media-defaults.controller';
 import { DashboardController } from '@postmill-ai/backend/api/routes/dashboard.controller';
+import { PilotController } from './routes/pilot.controller';
+import { AgencyController, CommerceController, PublicCommerceController } from './routes/commerce.controller';
+import { PrivacyController } from './routes/privacy.controller';
+import { ProductionController } from './routes/production.controller';
+import { ResearchController } from './routes/research.controller';
 import { BrandsController } from '@postmill-ai/backend/api/routes/brands.controller';
 import { ApiKeysController } from '@postmill-ai/backend/api/routes/api-keys.controller';
 import { RolesController } from '@postmill-ai/backend/api/routes/roles.controller';
@@ -94,6 +100,7 @@ import {
 } from '@postmill-ai/backend/api/routes/providers.controller';
 import { AdminOrgsController } from '@postmill-ai/backend/api/routes/admin.orgs.controller';
 import { AdminLifetimeCodesController } from '@postmill-ai/backend/api/routes/admin.lifetime-codes.controller';
+import { AdminOpsController } from '@postmill-ai/backend/api/routes/admin-ops.controller';
 import { InngestModule } from '@postmill-ai/nestjs-libraries/inngest/inngest.module';
 import { ReplicateStudioModule } from '@postmill-ai/nestjs-libraries/media/replicate-studio/replicate-studio.module';
 import { ReplicateStudioController } from './routes/replicate-studio.controller';
@@ -148,6 +155,7 @@ export const authenticatedController = [
   AnnouncementsController,
   AiSettingsController,
   AdminDefaultsController,
+  AdminPlatformAppsController,
   AiModerateController,
   AiUserController,
   StorageController,
@@ -162,6 +170,12 @@ export const authenticatedController = [
   MediaDefaultsController,
   ApiKeysController,
   DashboardController,
+  PilotController,
+  CommerceController,
+  PrivacyController,
+  AgencyController,
+  ProductionController,
+  ResearchController,
   BrandsController,
   RolesController,
   StockMediaController,
@@ -177,6 +191,7 @@ export const authenticatedController = [
   AdminProvidersController,
   AdminOrgsController,
   AdminLifetimeCodesController,
+  AdminOpsController,
   // PROVIDER_REMEDIATION 3.1: `/providers/catalog` was fully anonymous. It is
   // org-agnostic but must be authenticated — it fingerprints the deployment's exact
   // release + the `verified:false` beta cohort. Moved into the authenticated group so
@@ -206,6 +221,7 @@ export const authenticatedController = [
     CommsWebhooksController,
     MetaCallbacksController,
     PublicCatalogController,
+    PublicCommerceController,
     CommsOauthController,
     OrgPortabilityDownloadController,
     DesignRenderFrameController,

@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Organicat billing (Fase 1, primeira fatia):** catálogo de planos em BRL (Essencial R$ 49, Profissional R$ 149, Agência R$ 399, Agência+ R$ 799) como fonte única em `pricing.ts`, graça de inadimplência de 5 dias e novo provedor de pagamentos **Asaas** (Pix/boleto/cartão via página de fatura, trial de 14 dias sem cartão, webhook autenticado por token). Posts/mês de Agência/Agência+ seguem "a definir" (D06), marcados explicitamente no catálogo.
+
+- **Organicat Fases 2–9 (entrega local, sem aceite integrado):** identidade/acesso/BYOK (F2), experiência brasileira e marcas (F3), canais/calendário/aprovações com ledger de publicação (F4), inteligência e estratégia (F5), estúdio de produção em lote (F6), piloto automático com reserva de verba e revisão de qualidade (F7), comunidade/CRM/páginas de venda/importação manual de vendas/agência e portal (F8) e operação/admin/anti-abuso/privacidade/observabilidade com exemplos de deploy e backup (F9). Migrações das Fases 7–9 escritas e não aplicadas; homologações externas (Asaas, OAuth, conectores) e builds/aceite integrados seguem pendentes. Registros em `organicat/FASE-*-KIRI.md`.
+
 - **Organization settings:** Settings → Organization shows and edits the organization's name, phone, address and primary contact (`GET`/`PUT /settings/organization`; `organization:read` to view, `organization:update` to save). The new optional fields are included in organization exports and restored on import; importing an older archive leaves them unchanged.
 - **Home guided tour:** the first visit to Home walks through quick actions, Needs attention, the next 7 days, the week's numbers and Customize. Replay it from Help.
 

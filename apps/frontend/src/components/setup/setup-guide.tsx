@@ -129,7 +129,7 @@ const guideContent = {
       ['setup_guide_llm_step_1', 'Not sure which provider to choose? Start with Google Gemini, which has a free tier.'],
       ['setup_guide_llm_step_2', 'Open the provider’s developer website and create an API key; a chat subscription does not include one.'],
       ['setup_guide_llm_step_3', 'Paste the key into Postmill and save; the first provider is activated for you.'],
-      ['setup_guide_llm_step_4', 'Continue once your provider is active, or change it later in Settings.'],
+      ['setup_guide_llm_step_4', 'Continue with AI configured, or skip this step and connect it later in Settings.'],
     ],
   },
   extras: {
@@ -141,7 +141,7 @@ const guideContent = {
     steps: [
       ['setup_guide_extras_step_1', 'Open AI images & video or Content packs to configure those providers.'],
       ['setup_guide_extras_step_2', 'Open Advanced only if you need custom storage, short links, or a VPN.'],
-      ['setup_guide_extras_step_3', 'Finish setup when your AI provider is active, or skip extras to leave them all for later.'],
+      ['setup_guide_extras_step_3', 'Finish setup now, or skip extras to leave them all for later. AI is optional.'],
     ],
   },
 } as const;

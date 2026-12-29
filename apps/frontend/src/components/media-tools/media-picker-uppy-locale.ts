@@ -1,4 +1,5 @@
 import type { UppyOptions } from '@uppy/core';
+import { fallbackLng } from '@postmill-ai/react/translation/i18n.config';
 import arSA from '@uppy/locales/lib/ar_SA.js';
 import deDE from '@uppy/locales/lib/de_DE.js';
 import enUS from '@uppy/locales/lib/en_US.js';
@@ -42,4 +43,4 @@ const MEDIA_PICKER_UPPY_LOCALES: Record<SupportedLanguage, UppyLocale> = {
 };
 
 export const getMediaPickerUppyLocale = (language: unknown): UppyLocale =>
-  MEDIA_PICKER_UPPY_LOCALES[normalizeSupportedLanguage(language) || 'en'];
+  MEDIA_PICKER_UPPY_LOCALES[normalizeSupportedLanguage(language) || fallbackLng];

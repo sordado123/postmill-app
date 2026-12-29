@@ -1,3 +1,4 @@
+vi.hoisted(() => vi.stubEnv('NEXT_PUBLIC_ORGANICAT_BR', 'true'));
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { SWRConfig } from 'swr';
 import { SubscriptionPanel } from './subscription.panel';
@@ -155,7 +156,7 @@ describe('SubscriptionPanel subscription-row cache', () => {
 
     await waitFor(() => expectCurrentPlan('AGENCY'));
     expect(subscriptionTier).toBe('TEAM');
-    expect(screen.getByText(/AGENCY · \$/)).toBeTruthy();
+    expect(screen.getByText(/Agência\+ · R\$/)).toBeTruthy();
     expect(mocks.toast).toHaveBeenCalledWith('Plan updated', 'success');
 
     // Wait past the settle re-read while /billing/ still returns the old tier.
@@ -166,8 +167,8 @@ describe('SubscriptionPanel subscription-row cache', () => {
     expect(callsTo('/billing/')).toBeGreaterThan(billingReadsBefore);
     await waitFor(() => {
       expectCurrentPlan('AGENCY');
-      expect(screen.getByText(/AGENCY · \$/)).toBeTruthy();
-      expect(screen.queryByText(/TEAM · \$/)).toBeNull();
+      expect(screen.getByText(/Agência\+ · R\$/)).toBeTruthy();
+      expect(screen.queryByText(/Agência · R\$/)).toBeNull();
     });
     expect(subscriptionTier).toBe('TEAM');
   });

@@ -89,9 +89,10 @@ export const DesignerAssistantPanel: FC<{
       const response = await fetch(`/media/designer-assistant/${operation === 'copy' ? 'copy' : 'suggestions'}`, {
         method: 'POST',
         body: JSON.stringify(operation === 'copy'
-          ? { kind, prompt: prompt.trim(), selectedText, context }
+          ? { kind, prompt: prompt.trim(), selectedText, context, brandId: store.getState().doc.brandProfileId || undefined }
           : {
               prompt: prompt.trim(),
+              brandId: store.getState().doc.brandProfileId || undefined,
               context: {
                 ...context,
                 mode: scope.mode,

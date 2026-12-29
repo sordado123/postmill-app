@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import i18next from 'i18next';
 import { normalizeSupportedLanguage } from '@postmill-ai/helpers/translation/languages';
+import { fallbackLng } from '@postmill-ai/react/translation/i18n.config';
 import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
 import { useToaster } from '@postmill-ai/react/toaster/toaster';
 import {
@@ -31,7 +32,7 @@ export const usePreferredLanguageSync = (
       return;
     }
 
-    const current = normalizeSupportedLanguage(i18next.resolvedLanguage) || 'en';
+    const current = normalizeSupportedLanguage(i18next.resolvedLanguage) || fallbackLng;
     void savePreferredLanguage(fetch, current).then((response) => {
       if (!response.ok) throw new Error('Language save failed');
     }).catch(() => {

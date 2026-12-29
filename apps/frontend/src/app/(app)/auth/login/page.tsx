@@ -1,9 +1,10 @@
+import { productTitle } from '@postmill-ai/helpers/branding';
 export const dynamic = 'force-dynamic';
 import { Login } from '@postmill-ai/frontend/components/auth/login';
 import { Metadata } from 'next';
 import { sameOriginPath } from '@postmill-ai/frontend/lib/return-url';
 export const metadata: Metadata = {
-  title: `Postmill Login`,
+  title: productTitle("Login", "Entrar"),
   description: '',
 };
 export default async function Auth(params: {

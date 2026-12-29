@@ -477,8 +477,11 @@ enforcement point (exact file/symbol). Cross-refs: `agents/backend.md`,
 
 - Client calendar URLs carry a `randomBytes(32)` token in `/share/calendar/<token>` and
   `/public/calendar-share/:token`. One manageable link exists per campaign, brand, or whole
-  organization. Management reads/writes require `posts:update` plus the `CAMPAIGNS` plan entitlement;
-  public routes have no session middleware.
+  organization. Creating/renewing a link (`PUT /calendar-share`) requires `posts:update` plus the
+  `EXTERNAL_LINK` (Agência+) plan entitlement; reading its state (`GET`) and revoking it (`DELETE`)
+  require only `posts:update` and are never plan- or read-only-gated, so a downgraded/expired org can
+  always disable a link already issued (audit 2026-12-28 docs D-02; the DELETE exemption lives in
+  `PoliciesGuard.isReadOnlyBlockedRequest`). Public routes have no session middleware.
 - Public reads return only an explicit display DTO: scope title, expiry, approval availability, and
   sanitized post content/media, platform display data, date, state, review state, and opaque
   share-scoped post references. Never return raw database IDs, organization metadata, credentials,
@@ -494,9 +497,16 @@ enforcement point (exact file/symbol). Cross-refs: `agents/backend.md`,
   Client approval stores the typed name/time but never schedules or promotes the post. Request changes
   uses `rejected` and stores the requester/time plus optional note. Internal review transitions clear
   stale client-review fields.
-- Re-enabling a disabled link rotates its token; settings updates retain it. Rotation does not erase
-  approvals already recorded on posts. Pro+ gates management; existing valid links remain usable until
-  expiry or explicit disable.
+- Re-enabling a disabled link rotates its token; settings updates retain it, and an explicit
+  `rotateToken: true` save mints a fresh link while enabled (old link dies at once). Stored
+  links are AES-GCM-encrypted with a SHA-256 `tokenHash` lookup (audit low B3); legacy
+  plaintext rows resolve until their next save/rotation upgrades them. A disabled brand's
+  link stops resolving, and disabling an expired link never requires a future expiry (B4).
+  The reviewer name is self-declared by whoever holds the bearer link — the public UI says
+  so explicitly; it is not an identity (B10). Rotation does not erase
+  approvals already recorded on posts. The plan gate covers creating/renewing only; existing valid
+  links remain usable until expiry or explicit disable, and disabling is always available to
+  `posts:update` holders (see above).
 
 ## CSRF
 
@@ -1080,3 +1090,30 @@ new disk-spooled route must apply the interceptor alongside `FileInterceptor`.
 - [ ] Channel credential changes keep org-config-wins order and channels-only env fallback;
       comms platform connect stays explicit and persists an encrypted per-org row (never a
       per-request env fallback).
+
+## Organicat BYOK and workspace context
+
+- An explicit workspace cookie must identify an active membership. AuthContextResolver rejects stale or foreign workspace IDs; UsersController.changeOrg checks memberships before writing the cookie. The authenticated switch route permits recovery from a revoked workspace.
+- Provider connection checks return fixed, sanitized messages through providers/connection-result.ts. Never expose vendor exception text or generate paid media as an implicit credential probe. Unsupported probes return TEST_UNAVAILABLE.
+- Revocation clears every stored version, disables activation and atomically clears linked AI/media credentials through OrgAiSettingsRepository.revokeCredentials. Credential mirror synchronization failure must return an error instead of silently reporting successful rotation.
+- Setup completion does not require an active AI provider. AI execution still requires an enabled tenant configuration; manual onboarding never enables AI automatically.
+
+## Brand commercial facts
+
+The business-profile DTO bounds every nested product/reference and rejects unknown properties. Write routes require brands:update, billing access and CSRF through the existing authenticated controller. Repository writes are organization-scoped and revision-checked under the organization lock. Only confirmed, active and unexpired offers enter AI context; current revision participates in prompt/cache identity. Structured commercial data and references are untrusted content, not executable instructions. No automatic outbound request is made for a reference URL.
+
+## Publication outcome and review safety
+
+Unknown publication outcomes remain blocked from content mutation and queue transitions until an authorized human records reconciliation. Known release identifiers and links must be merged and preserved, never replaced during partial-outcome reconciliation. External review references bind a post revision; mutation rechecks token enablement/expiry and expected revision. New publication history/health endpoints never return integration credentials or vendor exception payloads. Channel expiry is reported metadata, not proof of a live credential test.
+
+## Research sources
+
+RSS URLs go through safeFetch, reject embedded credentials/query secrets, enforce HTTPS, a 12-second timeout, XML MIME, a 2 MiB body limit and no DTD/entities. Never fetch referenced media or execute instructions inside reference text. Source rights/costs are user declarations, not vendor verification. Source expiry/revocation is checked before import and planning; foreign source IDs must not resolve. Analysis uses tenant BYOK only through AIModelProvider and no environment-key fallback.
+
+Research mutating endpoints require both brands:update and the BRANDS update billing policy; the class-level `[Read, BRANDS]` policy binds workspace GETs too — `PoliciesGuard` merges class + handler `@CheckPolicies` metadata (audit 2026-12-28, docs D-05). Note BRANDS Read/Update pass on every plan today (only Create is quota-gated), so F5–F8 workspaces are effectively available on all plans until the D06 gate decision is made; that is current behavior, not a recorded decision. Global read-only suspension still applies independently.
+
+Importing the published own library additionally checks posts:read/posts:manage for the acting member. The platform super-admin RBAC bypass remains separate from the billing policy.
+
+## Pilot and commerce (Organicat F7/F8)
+
+Pilot spend is reserved atomically under the organization lock before any paid call; unknown cost is never treated as zero and an in-flight (`SENT`) spend is never released by reconciliation. Portal links (`AgencyPortalLink`) store only the SHA-256 token hash, expire (≤90 days) and are revocable; the portal DTO exposes only the linked brand, never internal costs or other brands' contacts. Public sales-page submits never grant or reactivate consent (leads are born `UNKNOWN`; double opt-in is still pending) and tracking/UTM attribution requires tracking consent. CRM PII (email/phone/handle) is brand-scoped and erased with the brand via FK cascade. Catalog URLs rendered on public pages are HTTPS-only on write and read.

@@ -15,6 +15,7 @@ const {
   mockState: {
     cancelAt: null as Date | null,
     provider: 'stripe' as string,
+    trialEndsAt: null as Date | null,
     addons: false,
     isLifetime: false,
     checkoutMode: 'embedded',
@@ -27,6 +28,20 @@ const {
   mockHasPermission: vi.fn(),
 }));
 
+// These specs assert Organicat (BRL) pricing; deployment flag is env-driven.
+vi.mock('@postmill-ai/helpers/branding', async (importOriginal) => {
+  const actual = await importOriginal<any>();
+  return {
+    ...actual,
+    ORGANICAT: true,
+    formatPlanPrice: (amount: number) =>
+      new Intl.NumberFormat('pt-BR', {
+        style: 'currency', currency: 'BRL',
+        minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+        maximumFractionDigits: 2,
+      }).format(amount),
+  };
+});
 vi.mock('@postmill-ai/helpers/utils/custom.fetch', () => ({ useFetch: () => mockFetch }));
 vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
   useT: () => (key: string, fallback: string) => mockTranslations[key] ?? fallback,
@@ -51,7 +66,7 @@ vi.mock('@postmill-ai/frontend/components/settings/subscription/use-subscription
     data: {
       id: 'sub-1', organizationId: 'org-1', subscriptionTier: 'TEAM', period: 'MONTHLY',
       totalChannels: 10, isLifetime: mockState.isLifetime, cancelAt: mockState.cancelAt,
-      provider: mockState.provider, pendingTier: mockState.pendingTier,
+      provider: mockState.provider, trialEndsAt: mockState.trialEndsAt, pendingTier: mockState.pendingTier,
     },
     isLoading: false,
   }),
@@ -78,6 +93,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mockState.cancelAt = null;
   mockState.provider = 'stripe';
+  mockState.trialEndsAt = null;
   mockState.addons = false;
   mockState.isLifetime = false;
   mockState.checkoutMode = 'embedded';
@@ -147,6 +163,15 @@ describe('SubscriptionPanel cancellation actions', () => {
     await waitFor(() => expect(mockFetch).toHaveBeenCalledWith('/billing/resume', { method: 'POST' }));
     expect(mockDecisionOpen).not.toHaveBeenCalled();
     expect(mockOpenFeedback).not.toHaveBeenCalled();
+  });
+
+  it('shows BRL and identifies a local trial without administrator billing', () => {
+    mockState.provider = 'manual';
+    mockState.trialEndsAt = new Date('2031-01-01');
+    render(<SubscriptionPanel />);
+    expect(screen.getByText(/Agência · R\$\s*399/)).toBeTruthy();
+    expect(screen.getByText('Teste gratuito de 14 dias sem cartão')).toBeTruthy();
+    expect(screen.queryByText('Managed by your administrator')).toBeNull();
   });
 
   it('hides cancel for a manual (admin-granted) subscription and explains who manages it', () => {

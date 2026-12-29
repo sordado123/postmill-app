@@ -180,7 +180,7 @@ describe('AuthContextResolver', () => {
     expect((result as any).context.org.id).toBe('org-b');
   });
 
-  it('falls back to the first org when showOrgId does not match', async () => {
+  it('rejects an explicit unknown workspace without switching tenants', async () => {
     const { resolver, users, orgs } = makeServices();
     users.getUserById.mockResolvedValue(makeUser());
     const firstOrg = makeOrg('org-a');
@@ -191,8 +191,7 @@ describe('AuthContextResolver', () => {
       showOrgId: 'org-z',
     });
 
-    expect(result.ok).toBe(true);
-    expect((result as any).context.org.id).toBe('org-a');
+    expect(result).toMatchObject({ ok: false, reason: 'no_org' });
   });
 
   it('filters out disabled memberships', async () => {

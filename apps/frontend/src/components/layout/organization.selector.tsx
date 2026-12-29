@@ -47,19 +47,26 @@ export const OrganizationSelector: FC<{ asOpenSelect?: boolean }> = ({
   const menuId = useId();
   const labelId = useId();
 
+  const [switchError, setSwitchError] = useState('');
   const changeOrg = useCallback(
     async (org: { name: string; id: string }) => {
       setOpen(false);
       setHovered(false);
-      await fetch('/user/change-org', {
-        method: 'POST',
-        body: JSON.stringify({
-          id: org.id,
-        }),
-      });
-      window.location.reload();
+      setSwitchError('');
+      try {
+        const response = await fetch('/user/change-org', {
+          method: 'POST',
+          body: JSON.stringify({
+            id: org.id,
+          }),
+        });
+        if (response?.ok) window.location.reload();
+        else setSwitchError(t('org_switch_error', 'Could not switch organization. Try again.'));
+      } catch {
+        setSwitchError(t('org_switch_error', 'Could not switch organization. Try again.'));
+      }
     },
-    [fetch]
+    [fetch, t]
   );
 
   useEffect(() => {
@@ -216,6 +223,9 @@ export const OrganizationSelector: FC<{ asOpenSelect?: boolean }> = ({
           </div>
         )}
       </div>
+      {switchError && (
+        <span role="alert" className="text-dangerText text-[12px]">{switchError}</span>
+      )}
       {!asOpenSelect && <div className="w-px h-[20px] bg-blockSeparator" />}
     </>
   );

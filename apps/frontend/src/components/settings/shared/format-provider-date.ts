@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { fallbackLng } from '@postmill-ai/react/translation/i18n.config';
 import utc from 'dayjs/plugin/utc';
 import localizedFormat from 'dayjs/plugin/localizedFormat';
 import i18next from '@postmill-ai/react/translation/i18next';
@@ -33,6 +34,6 @@ export const formatProviderDate = (value?: string | null): string => {
   if (!value) return '';
   const date = dayjs.utc(value);
   if (!date.isValid()) return '';
-  const locale = normalizeSupportedLanguage(i18next.resolvedLanguage) || 'en';
+  const locale = normalizeSupportedLanguage(i18next.resolvedLanguage) || fallbackLng;
   return date.locale(locale).format('LL');
 };

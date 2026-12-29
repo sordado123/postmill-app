@@ -100,7 +100,7 @@ describe('SetupWizard', () => {
     expect(steps.map((step) => step.textContent)).toEqual([
       'Connect your accounts',
       'Your brand',
-      'Turn on AI',
+      'AI (optional)',
       'Extras (optional)',
     ]);
     expect(screen.getByTestId('step-channels')).toBeDefined();
@@ -226,11 +226,11 @@ describe('SetupWizard', () => {
     expect(screen.getByText(/skip extras to leave them all for later/)).toBeDefined();
   });
 
-  it('disables Continue on the AI step when no AI provider is active', () => {
+  it('allows manual setup when no AI provider is active', () => {
     window.sessionStorage.setItem('setup:step', 'llm');
     renderWizard();
-    expect((screen.getByRole('button', { name: 'Continue' }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull();
+    expect((screen.getByRole('button', { name: 'Continue' }) as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.getByRole('button', { name: 'Skip' })).toBeDefined();
     expect(screen.getByText('Next: Extras (optional)')).toBeDefined();
   });
 
@@ -327,7 +327,7 @@ describe('SetupWizard', () => {
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/dashboard'));
   });
 
-  it('does not offer completion before Extras or without an active provider', () => {
+  it('offers completion at Extras even without an AI provider', () => {
     summaryData = { aiProviderActive: true };
     const { unmount } = renderWizard();
     expect(screen.queryByRole('button', { name: 'Finish setup' })).toBeNull();
@@ -336,8 +336,8 @@ describe('SetupWizard', () => {
     summaryData = { aiProviderActive: false };
     window.sessionStorage.setItem('setup:step', 'extras');
     renderWizard();
-    expect(screen.queryByRole('button', { name: 'Finish setup' })).toBeNull();
-    expect((screen.getByRole('button', { name: 'Skip extras' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Finish setup' })).toBeDefined();
+    expect((screen.getByRole('button', { name: 'Skip extras' }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it('opens Import in a modal for owners', () => {

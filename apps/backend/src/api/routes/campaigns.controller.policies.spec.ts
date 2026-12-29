@@ -42,7 +42,7 @@ describe('CampaignsController billing policies', () => {
   it('keeps campaign management on posts-per-month with its real action', () => {
     for (const [method, action] of managementRoutes) {
       expect(policiesOf(method), `${method} should carry a billing policy`).toEqual([
-        [action, Sections.POSTS_PER_MONTH],
+        [action, ['approveDraft', 'rejectDraft'].includes(method) ? Sections.APPROVALS : Sections.POSTS_PER_MONTH],
       ]);
     }
   });
@@ -62,6 +62,7 @@ describe('CampaignsController billing policies', () => {
     ]);
     expect(policiesOf('promoteDrafts')).toEqual([
       [AuthorizationActions.Create, Sections.POSTS_PER_MONTH],
+      [AuthorizationActions.Update, Sections.APPROVALS],
     ]);
   });
 });

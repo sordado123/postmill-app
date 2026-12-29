@@ -21,6 +21,7 @@ export class PostsApproveTool implements AgentToolInterface {
       description: `Approve a draft post so it can be scheduled/published. Requires mcp:posts:write scope.`,
       inputSchema: z.object({
         postId: z.string().describe('The draft post id'),
+        revision: z.number().int().min(0).describe('The contentRevision the reviewer saw; approval is refused if the draft changed since'),
       }),
       outputSchema: z
         .object({
@@ -47,7 +48,8 @@ export class PostsApproveTool implements AgentToolInterface {
           return await this._postsService.approveDraft(
             org.id,
             inputData.postId,
-            user.id
+            user.id,
+            inputData.revision
           );
         } catch (err) {
           if (err instanceof BadRequestException) {

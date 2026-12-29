@@ -101,6 +101,44 @@ export const CalendarShareDialog = ({
     }
   };
 
+  const rotate = async () => {
+    const confirmed = await decision.open({
+      title: t('calendar_share_rotate', 'Generate a new link'),
+      description: t('calendar_share_rotate_confirm', 'The current link will stop working immediately. Anyone using it will need the new link.'),
+      approveLabel: t('calendar_share_rotate', 'Generate a new link'),
+    });
+    if (!confirmed) return;
+    const expiry = dayjs(expiryDate).endOf('day');
+    if (!expiry.isValid() || !expiry.isAfter(dayjs())) {
+      setActionError(t('calendar_share_expiry_future', 'Choose a future expiry date.'));
+      return;
+    }
+    setBusy(true);
+    setActionError('');
+    try {
+      const response = await fetch(`/calendar-share?${query}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          scope,
+          ...(scope === 'CAMPAIGN' ? { campaignId: targetId } : {}),
+          ...(scope === 'BRAND' ? { brandId: targetId } : {}),
+          enabled: true,
+          approvalsEnabled,
+          expiresAt: expiry.toISOString(),
+          rotateToken: true,
+        }),
+      });
+      if (!response.ok) throw new Error('Rotate failed');
+      await mutate(await response.json(), { revalidate: false });
+      setCopied(false);
+      toaster.show(t('calendar_share_rotated', 'New client link generated'), 'success');
+    } catch {
+      setActionError(t('calendar_share_save_failed', 'Could not save client sharing settings.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const disable = async () => {
     const confirmed = await decision.open({
       title: t('disable_client_link', 'Disable client link'),
@@ -211,6 +249,9 @@ export const CalendarShareDialog = ({
             <Button loading={busy} disabled={!validTarget} onClick={save}>
               {share?.enabled ? t('save_settings', 'Save settings') : t('enable_client_link', 'Enable client link')}
             </Button>
+            {share?.enabled && (
+              <Button secondary loading={busy} onClick={rotate}>{t('calendar_share_rotate', 'Generate a new link')}</Button>
+            )}
             {share?.enabled && (
               <Button secondary loading={busy} onClick={disable}>{t('disable_link', 'Disable link')}</Button>
             )}

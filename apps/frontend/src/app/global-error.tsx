@@ -5,6 +5,8 @@ import { useEffect } from 'react';
 import { useVariables } from '@postmill-ai/react/helpers/variable.context';
 import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
 import i18next from '@postmill-ai/react/translation/i18next';
+import { fallbackLng } from '@postmill-ai/react/translation/i18n.config';
+import { htmlLangForLanguage } from '@postmill-ai/helpers/translation/public-locale';
 
 export default function GlobalError({
   error,
@@ -13,7 +15,7 @@ export default function GlobalError({
 }) {
   const { sentryDsn } = useVariables();
   const t = useT();
-  const lang = i18next.resolvedLanguage || 'en';
+  const lang = htmlLangForLanguage(i18next.resolvedLanguage || fallbackLng);
 
   useEffect(() => {
     if (!sentryDsn) {

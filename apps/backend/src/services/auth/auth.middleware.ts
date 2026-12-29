@@ -31,6 +31,7 @@ export const removeAuth = (res: Response) => {
 
 const NO_WORKSPACE_ROUTES = new Set([
   '/user/organizations',
+  '/user/change-org',
   '/user/join-org',
   '/user/logout',
 ]);
@@ -77,7 +78,6 @@ export class AuthMiddleware implements NestMiddleware {
     }
 
     const { user, actor, org, impersonated, sessionId } = result.context;
-
     // @ts-expect-error
     req.user = user;
     // @ts-expect-error

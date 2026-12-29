@@ -1,7 +1,10 @@
 'use client';
 
 import { FC, useMemo } from 'react';
+import { fallbackLng } from '@postmill-ai/react/translation/i18n.config';
 import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
+import i18next from 'i18next';
+import { htmlLangForLanguage } from '@postmill-ai/helpers/translation/public-locale';
 import { PublicAnalyticsReport } from '../hooks/usePublicAnalyticsReport';
 import { StatTile } from '../kit/stat-tile';
 import { LineChart } from '../charts/line.chart';
@@ -73,7 +76,7 @@ export const PublicAnalyticsReportView: FC<{ report: PublicAnalyticsReport }> = 
                 {ch.kpis?.[0] && (
                   <div className="text-right">
                     <div className="text-[16px] font-semibold tabular-nums">
-                      {new Intl.NumberFormat().format(Math.round(ch.kpis[0].total ?? 0))}
+                      {new Intl.NumberFormat(htmlLangForLanguage(i18next.resolvedLanguage || fallbackLng)).format(Math.round(ch.kpis[0].total ?? 0))}
                     </div>
                     <div className="text-[11px] text-newTableText">{ch.kpis[0].label}</div>
                   </div>

@@ -171,7 +171,8 @@ describe('createStreakTracker', () => {
         run: vi.fn(async (_integration: any, op: () => any) => op()),
       } as any,
       {} as any,
-      { isDeleted: vi.fn(async () => false) } as any
+      { assertCanSend: vi.fn() } as any,
+      { isDeleted: vi.fn(async () => false), reserveDelivery: vi.fn(async () => ({ acquired: true })), finishDelivery: vi.fn() } as any
     );
     const integration = {
       id: 'int-1',

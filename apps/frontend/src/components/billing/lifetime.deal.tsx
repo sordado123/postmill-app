@@ -91,7 +91,8 @@ export const LifetimeDeal = () => {
     );
 
     list.push(
-      currentPricing.posts_per_month >= 10000
+      // Agência+ quota is exactly 10,000 — a number, not "unlimited".
+      currentPricing.posts_per_month > 10000
         ? t('billing_unlimited_feature', 'Unlimited {{feature}}', {
             feature: t('billing_posts_per_month', 'posts per month'),
           })
@@ -194,7 +195,8 @@ export const LifetimeDeal = () => {
     );
 
     list.push(
-      currentPricing.posts_per_month >= 10000
+      // Agência+ quota is exactly 10,000 — a number, not "unlimited".
+      currentPricing.posts_per_month > 10000
         ? t('billing_unlimited_feature', 'Unlimited {{feature}}', {
             feature: t('billing_posts_per_month', 'posts per month'),
           })

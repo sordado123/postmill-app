@@ -1,3 +1,4 @@
+import { ORGANICAT, PRODUCT_NAME, PRODUCT_DESCRIPTION, PRODUCT_FAVICON_PATH } from '@postmill-ai/helpers/branding';
 import { SentryComponent } from '@postmill-ai/frontend/components/layout/sentry.component';
 
 export const dynamic = 'force-dynamic';
@@ -27,10 +28,11 @@ import UtmSaver from '@postmill-ai/helpers/utils/utm.saver';
 import { DubAnalytics } from '@postmill-ai/frontend/components/layout/dubAnalytics';
 import { FacebookComponent } from '@postmill-ai/frontend/components/layout/facebook.component';
 import { GoogleTagManagerComponent } from '@postmill-ai/frontend/components/layout/gtm.component';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import {
   cookieName,
   fallbackLng,
+  headerName,
 } from '@postmill-ai/react/translation/i18n.config';
 import {
   getLanguageDirection,
@@ -48,16 +50,25 @@ import { isNotSecuredDev } from '@postmill-ai/helpers/utils/not.secured';
 // routes that DO set one (e.g. "Postmill Posts") keep it verbatim — no template, so titles
 // that already carry the brand don't become "… · Postmill".
 export const metadata = {
+  description: PRODUCT_DESCRIPTION,
   title: {
-    default: 'Postmill',
+    default: PRODUCT_NAME,
   },
 };
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  const cookieStore = await cookies();
-  // Normalize so the document language always names a supported locale (and
-  // matches what i18next actually renders), not a stale/regional cookie value.
+  const [cookieStore, requestHeaders] = await Promise.all([
+    cookies(),
+    headers(),
+  ]);
+  // The proxy-owned language header wins over the cookie: it carries the
+  // same cookie language on app routes, but pins public pages to pt-BR at
+  // Organicat launch (/conheca, /termos, /privacidade render under this
+  // layout, and their hardcoded pt-BR content must not ship with
+  // lang="en"/dir="rtl" from a stale app cookie). Normalize so the
+  // document language always names a supported locale.
   const language =
+    normalizeSupportedLanguage(requestHeaders.get(headerName)) ||
     normalizeSupportedLanguage(cookieStore.get(cookieName)?.value) ||
     fallbackLng;
   const mode = cookieStore.get('mode')?.value || 'dark';
@@ -67,7 +78,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const paymentsVars = paymentsVariables();
   const plausibleDomain =
     process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN ||
-    (paymentsVars.billingEnabled ? 'postmill.ai' : '');
+    (!ORGANICAT && paymentsVars.billingEnabled ? 'postmill.ai' : '');
   const Plausible = plausibleDomain ? PlausibleProvider : Fragment;
   // A stray production NOT_SECURED must not make browser requests omit the auth
   // cookie; only the documented development relaxation may do that.
@@ -76,9 +87,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     NOT_SECURED: process.env.NOT_SECURED,
   });
   return (
-    <html lang={language} dir={getLanguageDirection(language)}>
+    <html lang={language === "pt" ? "pt-BR" : language} dir={getLanguageDirection(language)}>
       <head>
-        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" href={PRODUCT_FAVICON_PATH} sizes="any" />
         {!!process.env.DATAFAST_WEBSITE_ID && (
           <Script
             data-website-id={process.env.DATAFAST_WEBSITE_ID}
@@ -108,7 +119,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           uploadDirectory={process.env.NEXT_PUBLIC_UPLOAD_STATIC_DIRECTORY!}
           mainUrl={process.env.MAIN_URL || ''}
           mcpUrl={process.env.MCP_URL}
-          dub={paymentsVars.billingEnabled}
+          dub={!ORGANICAT && paymentsVars.billingEnabled}
           facebookPixel={process.env.NEXT_PUBLIC_FACEBOOK_PIXEL!}
           telegramBotName={process.env.TELEGRAM_BOT_NAME!}
           neynarClientId={process.env.NEYNAR_CLIENT_ID!}

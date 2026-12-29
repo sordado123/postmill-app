@@ -1,5 +1,7 @@
 'use client';
 
+import { DEFAULT_LOCALE, ORGANICAT } from '@postmill-ai/helpers/branding';
+
 import { FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
 import Link from 'next/link';
@@ -316,7 +318,7 @@ export function RegisterAfter({
         body: JSON.stringify({
           ...data,
           datafast_visitor_id,
-          preferredLanguage: normalizeSupportedLanguage(i18next.resolvedLanguage) || 'en',
+          preferredLanguage: normalizeSupportedLanguage(i18next.resolvedLanguage) || DEFAULT_LOCALE,
         }),
       });
       if (response.status === 200) {
@@ -458,7 +460,7 @@ export function RegisterAfter({
                 )}
                 &nbsp;
                 <a
-                  href={`https://postmill.ai/terms`}
+                  href={ORGANICAT ? "/termos" : "https://postmill.ai/terms"}
                   className="underline hover:font-bold"
                   rel="nofollow"
                 >
@@ -467,7 +469,7 @@ export function RegisterAfter({
                 &nbsp;
                 {t('and', 'and')}&nbsp;
                 <a
-                  href={`https://postmill.ai/privacy`}
+                  href={ORGANICAT ? "/privacidade" : "https://postmill.ai/privacy"}
                   rel="nofollow"
                   className="underline hover:font-bold"
                 >

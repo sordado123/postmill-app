@@ -16,6 +16,7 @@ function BrandEditLayoutInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const id = String(params.id);
+  const user = useUser();
   const { data: brands, isLoading } = useBrands();
   const brand = brands?.find((b) => b.id === id);
 
@@ -23,7 +24,59 @@ function BrandEditLayoutInner({ children }: { children: React.ReactNode }) {
     if (!isLoading && brands && !brand) router.replace('/brands');
   }, [isLoading, brands, brand, router]);
 
-  const editTabs = [
+  // Plan gates (decision 2026-12-28): Inteligência/Piloto from Profissional,
+  // Estúdio from Agência; commerce core stays visible on lower tiers (only
+  // its agency/multiclient section is Agência+). Hiding is UX only — the
+  // backend @CheckPolicies gates are the enforcement.
+  const allTabs = [
+    {
+      key: 'production',
+      href: `/brands/${id}/production`,
+      label: t('ps_title', 'Production studio'),
+      hint: t(
+        'ps_intro',
+        'Recipes → scenes → editable versions → review → export → calendar draft.',
+      ),
+    },
+    {
+      key: 'commerce',
+      href: `/brands/${id}/commerce`,
+      label: t('cm_title', 'Community, sales and agency'),
+      hint: t(
+        'cm_intro',
+        'Inbox, CRM, sales pages, A/B tests, imported sales and client portal.',
+      ),
+    },
+    {
+      key: 'pilot',
+      href: `/brands/${id}/pilot`,
+      label: t('pl_title', 'Autopilot'),
+      hint: t(
+        'pl_intro',
+        'Simulate, authorize, follow and stop each stage of the operation.',
+      ),
+    },
+    {
+      key: 'research',
+      href: `/brands/${id}/research`,
+      label: t('rs_title', 'Intelligence and strategy'),
+      hint: t(
+        'rs_intro',
+        'Research authorized references, develop original ideas and plan the week.',
+      ),
+    },
+    {
+      key: 'business',
+      href: `/brands/${id}/business`,
+      label: t('brand_business_tab', 'Products and brief'),
+      hint: t('brand_business_title', 'Products and brand brief'),
+    },
+    {
+      key: 'templates',
+      href: `/brands/${id}/templates`,
+      label: t('brand_brazilian_templates', 'Brazilian templates'),
+      hint: t('brand_brazilian_templates', 'Brazilian templates'),
+    },
     {
       key: 'voice',
       href: `/brands/${id}/voice`,
@@ -43,11 +96,21 @@ function BrandEditLayoutInner({ children }: { children: React.ReactNode }) {
       hint: t('tab_knowledge_hint', 'What the AI knows about this brand'),
     },
   ];
+  const editTabs = allTabs.filter((tab) => {
+    if (!user?.tier) return true;
+    if (tab.key === 'research') return !!user.tier.intelligence;
+    if (tab.key === 'pilot') return !!user.tier.pilot;
+    if (tab.key === 'production') return !!user.tier.studio;
+    return true;
+  });
 
   return (
     <div className="flex flex-col">
       <div className="flex items-center gap-[12px] mb-[8px]">
-        <Link href="/brands" className="text-[13px] text-newTableText hover:text-textColor">
+        <Link
+          href="/brands"
+          className="text-[13px] text-newTableText hover:text-textColor"
+        >
           {t('back_to_brand_studio', 'Back to Brand Studio')}
         </Link>
         <h3 className="text-[20px]">{brand?.name ?? t('brand', 'Brand')}</h3>
@@ -55,7 +118,7 @@ function BrandEditLayoutInner({ children }: { children: React.ReactNode }) {
       <p className="text-[13px] text-newTableText mb-[16px] max-w-[640px] leading-relaxed">
         {t(
           'brand_studio_editor_intro',
-          'This Brand Kit is the source of truth for this brand. Its voice, visuals, formats, templates, and knowledge are used across Designer, AI Designer, and AI copy.'
+          'This Brand Kit is the source of truth for this brand. Its voice, visuals, formats, templates, and knowledge are used across Designer, AI Designer, and AI copy.',
         )}
       </p>
 
@@ -63,10 +126,18 @@ function BrandEditLayoutInner({ children }: { children: React.ReactNode }) {
         <CampaignSelector entityType="brand" entityId={id} />
       </div>
 
+      {/* Tab hints were built then dropped by the map (frontend low):
+          show the active section's hint instead of dead data. */}
+      <p className="text-[13px] text-newTableText mb-[8px] max-w-[640px]">
+        {editTabs.find((tab) => pathname.startsWith(tab.href))?.hint}
+      </p>
       <div className="mb-[16px]">
         <OverflowTabs
           items={editTabs.map((tab) => ({ key: tab.key, label: tab.label }))}
-          activeKey={editTabs.find((tab) => pathname.startsWith(tab.href))?.key || 'voice'}
+          activeKey={
+            editTabs.find((tab) => pathname.startsWith(tab.href))?.key ||
+            'voice'
+          }
           onSelect={(key) => {
             const tab = editTabs.find((candidate) => candidate.key === key);
             if (tab) router.push(tab.href);
@@ -82,7 +153,11 @@ function BrandEditLayoutInner({ children }: { children: React.ReactNode }) {
   );
 }
 
-export const BrandEditLayout = ({ children }: { children: React.ReactNode }) => {
+export const BrandEditLayout = ({
+  children,
+}: {
+  children: React.ReactNode;
+}) => {
   const user = useUser();
   return (
     <SettingsGate allow={user ? !!user.tier?.brand_kits : undefined}>

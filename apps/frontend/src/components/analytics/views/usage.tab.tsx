@@ -1,5 +1,8 @@
 'use client';
 
+import dynamic from 'next/dynamic';
+
+
 import { FC } from 'react';
 import Link from 'next/link';
 import { useUsage } from '@postmill-ai/frontend/components/dashboard/hooks/useUsage';
@@ -14,6 +17,15 @@ import {
 import { EmptyState, ErrorState, TabSkeleton } from '../kit/states';
 import { FetchError } from '@postmill-ai/frontend/components/settings/shared/fetch-error';
 import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
+
+// Lazy: BYOK usage table (own SWR fetch) loads after the tab's first paint.
+const ByokUsage = dynamic(
+  () =>
+    import('@postmill-ai/frontend/components/settings/ai/byok-usage').then(
+      (m) => m.ByokUsage
+    ),
+  { ssr: false }
+);
 
 /** Only a real authorization failure should point at billing permissions. */
 const isAuthorizationFailure = (error: unknown): boolean => {
@@ -156,6 +168,7 @@ export const UsageTab: FC = () => {
             <AiSpendByScope usage={aiUsage!} />
           </Panel>
 
+          <ByokUsage />
           {!!aiUsage!.byProvider?.length && (
             <Panel
               title={t('spend_by_provider', 'Spend by Provider')}

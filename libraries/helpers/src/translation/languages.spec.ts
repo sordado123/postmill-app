@@ -13,6 +13,10 @@ describe('supported languages', () => {
     expect(SUPPORTED_LANGUAGES).toContain('ar');
   });
 
+  it('lists pt-BR first (principal/initial language)', () => {
+    expect(SUPPORTED_LANGUAGES[0]).toBe('pt');
+  });
+
   it.each([
     ['en', 'en'],
     [' en-US ', 'en'],

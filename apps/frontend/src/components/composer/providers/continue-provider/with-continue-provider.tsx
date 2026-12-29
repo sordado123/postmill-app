@@ -127,18 +127,40 @@ export function withContinueProvider<TItem, TSelection>(
       <div className="flex flex-col gap-[20px]">
         <div>{t(titleKey, titleDefault)}</div>
         <div className="grid grid-cols-3 justify-items-center select-none cursor-pointer gap-[10px]">
-          {filteredData.map((item) => (
-            <div
-              key={getItemId(item)}
-              className={clsx(
-                'flex flex-col w-full text-center gap-[10px] border border-newTableBorder p-[10px] hover:bg-boxHover rounded-[8px]',
-                isSelected(item, selection) && 'bg-boxHover border-btnPrimary'
-              )}
-              onClick={handleSelect(item)}
-            >
-              {renderItem(item, isSelected(item, selection))}
-            </div>
-          ))}
+          {filteredData.map((item) => {
+            const selected = isSelected(item, selection);
+            return (
+              <div
+                key={getItemId(item)}
+                role="button"
+                tabIndex={0}
+                aria-pressed={selected}
+                className={clsx(
+                  'relative flex flex-col w-full text-center gap-[10px] border-2 p-[10px] rounded-[8px] transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-btnPrimary',
+                  selected
+                    ? 'border-btnPrimary bg-btnPrimary/25 ring-2 ring-btnPrimary'
+                    : 'border-newTableBorder hover:bg-boxHover hover:border-btnPrimary/60'
+                )}
+                onClick={handleSelect(item)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleSelect(item)();
+                  }
+                }}
+              >
+                {selected && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-[6px] right-[6px] flex h-[22px] w-[22px] items-center justify-center rounded-full bg-btnPrimary text-white text-[13px] font-bold leading-none"
+                  >
+                    ✓
+                  </span>
+                )}
+                {renderItem(item, selected)}
+              </div>
+            );
+          })}
         </div>
         <div>
           <Button disabled={!selection || isSaving} loading={isSaving} onClick={handleSave}>

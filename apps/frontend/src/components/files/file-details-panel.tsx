@@ -1,6 +1,7 @@
 'use client';
 
 import React, { FC, useCallback, useRef, useState } from 'react';
+import { fallbackLng } from '@postmill-ai/react/translation/i18n.config';
 import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
 import { useMediaDirectory } from '@postmill-ai/react/helpers/use.media.directory';
 import { useToaster } from '@postmill-ai/react/toaster/toaster';
@@ -18,7 +19,7 @@ import { readErrorMessage } from '@postmill-ai/frontend/components/media-tools/d
 const formatDate = (dateStr: string) => {
   try {
     const d = new Date(dateStr);
-    return d.toLocaleDateString(i18next.resolvedLanguage || 'en', {
+    return d.toLocaleDateString(i18next.resolvedLanguage || fallbackLng, {
       year: 'numeric',
       month: 'long',
       day: 'numeric',

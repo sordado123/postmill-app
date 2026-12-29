@@ -1,6 +1,7 @@
 'use client';
 
 import {
+import { fallbackLng } from '@postmill-ai/react/translation/i18n.config';
   useCalendar,
   ListStateFilter,
   EngagementFilter,
@@ -73,7 +74,7 @@ export const Filters = () => {
   const t = useT();
 
   // Set dayjs locale based on current language
-  const currentLanguage = i18next.resolvedLanguage || 'en';
+  const currentLanguage = i18next.resolvedLanguage || fallbackLng;
   dayjs.locale(currentLanguage);
 
   const isListView = calendar.display === 'list';

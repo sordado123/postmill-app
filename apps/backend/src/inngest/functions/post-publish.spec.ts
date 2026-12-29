@@ -434,7 +434,7 @@ describe('runPostPublish handler', () => {
     expect(activity.claimForPublish).toHaveBeenCalledWith(
       child.id,
       'org-1',
-      undefined
+      undefined, 0, expect.any(String)
     );
   });
 
@@ -747,7 +747,7 @@ describe('runPostPublish handler', () => {
       PostsRepository.prototype
     ) as PostsRepository;
     (repository as any)._post = {
-      model: { post: { findMany, updateMany, updateManyAndReturn } },
+      model: { post: { fields: { contentRevision: 'contentRevision' }, findMany, updateMany, updateManyAndReturn } },
     };
 
     const activity = makeActivity({
@@ -880,7 +880,7 @@ describe('runPostPublish handler', () => {
       PostsRepository.prototype
     ) as PostsRepository;
     (repository as any)._post = {
-      model: { post: { findMany, updateMany, updateManyAndReturn } },
+      model: { post: { fields: { contentRevision: 'contentRevision' }, findMany, updateMany, updateManyAndReturn } },
     };
 
     const order: string[] = [];
@@ -996,7 +996,7 @@ describe('runPostPublish handler', () => {
       PostsRepository.prototype
     ) as PostsRepository;
     (repository as any)._post = {
-      model: { post: { findMany, updateMany, updateManyAndReturn } },
+      model: { post: { fields: { contentRevision: 'contentRevision' }, findMany, updateMany, updateManyAndReturn } },
     };
 
     const activity = makeActivity({
@@ -1841,7 +1841,7 @@ describe('runPostPublish handler', () => {
       expect.anything(),
       'hi',
       expect.objectContaining({ firstComment: 'hi' }),
-      expect.any(String)
+      expect.any(String), 'post-1'
     );
   });
 
@@ -2305,7 +2305,7 @@ describe('runPostPublish handler', () => {
       expect.anything(),
       'hi',
       expect.objectContaining({ firstComment: 'hi' }),
-      occurrenceDate
+      occurrenceDate, 'post-1'
     );
   });
 
@@ -2741,17 +2741,17 @@ describe('runPostPublish handler', () => {
     expect(activity.claimForPublish).toHaveBeenCalledWith(
       child2.id,
       'org-1',
-      undefined
+      undefined, 0, expect.any(String)
     );
     expect(activity.claimChildForPublish).toHaveBeenCalledWith(
       child3.id,
       'org-1',
-      undefined
+      undefined, 0, expect.any(String)
     );
     expect(activity.claimForPublish).not.toHaveBeenCalledWith(
       child3.id,
       'org-1',
-      undefined
+      undefined, 0, expect.any(String)
     );
     expect(activity.markPublishAttempt).toHaveBeenCalledWith(child2.id, 'org-1');
     expect(activity.markPublishAttempt).toHaveBeenCalledWith(child3.id, 'org-1');
@@ -2841,7 +2841,7 @@ describe('runPostPublish handler', () => {
       PostsRepository.prototype
     ) as PostsRepository;
     (repository as any)._post = {
-      model: { post: { findMany, updateMany, updateManyAndReturn } },
+      model: { post: { fields: { contentRevision: 'contentRevision' }, findMany, updateMany, updateManyAndReturn } },
     };
 
     const claimChild = (id: string) => {
@@ -3060,12 +3060,12 @@ describe('runPostPublish handler', () => {
       expect(activity.claimChildForPublish).toHaveBeenCalledWith(
         child2.id,
         'org-1',
-        undefined
+        undefined, 0, expect.any(String)
       );
       expect(activity.claimChildForPublish).toHaveBeenCalledWith(
         child3.id,
         'org-1',
-        undefined
+        undefined, 0, expect.any(String)
       );
       expect(activity.postComment).toHaveBeenCalledTimes(2);
       expect(activity.updatePost).toHaveBeenCalledWith(
@@ -3129,7 +3129,7 @@ describe('runPostPublish handler', () => {
     expect(activity.claimChildForPublish).toHaveBeenCalledWith(
       child.id,
       'org-1',
-      undefined
+      undefined, 0, expect.any(String)
     );
     expect(activity.postSocial).toHaveBeenCalledTimes(1);
     expect(activity.postComment).not.toHaveBeenCalled();

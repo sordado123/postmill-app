@@ -36,9 +36,9 @@ for (const p of PERSONAS) {
     setup.setTimeout(120_000); // cold webpack compile of /auth + post-login /dashboard is slow
     await page.goto('/auth/login');
     await page.waitForLoadState('networkidle');
-    await page.getByPlaceholder('Email address').fill(p.email);
-    await page.getByPlaceholder('Password').fill(p.password);
-    await page.getByRole('button', { name: /sign in/i }).click();
+    await page.locator('input[name=email]').fill(p.email);
+    await page.locator('input[name=password]').fill(p.password);
+    await page.getByRole('button', { name: /^(sign in|entrar)$/i }).click();
     // The backend replies with reload:true → the client reloads and redirects off /auth/login.
     // On a cold compile this can take a while; wait generously and don't fail the whole sweep.
     await page.waitForURL((u) => !u.toString().includes('/auth/login'), { timeout: 90_000 });
@@ -48,8 +48,8 @@ for (const p of PERSONAS) {
     await page.waitForLoadState('networkidle').catch(() => {});
     const tour = page.getByTestId('guided-tour-dialog');
     if (await tour.isVisible({ timeout: 15000 }).catch(() => false)) {
-      await tour.getByRole('checkbox', { name: "Don't show tours again" }).click();
-      await tour.getByRole('button', { name: 'Skip tour' }).click();
+      await tour.getByRole('checkbox', { name: /Don't show tours again|não mostrar.*(tour|guia)/i }).click();
+      await tour.getByRole('button', { name: /Skip tour|Pular (tour|guia)/i }).click();
       await expect(tour).toHaveCount(0);
     }
     if (p.name === 'admin' && isLoopbackBaseURL(baseURL)) {

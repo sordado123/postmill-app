@@ -1,4 +1,5 @@
 import dayjs, { ConfigType } from 'dayjs';
+import { fallbackLng } from '@postmill-ai/react/translation/i18n.config';
 import localizedFormat from 'dayjs/plugin/localizedFormat';
 import i18next from 'i18next';
 import 'dayjs/locale/en';
@@ -33,7 +34,7 @@ export const dayjsForLanguage = (
   date?: ConfigType,
   language?: string | null
 ) => {
-  const locale = normalizeSupportedLanguage(language) || 'en';
+  const locale = normalizeSupportedLanguage(language) || fallbackLng;
   return dayjs(date).locale(locale);
 };
 
@@ -41,7 +42,7 @@ export const dayjsForLanguage = (
 export const zonedDayjsForLanguage = (
   date?: ConfigType,
   language?: string | null
-) => newDayjs(date).locale(normalizeSupportedLanguage(language) || 'en');
+) => newDayjs(date).locale(normalizeSupportedLanguage(language) || fallbackLng);
 
 /**
  * Format a date with the UI language on its own instance. Dayjs's global

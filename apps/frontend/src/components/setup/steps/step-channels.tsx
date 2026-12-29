@@ -9,10 +9,10 @@ export function StepChannels() {
   const t = useT();
   return (
     <StepFrame
-      title={t('setup_channels_title', 'Connect your accounts')}
+      title={t('setup_channels_title', 'Conecte suas contas')}
       subtitle={t(
         'setup_channels_subtitle',
-        'Connect the social channels where you want Postmill to publish your posts.'
+        '1 Conectar · 2 Autorizar · 3 Escolher a conta. Sem chaves, sem token.'
       )}
     >
       <ChannelsTab />

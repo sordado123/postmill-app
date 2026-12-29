@@ -98,6 +98,13 @@ ENV PORT=3000
 RUN addgroup --system app \
  && adduser --system --ingroup app --home /app --shell /usr/sbin/nologin app
 
+# Upload/config mount points must exist in the image owned by `app`: a fresh
+# named volume inherits the image directory's ownership, otherwise Docker
+# creates it root-owned and the unprivileged app user cannot mkdir/write
+# (observed live: saveProviderPage 500 on /uploads). Existing volumes keep
+# their ownership — chown those once on the host if created before this.
+RUN mkdir -p /uploads /config && chown app:app /uploads /config
+
 WORKDIR /app
 # Copy the built workspace (dist + .next + pruned prod node_modules + workspace links,
 # plus docker/entrypoint.sh and docker/nginx.prod.conf, which the build context carries).

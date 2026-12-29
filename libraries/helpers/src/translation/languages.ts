@@ -1,10 +1,12 @@
 export const SUPPORTED_LANGUAGES = [
+  // pt-BR is Organicat's principal/initial language: listed first so the
+  // language picker leads with it. Existing preferences are untouched.
+  'pt',
   'en',
   'ru',
   'zh',
   'fr',
   'es',
-  'pt',
   'de',
   'it',
   'ja',

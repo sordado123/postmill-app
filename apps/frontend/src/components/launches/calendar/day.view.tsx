@@ -1,6 +1,7 @@
 'use client';
 
 import React, { Fragment, useMemo } from 'react';
+import { fallbackLng } from '@postmill-ai/react/translation/i18n.config';
 import { useCalendar, CalendarContext } from './context';
 import { CalendarColumn } from './grid';
 import dayjs from 'dayjs';
@@ -59,7 +60,7 @@ export const DayView = () => {
   const { integrations, posts, startDate, timezone } = calendar;
   const now = useCurrentMinute(timezone);
 
-  const currentLanguage = i18next.resolvedLanguage || 'en';
+  const currentLanguage = i18next.resolvedLanguage || fallbackLng;
   dayjs.locale(currentLanguage);
 
   const currentDay = useMemo(

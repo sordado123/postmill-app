@@ -640,15 +640,13 @@ describe('CollaborationGateway socket auth', () => {
       makeOrg('org-b'),
     ]);
 
-    // A forged/stale `showorg` must not widen access: the resolver falls back
-    // to the caller's first active org, exactly like HTTP.
-    const { socket, firstMessage } = connect({
+    // A stale selection must never silently join a different tenant.
+    const { socket, closed } = connect({
       token: 'valid-token',
       cookie: 'showorg=org-not-a-member',
     });
-    await firstMessage;
-
-    expect(gateway.getConnectedCount('org-a:design_design-1')).toBe(1);
+    await expect(closed).resolves.toMatchObject({ code: 4002 });
+    expect(gateway.getConnectedCount('org-a:design_design-1')).toBe(0);
     expect(gateway.getConnectedCount('org-b:design_design-1')).toBe(0);
     expect(gateway.getConnectedCount('org-not-a-member:design_design-1')).toBe(
       0

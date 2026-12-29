@@ -46,9 +46,9 @@ describe('CampaignsController draft approve/reject — CAMP-05', () => {
     const { ctrl, postsService } = make();
     postsService.getPostById.mockResolvedValue({ id: 'p-1', campaignId: 'c-1' });
 
-    await expect(ctrl.approveDraft(org, user, 'c-1', 'p-1')).resolves.toEqual({ approved: true });
+    await expect(ctrl.approveDraft(org, user, 'c-1', 'p-1', { revision: 4 })).resolves.toEqual({ approved: true });
     expect(postsService.getPostById).toHaveBeenCalledWith('p-1', 'org-1');
-    expect(postsService.approveDraft).toHaveBeenCalledWith('org-1', 'p-1', 'u-1');
+    expect(postsService.approveDraft).toHaveBeenCalledWith('org-1', 'p-1', 'u-1', 4);
   });
 
   it('rejects a draft that belongs to the campaign', async () => {

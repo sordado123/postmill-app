@@ -1,3 +1,5 @@
+import { authenticationEmail } from '@postmill-ai/nestjs-libraries/emails/authentication-email';
+import { ORGANICAT, PRODUCT_NAME } from '@postmill-ai/helpers/branding';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { Provider, User, UserOrganization } from '@prisma/client';
 import { CreateOrgUserDto } from '@postmill-ai/nestjs-libraries/dtos/auth/create.org.user.dto';
@@ -280,7 +282,7 @@ export class AuthService {
     return `<a href="${process.env.FRONTEND_URL}/auth/activate/${this.activationToken(
       user,
       sessionId
-    )}">Activate your account</a>`;
+    )}">${ORGANICAT ? "Ativar sua conta" : "Activate your account"}</a>`;
   }
 
   async createSession(userId: string, ip: string, userAgent: string) {
@@ -354,12 +356,8 @@ export class AuthService {
     try {
       await this._notificationService.sendEmail(
         email,
-        'Welcome to Postmill',
-        `<p>Welcome aboard — your account is ready.</p>
-         <p>New here? The <a href="https://docs.postmill.ai/user-guide/">User Guide</a> walks you through connecting channels, scheduling your first posts, and using the AI agent.</p>
-         <p>Found a bug? <a href="https://github.com/postmill-ai/postmill-app/issues">Open an issue on GitHub</a>.</p>
-         <p>Questions? Contact <a href="mailto:support@postmill.ai">support@postmill.ai</a> or just reply to this email.</p>`,
-        'support@postmill.ai'
+        ...authenticationEmail('welcome', process.env.FRONTEND_URL + '/setup'),
+        ORGANICAT ? process.env.ORGANICAT_SUPPORT_EMAIL : 'support@postmill.ai'
       );
     } catch (err) {
       Logger.warn(
@@ -382,7 +380,7 @@ export class AuthService {
     try {
       await this._notificationService.sendEmail(
         to,
-        `New Postmill signup: ${opts.email}`,
+        `${ORGANICAT ? 'Novo cadastro' : 'New signup'} · ${PRODUCT_NAME}: ${opts.email}`,
         `<ul>
            <li><strong>Email:</strong> ${escapeHtml(opts.email)}</li>
            <li><strong>Provider:</strong> ${escapeHtml(opts.provider)}</li>
@@ -461,13 +459,13 @@ export class AuthService {
 
           const signInLink =
             addToOrg && typeof addToOrg !== 'boolean' && inviteToken
-              ? `<a href="${process.env.FRONTEND_URL}/?org=${inviteToken}">Sign in to accept the invitation</a>`
-              : `<a href="${process.env.FRONTEND_URL}/auth/login">Sign in to your account</a>`;
+              ? `<a href="${process.env.FRONTEND_URL}/?org=${inviteToken}">${ORGANICAT ? "Entrar para aceitar o convite" : "Sign in to accept the invitation"}</a>`
+              : `<a href="${process.env.FRONTEND_URL}/auth/login">${ORGANICAT ? "Entrar na sua conta" : "Sign in to your account"}</a>`;
 
           void this._notificationService.sendEmail(
             existingUser.email,
-            'You already have a Postmill account',
-            `<p>A registration was attempted with this email address, but you already have a Postmill account.</p>
+            (ORGANICAT ? 'Você já tem uma conta na Organicat' : 'You already have a Postmill account'),
+            ORGANICAT ? `<p>Foi feita uma tentativa de cadastro com este endereço, mas você já tem uma conta na Organicat.</p><p>${activationLink || ''} ${signInLink}</p><p>Você também pode <a href="${process.env.FRONTEND_URL}/auth/forgot">redefinir sua senha</a>. Se não foi você, ignore esta mensagem.</p>` : `<p>A registration was attempted with this email address, but you already have a Postmill account.</p>
              <p>${activationLink ? `${activationLink}. ` : ''}${signInLink}. You can also <a href="${process.env.FRONTEND_URL}/auth/forgot">reset your password</a>. If this wasn't you, you can ignore this email.</p>`
           ).catch((err) => {
             Logger.warn(
@@ -511,8 +509,7 @@ export class AuthService {
         // not distinguish a new account from an existing-account notice.
         void this._notificationService.sendEmail(
           body.email,
-          'Activate your account',
-          `Click <a href="${process.env.FRONTEND_URL}/auth/activate/${this.activationToken(user, sessionId)}">here</a> to activate your account`
+          ...authenticationEmail('activation', process.env.FRONTEND_URL + '/auth/activate/' + this.activationToken(user, sessionId))
         ).catch((err) => {
           Logger.warn(
             `Activation email failed: ${(err as Error)?.message ?? String(err)}`
@@ -540,7 +537,7 @@ export class AuthService {
         // permanently unreachable. Match how new signups behave with email
         // off: a correct password activates the account on login.
         if (this._notificationService.hasEmailProvider()) {
-          throw new Error('User is not activated');
+          throw new Error((ORGANICAT ? "A conta ainda não foi ativada." : "User is not activated"));
         }
 
         await this._userService.activateUser(existingUser.id);
@@ -658,7 +655,7 @@ export class AuthService {
         AuthService.name
       );
       throw new BadRequestException(
-        'Sign-in could not be completed. Please restart the sign-in and try again.'
+        (ORGANICAT ? "Não foi possível concluir o acesso. Reinicie a entrada e tente novamente." : "Sign-in could not be completed. Please restart the sign-in and try again.")
       );
     }
   }
@@ -702,7 +699,7 @@ export class AuthService {
     // account, so anyone repeating the request was logged into it (KAN-1332).
     // The same holds for a stringified missing subject (KAN-1511).
     if (!providerUser || !isUsableProviderId(providerUser.id)) {
-      throw new BadRequestException('Invalid provider token');
+      throw new BadRequestException((ORGANICAT ? "Credencial de acesso inválida." : "Invalid provider token"));
     }
 
     // Redeem the ticket exactly once, before touching the account: a replay
@@ -713,7 +710,7 @@ export class AuthService {
     );
     if (redeemed !== '1') {
       throw new BadRequestException(
-        'Sign-in could not be completed. Please restart the sign-in and try again.'
+        (ORGANICAT ? "Não foi possível concluir o acesso. Reinicie a entrada e tente novamente." : "Sign-in could not be completed. Please restart the sign-in and try again.")
       );
     }
 
@@ -726,7 +723,7 @@ export class AuthService {
       // an otherwise-valid provider token. Fail before jwt()/createSession() so
       // the login boundary never reports success or opens a refresh session for it.
       if (!user.activated) {
-        throw new BadRequestException('User is not activated');
+        throw new BadRequestException((ORGANICAT ? "A conta ainda não foi ativada." : "User is not activated"));
       }
       return {
         user: await this._upgradeProviderEmailVerification(user, providerUser),
@@ -748,7 +745,7 @@ export class AuthService {
     const email = providerUser.email || body.email;
     if (!email) {
       throw new BadRequestException(
-        'An email address is required to complete registration'
+        (ORGANICAT ? "Informe um endereço de e-mail para concluir o cadastro." : "An email address is required to complete registration")
       );
     }
 
@@ -888,8 +885,7 @@ export class AuthService {
     // Awaiting the enqueue would make known accounts answer slower than unknown ones.
     this._notificationService.sendEmail(
       user.email,
-      'Reset your password',
-      `You have requested to reset your password. <br />Click <a href="${process.env.FRONTEND_URL}/auth/forgot/${resetValues}">here</a> to reset your password<br />The link will expire in 20 minutes`
+      ...authenticationEmail('reset', process.env.FRONTEND_URL + '/auth/forgot/' + resetValues)
     ).catch((err) => {
       Logger.warn(
         `Password reset email failed: ${(err as Error)?.message ?? String(err)}`
@@ -1034,11 +1030,11 @@ export class AuthService {
     }
     if (isPlaceholderLoginEmail(user.email)) {
       throw new BadRequestException(
-        'This account does not have a verifiable email address'
+        (ORGANICAT ? "Esta conta não tem um endereço de e-mail que possa ser confirmado." : "This account does not have a verifiable email address")
       );
     }
     if (!this._notificationService.hasEmailProvider()) {
-      throw new BadRequestException('Email delivery is not configured');
+      throw new BadRequestException((ORGANICAT ? "O envio de e-mail ainda não está configurado." : "Email delivery is not configured"));
     }
 
     const token = AuthChecker.signPurposeJWT(
@@ -1048,8 +1044,7 @@ export class AuthService {
     );
     await this._notificationService.sendEmail(
       user.email,
-      'Verify your email address',
-      `Confirm this address for your Postmill account. <br /><a href="${process.env.FRONTEND_URL}/auth/verify-email/${token}">Verify your email address</a><br />This link expires in 24 hours. If you did not request this, you can ignore this email.`
+      ...authenticationEmail('verification', process.env.FRONTEND_URL + '/auth/verify-email/' + token)
     );
     return { sent: true };
   }
@@ -1108,8 +1103,7 @@ export class AuthService {
     this._notificationService
       .sendEmail(
         user.email,
-        'Activate your account',
-        `Click <a href="${process.env.FRONTEND_URL}/auth/activate/${this.activationToken(user, sessionId)}">here</a> to activate your account`
+        ...authenticationEmail('activation', process.env.FRONTEND_URL + '/auth/activate/' + this.activationToken(user, sessionId))
       )
       .catch((err) =>
         Logger.warn(
@@ -1289,7 +1283,7 @@ export class AuthService {
         (error as { code?: string })?.code === 'OAUTH_LOGIN_STATE_INVALID'
       ) {
         throw new BadRequestException(
-          'Sign-in could not be completed. Please restart the sign-in and try again.'
+          (ORGANICAT ? "Não foi possível concluir o acesso. Reinicie a entrada e tente novamente." : "Sign-in could not be completed. Please restart the sign-in and try again.")
         );
       }
       if (
@@ -1297,7 +1291,7 @@ export class AuthService {
         (error instanceof Error && error.message === 'invalid_grant')
       ) {
         throw new BadRequestException(
-          'Sign-in could not be completed. Please restart the sign-in and try again.'
+          (ORGANICAT ? "Não foi possível concluir o acesso. Reinicie a entrada e tente novamente." : "Sign-in could not be completed. Please restart the sign-in and try again.")
         );
       }
       throw error;
@@ -1308,12 +1302,12 @@ export class AuthService {
     // reach the account lookup; fail with the recoverable 400, never a 500.
     if (!token || !token.trim()) {
       throw new BadRequestException(
-        'Sign-in could not be completed. Please restart the sign-in and try again.'
+        (ORGANICAT ? "Não foi possível concluir o acesso. Reinicie a entrada e tente novamente." : "Sign-in could not be completed. Please restart the sign-in and try again.")
       );
     }
     const user = await providerInstance.getUser(token);
     if (!user || !isUsableProviderId(user.id)) {
-      throw new BadRequestException('Invalid user');
+      throw new BadRequestException((ORGANICAT ? "Conta inválida." : "Invalid user"));
     }
     const checkExists = await this._userService.getUserByProvider(
       user.id,
@@ -1330,7 +1324,7 @@ export class AuthService {
       // open a refresh session for a deactivated account. BadRequestException
       // keeps the OAuth callback a recoverable 400.
       if (!checkExists.activated) {
-        throw new BadRequestException('User is not activated');
+        throw new BadRequestException((ORGANICAT ? "A conta ainda não foi ativada." : "User is not activated"));
       }
       let addedOrg: UserOrganization | false = false;
       let inviteError: InviteJoinFailureReason | undefined;
@@ -1458,7 +1452,7 @@ export class AuthService {
       throw new Error('User not found');
     }
     if (!user.activated) {
-      throw new Error('User is not activated');
+      throw new Error((ORGANICAT ? "A conta ainda não foi ativada." : "User is not activated"));
     }
 
     // Rotate: generate new token, update session

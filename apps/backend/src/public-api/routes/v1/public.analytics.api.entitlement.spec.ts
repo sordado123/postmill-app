@@ -37,9 +37,7 @@ const MUTATING_METHODS = new Set<number>([
 
 // Production uses Nest's Reflector; `Reflect.getMetadata` is its only behavior
 // the guard depends on for this test.
-const reflector = {
-  get: (key: string, target: any) => Reflect.getMetadata(key, target),
-} as unknown as Reflector;
+const reflector = new Reflector();
 
 function buildContext(handler: RouteMethod, request: Record<string, unknown>) {
   return {

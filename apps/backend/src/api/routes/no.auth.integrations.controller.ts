@@ -206,6 +206,7 @@ export class NoAuthIntegrationsController {
       username,
       additionalSettings,
       rootId,
+      clientBusinessId,
     } = await new Promise<
       AuthTokenDetails & { expectedAuthorizationError?: boolean }
     >(async (res) => {
@@ -246,7 +247,12 @@ export class NoAuthIntegrationsController {
                   auth.accessToken
                 )
             );
-            return res({ ...newAuth, refreshToken: body.refresh });
+            return res({
+              ...newAuth,
+              refreshToken: body.refresh,
+              clientBusinessId:
+                (newAuth as any).clientBusinessId ?? auth.clientBusinessId,
+            });
           } catch (err: any) {
             return res({
               error: redactError(err?.message || String(err), 500),
@@ -377,7 +383,9 @@ export class NoAuthIntegrationsController {
           : undefined,
         providerConfigId || undefined,
         pinnedProviderVersion ?? (clientInformation as any)?.version ?? 'v1',
-        rootId ? String(rootId) : undefined
+        rootId ? String(rootId) : undefined,
+        undefined,
+        clientBusinessId ? String(clientBusinessId) : undefined
       );
 
     if (!createUpdate) {

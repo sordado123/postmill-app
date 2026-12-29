@@ -38,7 +38,13 @@ import { DeveloperIconComponent } from '@postmill-ai/frontend/components/develop
 import { Button } from '@postmill-ai/react/form/button';
 import { useToaster } from '@postmill-ai/react/toaster/toaster';
 import { usePermissions } from '@postmill-ai/frontend/components/layout/use-permissions';
+import { formatPlanPrice } from '@postmill-ai/helpers/branding';
 import { shouldRetryReadError } from '@postmill-ai/frontend/components/shared/swr-read-retry';
+import {
+  PayerIdentityFields,
+  payerIdentityError,
+  payerIdentityPayload,
+} from '@postmill-ai/frontend/components/billing/payer-identity';
 
 const ModeComponent = dynamic(
   () => import('@postmill-ai/frontend/components/layout/mode.component'),
@@ -104,7 +110,7 @@ const JoinOver: FC<{ onShowYouTube: () => void }> = ({ onShowYouTube }) => {
             <div>
               <CheckIconComponent />
             </div>
-            <div>{t('billing_no_risk_trial', '100% No-Risk Free Trial')}</div>
+            <div>{t('billing_no_risk_trial', '14-day free trial, no card required')}</div>
           </div>
           <div className="flex-1 flex gap-[8px] justify-center mobile:justify-start">
             <div>
@@ -113,7 +119,7 @@ const JoinOver: FC<{ onShowYouTube: () => void }> = ({ onShowYouTube }) => {
             <div>
               {t(
                 'billing_pay_nothing_30_days',
-                'Pay NOTHING for the first 30 days'
+                'Pay NOTHING for the first 14 days'
               )}
             </div>
           </div>
@@ -172,6 +178,12 @@ export const FirstBillingComponent = () => {
   const [datafast_visitor_id] = useCookie('datafast_visitor_id', '');
   const [datafast_session_id] = useCookie('datafast_session_id', '');
   const [redirecting, setRedirecting] = useState(false);
+  // Asaas needs payer name + CPF/CNPJ to create the customer (F1-05); other
+  // providers never see these fields or payload keys.
+  const requiresPayerIdentity = payments.provider === 'asaas';
+  const [payerName, setPayerName] = useState('');
+  const [taxId, setTaxId] = useState('');
+  const [payerAttempted, setPayerAttempted] = useState(false);
 
   const loadCheckout = useCallback(async () => {
     const res = await fetch('/billing/embedded', {
@@ -183,6 +195,7 @@ export const FirstBillingComponent = () => {
           ? { datafast_visitor_id, datafast_session_id }
           : {}),
         ...(dub ? { dub } : {}),
+        ...(requiresPayerIdentity ? payerIdentityPayload(payerName, taxId) : {}),
       }),
     });
     if (!res.ok) {
@@ -210,11 +223,25 @@ export const FirstBillingComponent = () => {
     datafast_session_id,
     dub,
     payments.checkoutMode,
+    requiresPayerIdentity,
+    payerName,
+    taxId,
   ]);
 
   // Hosted providers (PayPal, a regional PSP) hand back a vendor page to redirect to
   // instead of an embeddable form; the return URL lands on /posts?check=<id>.
   const startHostedCheckout = useCallback(async () => {
+    if (requiresPayerIdentity && payerIdentityError(payerName, taxId)) {
+      setPayerAttempted(true);
+      toaster.show(
+        t(
+          'billing_payer_identity_required',
+          'Informe o nome e um CPF/CNPJ válido do pagador para assinar via Asaas.'
+        ),
+        'warning'
+      );
+      return;
+    }
     setRedirecting(true);
     try {
       const result = await loadCheckout();
@@ -230,7 +257,7 @@ export const FirstBillingComponent = () => {
         'warning'
       );
     }
-  }, [loadCheckout, toaster, t]);
+  }, [loadCheckout, toaster, t, requiresPayerIdentity, payerName, taxId]);
 
   const showYouTube = () => {
     modals.openModal({
@@ -384,6 +411,15 @@ export const FirstBillingComponent = () => {
                   { provider: payments.displayName }
                 )}
               </div>
+              {requiresPayerIdentity && (
+                <PayerIdentityFields
+                  payerName={payerName}
+                  taxId={taxId}
+                  onPayerNameChange={setPayerName}
+                  onTaxIdChange={setTaxId}
+                  showErrors={payerAttempted}
+                />
+              )}
               <Button onClick={startHostedCheckout} loading={redirecting}>
                 {t('billing_continue_with_provider', 'Continue with {{provider}}', {
                   provider: payments.displayName,
@@ -463,12 +499,11 @@ export const FirstBillingComponent = () => {
                     </div>
                     <div className="text-[24px] mobile:text-[18px] font-[400]">
                       <span className="text-[44px] mobile:text-[30px] font-[600]">
-                        $
-                        {
+                        {formatPlanPrice(
                           value[
                             period === 'MONTHLY' ? 'month_price' : 'year_price'
                           ]
-                        }
+                        )}
                       </span>{' '}
                       {period === 'MONTHLY'
                         ? t('billing_per_month', '/ month')
@@ -533,8 +568,10 @@ export const BillingFeatures: FC<{ tier: PlanInterface['current'] }> = ({
     list.push({
       key: 'billing_posts_per_month',
       defaultValue: 'posts per month',
+      // Agência+ is exactly 10,000 (decided 2026-12-28): a real quota,
+      // never rendered as "unlimited" — only the 1,000,000 sentinel is.
       prefix:
-        currentPricing.posts_per_month >= 10000
+        currentPricing.posts_per_month > 10000
           ? 'unlimited'
           : currentPricing.posts_per_month,
     });
@@ -564,6 +601,29 @@ export const BillingFeatures: FC<{ tier: PlanInterface['current'] }> = ({
       defaultValue: 'Campaigns',
       badge: currentPricing.campaigns ? 'yes' : 'no',
     });
+
+    list.push(
+      {
+        key: 'billing_intelligence',
+        defaultValue: 'Intelligence & strategy',
+        badge: currentPricing.intelligence ? 'yes' : 'no',
+      },
+      {
+        key: 'billing_pilot',
+        defaultValue: 'Autopilot',
+        badge: currentPricing.pilot ? 'yes' : 'no',
+      },
+      {
+        key: 'billing_studio',
+        defaultValue: 'Production studio',
+        badge: currentPricing.studio ? 'yes' : 'no',
+      },
+      {
+        key: 'billing_agency',
+        defaultValue: 'Agency / multi-client',
+        badge: currentPricing.agency ? 'yes' : 'no',
+      }
+    );
 
     list.push({
       key: 'billing_api_and_mcp',

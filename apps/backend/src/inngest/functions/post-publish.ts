@@ -505,7 +505,7 @@ const runPostPublish = (postActivity: PostActivity) =>
       // the attempt is still flagged ERROR by recoverStalePublishing.
       if (isResumedChildRetry && i === resumeIndex) {
         const childClaimed = await step.run('claim-publish', () =>
-          postActivity.claimForPublish(postsList[i].id, organizationId, runId)
+          postActivity.claimForPublish(postsList[i].id, organizationId, runId, postsList[i].contentRevision ?? 0, postsList[i].publishDate ? new Date(postsList[i].publishDate).toISOString() : undefined)
         );
         if (!childClaimed) {
           return;
@@ -513,7 +513,7 @@ const runPostPublish = (postActivity: PostActivity) =>
         claimedThisRun = true;
       } else if (i === 0 && !repeat) {
         const claimed = await step.run('claim-publish', () =>
-          postActivity.claimForPublish(postsList[i].id, organizationId, runId)
+          postActivity.claimForPublish(postsList[i].id, organizationId, runId, postsList[i].contentRevision ?? 0, postsList[i].publishDate ? new Date(postsList[i].publishDate).toISOString() : undefined)
         );
         if (!claimed) {
           return;
@@ -533,11 +533,7 @@ const runPostPublish = (postActivity: PostActivity) =>
         // child that is already PUBLISHED (retried recurring occurrence)
         // legitimately yields a zero-row claim and is reposted.
         const childClaimed = await step.run(`claim-comment-child-${i}`, () =>
-          postActivity.claimChildForPublish(
-            postsList[i].id,
-            organizationId,
-            runId
-          )
+          postActivity.claimChildForPublish(postsList[i].id, organizationId, runId, postsList[i].contentRevision ?? 0, postsList[i].publishDate ? new Date(postsList[i].publishDate).toISOString() : undefined)
         );
         if (!childClaimed && postsList[i].state !== 'PUBLISHED') {
           break postItems;
@@ -1139,7 +1135,7 @@ const runPostPublish = (postActivity: PostActivity) =>
               post.integration,
               firstComment,
               JSON.parse(post.settings || '{}'),
-              currentOccurrenceIso
+              currentOccurrenceIso, post.id
             ),
             post.integration?.providerIdentifier ?? ''
           );

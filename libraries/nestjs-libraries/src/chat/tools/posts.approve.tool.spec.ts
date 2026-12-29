@@ -21,7 +21,7 @@ describe('PostsApproveTool', () => {
     const tool = new PostsApproveTool(service as any);
 
     const res = await executeTool(tool, {
-      inputData: { postId: 'post-1' },
+      inputData: { postId: 'post-1', revision: 3 },
       organization: makeOrganization(),
       user: makeUser(),
       access: { mode: 'mcp', scopes: ['mcp:posts:write'] },
@@ -30,7 +30,8 @@ describe('PostsApproveTool', () => {
     expect(service.approveDraft).toHaveBeenCalledWith(
       'org-test-1',
       'post-1',
-      'user-test-1'
+      'user-test-1',
+      3
     );
     expect(res).toEqual({ id: 'post-1', approvalStatus: 'approved' });
   });
@@ -43,7 +44,7 @@ describe('PostsApproveTool', () => {
     const tool = new PostsApproveTool(service as any);
 
     const res = await executeTool(tool, {
-      inputData: { postId: 'post-1' },
+      inputData: { postId: 'post-1', revision: 0 },
       organization: makeOrganization(),
       user: makeUser(),
       access: { mode: 'mcp', scopes: ['mcp:posts:write'] },
@@ -59,7 +60,7 @@ describe('PostsApproveTool', () => {
 
     await expect(
       executeTool(tool, {
-        inputData: { postId: 'post-1' },
+        inputData: { postId: 'post-1', revision: 0 },
         organization: makeOrganization(),
         user: makeUser(),
         access: { mode: 'mcp', scopes: ['mcp:posts:write'] },
@@ -71,7 +72,7 @@ describe('PostsApproveTool', () => {
     const tool = new PostsApproveTool(makePostsService() as any);
     await expect(
       executeTool(tool, {
-        inputData: { postId: 'post-1' },
+        inputData: { postId: 'post-1', revision: 0 },
         organization: makeOrganization(),
         user: makeUser(),
         access: { mode: 'mcp', scopes: ['mcp:read'] },

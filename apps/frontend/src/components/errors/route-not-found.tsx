@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getT } from '@postmill-ai/react/translation/get.translation.service.backend';
+import type { SupportedLanguage } from '@postmill-ai/helpers/translation/languages';
 
 /**
  * Shared friendly fallback rendered by the App Router `not-found.tsx` segment
@@ -11,13 +12,16 @@ export async function RouteNotFound({
   description,
   homeHref = '/',
   homeLabel,
+  lng,
 }: {
   title?: string;
   description?: string;
   homeHref?: string;
   homeLabel?: string;
+  /** Pin the language (public pt-BR segments) instead of the app cookie. */
+  lng?: SupportedLanguage;
 }) {
-  const t = await getT();
+  const t = await getT(undefined, lng ? { lng } : undefined);
   const resolvedTitle = title ?? t('page_not_found', 'Page not found');
   const resolvedDescription =
     description ?? t('page_not_found_description', "The page you're looking for doesn't exist or has moved.");

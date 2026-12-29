@@ -1,5 +1,6 @@
+import { PRODUCT_NAME, DEFAULT_LOCALE, PRODUCT_FAVICON_PATH } from '@postmill-ai/helpers/branding';
 export const dynamic = 'force-dynamic';
-export const metadata = { title: { default: 'Postmill', template: '%s' } };
+export const metadata = { title: { default: PRODUCT_NAME, template: '%s' } };
 import '../tailwind.css';
 import '../global.scss';
 import { ReactNode } from 'react';
@@ -10,6 +11,7 @@ import { VariableContextComponent } from '@postmill-ai/react/helpers/variable.co
 import { paymentsVariables } from '@postmill-ai/frontend/app/payments.vars';
 import { FetchWrapperComponent } from '@postmill-ai/helpers/utils/custom.fetch';
 import { isNotSecuredDev } from '@postmill-ai/helpers/utils/not.secured';
+import { PublicPtBrLocale } from '@postmill-ai/frontend/components/layout/public-pt-br-locale';
 
 export default async function ShareLayout({
   children,
@@ -24,9 +26,9 @@ export default async function ShareLayout({
     NOT_SECURED: process.env.NOT_SECURED,
   });
   return (
-    <html lang="en">
+    <html lang={DEFAULT_LOCALE === "pt" ? "pt-BR" : "en"} dir="ltr">
       <head>
-        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" href={PRODUCT_FAVICON_PATH} sizes="any" />
       </head>
       <body
         className={clsx(
@@ -62,12 +64,16 @@ export default async function ShareLayout({
           extensionId={process.env.EXTENSION_ID || ''}
           googleAdsId={process.env.NEXT_PUBLIC_GTM_ID}
           googleAdsTrialTracking={process.env.NEXT_PUBLIC_TRACKING_TRIAL}
-          language={'en'}
+          language={DEFAULT_LOCALE}
           transloadit={[]}
         >
           <FetchWrapperComponent
             baseUrl={process.env.NEXT_PUBLIC_BACKEND_URL!}
           >
+            {/* Share links (venda, portal, aprovação, calendário) are
+                pt-BR only at Organicat launch; pin the client language
+                too, not just the document lang above. */}
+            <PublicPtBrLocale />
             {children}
           </FetchWrapperComponent>
         </VariableContextComponent>

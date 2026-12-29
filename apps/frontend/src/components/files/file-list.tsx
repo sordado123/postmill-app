@@ -1,6 +1,7 @@
 'use client';
 
 import React, { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { fallbackLng } from '@postmill-ai/react/translation/i18n.config';
 import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
 import { useToaster } from '@postmill-ai/react/toaster/toaster';
 import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
@@ -27,7 +28,7 @@ type MenuEvent = {
 const formatDate = (dateStr: string) => {
   try {
     const d = new Date(dateStr);
-    return d.toLocaleDateString(i18next.resolvedLanguage || 'en', {
+    return d.toLocaleDateString(i18next.resolvedLanguage || fallbackLng, {
       month: 'short',
       day: 'numeric',
       year: 'numeric',

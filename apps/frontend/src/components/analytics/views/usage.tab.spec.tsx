@@ -1,3 +1,4 @@
+vi.mock('@postmill-ai/frontend/components/settings/ai/byok-usage', () => ({ ByokUsage: (): null => null }));
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';

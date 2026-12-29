@@ -5,6 +5,7 @@ import {
   Delete,
   Get,
   HttpException,
+  Logger,
   Param,
   Post,
   Put,
@@ -28,6 +29,7 @@ import {
 @ApiTags('Org AI Settings')
 @Controller('/settings/ai')
 export class OrgAiSettingsController {
+  private readonly _logger = new Logger(OrgAiSettingsController.name);
   constructor(
     private _orgAiSettings: OrgAiSettingsService,
     private _defaultsService: AiDefaultsService,
@@ -84,7 +86,9 @@ export class OrgAiSettingsController {
       if (err instanceof HttpException) {
         throw err;
       }
-      throw new BadRequestException((err as Error).message);
+      // Audit A11: never echo raw vendor/Prisma error text to the client.
+      this._logger.warn(`setActive failed for ${identifier}: ${(err as Error)?.name || 'Error'}`);
+      throw new BadRequestException('Não foi possível ativar este provedor. Confira a configuração e tente novamente.');
     }
   }
 
@@ -111,6 +115,12 @@ export class OrgAiSettingsController {
   ) {
     await this._orgAiSettings.delete(org.id, identifier);
     return { success: true };
+  }
+
+  @Get('/usage/entries')
+  @RequirePermission('settings', 'read')
+  async getUsageEntries(@GetOrgFromRequest() org: Organization) {
+    return this._orgAiSettings.getUsageEntries(org.id);
   }
 
   @Get('/budget')

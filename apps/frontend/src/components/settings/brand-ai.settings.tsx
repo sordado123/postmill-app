@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import { ORGANICAT } from '@postmill-ai/helpers/branding';
 import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
 import useSWR from 'swr';
 import { Slider } from '@postmill-ai/react/form/slider';
@@ -158,7 +159,7 @@ export const BrandVoiceSection = () => {
   const { data, isLoading } = useBrandProfile();
 
   const [instructions, setInstructions] = useState('');
-  const [language, setLanguage] = useState('en');
+  const [language, setLanguage] = useState(ORGANICAT ? 'pt-BR' : 'en');
   const [enabled, setEnabled] = useState(false);
   const [platformInstructions, setPlatformInstructions] = useState<Record<string, string>>({});
   const [selectedPlatform, setSelectedPlatform] = useState('');
@@ -169,7 +170,7 @@ export const BrandVoiceSection = () => {
          when the remote payload arrives, so it does not cause cascading renders. */
       /* eslint-disable react-hooks/set-state-in-effect */
       setInstructions(data.instructions || '');
-      setLanguage(data.language || 'en');
+      setLanguage(data.language || (ORGANICAT ? 'pt-BR' : 'en'));
       setEnabled(data.enabled ?? false);
       setPlatformInstructions(data.platformInstructions || {});
       /* eslint-enable react-hooks/set-state-in-effect */

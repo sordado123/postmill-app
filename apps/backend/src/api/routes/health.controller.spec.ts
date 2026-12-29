@@ -481,7 +481,7 @@ describe('HealthController', () => {
     const mockService = createMockHealthService();
     const controller = new HealthController(mockService as any);
 
-    const result = await controller.getHealth();
+    const result = await controller.getHealth({ requestId: 'health-test' });
 
     expect(mockService.getHealth).toHaveBeenCalled();
     expect(result).toEqual({

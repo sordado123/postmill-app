@@ -12,6 +12,7 @@ deleted; do not resurrect it or add jest-style configuration.
 | `pnpm run test` | `vitest run --root` over **8 packages, in order**: `libraries/helpers` → `libraries/providers` → `libraries/nestjs-libraries` → `apps/backend` → `apps/frontend` → `apps/commands` → `apps/sdk` → `apps/extension`. **No `--coverage`** — thresholds are not enforced by this script. |
 | `pnpm run test:coverage` | Same roots minus sdk/extension, each with `--coverage` (enforces the per-config thresholds). |
 | `pnpm run test:int` | `vitest run --root libraries/nestjs-libraries --config vitest-integration.config.ts` — DB integration specs against real Postgres. |
+| `pnpm run typecheck` | Checks the backend build program, frontend app, provider package specs and frontend specs sequentially. Backend uses `tsconfig.build.json`, matching Nest CLI and the ES2021 runtime target. |
 | `pnpm run typecheck:providers` | `tsc --noEmit` for every `libraries/providers/<pkg>` that has a `tsconfig.json` (specs included); CI's `lint` job runs this and fails on any error. |
 | `pnpm run typecheck:frontend-specs` | `tsc --noEmit` with `apps/frontend/tsconfig.spec.json`; CI's `lint` job gates every frontend spec/test file with no exclusions. New specs are included by default. |
 
@@ -24,7 +25,7 @@ Run one package: `vitest run --root <pkg>` (e.g. `vitest run --root apps/backend
 | `libraries/helpers` | `vitest.config.ts` | node env; include `src/**/*.spec.ts`, `src/**/*.test.ts`. |
 | `libraries/providers` | `vitest.config.ts` | Aliases redirect every `@postmill-ai/provider-*` package to its `src` (tests run current source, not stale `node_modules`). Include `*/src/**/*.{spec,test,int-spec}.ts`. Coverage: v8, `all: false` (only instrument files tests actually load — otherwise 70+ untested adapters report 0% and sink the floor); include = `kernel/src/**` + the 8 B4 media adapters; thresholds **statements 75 / lines 70**. HTML report output under `libraries/providers/coverage/`. |
 | `libraries/nestjs-libraries` | `vitest.config.ts` | `pool: 'threads'`, **`maxWorkers: 1`**, `isolate: true`, `setupFiles: ['./vitest.setup.ts']`. Include `src/**/*.spec.ts` + `src/**/*.eval.ts`. Coverage ratchet floors over the AI/integrations/analytics surface: **statements 72 / branches 62.5 / functions 72 / lines 73** — floors at *measured* coverage so regressions fail CI, not aspirational targets. |
-| `libraries/nestjs-libraries` (integration) | `vitest-integration.config.ts` | Include `src/**/*.int-spec.ts` (does not match the unit globs, so unit runs skip these). `globalSetup: ['./vitest-integration.global.ts']`, **`maxWorkers: 1`**, **no setupFiles** — integration specs hit a real DB and must not load the unit mocks. |
+| `libraries/nestjs-libraries` (integration) | `vitest-integration.config.ts` | Include `src/**/*.int-spec.ts` (does not match the unit globs, so unit runs skip these). `pool: 'forks'`, `testTimeout: 60000`, `hookTimeout: 120000`, `globalSetup: ['./vitest-integration.global.ts']`, **`maxWorkers: 1`**, **no setupFiles** — integration specs hit a real DB and must not load the unit mocks. |
 | `apps/backend` | `vitest.config.ts` | **`maxWorkers: 1`**, `isolate: true` — each spec gets a fresh module registry so conflicting `vi.mock(...)` stubs (redis, Stripe) can't leak across files (order-independence). Coverage is **per-file thresholds** on individual controllers (e.g. `public.analytics.v1.controller.ts` 90/90/75/90; `auth.controller.ts` 35/15/20/35) because vitest 4 applies aggregate global thresholds to every included file. |
 | `apps/frontend` | `vitest.config.ts` | jsdom + `@vitejs/plugin-react`; include is an explicit allowlist of component dirs (`analytics`, `launches`, `dashboard`, `settings/**`, `campaigns`, `composer`, `media-tools`, `app/**`, …) — a spec outside the allowlist silently never runs. Coverage scoped to `src/components/analytics/**` only: **69/62/58/69**. |
 | `apps/frontend` (spec type gate) | `tsconfig.spec.json` | Includes every `src/**/*.spec.ts(x)` and `src/**/*.test.ts(x)` plus `src/**/*.d.ts`, Vitest globals, and `dom.iterable`. Every frontend spec/test file is gated with no exclusions. |
@@ -95,7 +96,7 @@ vendor docs rather than a real API key, mark it at the top of the spec with a
 
 ### Timezone-dependent specs
 
-**Don't rely on `process.env.TZ` in `apps/backend` or `libraries/nestjs-libraries`
+**Don't rely on `process.env.TZ` in unit specs in `apps/backend` or `libraries/nestjs-libraries`
 specs.** Those packages run Vitest with `pool: 'threads'`, and assigning `TZ` in a worker
 thread does not move its time zone, so the test passes in every zone and guards nothing.
 Packages on Vitest's default `forks` pool, `apps/frontend` among them, can switch

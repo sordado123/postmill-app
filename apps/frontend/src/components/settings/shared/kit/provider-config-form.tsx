@@ -351,6 +351,8 @@ export function ProviderConfigForm<Meta = any>({
             </select>
           ) : field.type === 'textarea' ? (
             <textarea
+              autoComplete="off"
+              spellCheck={false}
               className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px] font-mono min-h-[120px] resize-y"
               placeholder={
                 field.placeholder
@@ -363,6 +365,8 @@ export function ProviderConfigForm<Meta = any>({
           ) : (
             <div className="relative">
               <input
+                autoComplete={field.type === "password" ? "new-password" : "off"}
+                spellCheck={false}
                 className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px] w-full"
                 type={
                   field.type === 'password' && !visibleFields[field.key]

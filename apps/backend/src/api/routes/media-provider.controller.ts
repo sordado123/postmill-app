@@ -1,3 +1,4 @@
+import { connectionFailure } from '@postmill-ai/nestjs-libraries/providers/connection-result';
 import {
   BadRequestException,
   Body,
@@ -79,7 +80,14 @@ export class MediaProviderController {
         body.version,
       );
     } catch (err) {
-      throw new BadRequestException((err as Error).message);
+      if (err instanceof HttpException) {
+        throw err;
+      }
+      // Audit A11: never echo raw vendor/Prisma error text to the client.
+      new Logger(MediaProviderController.name).warn(
+        `setActive failed for ${identifier}: ${(err as Error)?.name || 'Error'}`,
+      );
+      throw new BadRequestException('Não foi possível ativar este provedor. Confira a configuração e tente novamente.');
     }
   }
 
@@ -101,17 +109,7 @@ export class MediaProviderController {
       if (err instanceof HttpException) {
         throw err;
       }
-      // Log the original stack BEFORE wrapping into the 500 envelope — the
-      // envelope alone gives no diagnostics (a wrapped HttpException skips
-      // Nest's error logging).
-      new Logger('MediaProviderController').error(
-        `testConnection ${identifier} failed`,
-        (err as Error).stack,
-      );
-      throw new HttpException(
-        (err as Error).message,
-        HttpStatus.INTERNAL_SERVER_ERROR,
-      );
+      return connectionFailure(err);
     }
   }
 

@@ -21,6 +21,7 @@ import { PROVIDER_KERNEL } from '@postmill-ai/nestjs-libraries/providers/provide
 import { OrgAiSettingsService } from '@postmill-ai/nestjs-libraries/database/prisma/ai-settings/org-ai-settings.service';
 import { AiSettingsService } from '@postmill-ai/nestjs-libraries/database/prisma/ai-settings/ai-settings.service';
 import { AiSettingsManager } from './ai-settings.manager';
+import { businessProfileContext } from '@postmill-ai/nestjs-libraries/brands/business-profile';
 import { BrandsService } from '@postmill-ai/nestjs-libraries/brands/brands.service';
 import type { ImageModel, LanguageModel, ModelInfo } from './ai-provider.interface';
 import { ProviderResolutionService } from '@postmill-ai/nestjs-libraries/providers/provider-resolution.service';
@@ -278,6 +279,16 @@ export class AIModelProvider {
     // stale/racing resolution from falling back to a switched-off row's secrets.
     if (!config || config.enabled === false) return null;
     return config.credentials ?? null;
+  }
+
+  /** Local BYOK check before claiming work. Never calls a model or returns credentials. */
+  async hasEnabledProvider(orgId: string, providerId: string, version: string) {
+    const credentials = await this._credentialsForProvider(orgId, providerId, version);
+    if (!credentials) return false;
+    const adapter = this._resolveAI(providerId, { version, credentials, orgId });
+    return !!adapter && adapter.credentialFields.every(field =>
+      !field.required || !!credentials[field.key]?.trim()
+    );
   }
 
   private _parseProviderRef(ref: string): { providerId: string; version?: string } {
@@ -2531,6 +2542,8 @@ export class AIModelProvider {
       instructions = overrides[platform];
     }
 
+    const business = businessProfileContext(brand.businessProfile, brand.businessProfileRevision || 0);
+    if (business) instructions = [instructions, business].filter(Boolean).join('\n\n');
     return { instructions, language };
   }
 
@@ -3186,7 +3199,7 @@ export class AIModelProvider {
     providerId: string,
     version: string,
     modelId: string | undefined,
-    args: { prompt?: string; messages?: any[]; system?: string; schema?: any; temperature?: number; signal?: AbortSignal } = {},
+    args: { prompt?: string; messages?: any[]; system?: string; schema?: any; temperature?: number; signal?: AbortSignal; maxOutputTokens?: number } = {},
   ): Promise<T> {
     const creds = orgId ? await this._credentialsForProvider(orgId, providerId, version) : null;
     if (!creds) {
@@ -3254,6 +3267,10 @@ export class AIModelProvider {
               prompt: promptPayload,
               responseFormat: { type: 'json' },
               abortSignal: args.signal,
+              // Audit pilot M2: callers with a declared per-call tariff can
+              // bound output tokens at the provider instead of discovering
+              // the excess only at reconciliation.
+              ...(args.maxOutputTokens ? { maxOutputTokens: args.maxOutputTokens } : {}),
             });
           } catch (err) {
             if (!isCallerCancellation(err)) this._health.recordError(providerId);

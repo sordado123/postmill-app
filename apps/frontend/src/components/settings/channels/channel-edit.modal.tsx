@@ -105,6 +105,8 @@ interface ChannelConfigFormProps {
   setup?: ChannelSetupDescriptor | null;
   callbackUrl?: string;
   platformConfigured?: boolean; // env supplies a platform app for this provider
+  /** Instance admin (super-admin) sees credential/BYO setup; customers never do. */
+  isInstanceAdmin?: boolean;
   customFields?: ChannelCustomField[] | false; // 'direct' providers' account fields
   config?: ChannelConfigInstance; // present => edit mode
   onClose: () => void;
@@ -118,6 +120,7 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
   setup = null,
   callbackUrl = '',
   platformConfigured = false,
+  isInstanceAdmin = false,
   customFields = false,
   config,
   onClose,
@@ -176,7 +179,7 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
     [integrationList, identifier]
   );
 
-  const [name, setName] = useState(config?.name || '');
+  const [name, setName] = useState(config?.name || (isInstanceAdmin ? '' : providerName));
   // Non-secret stored values prefill in edit mode (they're identifiers, not
   // secrets — the API returns them in displayValues). Secrets (clientSecret,
   // bot tokens) stay write-only: blank keeps the stored value.
@@ -833,12 +836,16 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
         className="w-full h-[44px] rounded-[8px] bg-btnPrimary text-white text-[14px] font-[500] whitespace-nowrap truncate hover:opacity-90 transition-opacity disabled:opacity-50"
       >
         {connecting
-          ? t('connecting', 'Connecting...')
-          : connectedChannels.length > 0
-            ? t('connect_another_account', 'Connect another account')
-            : t('connect_with_provider', 'Connect with {{provider}}', { provider: providerName })}
+          ? t('connecting', 'Conectando...')
+          : !isInstanceAdmin
+            ? connectedChannels.length > 0
+              ? t('reconnect_provider_simple', 'Reconectar {{provider}}', { provider: providerName })
+              : t('connect_provider_simple', 'Conectar {{provider}}', { provider: providerName })
+            : connectedChannels.length > 0
+              ? t('connect_another_account', 'Connect another account')
+              : t('connect_with_provider', 'Connect with {{provider}}', { provider: providerName })}
       </button>
-      {platformConfigured && (
+      {isInstanceAdmin && platformConfigured && (
         <div className="text-[12px] text-newTableText text-center">
           {t('uses_postmill_app_no_setup', 'Uses the Postmill app — no setup needed')}
         </div>
@@ -1002,6 +1009,47 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
             {t('back', 'Back')}
           </Button>
         </div>
+      </div>
+    );
+  }
+
+  // ── Customer (SaaS): one button. No name field, no credentials, no
+  // Advanced, no setup jargon. Direct channels keep their account login.
+  if (!isInstanceAdmin) {
+    if (hasPlatformApp || directFields) {
+      return (
+        <div className="flex flex-col gap-[16px] min-w-[460px] mobile:min-w-0">
+          <div className="text-center text-[13px] text-newTableText">
+            {t('connect_steps_simple', '1 Conectar · 2 Autorizar · 3 Escolher a conta')}
+          </div>
+          {directFieldsBlock}
+          {directConnectBlock}
+          {connectBlock}
+          <Button
+            type="button"
+            className="bg-transparent! border border-newTableBorder text-textColor"
+            onClick={onClose}
+          >
+            {t('cancel', 'Cancelar')}
+          </Button>
+        </div>
+      );
+    }
+    return (
+      <div className="flex flex-col gap-[16px] min-w-[460px] mobile:min-w-0 text-center">
+        <div className="text-[15px] font-[500] text-textColor">
+          {providerName} — {t('coming_soon', 'Em breve')}
+        </div>
+        <p className="text-[13px] text-newTableText">
+          {t('coming_soon_desc', 'Este canal ainda não está disponível. Avisaremos quando abrir.')}
+        </p>
+        <Button
+          type="button"
+          className="bg-transparent! border border-newTableBorder text-textColor"
+          onClick={onClose}
+        >
+          {t('close', 'Fechar')}
+        </Button>
       </div>
     );
   }

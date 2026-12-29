@@ -892,21 +892,42 @@ export class BudgetService {
     outputTokens: number;
     costUsd: number;
     reservationId?: string;
-  }): Promise<void> {
+  }): Promise<boolean> {
     const { reservationId, ...log } = spend;
     if (!log.organizationId) {
       await this._aiSettings.createSpendLog(log);
-      return;
+      return true;
     }
 
     // Write the ledger row and drop the lease together; the admission lock
     // prevents another instance from observing spend before the lease is
     // released (or a released lease before the spend lands).
-    await this._transaction.model.$transaction(async (tx: any) => {
+    let conflict = false;
+    const persisted = await this._transaction.model.$transaction(async (tx: any) => {
       await this._lockOrganization(tx, log.organizationId!);
+      if (log.id) {
+        const prior = await tx.aISpendLog.findUnique({ where: { id: log.id } });
+        if (prior) {
+          // Audit A7: costUsd is part of the replay identity — a replay
+          // with a different cost must not silently keep the first (maybe
+          // zero/fallback) amount and understate the cap.
+          const same =
+            ['organizationId', 'userId', 'provider', 'model', 'scope', 'inputTokens', 'outputTokens']
+              .every(key => (prior[key] ?? null) === (log[key as keyof typeof log] ?? null)) &&
+            Math.abs((prior.costUsd ?? 0) - (log.costUsd ?? 0)) <= 1e-9;
+          // Release the lease either way (audit A7): throwing inside the
+          // tx rolled the release back and held headroom until the TTL.
+          await this._releaseInTx(tx, log.organizationId!, reservationId);
+          if (!same) conflict = true;
+          return false;
+        }
+      }
       await tx.aISpendLog.create({ data: log });
       await this._releaseInTx(tx, log.organizationId!, reservationId);
+      return true;
     });
+    if (conflict) throw new Error('Conflicting usage event');
+    return persisted;
   }
 
   // Add a signed ledger amount to the in-process accumulator. Positive for spend,
@@ -1091,7 +1112,7 @@ export class BudgetService {
       reservationId,
       costUsd,
     };
-    await this._persistSpend(spend);
+    if (!(await this._persistSpend(spend))) return;
     data = spend;
 
     await this._trackInAccumulator(data);

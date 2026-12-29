@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useMemo, useState } from 'react';
+import { fallbackLng } from '@postmill-ai/react/translation/i18n.config';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@postmill-ai/react/form/button';
@@ -211,7 +212,7 @@ export const BrandList = () => {
                 ...(!primaryFont ? [t('font_lower', 'font')] : []),
               ];
               const missingItems = missing.length
-                ? new Intl.ListFormat(i18next.resolvedLanguage || 'en', {
+                ? new Intl.ListFormat(i18next.resolvedLanguage || fallbackLng, {
                   style: 'long',
                   type: 'conjunction',
                 }).format(missing)

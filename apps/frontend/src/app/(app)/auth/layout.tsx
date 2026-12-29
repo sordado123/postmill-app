@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { ORGANICAT } from '@postmill-ai/helpers/branding';
 import { getT } from '@postmill-ai/react/translation/get.translation.service.backend';
 
 export const dynamic = 'force-dynamic';
@@ -36,6 +38,7 @@ export default async function AuthLayout({
 
   return (
     <div className="bg-[#0E0E0E] flex flex-1 p-[12px] gap-[12px] min-h-screen w-screen text-white">
+      {ORGANICAT && <Link href="/conheca" className="absolute top-[20px] end-[24px] z-10 text-[13px] text-textColor underline">Conheça a Organicat</Link>}
       <ReturnUrlComponent />
       <SignupPlanComponent />
       <div className="flex flex-col py-[40px] px-[20px] flex-1 lg:w-[600px] lg:flex-none rounded-[12px] text-white p-[12px] bg-[#1A1919]">

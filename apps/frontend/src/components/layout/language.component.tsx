@@ -28,6 +28,7 @@ countries.registerLocale(countriesEn);
 
 const getCountryCodeForFlag = (languageCode: string) => {
   // For multi-region languages, here are some common defaults
+  if (languageCode === 'pt') return 'BR';
   if (languageCode === 'en') return 'GB';
   if (languageCode === 'es') return 'ES';
   if (languageCode === 'ar') return 'SA';

@@ -3,7 +3,7 @@ import { storageGet, storageRemove, storageSet } from '@postmill-ai/frontend/lib
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import useSWR, { useSWRConfig } from 'swr';
+import { useSWRConfig } from 'swr';
 import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
 import { usePermissions } from '@postmill-ai/frontend/components/layout/use-permissions';
 import { useUser } from '@postmill-ai/frontend/components/layout/user.context';
@@ -78,7 +78,7 @@ export function SetupWizard() {
   }, [user?.setupCompleted, router]);
 
   // Setup configures org-level providers (owner/admin only). A member who lands here directly
-  // can't complete the required LLM step (AI-config endpoints 403) — send them to the app
+  // cannot configure organization providers (AI-config endpoints 403) — send them to the app
   // instead of a dead-end wizard. The layout gate already avoids force-redirecting members
   // here; this covers direct navigation / stale links.
   //
@@ -104,34 +104,20 @@ export function SetupWizard() {
   const [finishError, setFinishError] = useState<string | null>(null);
   // Live, uncached active-provider signal reported by StepLlm's own SWR surface — the
   // authoritative gate source (the /dashboard/summary read below is Redis-cached 60s).
-  const [llmActive, setLlmActive] = useState(false);
 
   const steps = useMemo(
     () => [
       { id: 'channels', label: t('setup_step_channels', 'Connect your accounts') },
       { id: 'brand', label: t('setup_step_brand', 'Your brand') },
-      { id: 'llm', label: t('setup_step_llm', 'Turn on AI'), required: true },
+      { id: 'llm', label: t('setup_step_llm', 'AI (optional)'), required: false },
       { id: 'extras', label: t('setup_step_extras', 'Extras (optional)') },
     ],
     [t]
   );
 
-  // The LLM step's first provider auto-activates synchronously on save (§3.5).
-  // Rather than poll (which hammers the throttled /dashboard/summary), we
-  // revalidate this once whenever the step reports a provider change — see
-  // `handleProviderChange` passed into the active step below.
-  const { data: summary, mutate: mutateSummary } = useSWR(
-    '/dashboard/summary',
-    useCallback(async (url: string) => (await fetch(url)).json(), [fetch]),
-    {
-      revalidateOnFocus: true,
-      revalidateOnReconnect: true,
-    }
-  );
-
   const handleProviderChange = useCallback(() => {
-    mutateSummary();
-  }, [mutateSummary]);
+    globalMutate('/dashboard/summary');
+  }, [globalMutate]);
 
   const currentStepId = STEP_IDS[currentStep];
   useEffect(() => {
@@ -143,14 +129,11 @@ export function SetupWizard() {
     }
   }, [currentStepId]);
 
-  // Prefer the live surface signal; fall back to the (cached) summary so a returning user
-  // resuming setup with an already-active provider still clears the gate on first mount.
-  const aiProviderActive = llmActive || !!summary?.aiProviderActive;
   const isLastStep = currentStepId === 'extras';
-  const canFinish = isLastStep && aiProviderActive;
+  const canFinish = isLastStep;
 
   const handleNext = useCallback(async () => {
-    if ((currentStepId === 'llm' && !aiProviderActive) || advancing) return;
+    if (advancing) return;
     const beforeContinue = activeStepRef.current?.continue;
     if (beforeContinue) {
       setAdvancing(true);
@@ -168,10 +151,10 @@ export function SetupWizard() {
       return next;
     });
     setCurrentStep((step) => Math.min(step + 1, steps.length - 1));
-  }, [currentStepId, aiProviderActive, advancing, currentStep, steps.length]);
+  }, [currentStepId, advancing, currentStep, steps.length]);
 
   const handleSkip = useCallback(() => {
-    if (currentStepId === 'llm' || currentStepId === 'extras' || advancing) return;
+    if (currentStepId === 'extras' || advancing) return;
     setSkippedSteps((prev) => new Set(prev).add(currentStep));
     setCompletedSteps((prev) => new Set(prev).add(currentStep));
     setCurrentStep((step) => Math.min(step + 1, steps.length - 1));
@@ -279,7 +262,6 @@ export function SetupWizard() {
           <ActiveStepComponent
             ref={activeStepRef}
             onProviderChange={handleProviderChange}
-            onActiveChange={setLlmActive}
           />
         </div>
         {guideOpen && <SetupGuidePanel />}
@@ -310,7 +292,7 @@ export function SetupWizard() {
             </span>
           )}
 
-          {currentStepId !== 'llm' && !isLastStep && (
+          {!isLastStep && (
             <Button
               type="button"
               onClick={handleSkip}
@@ -349,7 +331,7 @@ export function SetupWizard() {
             <Button
               type="button"
               onClick={handleNext}
-              disabled={(currentStepId === 'llm' && !aiProviderActive) || advancing}
+              disabled={advancing}
               className="bg-btnPrimary text-white"
             >
               {advancing ? t('setup_continuing', 'Continuing...') : t('continue', 'Continue')}

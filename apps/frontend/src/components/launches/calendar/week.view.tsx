@@ -1,6 +1,7 @@
 'use client';
 
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
+import { fallbackLng } from '@postmill-ai/react/translation/i18n.config';
 import { useCalendar } from './context';
 import { CalendarColumn } from './grid';
 import dayjs from 'dayjs';
@@ -29,7 +30,7 @@ export const WeekView = () => {
   }, []);
 
   const localizedDays = useMemo(() => {
-    const currentLanguage = resolvedLanguage || 'en';
+    const currentLanguage = resolvedLanguage || fallbackLng;
     dayjs.locale(currentLanguage);
 
     const days = [];

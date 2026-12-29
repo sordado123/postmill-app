@@ -1,7 +1,10 @@
+import { productTitle } from '@postmill-ai/helpers/branding';
+import { DEFAULT_LOCALE } from '@postmill-ai/helpers/branding';
+import { htmlLangForLanguage } from '@postmill-ai/helpers/translation/public-locale';
 import { MantineWrapper } from '@postmill-ai/react/helpers/mantine.wrapper';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: { default: 'Postmill', template: '%s' } };
+export const metadata = { title: { default: productTitle('', ''), template: '%s' } };
 import '../tailwind.css';
 import '../global.scss';
 import 'react-tooltip/dist/react-tooltip.css';
@@ -23,7 +26,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     NOT_SECURED: process.env.NOT_SECURED,
   });
   return (
-    <html lang="en">
+    <html lang={htmlLangForLanguage(DEFAULT_LOCALE)}>
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
       </head>
@@ -31,7 +34,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         className={clsx(jakartaSans.className, 'dark text-primary bg-primary!')}
       >
         <VariableContextComponent
-          language="en"
+          language={DEFAULT_LOCALE}
           storageProvider={'local'}
           payments={NO_PAYMENTS}
           environment={process.env.NODE_ENV!}

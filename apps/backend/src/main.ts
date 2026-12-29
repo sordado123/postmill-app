@@ -25,6 +25,7 @@ import { PostValidationExceptionFilter } from '@postmill-ai/backend/api/routes/p
 import { HttpExceptionFilter } from '@postmill-ai/nestjs-libraries/services/exception.filter';
 import { ConfigurationChecker } from '@postmill-ai/helpers/configuration/configuration.checker';
 import { startMcp } from '@postmill-ai/nestjs-libraries/chat/start.mcp';
+import { getIncompletePlatformApps } from '@postmill-ai/nestjs-libraries/integrations/channel-env-credentials';
 import { isDev } from '@postmill-ai/helpers/utils/is.dev';
 import {
   isNotSecuredDev,
@@ -134,6 +135,20 @@ async function start() {
     }
   );
 
+  // Sales import (audit commerce M2): DTO allows a 2 MB CSV / 5,000 JSON
+  // rows, but the default ~100 KB parser rejected realistic imports with
+  // 413. Explicit 3 MB cap for this route only — never the 50 MB list.
+  app.use((req: any, res: any, next: any) => {
+    if (
+      req.method === 'POST' &&
+      /^\/commerce\/brands\/[^/]+\/sales\/import$/.test(req.path || '')
+    ) {
+      json({ limit: '3mb' })(req, res, next);
+      return;
+    }
+    next();
+  });
+
   app.use(cookieParser());
   app.use(compression());
 
@@ -189,6 +204,15 @@ async function start() {
   // Fail-fast config validation BEFORE accepting traffic (A1). In production (or when
   // CONFIG_CHECK_STRICT is true or 1) a fatal-missing secret exits non-zero before listen.
   checkConfiguration();
+
+  // SaaS click-connect guardrail: a half-configured platform OAuth app
+  // (id without secret) silently drops customers onto the per-org key form.
+  for (const incomplete of getIncompletePlatformApps()) {
+    new Logger('Bootstrap').warn(
+      `Platform app for channel "${incomplete.identifier}" is incomplete: missing ${incomplete.missing.join(', ')}. ` +
+        'One-click connect is OFF for this channel until the deployment env is completed.'
+    );
+  }
 
   // Multi-replica websocket hazard (A4): the collaboration gateway holds a live Y.Doc
   // per room, and the AI Designer gateway keeps in-memory rate buckets, Socket.IO rooms,

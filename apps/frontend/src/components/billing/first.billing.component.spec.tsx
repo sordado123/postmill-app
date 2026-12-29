@@ -44,6 +44,19 @@ const renderWithAppRetryPolicy = () =>
     </SWRConfig>
   );
 
+// These specs assert Organicat (BRL) pricing; deployment flag is env-driven.
+vi.mock('@postmill-ai/helpers/branding', async (importOriginal) => {
+  const actual = await importOriginal<any>();
+  return {
+    ...actual,
+    formatPlanPrice: (amount: number) =>
+      new Intl.NumberFormat('pt-BR', {
+        style: 'currency', currency: 'BRL',
+        minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+        maximumFractionDigits: 2,
+      }).format(amount),
+  };
+});
 vi.mock('next/navigation', () => ({
   useSearchParams: () => ({ get: (): null => null }),
 }));
@@ -339,5 +352,75 @@ describe('FirstBillingComponent checkout errors', () => {
     expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(mocks.fetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('FirstBillingComponent Asaas payer identity (F1-05)', () => {
+  const asAsaas = () => {
+    mocks.payments.provider = 'asaas';
+    mocks.payments.checkoutMode = 'hosted';
+    mocks.payments.displayName = 'Asaas';
+    mocks.permissions.isResolved = true;
+  };
+
+  it('blocks checkout without payer name/CPF-CNPJ and does not call the API', async () => {
+    asAsaas();
+    renderComponent();
+    expect(screen.getByText('CPF/CNPJ do pagador')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue with Asaas' }));
+    expect(
+      await screen.findByText('Informe o nome do pagador.')
+    ).toBeTruthy();
+    expect(mocks.fetch).not.toHaveBeenCalled();
+  });
+
+  it('blocks an invalid CPF check digit', async () => {
+    asAsaas();
+    renderComponent();
+    fireEvent.change(
+      screen.getByPlaceholderText('Nome completo ou razão social'),
+      { target: { value: 'Maria Silva' } }
+    );
+    fireEvent.change(screen.getByPlaceholderText('CPF ou CNPJ (00.000.000/0000-00)'), {
+      target: { value: '52998224724' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Continue with Asaas' }));
+    expect(
+      await screen.findByText(
+        'Informe um CPF ou CNPJ válido para assinar via Asaas.'
+      )
+    ).toBeTruthy();
+    expect(mocks.fetch).not.toHaveBeenCalled();
+  });
+
+  it('sends payerName and digit-only taxId in the checkout payload', async () => {
+    asAsaas();
+    mocks.fetch.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: vi.fn().mockResolvedValue({}),
+    });
+    renderComponent();
+    fireEvent.change(
+      screen.getByPlaceholderText('Nome completo ou razão social'),
+      { target: { value: 'Maria Silva' } }
+    );
+    fireEvent.change(screen.getByPlaceholderText('CPF ou CNPJ (00.000.000/0000-00)'), {
+      target: { value: '52998224725' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Continue with Asaas' }));
+    await waitFor(() => expect(mocks.fetch).toHaveBeenCalled());
+    const [path, init] = mocks.fetch.mock.calls[0];
+    expect(path).toBe('/billing/embedded');
+    expect(JSON.parse(init.body)).toMatchObject({
+      payerName: 'Maria Silva',
+      taxId: '52998224725',
+    });
+  });
+
+  it('hides payer fields for non-Asaas hosted providers', () => {
+    mocks.permissions.isResolved = true;
+    renderComponent();
+    expect(screen.queryByText('CPF/CNPJ do pagador')).toBeNull();
   });
 });

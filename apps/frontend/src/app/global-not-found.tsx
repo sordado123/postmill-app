@@ -1,3 +1,4 @@
+import { ORGANICAT, productTitle } from '@postmill-ai/helpers/branding';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import clsx from 'clsx';
@@ -22,17 +23,21 @@ import './global.scss';
  * Styles are imported here because no layout runs for this page.
  */
 export const metadata: Metadata = {
-  title: 'Postmill',
+  title: productTitle("", ""),
 };
 
 export default async function GlobalNotFound() {
   const cookieStore = await cookies();
-  const language = cookieStore.get(cookieName)?.value || fallbackLng;
+  // An unmatched URL is a public surface: at Organicat launch it renders
+  // pt-BR like the other public pages, not the app language cookie.
+  const language = ORGANICAT
+    ? 'pt'
+    : cookieStore.get(cookieName)?.value || fallbackLng;
   const mode = cookieStore.get('mode')?.value || 'dark';
-  const t = await getT();
+  const t = await getT(undefined, ORGANICAT ? { lng: 'pt' } : undefined);
 
   return (
-    <html lang={language}>
+    <html lang={language === 'pt' ? 'pt-BR' : language}>
       <body
         className={clsx(
           mode === 'dark' ? 'dark' : 'light',

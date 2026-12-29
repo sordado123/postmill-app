@@ -639,3 +639,7 @@ rows merge over the new default automatically (`toData`).
 - [ ] New category added in all three lockstep places (DTO, `DEFAULT_CATEGORY_TOGGLES`, frontend panel).
 - [ ] No quiet-hours/per-user-timezone behavior assumed — digests run on the fixed server cron.
 - [ ] Push assumptions match FCM (`pushToken` model, `FCM_*` env) — no web-push references introduced.
+
+## Organicat authentication copy
+
+Authentication transactional subjects and bodies are built by emails/authentication-email.ts and still sent through NotificationService. Activation/reset/verification token generation, lifetime and purpose checks are unchanged. URLs are escaped before HTML insertion. Organicat uses the optional ORGANICAT_SUPPORT_EMAIL as welcome reply-to; never substitute an upstream support address for this deployment. Delivery remains dependent on the configured email provider and sender.

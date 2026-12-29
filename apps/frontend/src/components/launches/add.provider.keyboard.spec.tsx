@@ -5,6 +5,14 @@ const h = vi.hoisted(() => ({
   openModal: vi.fn(),
   closeAll: vi.fn(),
   toasterShow: vi.fn(),
+  isSuperAdmin: false,
+}));
+
+vi.mock('@postmill-ai/frontend/components/layout/use-permissions', () => ({
+  usePermissions: () => ({
+    isSuperAdmin: h.isSuperAdmin,
+    hasPermission: () => true,
+  }),
 }));
 
 vi.mock('next/image', () => ({
@@ -56,6 +64,7 @@ const externalProvider = {
 describe('Add Channel provider cards keyboard operation (KAN-1263)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    h.isSuperAdmin = false;
   });
 
   it('renders each provider card as a focusable, named button', () => {
@@ -90,7 +99,8 @@ describe('Add Channel provider cards keyboard operation (KAN-1263)', () => {
     );
   });
 
-  it('exposes setup instructions as a keyboard-operable button', () => {
+  it('exposes setup instructions as a keyboard-operable button (instance admin)', () => {
+    h.isSuperAdmin = true;
     render(
       <AddProviderComponent
         social={[
@@ -121,7 +131,8 @@ describe('Add Channel provider cards keyboard operation (KAN-1263)', () => {
     );
   });
 
-  it('keeps the "use your own app" action above the card button', () => {
+  it('keeps the "use your own app" action above the card button (instance admin)', () => {
+    h.isSuperAdmin = true;
     render(
       <AddProviderComponent
         social={[
@@ -148,5 +159,51 @@ describe('Add Channel provider cards keyboard operation (KAN-1263)', () => {
     fireEvent.click(advanced);
 
     expect(h.closeAll).toHaveBeenCalled();
+  });
+
+  it('customer sees one Conectar button, no own-app/setup jargon', () => {
+    render(
+      <AddProviderComponent
+        social={[
+          {
+            identifier: 'facebook',
+            name: 'Facebook',
+            isExternal: false,
+            isWeb3: false,
+            authType: 'oauth2',
+            platformConfigured: true,
+            setupInstructions: 'Create an app and paste keys.',
+          },
+        ]}
+        article={[]}
+        invite={false}
+      />
+    );
+    expect(screen.getByRole('button', { name: 'Conectar Facebook' })).toBeTruthy();
+    expect(screen.queryByText(/use your own app/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'View setup instructions' })).toBeNull();
+    expect(screen.getByText(/1 Conectar/)).toBeTruthy();
+  });
+
+  it('customer sees Em breve disabled when platform has no app', () => {
+    render(
+      <AddProviderComponent
+        social={[
+          {
+            identifier: 'tiktok',
+            name: 'TikTok',
+            isExternal: false,
+            isWeb3: false,
+            authType: 'oauth2',
+            platformConfigured: false,
+          },
+        ]}
+        article={[]}
+        invite={false}
+      />
+    );
+    const card = screen.getByRole('button', { name: 'TikTok — Em breve' });
+    expect((card as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText('Em breve')).toBeTruthy();
   });
 });

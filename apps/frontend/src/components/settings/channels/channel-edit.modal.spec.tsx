@@ -90,7 +90,7 @@ const EDIT_CONFIG = {
 
 function renderForm(
   platformConfigured: boolean,
-  opts: { withSetup?: boolean; edit?: boolean } = {}
+  opts: { withSetup?: boolean; edit?: boolean; customer?: boolean } = {}
 ) {
   const onClose = vi.fn();
   const onSaved = vi.fn();
@@ -102,6 +102,7 @@ function renderForm(
         identifier="instagram-standalone"
         providerName="Instagram (Standalone)"
         platformConfigured={platformConfigured}
+        isInstanceAdmin={opts.customer ? false : true}
         setup={opts.withSetup ? OAUTH_SETUP : null}
         callbackUrl="https://app.postmill.ai/integrations/social/instagram-standalone"
         defaultScopes="instagram_business_basic, instagram_business_content_publish"
@@ -132,6 +133,7 @@ function renderTokenForm(
         identifier={identifier}
         providerName={identifier === 'telegram' ? 'Telegram' : 'LINE'}
         platformConfigured={opts.platformConfigured ?? true}
+        isInstanceAdmin={true}
         setup={TOKEN_SETUP}
         config={
           opts.edit
@@ -739,6 +741,7 @@ function renderDirectForm() {
         identifier="bluesky"
         providerName="Bluesky"
         platformConfigured={false}
+        isInstanceAdmin={true}
         setup={DIRECT_SETUP}
         customFields={DIRECT_CUSTOM_FIELDS}
         onClose={onClose}
@@ -889,5 +892,37 @@ describe('ChannelConfigForm — shared /integrations/list SWR key contract', () 
       expect(Array.isArray(cached.data)).toBe(true);
       expect(cached.data[0].name).toBe('IG');
     });
+  });
+});
+
+describe('ChannelConfigForm customer (SaaS) view', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({ integrations: [] }),
+    });
+  });
+
+  it('platform channel: one Conectar button, no credentials/Advanced/name', () => {
+    renderForm(true, { withSetup: true, customer: true });
+    expect(
+      screen.getByRole('button', {
+        name: 'Conectar Instagram (Standalone)',
+      })
+    ).toBeTruthy();
+    expect(screen.getByText(/1 Conectar/)).toBeTruthy();
+    expect(screen.queryByText('App ID')).toBeNull();
+    expect(screen.queryByText('App Secret')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Advanced/ })).toBeNull();
+    expect(screen.queryByPlaceholderText('e.g. Marketing LinkedIn')).toBeNull();
+    expect(screen.queryByText('Save')).toBeNull();
+  });
+
+  it('no platform app: Em breve, never a credential form', () => {
+    renderForm(false, { withSetup: true, customer: true });
+    expect(screen.getByText(/Em breve/)).toBeTruthy();
+    expect(screen.queryByText('App ID')).toBeNull();
+    expect(screen.queryByText('How to set this up')).toBeNull();
   });
 });

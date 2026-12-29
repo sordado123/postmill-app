@@ -1,6 +1,7 @@
 'use client';
 
 import React, {
+import { fallbackLng } from '@postmill-ai/react/translation/i18n.config';
   FC,
   useCallback,
   useEffect,
@@ -287,7 +288,7 @@ export const MultiFileComponent: FC<{
         url: item.url,
         name:
           item.name ||
-          i18next.t('stock_import_fallback', 'stock-import', { lng: i18next.resolvedLanguage || 'en' }),
+          i18next.t('stock_import_fallback', 'stock-import', { lng: i18next.resolvedLanguage || fallbackLng }),
         folderId,
         type,
         source: item.stockSource,

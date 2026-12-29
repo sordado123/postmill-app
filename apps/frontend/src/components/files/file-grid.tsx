@@ -1,6 +1,7 @@
 'use client';
 
 import React, { FC, useCallback, useRef, useState } from 'react';
+import { fallbackLng } from '@postmill-ai/react/translation/i18n.config';
 import clsx from 'clsx';
 import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
 import i18next from '@postmill-ai/react/translation/i18next';
@@ -32,7 +33,7 @@ const SectionHeading: FC<{ children: React.ReactNode }> = ({ children }) => (
 
 const formatDate = (d: string) => {
   try {
-    return new Date(d).toLocaleDateString(i18next.resolvedLanguage || 'en', {
+    return new Date(d).toLocaleDateString(i18next.resolvedLanguage || fallbackLng, {
       month: 'short',
       day: 'numeric',
       year: 'numeric',

@@ -10,8 +10,9 @@ import {
   Put,
   UseGuards,
 } from '@nestjs/common';
-import { Organization } from '@prisma/client';
+import { Organization, User } from '@prisma/client';
 import { GetOrgFromRequest } from '@postmill-ai/nestjs-libraries/user/org.from.request';
+import { GetUserFromRequest } from '@postmill-ai/nestjs-libraries/user/user.from.request';
 import { ApiOkResponse, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { CheckPolicies } from '@postmill-ai/backend/services/auth/permissions/permissions.ability';
 import {
@@ -35,6 +36,7 @@ import { OrgRbacGuard } from '@postmill-ai/backend/services/auth/rbac/org-rbac.g
 import { RequirePermission } from '@postmill-ai/backend/services/auth/rbac/require-permission.decorator';
 import type { BrandLogoFileEntry, BrandPaletteEntry } from '@postmill-ai/nestjs-libraries/brands/brand-kit';
 import { IsBrandLogoFileIds, IsBrandPalette } from './brand-profile-validators';
+import { UpdateBusinessProfileDto } from '@postmill-ai/nestjs-libraries/dtos/brands/business-profile.dto';
 import { ParseCuidPipe } from '@postmill-ai/nestjs-libraries/pipes/parse-cuid.pipe';
 
 export class CreateBrandDto {
@@ -190,6 +192,20 @@ export class BrandsController {
   @CheckPolicies([AuthorizationActions.Read, Sections.BRANDS])
   async list(@GetOrgFromRequest() org: Organization) {
     return this._brandsService.getBrandSummaries(org.id);
+  }
+
+  @Get('/:id/business-profile')
+  @RequirePermission('brands', 'read')
+  @CheckPolicies([AuthorizationActions.Read, Sections.BRANDS])
+  getBusinessProfile(@GetOrgFromRequest() org: Organization, @Param('id', ParseCuidPipe) id: string) {
+    return this._brandsService.getBusinessProfile(org.id, id);
+  }
+
+  @Put('/:id/business-profile')
+  @RequirePermission('brands', 'update')
+  @CheckPolicies([AuthorizationActions.Update, Sections.BRANDS])
+  updateBusinessProfile(@GetOrgFromRequest() org: Organization, @GetUserFromRequest() user: User, @Param('id', ParseCuidPipe) id: string, @Body() body: UpdateBusinessProfileDto) {
+    return this._brandsService.updateBusinessProfile(org.id, id, body, user.id);
   }
 
   @Get('/:id/hashtag-sets')

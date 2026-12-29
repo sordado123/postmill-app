@@ -23,6 +23,8 @@ import { useT } from '@postmill-ai/react/translation/get.transation.service.clie
 import { CapabilityBadges as KitCapabilityBadges } from '@postmill-ai/frontend/components/settings/shared/kit/capabilities';
 import { ProviderSearchToolbar } from '@postmill-ai/frontend/components/settings/shared/kit/provider-search-toolbar';
 import { CapabilityMeta } from '@postmill-ai/frontend/components/settings/shared/kit/provider-surface.types';
+import { PlatformAppsPanel } from './platform-apps.panel';
+import { saasChannelState } from '@postmill-ai/frontend/components/launches/helpers/add-channel-visibility';
 
 interface ProviderCapability {
   analytics: boolean;
@@ -251,8 +253,9 @@ const CapabilityFilter: FC<{
 const ProviderPicker: FC<{
   providers: ProviderCatalogItem[];
   catalog?: ProviderCatalogEntry[];
+  isInstanceAdmin?: boolean;
   onPick: (provider: ProviderCatalogItem) => void;
-}> = ({ providers, catalog, onPick }) => {
+}> = ({ providers, catalog, isInstanceAdmin = false, onPick }) => {
   const t = useT();
   const [search, setSearch] = useState('');
   const [selectedCaps, setSelectedCaps] = useState<CapabilityKey[]>([]);
@@ -303,11 +306,13 @@ const ProviderPicker: FC<{
         onSearch={setSearch}
         placeholder={t('search_providers', 'Search providers...')}
         trailing={
+          isInstanceAdmin ? (
           <CapabilityFilter
             selected={selectedCaps}
             onToggle={toggleCap}
             onClear={() => setSelectedCaps([])}
           />
+          ) : undefined
         }
       />
       <div className="flex flex-col gap-[6px] max-h-[440px] overflow-y-auto">
@@ -319,19 +324,28 @@ const ProviderPicker: FC<{
           filtered.map((p) => {
             const vi = versionInfo(p.identifier);
             const retired = vi?.status === 'retired';
+            const comingSoon =
+              !isInstanceAdmin &&
+              saasChannelState({
+                identifier: p.identifier,
+                name: p.providerName,
+                platformConfigured: p.platformConfigured,
+                customFields: p.customFields || undefined,
+                authType: p.setup?.authType ?? null,
+              }) === 'coming-soon';
             return (
               <button
                 key={p.identifier}
                 type="button"
-                disabled={retired}
-                onClick={() => !retired && onPick(p)}
+                disabled={retired || comingSoon}
+                onClick={() => !retired && !comingSoon && onPick(p)}
                 className="flex items-start gap-[12px] p-[10px] rounded-[8px] border border-newTableBorder hover:bg-boxHover text-start disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <ChannelProviderIcon identifier={p.identifier} name={p.providerName} size={32} />
                 <div className="flex flex-col min-w-0">
                   <span className="flex items-center gap-[6px] flex-wrap">
                     <span className="text-[14px] font-[500] text-textColor">{p.providerName}</span>
-                    {vi && (
+                    {isInstanceAdmin && vi && (
                       // Pinned-version pill, same status colors as the list rows.
                       <span
                         className={`text-[10px] rounded-[4px] px-[6px] py-px ${PICKER_VERSION_STYLES[vi.status]}`}
@@ -342,18 +356,28 @@ const ProviderPicker: FC<{
                         {vi.version}
                       </span>
                     )}
-                    {vi && vi.status === 'deprecated' && (
+                    {isInstanceAdmin && vi && vi.status === 'deprecated' && (
                       <span className="text-[10px] rounded-[4px] px-[6px] py-px bg-amber-500/15 text-amber-800 dark:text-amber-400">
                         {t('deprecated', 'Deprecated')}
                       </span>
                     )}
-                    {retired && (
+                    {isInstanceAdmin && retired && (
                       <span className="text-[10px] rounded-[4px] px-[6px] py-px bg-red-500/15 text-dangerText">
                         {t('retired', 'Retired')}
                       </span>
                     )}
                   </span>
-                  <CapabilityBadges capabilities={p.capabilities} />
+                  {isInstanceAdmin ? (
+                    <CapabilityBadges capabilities={p.capabilities} />
+                  ) : (
+                    <span className="text-[12px] text-newTableText">
+                      {comingSoon
+                        ? t('coming_soon', 'Em breve')
+                        : t('connect_provider_simple', 'Conectar {{provider}}', {
+                            provider: p.providerName,
+                          })}
+                    </span>
+                  )}
                 </div>
               </button>
             );
@@ -418,6 +442,7 @@ export const ChannelsTab: FC = () => {
             setup={provider?.setup || null}
             callbackUrl={provider?.callbackUrl || ''}
             platformConfigured={!!provider?.platformConfigured}
+            isInstanceAdmin={permissions.isSuperAdmin}
             customFields={provider?.customFields || false}
             config={
               config
@@ -455,6 +480,7 @@ export const ChannelsTab: FC = () => {
         <ProviderPicker
           providers={providers}
           catalog={catalog}
+          isInstanceAdmin={permissions.isSuperAdmin}
           onPick={(p) => {
             close();
             openConfig(p.identifier);
@@ -462,7 +488,7 @@ export const ChannelsTab: FC = () => {
         />
       ),
     });
-  }, [providers, catalog, modals, t, toaster, openConfig]);
+  }, [providers, catalog, modals, t, toaster, openConfig, permissions.isSuperAdmin]);
 
   const filteredConfigs = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -527,7 +553,9 @@ export const ChannelsTab: FC = () => {
   }
 
   return (
-    <ProviderListShell
+    <>
+      {permissions.isSuperAdmin && <PlatformAppsPanel />}
+      <ProviderListShell
       title=""
       providers={shellProviders}
       onConfigure={openConfigById}
@@ -565,6 +593,7 @@ export const ChannelsTab: FC = () => {
                 · {t('connected_as', 'Connected as {{name}}', { name: connected.join(', ') })}
               </span>
             )}
+            {permissions.isSuperAdmin && (
             <span
               className={`text-[11px] rounded-[4px] px-[6px] py-px ${
                 config?.enabled
@@ -574,12 +603,14 @@ export const ChannelsTab: FC = () => {
             >
               {config?.enabled ? t('enabled', 'Enabled') : t('disabled', 'Disabled')}
             </span>
+            )}
           </div>
         );
       }}
       // The whole row opens the config modal — no separate Edit button.
       renderActions={() => null}
-      onRowClick={(provider) => openConfigById(provider.identifier, provider)}
-    />
+        onRowClick={(provider) => openConfigById(provider.identifier, provider)}
+      />
+    </>
   );
 };

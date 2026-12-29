@@ -18,6 +18,10 @@ import { StorageProviderType } from '@prisma/client';
 import { AiSettingsRepository } from '@postmill-ai/nestjs-libraries/database/prisma/ai-settings/ai-settings.repository';
 import { AuthorizationActions, Sections } from './permission.exception.class';
 import { billingEnabled } from '@postmill-ai/helpers/billing/payments.env';
+import {
+  isOrgReadOnly,
+  SubscriptionLivenessColumns,
+} from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/subscription.liveness';
 
 export type AppAbility = Ability<[AuthorizationActions, Sections]>;
 
@@ -40,6 +44,47 @@ export class PermissionsService {
     // would add a hop with no behavior of its own.
     private _aiSettingsRepository: AiSettingsRepository
   ) {}
+
+  /**
+   * Organicat F1-10 read-only state: billing on and no live subscription
+   * (never subscribed, period/trial ended, or grace lapsed). The global
+   * PoliciesGuard blocks mutations for such orgs on every route; reads,
+   * export, billing and data-rights routes stay open via its allowlist.
+   */
+  async isReadOnly(
+    orgId: string,
+    preloadedSubscription?: SubscriptionLivenessColumns | null
+  ): Promise<boolean> {
+    if (!billingEnabled()) {
+      return false;
+    }
+    // A10 (audit 2026-12-28): auth resolution already loaded the org's
+    // subscription into request.org (getOrgsByUserId / getUserOrg / API-key
+    // and OAuth credential lookups all select the liveness columns), so a
+    // mutation must not pay a second subscription query just for this gate.
+    // `undefined` means "not loaded" (org resolved by a path that did not
+    // select the relation) and falls back to the query; an explicit `null`
+    // means "loaded, no subscription row" and is read-only. A partial row
+    // missing liveness columns is never trusted — a narrow select would
+    // make a lapsed trial/grace row look live — it also falls back.
+    // Equivalence with the query path: getSubscriptionByOrganizationId
+    // filters deletedAt=null, so a soft-deleted row reads as null there and
+    // as deletedAt!=null here; isOrgReadOnly is true either way.
+    if (
+      preloadedSubscription === null ||
+      (preloadedSubscription !== undefined &&
+        'provider' in preloadedSubscription &&
+        'trialEndsAt' in preloadedSubscription &&
+        'gracePeriodEnd' in preloadedSubscription &&
+        'cancelAt' in preloadedSubscription &&
+        'deletedAt' in preloadedSubscription)
+    ) {
+      return isOrgReadOnly(preloadedSubscription);
+    }
+    const subscription =
+      await this._subscriptionService.getSubscriptionByOrganizationId(orgId);
+    return isOrgReadOnly(subscription);
+  }
 
   async getPackageOptions(orgId: string) {
     const subscription =
@@ -237,6 +282,49 @@ export class PermissionsService {
       }
 
       if (section === Sections.CAMPAIGNS && options.campaigns) {
+        can(action, section);
+        continue;
+      }
+
+      if (section === Sections.PDF_REPORTS && options.pdf_reports) {
+        can(action, section);
+        continue;
+      }
+
+      if (section === Sections.EXTERNAL_LINK && options.external_link) {
+        can(action, section);
+        continue;
+      }
+
+      // Audit channels M7: pricing.approvals (Profissional+) was defined but
+      // never enforced; approve/reject/promote ran on POSTS_PER_MONTH Update,
+      // which never blocks.
+      if (section === Sections.APPROVALS && options.approvals) {
+        can(action, section);
+        continue;
+      }
+
+      // Organicat plan gates (decision 2026-12-28): F5 Inteligência + F7
+      // Piloto from Profissional; F6 Estúdio + F8 agência/multicliente from
+      // Agência. Boolean flags in the pricing catalog, same shape as
+      // CAMPAIGNS/APPROVALS. Controllers gate mutations (and the consolidated
+      // agency read); existing-data reads and safety actions stay open.
+      if (section === Sections.INTELLIGENCE && options.intelligence) {
+        can(action, section);
+        continue;
+      }
+
+      if (section === Sections.PILOT && options.pilot) {
+        can(action, section);
+        continue;
+      }
+
+      if (section === Sections.STUDIO && options.studio) {
+        can(action, section);
+        continue;
+      }
+
+      if (section === Sections.AGENCY && options.agency) {
         can(action, section);
         continue;
       }

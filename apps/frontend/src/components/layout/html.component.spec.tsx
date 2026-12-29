@@ -24,6 +24,17 @@ const settings = vi.hoisted(() => {
   return api;
 });
 
+const nav = vi.hoisted(() => ({ pathname: '/dashboard' }));
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => nav.pathname,
+}));
+
+vi.mock('@postmill-ai/helpers/branding', () => ({
+  ORGANICAT: true,
+  DEFAULT_LOCALE: 'pt',
+}));
+
 vi.mock(
   '@postmill-ai/react/translation/get.transation.service.client',
   () => ({
@@ -35,6 +46,7 @@ import { HtmlComponent } from './html.component';
 
 describe('HtmlComponent', () => {
   beforeEach(() => {
+    nav.pathname = '/dashboard';
     settings.resolvedLanguage = 'en';
     vi.clearAllMocks();
     document.documentElement.removeAttribute('dir');
@@ -55,6 +67,16 @@ describe('HtmlComponent', () => {
 
     expect(document.documentElement.getAttribute('lang')).toBe('ar');
     expect(document.documentElement.getAttribute('dir')).toBe('rtl');
+  });
+
+  it('pins public pages to pt-BR/ltr despite the app language', () => {
+    nav.pathname = '/conheca';
+    settings.resolvedLanguage = 'ar';
+
+    render(<HtmlComponent />);
+
+    expect(document.documentElement.getAttribute('lang')).toBe('pt-BR');
+    expect(document.documentElement.getAttribute('dir')).toBe('ltr');
   });
 
   it('coerces regional language tags to a supported base language', () => {

@@ -93,6 +93,12 @@ describe('PublicCalendar', () => {
     expect(screen.queryByRole('button', { name: 'Schedule' })).toBeNull();
   });
 
+  it('warns when the public payload was truncated by the cap (audit A3)', () => {
+    calendarData = { ...data(), truncated: true };
+    render(<PublicCalendar token="<redacted>" />);
+    expect(screen.getByRole('status').textContent).toContain('more posts than can be shown');
+  });
+
   it('selects only the clicked occurrence of a recurring post', () => {
     const monday = dayjs().startOf('isoWeek');
     const thursday = monday.add(3, 'day');

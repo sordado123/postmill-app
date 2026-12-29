@@ -11,6 +11,11 @@ import { REQUIRE_PERMISSION_KEY } from '@postmill-ai/backend/services/auth/rbac/
 // (RBAC) — @CheckPolicies alone is the billing gate and does not count. Kept as static imports so Nest/reflect-metadata is deterministic.
 import { IntegrationsController } from '../integrations.controller';
 import { CampaignsController } from '../campaigns.controller';
+import { ProductionController } from '../production.controller';
+import { ResearchController } from '../research.controller';
+import { AgencyController } from '../commerce.controller';
+import { CommerceController } from '../commerce.controller';
+import { PilotController } from '../pilot.controller';
 import { CalendarShareController } from '../calendar-share.controller';
 import { SocialCommentsController } from '../social-comments.controller';
 import { AiUserController } from '../ai-user.controller';
@@ -76,6 +81,7 @@ import { TemplateStoreController } from '../template-store.controller';
 // Controllers that are exempt in their entirety (every route is caller-self-scoped or
 // a public/webhook entrypoint — there is no org resource to gate by role).
 const SELF_SCOPED_CONTROLLERS = new Set<string>([
+  'PrivacyController', // Self-service consent and erasure, super-admin checks for tombstones.
   // /user/* — every mutation targets the authenticated user's own profile, password,
   // sessions, org membership, or impersonation (super-admin checked in-handler).
   'UsersController',
@@ -92,7 +98,9 @@ const SELF_SCOPED_CONTROLLERS = new Set<string>([
 // Super-admin controllers: the class-level gate is SuperAdminGuard, not RBAC.
 const ADMIN_CONTROLLERS = new Set<string>([
   'AiSettingsController',
+  'AdminOpsController',
   'AdminDefaultsController',
+  'AdminPlatformAppsController',
   'AdminNotificationsController',
   'AdminProvidersController',
   'AdminOrgsController',
@@ -101,6 +109,7 @@ const ADMIN_CONTROLLERS = new Set<string>([
 
 // Public, unauthenticated, or external-callback controllers.
 const PUBLIC_CONTROLLERS = new Set<string>([
+  'PublicCommerceController',
   'AuthController',
   'NoAuthIntegrationsController',
   'PublicController',
@@ -138,6 +147,11 @@ const OPS_CONTROLLERS = new Set<string>([
 
 // Org-resource controllers that have mutating handlers and must be covered.
 const ORG_RESOURCE_CONTROLLERS: Array<{ name: string; ctor: any }> = [
+  { name: 'ProductionController', ctor: ProductionController },
+  { name: 'ResearchController', ctor: ResearchController },
+  { name: 'AgencyController', ctor: AgencyController },
+  { name: 'CommerceController', ctor: CommerceController },
+  { name: 'PilotController', ctor: PilotController },
   { name: 'IntegrationsController', ctor: IntegrationsController },
   { name: 'CampaignsController', ctor: CampaignsController },
   { name: 'CalendarShareController', ctor: CalendarShareController },

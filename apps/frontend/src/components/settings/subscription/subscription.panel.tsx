@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { formatPlanPrice, ORGANICAT } from '@postmill-ai/helpers/branding';
 import clsx from 'clsx';
 import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
 import { useUser } from '@postmill-ai/frontend/components/layout/user.context';
@@ -11,6 +12,7 @@ import { Button } from '@postmill-ai/react/form/button';
 import {
   ADDONS,
   pricing,
+  PLAN_DISPLAY_NAMES,
   type AddonType,
   type PlanInterface,
 } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/pricing';
@@ -255,7 +257,7 @@ const PlanCard: React.FC<{
         )}
       </div>
       <div className="flex items-baseline gap-[4px]">
-        <span className="text-[28px] font-semibold text-textColor">${price}</span>
+        <span className="text-[28px] font-semibold text-textColor">{formatPlanPrice(price)}</span>
         <span className="text-[13px] text-newTableText">{periodLabel}</span>
       </div>
       <div className="text-[12px] text-newTableText">
@@ -843,7 +845,7 @@ export const SubscriptionPanel: React.FC = () => {
               )}
             </div>
             <div className="text-[24px] font-semibold text-textColor">
-              {currentTier} · ${price}
+              {PLAN_DISPLAY_NAMES[currentTier]} · {formatPlanPrice(price)}
               <span className="text-[14px] text-newTableText font-normal">
                 {period === 'YEARLY'
                   ? t('billing_slash_year', '/year')
@@ -866,7 +868,12 @@ export const SubscriptionPanel: React.FC = () => {
           </div>
           {manualOrLifetime ? (
             <span className="text-[13px] text-newTableText">
-              {t('billing_managed_by_admin', 'Managed by your administrator')}
+              {subscription?.trialEndsAt && !subscription.isLifetime
+                ? (ORGANICAT ? t('billing_card_free_trial', 'Teste gratuito de 14 dias sem cartão') : t('billing_card_free_trial_generic', 'Free trial, no card required'))
+                : t('billing_managed_by_admin', 'Managed by your administrator')}
+              {subscription?.trialEndsAt && !subscription.isLifetime && canManageBilling && configReady && (
+                <Link href="/billing"><Button secondary>{t('billing_purchase', 'Purchase')}</Button></Link>
+              )}
             </span>
           ) : !canManageBilling ? null : managedByStore ? (
             manageUrl ? (
@@ -874,7 +881,7 @@ export const SubscriptionPanel: React.FC = () => {
                 <Button secondary>{t('billing_manage_in_store', 'Manage subscription')}</Button>
               </a>
             ) : null
-          ) : !configReady ? null : cancelScheduled && !can('periodEndCancel') ? (
+          ) : !configReady ? null : cancelScheduled && !can('periodEndCancel') && !can('resumeAfterCancel') ? (
             <span className="text-[13px] text-newTableText">
               {t('billing_resubscribe_after_end', 'You can subscribe again once the current period ends.')}
             </span>

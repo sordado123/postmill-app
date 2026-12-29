@@ -4,12 +4,13 @@ import {
   getLanguageDirection,
   SupportedLanguage,
 } from '@postmill-ai/helpers/translation/languages';
+import { htmlLangForLanguage } from '@postmill-ai/helpers/translation/public-locale';
 
 let saveQueue: Promise<unknown> = Promise.resolve();
 
 export const applyPreferredLanguage = (language: SupportedLanguage) => {
   document.cookie = `${cookieName}=${encodeURIComponent(language)};max-age=31536000;path=/`;
-  document.documentElement.setAttribute('lang', language);
+  document.documentElement.setAttribute('lang', htmlLangForLanguage(language));
   document.documentElement.setAttribute('dir', getLanguageDirection(language));
   return i18next.changeLanguage(language);
 };

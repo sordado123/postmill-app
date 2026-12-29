@@ -25,6 +25,7 @@ import {
   canConnectFromAddChannel,
   canInviteFromAddChannel,
   getSettingsOnlyChannels,
+  saasChannelState,
 } from '@postmill-ai/frontend/components/launches/helpers/add-channel-visibility';
 
 import { resolveOAuthStart } from '@postmill-ai/frontend/components/launches/helpers/oauth-start';
@@ -284,7 +285,7 @@ export const CustomVariables: FC<{
       }
       if (!url) {
         toaster.show(
-          t('failed_to_connect_to_provider', 'Failed to connect to provider'),
+          t('failed_to_connect_to_provider', 'Não foi possível conectar. Tente de novo.'),
           'warning'
         );
         return;
@@ -511,6 +512,9 @@ export const AddProviderComponent: FC<{
   const router = useRouter();
   const fetch = useFetch();
   const modal = useModals();
+  const permissions = usePermissions();
+  // SaaS: customers only connect; credential/app setup is instance-admin only.
+  const isInstanceAdmin = permissions.isSuperAdmin;
 
   // The org's configured credential sets, grouped by provider. Used to bind a new
   // connection to a specific named set when a provider has more than one. Requires
@@ -558,7 +562,7 @@ export const AddProviderComponent: FC<{
       async () => {
         // Resolve which named credential set to connect through. >1 set ⇒ prompt;
         // exactly one ⇒ bind it automatically; none ⇒ legacy primary-config flow.
-        const sets = configsByIdentifier[identifier] || [];
+        const sets = isInstanceAdmin ? configsByIdentifier[identifier] || [] : [];
         let configId: string | undefined;
         if (!invite && sets.length > 1) {
           configId = await new Promise<string | undefined>((resolve) => {
@@ -622,7 +626,7 @@ export const AddProviderComponent: FC<{
             nonce = start.nonce;
           } catch {
             toaster.show(
-              t('failed_to_connect_to_provider', 'Failed to connect to provider'),
+              t('failed_to_connect_to_provider', 'Não foi possível conectar. Tente de novo.'),
               'warning'
             );
             return;
@@ -722,7 +726,7 @@ export const AddProviderComponent: FC<{
             toaster.show(
               t(
                 'could_not_connect_to_platform',
-                'Could not connect to the platform'
+                'Não foi possível conectar. Tente de novo.'
               ),
               'warning'
             );
@@ -889,7 +893,7 @@ export const AddProviderComponent: FC<{
             }
             if (!url) {
               toaster.show(
-                t('failed_to_connect_to_provider', 'Failed to connect to provider'),
+                t('failed_to_connect_to_provider', 'Não foi possível conectar. Tente de novo.'),
                 'warning'
               );
               return;
@@ -948,7 +952,7 @@ export const AddProviderComponent: FC<{
         }
         await gotoIntegration();
       },
-    [onboarding, t, isMobile, fetch, toaster, modal, router, extensionId, configsByIdentifier, campaignId]
+    [onboarding, t, isMobile, fetch, toaster, modal, router, extensionId, configsByIdentifier, campaignId, isInstanceAdmin]
   );
 
   const showSetupInstructions = useCallback(
@@ -978,6 +982,14 @@ export const AddProviderComponent: FC<{
 
   return (
     <div className="w-full flex flex-col gap-[20px] rounded-[4px] relative">
+      {!isInstanceAdmin && (
+        <div className="text-center text-[13px] text-newTableText">
+          {t(
+            'connect_steps_simple',
+            '1 Conectar · 2 Autorizar · 3 Escolher a conta'
+          )}
+        </div>
+      )}
       <div className="flex flex-col">
         <div
           className={clsx(
@@ -995,14 +1007,18 @@ export const AddProviderComponent: FC<{
 
               return canInviteFromAddChannel(item);
             })
-            .map((item) => (
+            .map((item) => {
+              const saasState = saasChannelState(item);
+              const comingSoon = !isInstanceAdmin && saasState === 'coming-soon';
+              return (
               <div
                 key={item.identifier}
                 className={clsx(
                   isMobile
                     ? 'flex-row h-[72px] p-[16px]'
                     : 'flex-col p-[10px] min-h-[100px] justify-center',
-                  'w-full text-[14px] rounded-[8px] bg-newTableHeader text-textColor relative items-center flex gap-[10px] cursor-pointer'
+                  'w-full text-[14px] rounded-[8px] bg-newTableHeader text-textColor relative items-center flex gap-[10px] cursor-pointer',
+                  comingSoon && 'opacity-50 cursor-not-allowed'
                 )}
               >
                 {/* The card itself is the primary action. A real button covers
@@ -1010,7 +1026,16 @@ export const AddProviderComponent: FC<{
                     the setup and "use your own app" controls stay above it. */}
                 <button
                   type="button"
-                  aria-label={item.name}
+                  disabled={comingSoon}
+                  aria-label={
+                    comingSoon
+                      ? `${item.name} — ${t('coming_soon', 'Em breve')}`
+                      : !isInstanceAdmin && saasState === 'connect'
+                        ? t('connect_provider_simple', 'Conectar {{provider}}', {
+                            provider: item.name,
+                          })
+                        : item.name
+                  }
                   onClick={getSocialLink(
                     props.invite,
                     item.identifier,
@@ -1058,7 +1083,7 @@ export const AddProviderComponent: FC<{
                   )}
                 >
                   {item.name}
-                  {(!!item.setupInstructions || !!item.toolTip) && !isMobile && (
+                  {isInstanceAdmin && (!!item.setupInstructions || !!item.toolTip) && !isMobile && (
                     <button
                       type="button"
                       aria-label={
@@ -1094,11 +1119,18 @@ export const AddProviderComponent: FC<{
                     </button>
                   )}
                 </div>
-                {/* Zero-config surfacing: plain OAuth providers backed by a
-                    platform app (env credentials) connect in one click; when the
-                    platform has no app for the network, say so and point at the
-                    setup instructions. */}
-                {!isMobile &&
+                {!isInstanceAdmin ? (
+                  <div className="text-center text-[11px] leading-tight text-newTableText">
+                    {comingSoon
+                      ? t('coming_soon', 'Em breve')
+                      : saasState === 'connect'
+                        ? t('connect_provider_simple', 'Conectar {{provider}}', {
+                            provider: item.name,
+                          })
+                        : t('connect', 'Conectar')}
+                  </div>
+                ) : (
+                  !isMobile &&
                   !item.customFields &&
                   !item.isExternal &&
                   !item.isWeb3 &&
@@ -1135,12 +1167,20 @@ export const AddProviderComponent: FC<{
                         )}
                       </div>
                     )
-                  ))}
+                  ))
+                )}
               </div>
-            ))}
+              );
+            })}
         </div>
       </div>
-      {!props.invite && settingsOnlyChannels.length > 0 && (
+      {!props.invite && !isInstanceAdmin && settingsOnlyChannels.length > 0 && (
+        <div className="text-center text-[12px] text-newTableText">
+          {settingsOnlyChannels.map((item) => item.name).join(', ')} —{' '}
+          {t('coming_soon', 'Em breve')}
+        </div>
+      )}
+      {!props.invite && isInstanceAdmin && settingsOnlyChannels.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-[10px] rounded-[8px] border border-newTableBorder bg-newBgColorInner px-[12px] py-[10px]">
           <p className="text-[12px] leading-snug text-newTableText">
             {t(

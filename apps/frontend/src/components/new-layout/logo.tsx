@@ -1,12 +1,28 @@
 'use client';
+import Image from 'next/image';
+import { PRODUCT_LOGO_PATH, PRODUCT_NAME } from '@postmill-ai/helpers/branding';
 
 export const Logo = ({
   size = 60,
   className = 'mt-[8px]',
+  alt = PRODUCT_NAME,
 }: {
   size?: number;
   className?: string;
+  /** Pass alt="" only where adjacent text already names the product. */
+  alt?: string;
 }) => {
+  if (PRODUCT_LOGO_PATH)
+    return (
+      <Image
+        src={PRODUCT_LOGO_PATH}
+        width={size}
+        height={size}
+        alt={alt}
+        className={className}
+        unoptimized
+      />
+    );
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -14,6 +30,9 @@ export const Logo = ({
       height={size}
       viewBox="0 0 60 60"
       fill="none"
+      role={alt ? 'img' : undefined}
+      aria-label={alt || undefined}
+      aria-hidden={alt ? undefined : true}
       className={className}
       style={{ minWidth: size, minHeight: size }}
     >

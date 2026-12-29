@@ -26,6 +26,38 @@ vi.mock(
 vi.mock('@postmill-ai/nestjs-libraries/services/email.service', () => ({
   EmailService: class {},
 }));
+// Provider-login tickets and OAuth PKCE state go through the shared ioRedis
+// client. Without this stub the spec opens a real connection whenever the
+// developer .env sets REDIS_URL (CI has none, so it silently used the
+// in-process MockRedis there) and every ticket/PKCE test hangs to the 5s
+// timeout when no Redis is listening. In-memory Map with real one-time
+// getdel semantics, mirroring MockRedis.
+vi.mock('@postmill-ai/nestjs-libraries/redis/redis.service', () => {
+  const data = new Map<string, string>();
+  const ioRedis = {
+    get: vi.fn(async (key: string) => data.get(key) ?? null),
+    set: vi.fn(async (key: string, value: string) => {
+      data.set(key, value);
+      return 'OK';
+    }),
+    getdel: vi.fn(async (key: string) => {
+      const value = data.get(key) ?? null;
+      data.delete(key);
+      return value;
+    }),
+    del: vi.fn(async (key: string) => (data.delete(key) ? 1 : 0)),
+    exists: vi.fn(async (key: string) => (data.has(key) ? 1 : 0)),
+    ping: vi.fn(async () => 'PONG'),
+  };
+  class RedisService {
+    client = ioRedis;
+    ping = ioRedis.ping;
+    get = ioRedis.get;
+    set = ioRedis.set;
+    del = ioRedis.del;
+  }
+  return { ioRedis, RedisService };
+});
 vi.mock('@postmill-ai/backend/services/auth/providers/providers.manager', () => ({
   ProvidersManager: class {},
 }));
@@ -2010,12 +2042,12 @@ describe('AuthService (backend)', () => {
       expect(notificationService.sendEmail).toHaveBeenCalledWith(
         'gh@example.com',
         'Welcome to Postmill',
-        expect.stringContaining('docs.postmill.ai/user-guide'),
+        expect.stringContaining('https://app.example.com/setup'),
         'support@postmill.ai'
       );
       expect(notificationService.sendEmail).toHaveBeenCalledWith(
         'admin@example.com',
-        'New Postmill signup: gh@example.com',
+        'New signup · Postmill: gh@example.com',
         expect.stringContaining('Acme')
       );
     });
@@ -2984,12 +3016,12 @@ describe('AuthService (backend)', () => {
       expect(notificationService.sendEmail).toHaveBeenCalledWith(
         'x@example.com',
         'Welcome to Postmill',
-        expect.stringContaining('docs.postmill.ai/user-guide'),
+        expect.stringContaining('https://app.example.com/setup'),
         'support@postmill.ai'
       );
       expect(notificationService.sendEmail).toHaveBeenCalledWith(
         'admin@example.com',
-        'New Postmill signup: x@example.com',
+        'New signup · Postmill: x@example.com',
         expect.stringContaining('LOCAL')
       );
     });
@@ -3085,7 +3117,7 @@ describe('AuthService (backend)', () => {
       );
       expect(notificationService.sendEmail).toHaveBeenCalledWith(
         'admin@example.com',
-        'New Postmill signup: x@example.com',
+        'New signup · Postmill: x@example.com',
         expect.any(String)
       );
     });

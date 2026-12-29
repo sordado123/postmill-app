@@ -1417,3 +1417,27 @@ Adding a new page / feature UI:
       buttons/inputs/modals.
 - [ ] Specs: SWR isolated with `<SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>`
       (see `agents/testing.md`).
+
+## Organicat experience
+
+The shared helpers/branding module owns deployment identity and defaults. The public /conheca route reads prices directly from the server catalog; /termos and /privacidade redirect only to configured HTTPS operator documents. Proxy public exemptions are exact paths. Root landing redirects must preserve invitation and OAuth callbacks. Server translations use a fixed translator for the current request, never mutate the process-wide language. Brand business-profile and templates tabs reuse the existing brand gate, SWR, form primitives and Designer save/export path. Template captions are downloadable text, separate from the saved artwork.
+
+## Publication operations
+
+/posts/operations is linked from the calendar. It uses separately permission-gated resources for channel health, pending posts and version/delivery history. Channel validity is reported metadata, not an implicit live credential check. History is loaded on explicit selection rather than each typed character. Reconciliation requires a note, preserves known destinations and never republishes. Version restore remains a draft operation.
+
+## Research workspace
+
+/brands/[id]/research reuses the BrandEditLayout gate. One workspace SWR resource serves sources, radar, ideas and weekly planning. Optional AI calls require an explicit action. The calendar uses a separate lean /research/brands/:brandId/calendar resource to show proposals without changing publishing entries. Research approval means ready for production, never publication authorization. Source credentials are not accepted in URLs; the RSS connector only retrieves bounded XML metadata.
+
+## Production studio
+
+/brands/[id]/production reuses BrandEditLayout, native forms, the sanctioned media picker and existing Designer preview. One workspace resource serves recipes, pieces and rights; lean strategy and explicit output review resources are separate. Batch preparation is local and sequential, supports stopping after the current piece and stops on unmount. It never triggers paid generation. Keep editorial revision, native document approval and calendar publication approval distinct.
+
+## Pilot and commerce workspaces (Organicat F7/F8)
+
+Brand tabs mount the autopilot workspace (`/brands/[id]/pilot`) and the community/sales/agency workspace (`/brands/[id]/commerce`); public surfaces are `/share/p/:id/:slug` (sales page) and `/share/portal/:token` (agency portal). All user-facing strings are pt-BR via the `pl_*`/`cm_*` translation keys (present in every catalog, pt-BR in `pt`). Lists render in windows with "Mostrar mais" — do not render the full aggregate (500 contacts, 3.000 runs) into the DOM. Missing commerce data renders as "sem dados" (`null`), never as zero.
+
+### Organicat pilot and commerce
+
+APPROVED selects the current day's approved strategy brief. A null recipeId selects the built-in editorial recipe. The Studio editor keeps its own plan gate. Commerce refinements require explicit per-request cost approval. Linking a social author requires identity and public-reply authorization confirmation. Show ambiguous outcomes for review.

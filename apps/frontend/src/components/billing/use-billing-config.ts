@@ -18,6 +18,8 @@ export interface BillingProviderCapabilities {
   chargesHistory: boolean;
   periodEndCancel: boolean;
   planChange: boolean;
+  /** Undo a scheduled cancellation (adapter recreates the vendor subscription). */
+  resumeAfterCancel?: boolean;
 }
 
 export interface BillingConfig {

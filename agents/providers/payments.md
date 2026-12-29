@@ -28,7 +28,7 @@ kernel only — they cannot import `pricing.ts`.
 
 The **orchestrator** (`libraries/nestjs-libraries/src/payments/payments.service.ts`,
 `PaymentsService`) owns every database transition: subscription rows, dunning grace
-(`_enterGracePeriod`, 7 days, live-status guard via `fetchSubscriptionState`), audit
+(`_enterGracePeriod`, 5 days — `GRACE_PERIOD_DAYS` in `pricing.ts`, live-status guard via `fetchSubscriptionState`), audit
 (`billing.subscription.changed`), purchase tracking, pending downgrades, add-on quantity sync,
 webhook idempotency, the `$1` card check decision (`requiresCardCheck` × `org.allowTrial` ×
 `capabilities.cardCheck`). **`applyEvent(providerId, event)` is the single sink** — webhooks,
@@ -185,6 +185,7 @@ have no kernel access. Never read a vendor key anywhere else.
 | Provider | Enabling key | Other keys | Mode |
 |---|---|---|---|
 | `stripe` | `STRIPE_PUBLISHABLE_KEY` | `STRIPE_SECRET_KEY`, `STRIPE_SIGNING_KEY`, optional `STRIPE_DISCOUNT_ID` | embedded |
+| `asaas` | `ASAAS_API_KEY` | `ASAAS_WEBHOOK_TOKEN`, optional `ASAAS_ENV`, `ASAAS_USER_AGENT` | hosted |
 | `paypal` | `PAYPAL_CLIENT_ID` | `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`, optional `PAYPAL_ENV`, `PAYPAL_BRAND_NAME` | hosted |
 | `apple` | `APPLE_IAP_BUNDLE_ID` | `APPLE_IAP_ISSUER_ID`, `APPLE_IAP_KEY_ID`, `APPLE_IAP_PRIVATE_KEY`, `APPLE_IAP_APP_APPLE_ID`, optional `APPLE_IAP_SANDBOX_ORG_IDS`, `APPLE_IAP_ENV`, `APPLE_IAP_ALLOW_SANDBOX`, `PAYMENTS_APPLE_PRODUCT_PREFIX`, `APPLE_IAP_ROOT_CA_BASE64` | native |
 | `google` | `GOOGLE_PLAY_PACKAGE_NAME` | `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, optional `GOOGLE_PLAY_RTDN_SERVICE_ACCOUNT_EMAIL` (webhook fails closed without it), `GOOGLE_PLAY_RTDN_AUDIENCE`, `PAYMENTS_GOOGLE_PRODUCT_PREFIX` | native |

@@ -67,6 +67,27 @@ describe('CampaignsController.getReport — binary downloads', () => {
     expect(res.setHeader).toHaveBeenCalledWith('Content-Type', 'text/csv');
   });
 
+  it('B1: PDF fails closed when billing is on but permissions are unavailable', async () => {
+    const previous = process.env.NEXT_PUBLIC_ORGANICAT_BR;
+    process.env.NEXT_PUBLIC_ORGANICAT_BR = 'true';
+    try {
+      const dispatchReport = vi.fn();
+      const { controller, res } = make(dispatchReport);
+      await expect(controller.getReport(org, 'c1', 'pdf', res)).rejects.toBeTruthy();
+      expect(dispatchReport).not.toHaveBeenCalled();
+    } finally {
+      if (previous === undefined) delete process.env.NEXT_PUBLIC_ORGANICAT_BR;
+      else process.env.NEXT_PUBLIC_ORGANICAT_BR = previous;
+    }
+  });
+
+  it('B1: an unknown format is rejected instead of falling back to JSON', async () => {
+    const dispatchReport = vi.fn();
+    const { controller, res } = make(dispatchReport);
+    await expect(controller.getReport(org, 'c1', 'xml', res)).rejects.toMatchObject({ status: 400 });
+    expect(dispatchReport).not.toHaveBeenCalled();
+  });
+
   it('returns the JSON report object for the default format', async () => {
     const report = { campaign: { id: 'c1' }, posts: [] };
     const dispatchReport = vi.fn().mockResolvedValue(report);

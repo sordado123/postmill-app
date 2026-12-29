@@ -118,7 +118,7 @@ export const OrgBudgetCard: React.FC = () => {
         <div className="text-[12px] text-newTextColor/60">
           {t(
             'ai_org_budget_help',
-            'A hard ceiling on total AI spend across all providers. Calls are refused once it is reached, regardless of per-provider caps.',
+            'An approximate limit on total AI spend across all providers. New calls are refused once recorded spend reaches it, but a call already admitted can finish above it — it is not a hard ceiling.',
           )}
         </div>
       </div>

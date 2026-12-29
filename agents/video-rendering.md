@@ -733,3 +733,7 @@ pipeline. `NEXT_PUBLIC_BACKEND_URL` / `FRONTEND_URL` feed `baseUrl()`.
   `captureException` (or raw podman stderr) per job.
 - When touching the container contract (`render-job-spec.ts`, worker CLI), rebuild the
   `postmill-render` image; host and worker are versioned together.
+
+## Organicat production integration
+
+ProductionService builds native editable documents, not another renderer. Every export rechecks owned/available files and declared current rights with the canonical Designer reference collectors, including masks/originals. Approval fingerprints include project revision, native doc, brand/source context, caption and rights revisions. Rendering is separately keyed by output/fingerprint and stored before attachment; superseding approvals cannot attach an obsolete render. The existing 180-second ceiling, storage quotas, video-export credits and provider budget rules remain. No music is inserted by default. TTS is explicit, pins the provider and preserves saved artifacts across editorial changes; scene timing is editable and human-reviewed, not automatic word alignment.

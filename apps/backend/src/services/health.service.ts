@@ -1,4 +1,4 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { Injectable, Optional, ServiceUnavailableException } from '@nestjs/common';
 import { InngestService } from '@postmill-ai/nestjs-libraries/inngest/inngest.service';
 import { InngestRunRepository } from '@postmill-ai/nestjs-libraries/database/prisma/inngest-runs/inngest-run.repository';
 import { HealthRepository } from '@postmill-ai/nestjs-libraries/database/prisma/health/health.repository';
@@ -6,6 +6,7 @@ import { RedisService } from '@postmill-ai/nestjs-libraries/redis/redis.service'
 import { safeFetch } from '@postmill-ai/nestjs-libraries/dtos/webhooks/safe.fetch';
 import { isInngestEnabled } from '@postmill-ai/nestjs-libraries/inngest/inngest.client';
 import { REQUIRED_INNGEST_FUNCTION_IDS } from '@postmill-ai/nestjs-libraries/inngest/function-ids';
+import { ObservabilityService } from '@postmill-ai/nestjs-libraries/observability/observability.service';
 
 const EVENT_API_TIMEOUT_MS = 5_000;
 const INNGEST_CLOUD_EVENT_API = 'https://inn.gs/';
@@ -27,7 +28,10 @@ export class HealthService {
     private readonly inngestService: InngestService,
     private readonly inngestRunRepository: InngestRunRepository,
     private readonly healthRepository: HealthRepository,
-    private readonly redisService: RedisService
+    private readonly redisService: RedisService,
+    // F9-06: disk/memory/queue/job signals + alert transitions. Optional so
+    // standalone constructions (tests, commands) keep the previous shape.
+    @Optional() private readonly observability?: ObservabilityService
   ) {}
 
   // Liveness: cheap, dependency-free, always 200. Used by the container HEALTHCHECK and
@@ -76,12 +80,37 @@ export class HealthService {
     }
   }
 
-  async getHealth() {
+  async getHealth(correlationId?: string) {
     const inngestHealth = await this.checkInngest();
-
+    if (!this.observability) {
+      return {
+        status: 'ok',
+        timestamp: new Date().toISOString(),
+        inngest: inngestHealth,
+      };
+    }
+    // F9-06: full evaluation (database/redis/disk/memory/queue/failed jobs)
+    // with alert fire/cooldown/resolve. Status is ok | degradado |
+    // indisponivel; readiness (/health/ready) remains the traffic gate.
+    const [database, redis] = await Promise.all([
+      this.checkDependency(() => this.healthRepository.ping()),
+      this.checkDependency(async () => {
+        await this.redisService.ping();
+        return true;
+      }),
+    ]);
+    const signals = await this.observability.signals(database.ok, redis.ok);
+    const evaluation = await this.observability.evaluateAndAlert(signals, correlationId);
+    const status =
+      evaluation.status === 'ok' && !inngestHealth.healthy ? 'degradado' : evaluation.status;
     return {
-      status: 'ok',
+      status,
       timestamp: new Date().toISOString(),
+      correlationId: evaluation.correlationId,
+      dependencies: { database, redis },
+      signals,
+      alerts: evaluation.alerts,
+      alerting: evaluation.alerting,
       inngest: inngestHealth,
     };
   }

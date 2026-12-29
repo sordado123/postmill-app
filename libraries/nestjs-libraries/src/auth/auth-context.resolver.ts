@@ -1,9 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { AuthService } from '@postmill-ai/helpers/auth/auth.service';
 import { Organization, User } from '@prisma/client';
 import { UsersService } from '@postmill-ai/nestjs-libraries/database/prisma/users/users.service';
 import { OrganizationService } from '@postmill-ai/nestjs-libraries/database/prisma/organizations/organization.service';
 import { getValidSession } from '@postmill-ai/nestjs-libraries/auth/session-binding';
+import { AdminOpsRepository } from '@postmill-ai/nestjs-libraries/database/prisma/admin-ops/admin-ops.repository';
 
 /**
  * Lightweight membership row returned by org-resolution queries.
@@ -75,7 +76,11 @@ export type AuthContextResult =
 export class AuthContextResolver {
   constructor(
     private _users: UsersService,
-    private _orgs: OrganizationService
+    private _orgs: OrganizationService,
+    // Phase 9: server-side impersonation expiry. Optional so unit
+    // constructions without the repository keep the legacy cookie behavior;
+    // production DI (global DatabaseModule) always provides it.
+    @Optional() private _adminOps?: AdminOpsRepository
   ) {}
 
   async resolve(input: AuthContextInput): Promise<AuthContextResult> {
@@ -131,7 +136,21 @@ export class AuthContextResolver {
     let impersonated = false;
 
     if (isSuperAdmin && input.impersonateOrgUserId) {
-      const impersonatedRecord = await this._orgs.getUserOrg(input.impersonateOrgUserId);
+      // An impersonation cookie alone is not enough: an audited, unexpired
+      // session (reason/start recorded at POST /user/impersonate) must exist.
+      let sessionActive = !this._adminOps;
+      if (this._adminOps) {
+        try {
+          sessionActive = await this._adminOps.hasActiveImpersonation(
+            actor.id, input.impersonateOrgUserId, new Date()
+          );
+        } catch {
+          sessionActive = false;
+        }
+      }
+      const impersonatedRecord = sessionActive
+        ? await this._orgs.getUserOrg(input.impersonateOrgUserId)
+        : null;
       if (impersonatedRecord) {
         user = impersonatedRecord.user as User;
         user.isSuperAdmin = true;
@@ -155,7 +174,13 @@ export class AuthContextResolver {
         return { ok: false, reason: 'no_org', user };
       }
 
-      org = orgs.find((o) => o.id === input.showOrgId) ?? orgs[0];
+      const requested = input.showOrgId && orgs.find(o => o.id === input.showOrgId);
+      if (input.showOrgId && !requested) {
+        // A revoked/stale workspace must never silently become another tenant.
+        delete user.password;
+        return { ok: false, reason: 'no_org', user };
+      }
+      org = requested || orgs[0];
     }
 
     const roleKey =

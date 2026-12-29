@@ -91,9 +91,11 @@ export class BillingController {
     // Only acknowledge once the provider has actually ended the trial. Let
     // config/provider errors reach the client instead of reporting success for
     // an unchanged subscription.
-    await this._payments.finishTrial(org);
+    const result = await this._payments.finishTrial(org);
     return {
       finish: true,
+      // Local card-free trial: nothing to charge — UI sends user to checkout.
+      localTrial: !!result?.localTrial,
     };
   }
 

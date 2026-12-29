@@ -4,18 +4,18 @@ import React from 'react';
 import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
 import { ProviderCatalogEntry } from '../use-provider-catalog';
 
-export function ProviderSetupGuide({ entry }: { entry?: ProviderCatalogEntry }) {
+export function ProviderSetupGuide({ entry, id = 'setup-ai-key-guide' }: { entry?: ProviderCatalogEntry; id?: string }) {
   const t = useT();
   if (!entry) return null;
 
   return (
     <aside
-      id="setup-ai-key-guide"
-      aria-labelledby="setup-ai-key-guide-title"
+      id={id}
+      aria-labelledby={id + "-title"}
       className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[20px] flex flex-col gap-[16px] self-start scroll-mt-[16px]"
     >
-      <h3 id="setup-ai-key-guide-title" className="text-[16px] font-semibold text-textColor">
-        {t('setup_ai_key_guide_title', 'Get a free {{provider}} key', {
+      <h3 id={id + "-title"} className="text-[16px] font-semibold text-textColor">
+        {t('setup_ai_key_guide_title', 'Connect {{provider}}', {
           provider: entry.displayName,
         })}
       </h3>

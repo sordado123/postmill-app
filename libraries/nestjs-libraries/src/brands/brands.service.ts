@@ -4,6 +4,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { DEFAULT_TIMEZONE, ORGANICAT } from '@postmill-ai/helpers/branding';
+import { normalizeBusinessProfile, BrandBusinessProfile } from './business-profile';
 import {
   MAX_HASHTAG_SETS_PER_BRAND,
   normalizeHashtags,
@@ -20,6 +22,21 @@ import {
 @Injectable()
 export class BrandsService {
   constructor(private _repository: BrandsRepository) {}
+
+  async getBusinessProfile(orgId: string, brandId: string) {
+    const brand = await this.getBrandOwnedStrict(orgId, brandId);
+    return { revision: brand.businessProfileRevision || 0,
+      ...normalizeBusinessProfile(brand.businessProfile) };
+  }
+
+  async updateBusinessProfile(orgId: string, brandId: string, data: BrandBusinessProfile & { revision: number }, userId?: string) {
+    const { revision, ...rest } = data;
+    const profile = normalizeBusinessProfile(rest);
+    const updated = await this._repository.updateBusinessProfile(
+      orgId, brandId, revision, JSON.parse(JSON.stringify(profile)), userId);
+    if (!updated) throw new ConflictException('A marca foi alterada em outra sessão. Recarregue os dados antes de salvar.');
+    return { revision: updated.businessProfileRevision, ...normalizeBusinessProfile(updated.businessProfile) };
+  }
 
   async getBrands(orgId: string) {
     return (await this._repository.getBrands(orgId)).map(normalizeBrandProfile);
@@ -39,13 +56,13 @@ export class BrandsService {
 
   async getBrandOwnedStrict(orgId: string, brandId: string) {
     const brand = await this.getBrand(orgId, brandId);
-    if (!brand) throw new NotFoundException('Brand not found');
+    if (!brand) throw new NotFoundException(ORGANICAT ? 'Marca não encontrada.' : 'Brand not found');
     return brand;
   }
 
   async getBrandStrict(orgId: string, brandId: string) {
     const brand = await this.getBrandOwnedStrict(orgId, brandId);
-    if (!brand.enabled) throw new BadRequestException('Brand is disabled');
+    if (!brand.enabled) throw new BadRequestException(ORGANICAT ? 'Esta marca está desativada.' : 'Brand is disabled');
     return brand;
   }
 
@@ -55,7 +72,10 @@ export class BrandsService {
   }
 
   async createBrand(orgId: string, data: BrandProfileInput & { name: string }) {
-    const normalized = normalizeBrandProfilePatch(data);
+    const normalized = normalizeBrandProfilePatch({
+      ...data,
+      ...(ORGANICAT ? { language: data.language ?? 'pt-BR', timezone: data.timezone ?? DEFAULT_TIMEZONE } : {}),
+    });
     const slug = data.name
       .toLowerCase()
       .replace(/\s+/g, '-')

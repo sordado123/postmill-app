@@ -100,6 +100,8 @@ export {
 // delegates. Behaviour and public method signatures are unchanged.
 @Injectable()
 export class AnalyticsService {
+  pilotMeasurements(org: string, postIds: string[], metric: string) { return this.analyticsRepository.pilotMeasurements(org, postIds.slice(0, 1000), metric); }
+
   private readonly logger = new Logger(AnalyticsService.name);
 
   constructor(
