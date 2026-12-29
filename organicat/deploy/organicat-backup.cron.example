@@ -1,0 +1,10 @@
+# Organicat — backup diário via cron (EXEMPLO, F9-05). Instalar em
+# /etc/cron.d/organicat-backup (root) ou no crontab do usuário de deploy,
+# ajustando caminhos e variáveis. Horário: 03:17 America/Sao_Paulo no relógio
+# da VPS (conferir o fuso do servidor; preferir UTC e converter).
+# A saída vai para log; falha deve alertar (ver DEPLOY.md — monitoramento).
+
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+17 3 * * * root BACKUP_DIR=/var/backups/organicat BACKUP_AGE_RECIPIENT=age1trocar BACKUP_RSYNC_DEST=backup@host-externo:/backups/organicat/ /opt/organicat/organicat/deploy/backup.sh >> /var/log/organicat-backup.log 2>&1

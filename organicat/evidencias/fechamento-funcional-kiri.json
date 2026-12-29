@@ -1,0 +1,69 @@
+{
+  "dataLocal": "2026-12-28",
+  "ambiente": "Kiri, cópia local sem publicação externa",
+  "baseGit": "00652c2b38404d7bbf201c2ac85c2fb65245335f",
+  "alteracoesLocais": true,
+  "banco": {
+    "antes": 152,
+    "depois": 177,
+    "aplicadas": 25,
+    "nova": "20261230110000_approved_briefs_and_inbox",
+    "backupFinal": "org-f0-db, volume PostgreSQL, organicat-pre-177/final.dump",
+    "restauracao": "pre.dump restaurado e migrado em oc_validate_177. Banco de ensaio removido. Segundo dump final com processos parados e índice pg_restore conferido.",
+    "organizacoesAntesDepois": [
+      6,
+      6
+    ],
+    "postsAntesDepois": [
+      368,
+      368
+    ],
+    "restricoesValidadas": 59,
+    "restricoesInvalidas": 0,
+    "indicesInvalidos": 0
+  },
+  "builds": {
+    "backend": true,
+    "frontend": true,
+    "openapi": {
+      "caminhos": 681,
+      "schemas": 344
+    }
+  },
+  "local": {
+    "apiSaude": 200,
+    "marcasAutenticado": 200,
+    "conheca": 200,
+    "termos": 200,
+    "pilotoAnonimo": 401,
+    "comercioAnonimo": 401,
+    "inngest": 200,
+    "funcoes": 81,
+    "registroConferido": [
+      "organicat-pilot-tick",
+      "organicat-pilot-execute",
+      "organicat-pilot-learning",
+      "organicat-social-commerce"
+    ]
+  },
+  "testes": {
+    "focados": 69,
+    "arquivos": [
+      "pilot.spec.ts",
+      "commerce.service.spec.ts",
+      "commerce-automation.service.spec.ts"
+    ],
+    "profissional": "API em cópia restaurada, plano PRO sem projeto nem receita. Criar operação, simular dia vazio e pauta aprovada, enfileirar duas vezes e bloquear pauta alterada antes de reservar. Executor desligado no ensaio, ativação simulada por fixture. Regra de resposta cadastrada só no ensaio.",
+    "externos": "IA e respostas simuladas em testes. Nenhum envio, cobrança ou publicação real.",
+    "suiteCompleta": false
+  },
+  "pendencias": [
+    "Aceite integrado e de mídia real",
+    "Asaas sandbox e webhooks HTTPS",
+    "Provedor BYOK, tarifas e tetos",
+    "OAuth, comentários e métricas reais",
+    "E-mail de confirmação",
+    "Escolha e homologação dos conectores de venda D12",
+    "VPS, domínio, backup externo e revisão jurídica"
+  ]
+}

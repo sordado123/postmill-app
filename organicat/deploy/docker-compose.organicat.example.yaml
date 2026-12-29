@@ -1,0 +1,147 @@
+# Organicat — Compose de produção (EXEMPLO, F9-04). Não é deploy: nada aqui foi
+# executado numa VPS. Revisar antes de qualquer uso real. Ver ../DEPLOY.md.
+#
+# Diferenças para o docker-compose.yaml da raiz (Postmill upstream):
+#   - imagem construída do fork (build local), nunca a imagem upstream, que não
+#     contém o código Organicat;
+#   - Caddy na frente (HTTPS automático) e só ele publica portas (80/443);
+#   - PostgreSQL e Redis sem porta publicada, só na rede interna;
+#   - sem Spotlight (debug) em produção;
+#   - segredos obrigatórios com interpolação fail-closed (${VAR:?erro}).
+#
+# Uso previsto (na VPS, após copiar para docker-compose.yaml e criar o .env):
+#   cp organicat/deploy/.env.organicat.example .env   # preencher, chmod 600
+#   ./organicat/deploy/validar-env.sh .env            # fail-closed
+#   docker compose -f organicat/deploy/docker-compose.organicat.example.yaml config
+#   docker compose -f organicat/deploy/docker-compose.organicat.example.yaml up -d --build
+#
+# ATENÇÃO: `name: organicat` fixa o prefixo dos volumes. Não reutilizar este
+# arquivo sobre uma instalação Postmill existente esperando reaproveitar os
+# volumes postmill-* — instalação nova sobe vazia; migração é outro processo.
+
+name: organicat
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      # Domínio público final, sem esquema (ex.: app.exemplo.com.br).
+      ORGANICAT_DOMAIN: "${ORGANICAT_DOMAIN:?defina ORGANICAT_DOMAIN no .env}"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3 (opcional; remover se o firewall não liberar)
+    volumes:
+      - ./Caddyfile.example:/etc/caddy/Caddyfile:ro
+      # Certificados e estado ACME: persistir, senão cada recreate pede
+      # certificado novo e pode bater no rate-limit do Let's Encrypt.
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+    networks:
+      - organicat-net
+    logging: &default-logging
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  app:
+    # Build do fork a partir do Dockerfile da raiz (imagem all-in-one:
+    # nginx :5000 -> backend :3000 + frontend :4200; entrypoint roda
+    # `prisma migrate deploy` antes de servir). Fixar a tag por revisão
+    # (ex.: organicat:<git-sha>) para rollback ser trocar a tag, não rebuild.
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    image: "organicat:${ORGANICAT_IMAGE_TAG:-local}"
+    restart: unless-stopped
+    env_file:
+      - ../../.env
+    environment:
+      NODE_ENV: production
+      # URLs públicas derivadas do domínio — uma fonte só, sem divergência
+      # entre FRONTEND_URL e NEXT_PUBLIC_BACKEND_URL.
+      MAIN_URL: "https://${ORGANICAT_DOMAIN:?defina ORGANICAT_DOMAIN}"
+      FRONTEND_URL: "https://${ORGANICAT_DOMAIN}"
+      NEXT_PUBLIC_BACKEND_URL: "https://${ORGANICAT_DOMAIN}/api"
+      BACKEND_INTERNAL_URL: "http://localhost:3000"
+      # Banco e Redis internos: sobrescrevem qualquer valor do .env para a
+      # app nunca apontar por engano para um banco externo/de dev.
+      # POSTGRES_PASSWORD deve ser hex/alfanumérico (sem caracteres que
+      # precisem de URL-encoding) — validar-env.sh cobra isso.
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-organicat}:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-organicat}"
+      REDIS_URL: "redis://redis:6379"
+      UPLOAD_DIRECTORY: /uploads
+      IS_GENERAL: "true"
+      NEXT_PUBLIC_ORGANICAT_BR: "true"
+    volumes:
+      - organicat-uploads:/uploads
+      - organicat-config:/config
+    # Sem `ports:` — só o Caddy alcança a app, pela rede interna.
+    expose:
+      - "5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    stop_grace_period: 30s
+    networks:
+      - organicat-net
+    logging: *default-logging
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:-organicat}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}"
+      POSTGRES_DB: "${POSTGRES_DB:-organicat}"
+    volumes:
+      - organicat-postgres:/var/lib/postgresql/data
+    # Sem porta publicada: acesso só pela rede interna e via
+    # `docker compose exec postgres psql ...` no host.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-organicat} -d $${POSTGRES_DB:-organicat}"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+    networks:
+      - organicat-net
+    logging: *default-logging
+
+  redis:
+    # Alternativa aceita: Redis gerenciado externo (ex.: Upstash rediss://) —
+    # nesse caso remover este serviço e pôr REDIS_URL no .env, tirando a
+    # sobrescrita em app.environment. Redis guarda fila/cache/sessões
+    # efêmeras; a fonte da verdade é o PostgreSQL (ver DEPLOY.md).
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - organicat-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    networks:
+      - organicat-net
+    logging: *default-logging
+
+volumes:
+  organicat-postgres:
+  organicat-uploads:
+  organicat-config:
+  organicat-redis:
+  caddy-data:
+  caddy-config:
+
+networks:
+  organicat-net:
+    driver: bridge

@@ -1,0 +1,14 @@
+{
+  "at": "2026-12-28T18:38:38.675Z",
+  "environment": "Kiri disposable PostgreSQL",
+  "migration": "20261228180000_research_strategy",
+  "foreignSourceReadBlocked": true,
+  "duplicateImportSuppressed": true,
+  "comparisonMultiplier": 6,
+  "uniquePeerSample": 3,
+  "manualPinnedPlanPreserved": true,
+  "staleStrategyRevisionBlocked": true,
+  "revokedSourceImportBlocked": true,
+  "externalCalls": 0,
+  "fullTests": "deferred"
+}

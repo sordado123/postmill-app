@@ -1,0 +1,19 @@
+# Organicat — backup diário via systemd (EXEMPLO, F9-05).
+# Instalar como /etc/systemd/system/organicat-backup.service junto do
+# .timer, ajustar caminhos/variáveis, `systemctl daemon-reload` e
+# `systemctl enable --now organicat-backup.timer`.
+# Alternativa ao cron — usar UM dos dois, não os dois.
+
+[Unit]
+Description=Organicat backup diário (banco + mídia)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+Environment=BACKUP_DIR=/var/backups/organicat
+Environment=BACKUP_AGE_RECIPIENT=age1trocar
+Environment=BACKUP_RSYNC_DEST=backup@host-externo:/backups/organicat/
+ExecStart=/opt/organicat/organicat/deploy/backup.sh
+# Falha aparece em `systemctl status` e no journal; ligar alerta externo
+# (ex.: OnFailure= para um serviço que notifica) antes do lançamento.

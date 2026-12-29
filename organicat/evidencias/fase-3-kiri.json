@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-28T13:19:03.827Z",
+  "environment": "Kiri / org-f0-app",
+  "base": "00652c2",
+  "workingTree": "local modifications",
+  "backendBuild": "passed",
+  "frontendBuild": "passed",
+  "migration": "20261228140000_brand_business_profile",
+  "migrationApplied": true,
+  "fullTests": "deferred",
+  "apiStatus": 200,
+  "root": {
+    "status": 307,
+    "location": "/conheca"
+  },
+  "landing": {
+    "status": 200,
+    "brand": true,
+    "language": true,
+    "headline": true
+  },
+  "terms": {
+    "status": 200,
+    "pendingOperatorDocument": true
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "at": "2026-12-28T19:47:47.395Z",
+  "environment": "Kiri disposable PostgreSQL",
+  "isolatedMigration": true,
+  "batchIdempotency": true,
+  "tenantScope": true,
+  "optimisticRevision": true,
+  "oneOperationClaim": true,
+  "durableCalendarDraft": true,
+  "noExternalCalls": true,
+  "nativeSchema": true,
+  "modes": {
+    "REEL": {
+      "mode": "video",
+      "outputs": 1,
+      "pages": 1
+    },
+    "STORY": {
+      "mode": "video",
+      "outputs": 1,
+      "pages": 1
+    },
+    "CAROUSEL": {
+      "mode": "image",
+      "outputs": 1,
+      "pages": 2
+    },
+    "IMAGE": {
+      "mode": "image",
+      "outputs": 1,
+      "pages": 1
+    },
+    "CUT": {
+      "mode": "video",
+      "outputs": 1,
+      "pages": 1
+    },
+    "LONG": {
+      "mode": "video",
+      "outputs": 1,
+      "pages": 1
+    },
+    "COVER": {
+      "mode": "image",
+      "outputs": 1,
+      "pages": 1
+    }
+  },
+  "fullAcceptance": false
+}

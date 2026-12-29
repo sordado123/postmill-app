@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-28T17:46:07.403Z",
+  "environment": "Kiri / org-f0-app",
+  "base": "00652c2 with local changes",
+  "backendBuild": "passed",
+  "frontendBuild": "passed",
+  "fullTests": "deferred",
+  "externalPublishing": "not performed",
+  "apiStatus": 200,
+  "webStatus": 200,
+  "operations": {
+    "status": 200,
+    "items": 0
+  },
+  "channels": {
+    "status": 200,
+    "items": 0
+  },
+  "operationsPage": {
+    "status": 200,
+    "location": null
+  },
+  "migrations": [
+    {
+      "migration_name": "20261228150000_publication_safety"
+    },
+    {
+      "migration_name": "20261228151000_publication_upgrade_guard"
+    }
+  ]
+}

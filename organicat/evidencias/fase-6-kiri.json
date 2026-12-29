@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-28T19:47:47.393Z",
+  "environment": "Kiri",
+  "dockerContext": "kiri",
+  "baseCommit": "00652c2",
+  "localUncommittedChanges": true,
+  "version": "2.0.0",
+  "persistentMigration": "20261228200000_production_studio",
+  "migrationApplied": true,
+  "additiveMigration": true,
+  "isolatedMigration": true,
+  "destructiveGuardPassed": true,
+  "backendProductionBuild": true,
+  "frontendProductionBuild": true,
+  "openapi": {
+    "paths": 616,
+    "schemas": 311
+  },
+  "apiHealth": 200,
+  "frontendHealth": 200,
+  "studioWorkspace": true,
+  "textReviewExportCalendar": true,
+  "calendarRetrySameDraft": true,
+  "studioPage": 200,
+  "noPaidCalls": true,
+  "fullTestsDeferred": true,
+  "externalPaidGenerations": 0,
+  "realPublications": 0,
+  "limitations": [
+    "Full integrated tests deferred",
+    "Per-scene human timing review",
+    "Native render duration <=180 seconds",
+    "Provider and channel homologation pending"
+  ]
+}

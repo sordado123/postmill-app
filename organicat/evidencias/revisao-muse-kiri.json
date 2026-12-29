@@ -1,0 +1,67 @@
+{
+  "dataLocal": "2026-12-28",
+  "ambiente": "Kiri, cópia isolada da árvore de trabalho do PC",
+  "baseGit": "00652c2b38404d7bbf201c2ac85c2fb65245335f",
+  "incluiAlteracoesSemCommit": true,
+  "ferramentas": {
+    "node": "24.24.0",
+    "pnpm": "10.34.4",
+    "prisma": "6.5.0",
+    "next": "16.5.1"
+  },
+  "compilacao": {
+    "backend": "aprovado",
+    "frontend": "aprovado",
+    "openapi": {
+      "paths": 678,
+      "schemas": 342,
+      "copiaConferidaPorHash": true
+    },
+    "lockfile": "pnpm offline --lockfile-only --frozen-lockfile e política contra HEAD aprovados. Reordenação sem mudança semântica. Instalação limpa pendente."
+  },
+  "testesFocados": {
+    "nestjs": 114,
+    "helpers": 80,
+    "backend": 91,
+    "total": 285,
+    "arquivos": 15,
+    "escopo": "Piloto, comércio, administração, retenção, preços, permissões e helpers Organicat. Mocks de serviços externos."
+  },
+  "banco": {
+    "persistente": 152,
+    "historicoDivergenteAposAjuste": 0,
+    "ensaio": "PostgreSQL descartável sem dados reais. Aplicado o histórico até F6 e depois as 24 migrações seguintes com prisma migrate deploy.",
+    "total": 176,
+    "restricoesValidadas": 59,
+    "indicesInvalidos": 0,
+    "prismaDiffVazio": true,
+    "bancosTemporariosRemanescentes": 0
+  },
+  "pilotoPostgres": [
+    "Fila por receita antes de existir projeto e repetição após associação à peça sem duplicar a execução",
+    "Duas tentativas concorrentes de assumir a mesma execução com apenas uma vencedora",
+    "Duas reservas concorrentes para o último saldo com apenas uma aceita",
+    "Custo incerto manteve saldo reservado",
+    "Conciliação fictícia acima da reserva pausou a organização"
+  ],
+  "httpIsolado": {
+    "/health/live": 200,
+    "/conheca": 200,
+    "/termos": 200,
+    "/pilot/brands/check": 401,
+    "/commerce/brands/check": 401,
+    "/brands/check/pilot": 307
+  },
+  "deploy": {
+    "compose": "config --no-env-resolution --quiet aprovado",
+    "scripts": "bash -n aprovado",
+    "ambiente": "Modelo vazio e oito omissões rejeitados. Configuração sintética completa aceita em --sandbox."
+  },
+  "limites": [
+    "Sem migração, troca de versão ou ativação de rotinas na instalação persistente. Saúde da API existente em HTTP 200.",
+    "Aceite autenticado, testes completos, mídia e publicação real pendentes.",
+    "A geração por receita não seleciona pautas aprovadas da estratégia. Regra visual manual e revisão semântica humana de vídeo.",
+    "Verificar primeiro uso do Profissional sem Estúdio. Comércio usa importação manual, sem envio automático e sem refinamento de intenção por IA.",
+    "Sem chamadas pagas. Asaas, BYOK, OAuth, e-mail, domínio, implantação, restauração externa e revisão jurídica pendentes."
+  ]
+}

@@ -1,0 +1,32 @@
+# Organicat — Caddy (EXEMPLO, F9-04). HTTPS automático via ACME/Let's Encrypt:
+# exige DNS do domínio apontando para a VPS e portas 80/443 abertas no firewall.
+# O Caddy renova sozinho; o estado fica no volume caddy-data do Compose.
+#
+# A app já tem nginx interno (:5000) separando /api, /uploads e frontend —
+# aqui é só TLS + proxy, sem reescrever caminho nenhum.
+
+{
+	# E-mail para avisos de expiração do certificado (trocar pelo real).
+	email operacao@exemplo.com.br
+}
+
+{$ORGANICAT_DOMAIN} {
+	encode zstd gzip
+
+	# Upload de mídia/vídeo pode ser grande; o nginx interno já aceita 2G.
+	request_body {
+		max_size 2GB
+	}
+
+	reverse_proxy app:5000 {
+		# WebSocket (colaboração/socket.io) funciona pelo reverse_proxy
+		# padrão do Caddy; X-Forwarded-* também são enviados por padrão.
+		# TRUST_PROXY_HOPS no .env deve refletir esta camada (ver DEPLOY.md).
+		flush_interval -1
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

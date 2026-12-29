@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-28T13:40:05.745Z",
+  "environment": "Kiri disposable PostgreSQL",
+  "migration": "20261228150000_publication_safety",
+  "migrationApplied": true,
+  "approvalBoundToRevision": true,
+  "threadEditInvalidatesApproval": true,
+  "unknownRequeueBlocked": true,
+  "unknownContentEditBlocked": true,
+  "versionSnapshotCreated": true,
+  "externalCalls": 0,
+  "fullTests": "deferred"
+}

@@ -145,6 +145,10 @@ paths:
       responses:
         "200":
           description: ""
+          content:
+            application/json:
+              schema:
+                type: object
       tags:
         - Health
   /stripe:
@@ -969,6 +973,128 @@ paths:
                 $ref: "#/components/schemas/PublicCatalogDto"
       tags:
         - Public
+  /public/commerce/pages/{id}:
+    get:
+      operationId: PublicCommerceController_page
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: visitor
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: tracking
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: slug
+          required: false
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Public commerce
+  /public/commerce/pages/{id}/view:
+    post:
+      operationId: PublicCommerceController_view
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublicViewDto"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+      tags:
+        - Public commerce
+  /public/commerce/pages/{id}/submit:
+    post:
+      operationId: PublicCommerceController_submit
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublicSubmitDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Public commerce
+  /public/commerce/opt-in/confirm:
+    post:
+      operationId: PublicCommerceController_confirmOptIn
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublicOptInConfirmDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Public commerce
+  /public/commerce/pages/{id}/opt-in/resend:
+    post:
+      operationId: PublicCommerceController_resendOptIn
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublicOptInResendDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Public commerce
+  /public/commerce/portal/{token}:
+    get:
+      operationId: PublicCommerceController_portal
+      parameters:
+        - name: token
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Public commerce
   /settings/comms/oauth/slack/callback:
     get:
       operationId: CommsOauthController_slackCallback
@@ -1175,6 +1301,15 @@ paths:
           description: ""
       tags:
         - User
+  /user/impersonate/end:
+    post:
+      operationId: UsersController_endImpersonate
+      parameters: []
+      responses:
+        "201":
+          description: ""
+      tags:
+        - User
   /user/preferred-language:
     post:
       operationId: UsersController_changePreferredLanguage
@@ -1268,6 +1403,12 @@ paths:
     post:
       operationId: UsersController_changeOrg
       parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeOrgDto"
       responses:
         "201":
           description: ""
@@ -1359,6 +1500,15 @@ paths:
           description: ""
       tags:
         - User
+  /integrations/operations/health:
+    get:
+      operationId: IntegrationsController_getOperationsHealth
+      parameters: []
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Integrations
   /integrations:
     get:
       operationId: IntegrationsController_getIntegrations
@@ -2587,6 +2737,12 @@ paths:
           in: path
           schema:
             type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApprovePostRevisionDto"
       responses:
         "201":
           description: ""
@@ -2994,6 +3150,69 @@ paths:
               $ref: "#/components/schemas/UpdateReleaseIdDto"
       responses:
         "200":
+          description: ""
+      tags:
+        - Posts
+  /posts/operations/overview:
+    get:
+      operationId: PostsController_publicationOverview
+      parameters: []
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Posts
+  /posts/{id}/publication-history:
+    get:
+      operationId: PostsController_publicationHistory
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Posts
+  /posts/{id}/reconcile:
+    post:
+      operationId: PostsController_reconcilePublication
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReconcilePublicationDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Posts
+  /posts/{id}/restore-version:
+    post:
+      operationId: PostsController_restorePostVersion
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RestorePostVersionDto"
+      responses:
+        "201":
           description: ""
       tags:
         - Posts
@@ -6851,6 +7070,15 @@ paths:
                 type: object
       tags:
         - Org AI Settings
+  /settings/ai/usage/entries:
+    get:
+      operationId: OrgAiSettingsController_getUsageEntries
+      parameters: []
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Org AI Settings
   /settings/ai/budget:
     get:
       operationId: OrgAiSettingsController_getBudget
@@ -7992,6 +8220,1651 @@ paths:
                 type: object
       tags:
         - Dashboard
+  /pilot/brands/{brandId}:
+    get:
+      operationId: PilotController_workspace
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Autopilot
+  /pilot/brands/{brandId}/policies:
+    put:
+      operationId: PilotController_policy
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PilotPolicyDto"
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Autopilot
+  /pilot/brands/{brandId}/operations:
+    post:
+      operationId: PilotController_create
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PilotValueDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Autopilot
+  /pilot/brands/{brandId}/operations/{id}:
+    put:
+      operationId: PilotController_update
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PilotEditDto"
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Autopilot
+  /pilot/brands/{brandId}/operations/{id}/simulate:
+    post:
+      operationId: PilotController_simulate
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Autopilot
+  /pilot/brands/{brandId}/operations/{id}/enable:
+    post:
+      operationId: PilotController_enable
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PilotEnableDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Autopilot
+  /pilot/brands/{brandId}/operations/{id}/queue:
+    post:
+      operationId: PilotController_queue
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PilotQueueDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Autopilot
+  /pilot/brands/{brandId}/runs/{id}/pause:
+    post:
+      operationId: PilotController_pause
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Autopilot
+  /pilot/brands/{brandId}/runs/{id}/advance:
+    post:
+      operationId: PilotController_advance
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+      tags:
+        - Autopilot
+  /pilot/brands/{brandId}/runs/{id}/approve:
+    post:
+      operationId: PilotController_approve
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PilotAttestDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Autopilot
+  /pilot/brands/{brandId}/runs/{id}/abandon:
+    post:
+      operationId: PilotController_abandon
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PilotAbandonDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Autopilot
+  /pilot/brands/{brandId}/runs/{id}/resume:
+    post:
+      operationId: PilotController_resume
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PilotResumeDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Autopilot
+  /pilot/brands/{brandId}/spends/{id}/reconcile:
+    post:
+      operationId: PilotController_reconcile
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PilotReconcileDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Autopilot
+  /pilot/brands/{brandId}/runs/{id}/learning:
+    post:
+      operationId: PilotController_learn
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PilotLearningDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Autopilot
+  /commerce/brands/{brandId}/interactions/{id}/refine:
+    post:
+      operationId: CommerceController_refine
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefineIntentDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/interactions/{id}/social-consent:
+    post:
+      operationId: CommerceController_link
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConsentLinkDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/contacts/{id}/unlink-social:
+    post:
+      operationId: CommerceController_unlink
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}:
+    get:
+      operationId: CommerceController_workspace
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/contacts:
+    post:
+      operationId: CommerceController_createContact
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommerceValueDto"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/contacts/{id}:
+    put:
+      operationId: CommerceController_updateContact
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommerceEditDto"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+      tags:
+        - Community, sales and agency
+    delete:
+      operationId: CommerceController_deleteContact
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/contacts/{id}/export:
+    get:
+      operationId: CommerceController_exportContact
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/interactions:
+    post:
+      operationId: CommerceController_addInteraction
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommerceValueDto"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/interactions/sync-social:
+    post:
+      operationId: CommerceController_syncSocial
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/interactions/{id}/status:
+    put:
+      operationId: CommerceController_interactionStatus
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InteractionStatusDto"
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/pages:
+    post:
+      operationId: CommerceController_createPage
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommerceValueDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/pages/{id}:
+    put:
+      operationId: CommerceController_updatePage
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommerceEditDto"
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/pages/{id}/status:
+    put:
+      operationId: CommerceController_pageStatus
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageStatusDto"
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/pages/{id}/link:
+    get:
+      operationId: CommerceController_pageLink
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/experiments:
+    post:
+      operationId: CommerceController_createExperiment
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommerceValueDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/experiments/{id}:
+    put:
+      operationId: CommerceController_updateExperiment
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommerceEditDto"
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/experiments/{id}/status:
+    put:
+      operationId: CommerceController_experimentStatus
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExperimentStatusDto"
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/sales/import:
+    post:
+      operationId: CommerceController_importSales
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SalesImportDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/rules:
+    post:
+      operationId: CommerceController_createRule
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommerceValueDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/rules/{id}:
+    put:
+      operationId: CommerceController_updateRule
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommerceEditDto"
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/personalization:
+    put:
+      operationId: CommerceController_personalization
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommerceEditDto"
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/portal-links:
+    post:
+      operationId: CommerceController_createPortalLink
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PortalLinkDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/portal-links/{id}/revoke:
+    post:
+      operationId: CommerceController_revokePortalLink
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/report.html:
+    get:
+      operationId: CommerceController_reportHtml
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: string
+      tags:
+        - Community, sales and agency
+  /commerce/brands/{brandId}/report.pdf:
+    get:
+      operationId: CommerceController_reportPdf
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Community, sales and agency
+  /privacy/consents:
+    get:
+      operationId: PrivacyController_consents
+      parameters: []
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Privacy
+    post:
+      operationId: PrivacyController_recordConsent
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConsentRecordDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Privacy
+  /privacy/erasure-plan:
+    get:
+      operationId: PrivacyController_erasurePlan
+      parameters:
+        - name: scope
+          required: false
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Privacy
+  /privacy/erasure:
+    post:
+      operationId: PrivacyController_requestErasure
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ErasureRequestDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Privacy
+  /privacy/tombstones:
+    get:
+      operationId: PrivacyController_exportTombstones
+      parameters: []
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Privacy
+  /privacy/tombstones/reapply:
+    post:
+      operationId: PrivacyController_reapplyTombstones
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TombstoneReapplyDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Privacy
+  /commerce/agency:
+    get:
+      operationId: AgencyController_overview
+      parameters: []
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Agency
+  /production/brands/{brandId}:
+    get:
+      operationId: ProductionController_workspace
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Production studio
+  /production/brands/{brandId}/recipes:
+    post:
+      operationId: ProductionController_recipe
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductionValueDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Production studio
+  /production/brands/{brandId}/recipes/{id}:
+    put:
+      operationId: ProductionController_editRecipe
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductionEditDto"
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Production studio
+  /production/brands/{brandId}/projects:
+    post:
+      operationId: ProductionController_create
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductionBatchDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Production studio
+  /production/brands/{brandId}/projects/{id}:
+    put:
+      operationId: ProductionController_update
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductionEditDto"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+      tags:
+        - Production studio
+  /production/brands/{brandId}/projects/{id}/status:
+    put:
+      operationId: ProductionController_status
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductionStatusDto"
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Production studio
+  /production/brands/{brandId}/assets:
+    put:
+      operationId: ProductionController_asset
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductionAssetDto"
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Production studio
+  /production/brands/{brandId}/projects/{id}/build:
+    post:
+      operationId: ProductionController_build
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductionBuildDto"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+      tags:
+        - Production studio
+  /production/brands/{brandId}/projects/{id}/speech:
+    post:
+      operationId: ProductionController_speech
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductionSpeechDto"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+      tags:
+        - Production studio
+  /production/brands/{brandId}/projects/{id}/outputs/{outputId}:
+    get:
+      operationId: ProductionController_review
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: outputId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Production studio
+  /production/brands/{brandId}/projects/{id}/outputs/{outputId}/progress:
+    get:
+      operationId: ProductionController_progress
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: outputId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+      tags:
+        - Production studio
+  /production/brands/{brandId}/projects/{id}/outputs/{outputId}/approve:
+    post:
+      operationId: ProductionController_approve
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: outputId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductionApprovalDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Production studio
+  /production/brands/{brandId}/projects/{id}/outputs/{outputId}/render:
+    post:
+      operationId: ProductionController_render
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: outputId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Production studio
+  /production/brands/{brandId}/projects/{id}/outputs/{outputId}/render-video:
+    post:
+      operationId: ProductionController_renderVideo
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: outputId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Production studio
+  /production/brands/{brandId}/projects/{id}/tasks/{taskId}/reset:
+    post:
+      operationId: ProductionController_resetTask
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: taskId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductionTaskResetDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Production studio
+  /production/brands/{brandId}/projects/{id}/outputs/{outputId}/calendar:
+    post:
+      operationId: ProductionController_handoff
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: outputId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Production studio
+  /research/brands/{brandId}:
+    get:
+      operationId: ResearchController_workspace
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Research and strategy
+  /research/brands/{brandId}/calendar:
+    get:
+      operationId: ResearchController_calendar
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Research and strategy
+  /research/brands/{brandId}/sources:
+    post:
+      operationId: ResearchController_createSource
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateResearchSourceDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Research and strategy
+  /research/brands/{brandId}/sources/{id}:
+    put:
+      operationId: ResearchController_updateSource
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateResearchSourceDto"
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Research and strategy
+  /research/brands/{brandId}/sources/{id}/import:
+    post:
+      operationId: ResearchController_importReferences
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImportResearchObservationsDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Research and strategy
+  /research/brands/{brandId}/sources/{id}/collect:
+    post:
+      operationId: ResearchController_collect
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+      tags:
+        - Research and strategy
+  /research/brands/{brandId}/own-library:
+    post:
+      operationId: ResearchController_ownLibrary
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+      tags:
+        - Research and strategy
+  /research/brands/{brandId}/ideas:
+    post:
+      operationId: ResearchController_createIdea
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateResearchIdeaDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Research and strategy
+  /research/brands/{brandId}/ideas/{id}/content:
+    put:
+      operationId: ResearchController_editIdea
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EditResearchIdeaDto"
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Research and strategy
+  /research/brands/{brandId}/ideas/{id}:
+    put:
+      operationId: ResearchController_updateIdea
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateResearchIdeaDto"
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Research and strategy
+  /research/brands/{brandId}/ideas/{id}/analyze:
+    post:
+      operationId: ResearchController_analyze
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeResearchIdeaDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Research and strategy
+  /research/brands/{brandId}/strategy:
+    put:
+      operationId: ResearchController_settings
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StrategySettingsDto"
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Research and strategy
+  /research/brands/{brandId}/strategy/generate:
+    post:
+      operationId: ResearchController_generate
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateStrategyDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Research and strategy
+  /research/brands/{brandId}/strategy/slots/{id}:
+    put:
+      operationId: ResearchController_slot
+      parameters:
+        - name: brandId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateStrategySlotDto"
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Research and strategy
   /brands:
     get:
       operationId: BrandsController_list
@@ -8023,6 +9896,39 @@ paths:
             application/json:
               schema:
                 type: object
+      tags:
+        - Brands
+  /brands/{id}/business-profile:
+    get:
+      operationId: BrandsController_getBusinessProfile
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Brands
+    put:
+      operationId: BrandsController_updateBusinessProfile
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBusinessProfileDto"
+      responses:
+        "200":
+          description: ""
       tags:
         - Brands
   /brands/{id}/hashtag-sets:
@@ -10033,6 +11939,229 @@ paths:
           description: ""
       tags:
         - Admin Lifetime Codes
+  /admin/ops/overview:
+    get:
+      operationId: AdminOpsController_overview
+      parameters: []
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Admin Ops
+  /admin/ops/organizations:
+    get:
+      operationId: AdminOpsController_organizations
+      parameters:
+        - name: search
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: limit
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: offset
+          required: false
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+      tags:
+        - Admin Ops
+  /admin/ops/organizations/{orgId}/grant:
+    post:
+      operationId: AdminOpsController_grant
+      parameters:
+        - name: orgId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GrantPlanDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Admin Ops
+  /admin/ops/grants:
+    get:
+      operationId: AdminOpsController_grants
+      parameters:
+        - name: status
+          required: false
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+      tags:
+        - Admin Ops
+  /admin/ops/grants/{grantId}/expire:
+    post:
+      operationId: AdminOpsController_expireGrant
+      parameters:
+        - name: grantId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReasonDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Admin Ops
+  /admin/ops/coupons:
+    get:
+      operationId: AdminOpsController_coupons
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+      tags:
+        - Admin Ops
+    post:
+      operationId: AdminOpsController_createCoupon
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCouponDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Admin Ops
+  /admin/ops/coupons/{couponId}:
+    delete:
+      operationId: AdminOpsController_deactivateCoupon
+      parameters:
+        - name: couponId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Admin Ops
+  /admin/ops/organizations/{orgId}/coupons/redeem:
+    post:
+      operationId: AdminOpsController_redeemCoupon
+      parameters:
+        - name: orgId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RedeemCouponDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Admin Ops
+  /admin/ops/impersonations:
+    get:
+      operationId: AdminOpsController_impersonations
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+      tags:
+        - Admin Ops
+  /admin/ops/organizations/{orgId}/abuse/evaluate:
+    post:
+      operationId: AdminOpsController_evaluateAbuse
+      parameters:
+        - name: orgId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Admin Ops
+  /admin/ops/abuse-cases:
+    get:
+      operationId: AdminOpsController_abuseCases
+      parameters:
+        - name: status
+          required: false
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                type: object
+      tags:
+        - Admin Ops
+  /admin/ops/abuse-cases/{caseId}/review:
+    post:
+      operationId: AdminOpsController_reviewAbuse
+      parameters:
+        - name: caseId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewAbuseDto"
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Admin Ops
   /providers/catalog:
     get:
       operationId: ProvidersController_catalog
@@ -12315,6 +14444,53 @@ components:
         - generatedAt
         - total
         - domains
+    PublicViewDto:
+      type: object
+      properties:
+        trackingConsent:
+          type: boolean
+        visitorKey:
+          type: string
+          maxLength: 120
+        utm:
+          type: object
+      required:
+        - trackingConsent
+    PublicSubmitDto:
+      type: object
+      properties:
+        fields:
+          type: object
+        consent:
+          type: boolean
+        trackingConsent:
+          type: boolean
+        visitorKey:
+          type: string
+          maxLength: 120
+        utm:
+          type: object
+      required:
+        - fields
+        - consent
+        - trackingConsent
+    PublicOptInConfirmDto:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 10
+          maxLength: 200
+      required:
+        - token
+    PublicOptInResendDto:
+      type: object
+      properties:
+        email:
+          type: string
+          maxLength: 200
+      required:
+        - email
     RenderProgressDto:
       type: object
       properties:
@@ -12406,6 +14582,15 @@ components:
       required:
         - currentPassword
         - newPassword
+    ChangeOrgDto:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required:
+        - id
     ConnectProviderDto:
       type: object
       properties:
@@ -12927,10 +15112,20 @@ components:
         - shortLink
         - tags
         - posts
+    ApprovePostRevisionDto:
+      type: object
+      properties:
+        revision:
+          type: number
+          minimum: 0
+          maximum: 2147483647
+      required:
+        - revision
     PromoteDraftsDto:
       type: object
       properties:
         postIds:
+          maxItems: 100
           type: array
           items:
             type: string
@@ -13022,6 +15217,8 @@ components:
           type: boolean
         expiresAt:
           type: string
+        rotateToken:
+          type: boolean
       required:
         - scope
     UpdateReleaseIdDto:
@@ -13031,6 +15228,36 @@ components:
           type: string
       required:
         - releaseId
+    ReconcilePublicationDto:
+      type: object
+      properties:
+        outcome:
+          type: string
+          enum:
+            - published
+            - not-published
+        note:
+          type: string
+          maxLength: 2000
+        remoteId:
+          type: string
+          maxLength: 500
+        remoteUrl:
+          type: string
+          maxLength: 2048
+          format: uri
+      required:
+        - outcome
+        - note
+    RestorePostVersionDto:
+      type: object
+      properties:
+        revision:
+          type: number
+          minimum: 0
+          maximum: 2147483647
+      required:
+        - revision
     ShouldShortlinkDto:
       type: object
       properties:
@@ -13437,6 +15664,9 @@ components:
     GenerateDesignerCopyDto:
       type: object
       properties:
+        brandId:
+          type: string
+          maxLength: 100
         kind:
           type: string
           enum:
@@ -13458,6 +15688,9 @@ components:
     DesignerSuggestionsDto:
       type: object
       properties:
+        brandId:
+          type: string
+          maxLength: 100
         prompt:
           type: string
           maxLength: 2000
@@ -14066,17 +16299,29 @@ components:
             - TEAM
             - AGENCY
           type: string
+        payerName:
+          type: string
+          maxLength: 200
+        taxId:
+          type: string
+          maxLength: 32
         utm:
           type: string
+          maxLength: 512
         dub:
           type: string
+          maxLength: 512
         datafast_session_id:
           type: string
+          maxLength: 512
         datafast_visitor_id:
           type: string
+          maxLength: 512
       required:
         - period
         - billing
+        - payerName
+        - taxId
         - utm
         - dub
         - datafast_session_id
@@ -15077,6 +17322,898 @@ components:
     RotateApiKeyDto:
       type: object
       properties: {}
+    PilotPolicyDto:
+      type: object
+      properties:
+        scope:
+          type: string
+          maxLength: 150
+        revision:
+          type: number
+          minimum: 0
+        data:
+          type: object
+      required:
+        - scope
+        - revision
+        - data
+    PilotValueDto:
+      type: object
+      properties:
+        data:
+          type: object
+      required:
+        - data
+    PilotEditDto:
+      type: object
+      properties:
+        data:
+          type: object
+        revision:
+          type: number
+          minimum: 1
+      required:
+        - data
+        - revision
+    PilotEnableDto:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        revision:
+          type: number
+          minimum: 1
+        fingerprint:
+          type: string
+          maxLength: 64
+        reviewed:
+          type: boolean
+      required:
+        - enabled
+        - revision
+        - fingerprint
+        - reviewed
+    PilotQueueDto:
+      type: object
+      properties:
+        origin:
+          type: string
+          enum:
+            - MANUAL
+            - VISUAL
+        projectIds:
+          maxItems: 30
+          type: array
+          items:
+            type: string
+      required:
+        - origin
+        - projectIds
+    PilotAttestDto:
+      type: object
+      properties:
+        fingerprint:
+          type: string
+          minLength: 64
+          maxLength: 64
+        note:
+          type: string
+          minLength: 10
+          maxLength: 1500
+        technical:
+          type: boolean
+        visual:
+          type: boolean
+        editorial:
+          type: boolean
+        commercial:
+          type: boolean
+      required:
+        - fingerprint
+        - note
+        - technical
+        - visual
+        - editorial
+        - commercial
+    PilotAbandonDto:
+      type: object
+      properties:
+        note:
+          type: string
+          minLength: 10
+          maxLength: 1500
+        checked:
+          type: boolean
+      required:
+        - note
+        - checked
+    PilotResumeDto:
+      type: object
+      properties:
+        scheduledAt:
+          type: string
+      required:
+        - scheduledAt
+    PilotReconcileDto:
+      type: object
+      properties:
+        cents:
+          type: number
+          minimum: 0
+          maximum: 100000000
+        receipt:
+          type: string
+          minLength: 3
+          maxLength: 200
+        note:
+          type: string
+          minLength: 10
+          maxLength: 1500
+        notCharged:
+          type: boolean
+      required:
+        - cents
+        - receipt
+        - note
+        - notCharged
+    PilotLearningDto:
+      type: object
+      properties:
+        window:
+          type: string
+          enum:
+            - "48"
+            - "168"
+        revert:
+          type: boolean
+      required:
+        - window
+        - revert
+    RefineIntentDto:
+      type: object
+      properties:
+        provider:
+          type: string
+          minLength: 1
+          maxLength: 100
+        version:
+          type: string
+          minLength: 1
+          maxLength: 40
+        model:
+          type: string
+          minLength: 1
+          maxLength: 160
+        authorizeCost:
+          type: boolean
+      required:
+        - provider
+        - version
+        - model
+        - authorizeCost
+    ConsentLinkDto:
+      type: object
+      properties:
+        contactId:
+          type: string
+          minLength: 1
+          maxLength: 100
+        identityVerified:
+          type: boolean
+      required:
+        - contactId
+        - identityVerified
+    CommerceValueDto:
+      type: object
+      properties:
+        data:
+          type: object
+      required:
+        - data
+    CommerceEditDto:
+      type: object
+      properties:
+        data:
+          type: object
+        revision:
+          type: number
+          minimum: 1
+      required:
+        - data
+        - revision
+    InteractionStatusDto:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - OPEN
+            - DONE
+            - IGNORED
+      required:
+        - status
+    PageStatusDto:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - DRAFT
+            - PUBLISHED
+            - ARCHIVED
+        revision:
+          type: number
+          minimum: 1
+      required:
+        - status
+        - revision
+    ExperimentStatusDto:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - DRAFT
+            - RUNNING
+            - PAUSED
+            - DONE
+        revision:
+          type: number
+          minimum: 1
+      required:
+        - status
+        - revision
+    SalesImportDto:
+      type: object
+      properties:
+        source:
+          type: string
+          maxLength: 80
+        format:
+          type: string
+          enum:
+            - csv
+            - json
+        csv:
+          type: string
+          maxLength: 2000000
+        rows:
+          maxItems: 5000
+          type: array
+          items:
+            type: object
+      required:
+        - source
+        - format
+    PortalLinkDto:
+      type: object
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 120
+        expiresInDays:
+          type: number
+          minimum: 1
+          maximum: 90
+      required:
+        - label
+        - expiresInDays
+    ConsentRecordDto:
+      type: object
+      properties:
+        purpose:
+          type: string
+          enum:
+            - TERMOS
+            - PRIVACIDADE
+            - MARKETING
+            - RASTREAMENTO
+        status:
+          type: string
+          enum:
+            - GRANTED
+            - REVOKED
+        source:
+          type: string
+          maxLength: 40
+      required:
+        - purpose
+        - status
+    ErasureRequestDto:
+      type: object
+      properties:
+        scope:
+          type: string
+          enum:
+            - CONTA
+            - ORGANIZACAO
+        confirmation:
+          type: string
+          maxLength: 20
+        password:
+          type: string
+          maxLength: 200
+        emailConfirmation:
+          type: string
+          maxLength: 320
+      required:
+        - scope
+        - confirmation
+    TombstoneReapplyDto:
+      type: object
+      properties:
+        tombstones:
+          maxItems: 10000
+          type: array
+          items:
+            type: string
+      required:
+        - tombstones
+    ProductionValueDto:
+      type: object
+      properties:
+        data:
+          type: object
+      required:
+        - data
+    ProductionEditDto:
+      type: object
+      properties:
+        data:
+          type: object
+        revision:
+          type: number
+          minimum: 1
+      required:
+        - data
+        - revision
+    ProductionBatchDto:
+      type: object
+      properties:
+        key:
+          type: string
+          maxLength: 100
+        items:
+          minItems: 1
+          maxItems: 30
+          type: array
+          items:
+            type: object
+        slotId:
+          type: string
+          maxLength: 100
+      required:
+        - key
+        - items
+    ProductionStatusDto:
+      type: object
+      properties:
+        revision:
+          type: number
+          minimum: 1
+        status:
+          type: string
+          enum:
+            - PAUSED
+            - DRAFT
+      required:
+        - revision
+        - status
+    ProductionAssetDto:
+      type: object
+      properties:
+        data:
+          type: object
+        revision:
+          type: number
+          minimum: 0
+      required:
+        - data
+        - revision
+    ProductionBuildDto:
+      type: object
+      properties:
+        revision:
+          type: number
+          minimum: 1
+        format:
+          type: string
+          enum:
+            - REEL
+            - STORY
+            - CAROUSEL
+            - IMAGE
+            - TEXT
+            - CUT
+            - LONG
+            - COVER
+      required:
+        - revision
+        - format
+    ProductionSpeechDto:
+      type: object
+      properties:
+        revision:
+          type: number
+          minimum: 1
+        sceneId:
+          type: string
+          maxLength: 100
+        acceptProviderCost:
+          type: boolean
+      required:
+        - revision
+        - sceneId
+        - acceptProviderCost
+    ProductionApprovalDto:
+      type: object
+      properties:
+        reviewed:
+          type: boolean
+        fingerprint:
+          type: string
+          maxLength: 64
+      required:
+        - reviewed
+        - fingerprint
+    ProductionTaskResetDto:
+      type: object
+      properties:
+        note:
+          type: string
+          minLength: 10
+          maxLength: 1500
+        checkedProviderAndFiles:
+          type: boolean
+      required:
+        - note
+        - checkedProviderAndFiles
+    CreateResearchSourceDto:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        kind:
+          type: string
+          enum:
+            - MANUAL
+            - RSS
+        url:
+          type: string
+          maxLength: 2048
+          format: uri
+        rights:
+          type: string
+          enum:
+            - UNVERIFIED
+            - REFERENCE
+            - OWNED
+        permissionNote:
+          type: string
+          maxLength: 2000
+        authorized:
+          type: boolean
+        permissionExpiresAt:
+          type: string
+        feeCents:
+          type: number
+          minimum: 0
+          maximum: 100000000
+        costNote:
+          type: string
+          maxLength: 1000
+      required:
+        - name
+        - kind
+        - rights
+        - permissionNote
+        - authorized
+        - costNote
+    UpdateResearchSourceDto:
+      type: object
+      properties:
+        revision:
+          type: number
+          minimum: 0
+        enabled:
+          type: boolean
+        authorized:
+          type: boolean
+        rights:
+          type: string
+          enum:
+            - UNVERIFIED
+            - REFERENCE
+            - OWNED
+        permissionNote:
+          type: string
+          maxLength: 2000
+        permissionExpiresAt:
+          type: string
+          nullable: true
+        feeCents:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 100000000
+        costNote:
+          type: string
+          maxLength: 1000
+      required:
+        - revision
+        - enabled
+        - authorized
+        - rights
+        - permissionNote
+        - costNote
+    ResearchObservationDto:
+      type: object
+      properties:
+        externalId:
+          type: string
+          maxLength: 200
+        title:
+          type: string
+          maxLength: 280
+        url:
+          type: string
+          maxLength: 2048
+          format: uri
+        author:
+          type: string
+          maxLength: 120
+        topic:
+          type: string
+          maxLength: 120
+        format:
+          type: string
+          enum:
+            - reel
+            - video
+            - carousel
+            - image
+            - story
+            - text
+            - article
+        evidenceText:
+          type: string
+          maxLength: 12000
+        publishedAt:
+          type: string
+        measuredAt:
+          type: string
+        windowHours:
+          type: number
+          minimum: 0
+          maximum: 87600
+        views:
+          type: number
+          minimum: 0
+          maximum: 1000000000000
+        durationSeconds:
+          type: number
+          minimum: 0
+          maximum: 86400
+        measurementReliable:
+          type: boolean
+      required:
+        - externalId
+        - title
+        - author
+        - topic
+        - format
+        - evidenceText
+        - measuredAt
+        - windowHours
+        - measurementReliable
+    ImportResearchObservationsDto:
+      type: object
+      properties:
+        items:
+          minItems: 1
+          maxItems: 100
+          type: array
+          items:
+            $ref: "#/components/schemas/ResearchObservationDto"
+      required:
+        - items
+    CreateResearchIdeaDto:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        topic:
+          type: string
+          maxLength: 120
+        hook:
+          type: string
+          maxLength: 500
+        angle:
+          type: string
+          maxLength: 3000
+        pillar:
+          type: string
+          maxLength: 120
+        observationIds:
+          maxItems: 10
+          type: array
+          items:
+            type: string
+      required:
+        - title
+        - topic
+        - hook
+        - angle
+        - pillar
+        - observationIds
+    EditResearchIdeaDto:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        topic:
+          type: string
+          maxLength: 120
+        hook:
+          type: string
+          maxLength: 500
+        angle:
+          type: string
+          maxLength: 3000
+        pillar:
+          type: string
+          maxLength: 120
+        observationIds:
+          maxItems: 10
+          type: array
+          items:
+            type: string
+        revision:
+          type: number
+          minimum: 0
+      required:
+        - title
+        - topic
+        - hook
+        - angle
+        - pillar
+        - observationIds
+        - revision
+    UpdateResearchIdeaDto:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 1000
+        revision:
+          type: number
+          minimum: 0
+        status:
+          type: string
+          enum:
+            - CANDIDATE
+            - SELECTED
+            - DISMISSED
+      required:
+        - revision
+        - status
+    AnalyzeResearchIdeaDto:
+      type: object
+      properties: {}
+    StrategyEventDto:
+      type: object
+      properties:
+        date:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+        title:
+          type: string
+          maxLength: 120
+      required:
+        - date
+        - title
+    StrategySettingsDto:
+      type: object
+      properties:
+        events:
+          maxItems: 50
+          type: array
+          items:
+            $ref: "#/components/schemas/StrategyEventDto"
+        metric:
+          type: string
+          enum:
+            - reach
+            - views
+            - engagement
+            - clicks
+            - leads
+            - orders
+        target:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 1000000000000
+        revision:
+          type: number
+          minimum: 0
+        pillars:
+          minItems: 1
+          maxItems: 12
+          type: array
+          items:
+            type: string
+            maxLength: 120
+        goal:
+          type: string
+          maxLength: 2000
+        seasonality:
+          type: string
+          maxLength: 4000
+        localTime:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+        weeklyBudgetCents:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 1000000000
+        estimatedPieceCostCents:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 100000000
+        strictBudget:
+          type: boolean
+        campaignId:
+          type: string
+          nullable: true
+          maxLength: 100
+      required:
+        - metric
+        - revision
+        - pillars
+        - goal
+        - seasonality
+        - localTime
+        - strictBudget
+    GenerateStrategyDto:
+      type: object
+      properties:
+        startDate:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+        revision:
+          type: number
+          minimum: 0
+      required:
+        - startDate
+        - revision
+    UpdateStrategySlotDto:
+      type: object
+      properties:
+        autoManaged:
+          type: boolean
+        estimatedCostCents:
+          type: number
+          nullable: true
+          minimum: 0
+          maximum: 100000000
+        revision:
+          type: number
+          minimum: 0
+        title:
+          type: string
+          maxLength: 280
+        hypothesis:
+          type: string
+          maxLength: 4000
+        pillar:
+          type: string
+          maxLength: 120
+        status:
+          type: string
+          enum:
+            - PLANNED
+            - APPROVED
+            - DISMISSED
+        pinned:
+          type: boolean
+      required:
+        - autoManaged
+        - revision
+        - title
+        - hypothesis
+        - pillar
+        - status
+        - pinned
+    BrandProductDto:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        description:
+          type: string
+          maxLength: 2000
+        priceCents:
+          type: number
+          minimum: 0
+          maximum: 999999999
+        url:
+          type: string
+          maxLength: 2048
+          format: uri
+        validUntil:
+          type: string
+          pattern: T.*(?:Z|[+-]\d{2}:\d{2})$
+        active:
+          type: boolean
+        confirmed:
+          type: boolean
+      required:
+        - name
+        - description
+        - active
+        - confirmed
+    BrandReferenceDto:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 160
+        url:
+          type: string
+          maxLength: 2048
+          format: uri
+        notes:
+          type: string
+          maxLength: 2000
+      required:
+        - title
+        - url
+        - notes
+    UpdateBusinessProfileDto:
+      type: object
+      properties:
+        revision:
+          type: number
+          minimum: 0
+          maximum: 2147483647
+        audience:
+          type: string
+          maxLength: 4000
+        positioning:
+          type: string
+          maxLength: 4000
+        callToAction:
+          type: string
+          maxLength: 2000
+        restrictions:
+          type: string
+          maxLength: 6000
+        products:
+          maxItems: 40
+          type: array
+          items:
+            $ref: "#/components/schemas/BrandProductDto"
+        references:
+          maxItems: 30
+          type: array
+          items:
+            $ref: "#/components/schemas/BrandReferenceDto"
+      required:
+        - revision
+        - audience
+        - positioning
+        - callToAction
+        - restrictions
+        - products
+        - references
     HashtagSetDto:
       type: object
       properties:
@@ -15824,6 +18961,21 @@ components:
           description: Number of codes to mint. Defaults to one.
           minimum: 1
           maximum: 10000
+    GrantPlanDto:
+      type: object
+      properties: {}
+    ReasonDto:
+      type: object
+      properties: {}
+    CreateCouponDto:
+      type: object
+      properties: {}
+    RedeemCouponDto:
+      type: object
+      properties: {}
+    ReviewAbuseDto:
+      type: object
+      properties: {}
     CreateOrgExportDto:
       type: object
       properties:

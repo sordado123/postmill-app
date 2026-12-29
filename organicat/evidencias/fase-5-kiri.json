@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-28T18:45:20.492Z",
+  "environment": "Kiri / org-f0-app",
+  "upstreamBase": "00652c2 with local changes",
+  "backendBuild": "passed",
+  "frontendBuild": "passed",
+  "fullTests": "deferred",
+  "externalCollection": "not performed",
+  "paidAi": "not performed",
+  "apiStatus": 200,
+  "webStatus": 200,
+  "workspace": {
+    "status": 200
+  },
+  "calendar": {
+    "status": 200
+  },
+  "researchPage": {
+    "status": 200,
+    "location": null
+  },
+  "migration": [
+    {
+      "migration_name": "20261228180000_research_strategy"
+    }
+  ]
+}

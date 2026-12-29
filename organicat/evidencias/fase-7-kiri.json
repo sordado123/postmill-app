@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "at": "2026-12-28",
+    "environment": "VM local (Kiri), Vitest emprestado de ~/workspace/postmill-test, sem node_modules próprio",
+    "base": "00652c2b"
+  },
+  "phase": "F7",
+  "focusedTests": {
+    "passed": 23,
+    "fullTests": "deferred"
+  },
+  "migrationApplied": false,
+  "externalCalls": false,
+  "acceptance": "open",
+  "source": "Resumo sanitizado de organicat/FASE-7-KIRI.md (auditoria de docs D-12); o registro da fase é a fonte."
+}

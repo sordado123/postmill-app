@@ -1,0 +1,14 @@
+# Organicat — timer do backup diário (EXEMPLO, F9-05).
+# Instalar como /etc/systemd/system/organicat-backup.timer.
+
+[Unit]
+Description=Organicat backup diário às 03:17
+
+[Timer]
+OnCalendar=*-*-* 03:17:00
+# Se a VPS estava desligada no horário, roda ao voltar.
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

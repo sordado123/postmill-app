@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "at": null,
+    "environment": null,
+    "base": null,
+    "note": "Evidência histórica da Fase 1 sem data/ambiente/revisão registrados na origem; cabeçalho padronizado retroativamente em 28/12/2026 sem inventar os valores (auditoria de docs D-12). Não usar como prova do estado atual."
+  },
+  "signup": 200,
+  "trial": "PRO, 14 days, manual, no Asaas",
+  "createDuringTrial": 201,
+  "expiredSelfHasLivePlan": false,
+  "expiredRead": 200,
+  "expiredWrite": 402,
+  "billingAfterExpiry": 200,
+  "starterPriceBRL": 49,
+  "restoredTrial": true
+}
