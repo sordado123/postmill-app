@@ -1,8 +1,17 @@
 # Organicat · Estado do projeto
 
-**28/12/2026 · Fases 7–9 em execução no Kiri.** Banco persistente com 177 migrações. O piloto usa pautas aprovadas e receita integrada. O comércio oferece refinamento opcional por IA e regras de captação e resposta. Aceite completo e homologações externas em aberto. [Evidência](organicat/evidencias/fechamento-funcional-kiri.json) · [Checklist de lançamento](organicat/LANCAMENTO.md).
+**29/12/2026 · Validação das fases 0–9 no Kiri.** [Fork](https://github.com/sordado123/postmill-app) em `f3bb4bdcf` com ajustes locais. [Banco persistente atualizado para 179 migrações](organicat/evidencias/migracao-regressao-kiri.json). A aplicação de teste usa uma instância separada. [Bloqueios](organicat/REGISTROS.md) · [Lançamento](organicat/LANCAMENTO.md).
 
-Base inspecionada: `00652c2b38404d7bbf201c2ac85c2fb65245335f` da main de [Postmill](https://github.com/postmill-ai/postmill-app). O arquivo version.txt diz v2.0.0, mas a árvore está 292 commits após a tag. [Fork público](https://github.com/sordado123/postmill-app). Remotos origin e upstream conferidos em 26/12/2026. Documentação criada localmente.
+### [Evidência dos testes no Kiri](organicat/evidencias/validacao-pull-kiri.json)
+
+- [x] Antes do pull, 32.176 testes aprovados nos oito pacotes após repetições e 286 de integração aprovados. Dez testes com serviços externos ignorados.
+- [x] Após o pull, 429 testes focados aprovados, tipos de backend, frontend e provedores verificados, ambos os builds aprovados, lint dos cinco arquivos corrigidos e OpenAPI regenerado sem divergência.
+- [x] Validar 179 migrações em base descartável e comparar o histórico persistente em leitura.
+- [x] Recuperar os três SQL originais, remover a promoção automática e ensaiar a atualização sobre backup restaurado e banco vazio. [Evidência](organicat/evidencias/migracao-regressao-kiri.json)
+- [x] Aplicar as duas migrações no banco persistente pelo Prisma. Histórico 179/179 sem divergências, zero superadmins, 9 usuários, 6 organizações, 368 posts e 12 integrações preservados.
+- [x] Corrigir a prioridade OAuth e verificar a versão da organização, a renovação e os acessos de leitura e gravação do painel com perfis sintéticos. [Evidência](organicat/evidencias/migracao-regressao-kiri.json)
+- [~] Repetir a suíte completa na revisão corrigida. Referência anterior ao pull no Chromium com 127 aprovações, 87 falhas e 18 ignorados.
+- [ ] Homologar Asaas, OAuth, publicação, provedores de IA, fontes, e-mail e conectores comerciais. Validar infraestrutura externa e restauração.
 
 ## Como manter
 
@@ -60,7 +69,7 @@ Progresso parcial em 26/12/2026. Detalhes e limitações no [diário](organicat/
 
 - [x] F0-01 · Iniciar serviços no Kiri com banco descartável. [Prova](organicat/FASE-0.md)
 - [x] F0-02 · Revisar README, docs, apps, bibliotecas, Compose, ambiente, provedores e jobs. [Prova](organicat/FASE-0.md)
-- [ ] F0-03 · Criar conta local, organização e equipe sintéticas.
+- [~] F0-03 · Contas e organização sintéticas testadas. Foram visitadas 105 rotas como administrador. Faltam ações por papel e dispositivo. [Evidência](organicat/evidencias/validacao-pull-kiri.json)
 - [x] F0-04 · Estabelecer linha de base das suítes originais. [Prova](organicat/FASE-0.md)
 - [ ] F0-05 · Revisar achados e estimativas.
 
@@ -136,7 +145,7 @@ Progresso parcial em 26/12/2026. Detalhes e limitações no [diário](organicat/
 ## Fase 5 · Inteligência e estratégia
 
 - [~] F5-01 · Cadastro de fontes, autorização, validade e custo declarado implementado. Cobertura, licenças e preços reais dependem das fontes/contratos externos.
-- [~] F5-02 · Radar local e comparação por perfil/formato/janela implementados; exemplo 6× conferido em banco isolado. Dados reais e aceite amplo pendentes.
+- [x] F5-02 · Comparação por perfil, formato e janela com resultado de 6× e sinalização de histórico insuficiente. Fontes reais em F5-01. [Evidência](organicat/evidencias/validacao-pull-kiri.json)
 - [~] F5-03 · Banco de ideias, revisão textual local e análise opcional BYOK implementados. Revisão visual, IA real e aceite integrado pendentes.
 - [~] F5-04 · Planejamento semanal por marca, campanha, fuso, sazonalidade e custo implementado, com preservação manual. Aceite integrado no fechamento.
 
@@ -162,7 +171,7 @@ Progresso parcial em 26/12/2026. Detalhes e limitações no [diário](organicat/
 - [~] F6-04 · Voz BYOK explícita por cena, cortes, volume, duração e revisão humana da sincronização implementados. Áudio real e homologação dependem de chave, voz e custo autorizado.
 - [~] F6-05 · Designer, prévia, capa, TXT, exportação e rascunho único na agenda integrados. Aceite multimídia e publicação real pendentes.
 - [~] F6-06 · Arte, carrossel, Story, Reel, texto, capa, cortes e horizontal implementados no contrato nativo. Limite atual de 180 segundos; vídeos acima disso continuam pendentes de ampliação.
-- [~] F6-07 · Lotes de até 30, seleção parcial, interrupção/retomada, estimativa por peça e histórico persistente implementados. Aceite amplo no fechamento; orquestração automática fica na Fase 7.
+- [~] F6-07 · Lote de 30, repetição concorrente, pausa, retomada e aprovação parcial de textos conferidos. Falta validar custos de geração com provedor real. [Evidência](organicat/evidencias/validacao-pull-kiri.json)
 
 ### Implementação da Fase 6
 

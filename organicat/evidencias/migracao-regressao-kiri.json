@@ -1,0 +1,40 @@
+{
+  "data": "2026-12-29",
+  "revisao": "f3bb4bdcf com correções locais",
+  "ambiente": "Kiri",
+  "banco": {
+    "nome": "organicat",
+    "metodo": "pg_dump -Fc, restauração e ensaio em base separada. Prisma 6.5 migrate deploy no persistente e migrate status. Comparação de todos os checksums, aceitando LF e CRLF.",
+    "historicoRecuperado": [
+      "20261228151000_publication_upgrade_guard",
+      "20261228200000_production_studio",
+      "20261229161100_post_production_key_org_scope_drop"
+    ],
+    "aplicadas": [
+      "20261230120000_platform_provider_configuration",
+      "20261230130000_integration_client_business_id"
+    ],
+    "antes": 177,
+    "depois": 179,
+    "pendentes": 0,
+    "divergencias": 0,
+    "contagensIguaisAntesDepoisEEnsaio": {
+      "usuarios": 9,
+      "superadmins": 0,
+      "organizacoes": 6,
+      "posts": 368,
+      "integracoes": 12,
+      "tabelasMastra": 44
+    },
+    "indiceFinal": "Post_organizationId_productionKey_key",
+    "validacao": "Instalação vazia sem diferença para schema.prisma. Na restauração, o diff indica apenas objetos mastra_* geridos fora do Prisma, preservados. Sem alteração manual de _prisma_migrations."
+  },
+  "oauth": {
+    "resolucao": "Configuração da organização vinculada ou primária habilitada, depois app da plataforma no banco e app do ambiente. Testes de versão e isolamento entre organizações.",
+    "http": "Banco sintético. GET e PUT /admin/platform-apps (PUT em /facebook) retornaram 403 para membro e leitor, 200 para administrador da plataforma. Resposta sem segredo, criptografia v2 conferida e PATCH de desativação confirmado.",
+    "renovacao": "ID de destino da renovação separado do clientBusinessId da Meta. Teste de regressão no repositório."
+  },
+  "testes": {
+    "metodo": "Resultados por arquivo da execução mais recente, após correções. Ambiente sintético, contratos legados com BR desativado. Navegação em Chromium com tráfego externo bloqueado. Sem cobrança ou publicação real."
+  }
+}

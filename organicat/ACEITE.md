@@ -8,14 +8,14 @@ Cada linha define um cenário mínimo. Marcar somente após passar todos os subc
 
 - [x] **F0-01 · Ambiente isolado** — Registrar contexto, versões, portas, migrações e resposta da interface, API, Redis e painel de jobs. Reiniciar e recuperar o mesmo dado. [Prova](FASE-0.md)
 - [x] **F0-02 · Leitura da base** — Cruzar inventário com registros efetivos. Documentar divergências por caminho, incluindo páginas condicionais, modais e fluxos fora do menu. [Prova](FASE-0.md)
-- [ ] **F0-03 · Cadastro e navegação** — Percorrer todas as linhas do inventário com papéis aplicáveis, desktop e celular. Registrar ação, resultado, idioma, console e rede.
+- [~] **F0-03 · Cadastro e navegação** — Percorrer todas as linhas do inventário com papéis aplicáveis, desktop e celular. Registrar ação, resultado, idioma, console e rede. [Kiri 29/12](evidencias/validacao-pull-kiri.json)
 - [x] **F0-04 · Diagnóstico de regressões** — Guardar comandos, revisão, contagens, falhas reproduzíveis e casos ignorados. Separar problemas do ambiente dos defeitos do fork. [Prova](FASE-0.md)
 - [ ] **F0-05 · Relatório de entrada** — Entregar matriz funciona, quebrado, inglês, ausente e bloqueado. Associar risco, reprodução, responsável e decisão de reaproveitamento. Resolver bloqueadores do próximo ciclo.
 
 ## 1 · Assinaturas e permissões comerciais
 
 - [ ] **F1-01 · Catálogo único** — Comparar tela, API, banco e checkout em centavos. Alterar preço de teste em um lugar e verificar propagação sem alterar faturas antigas.
-- [ ] **F1-02 · Trial sem cartão** — Com relógio controlado, verificar início, instante anterior ao fim e fim exato. Repetir cadastro e convite. Sem extensão indevida.
+- [~] **F1-02 · Trial sem cartão** — Com relógio controlado, verificar início, instante anterior ao fim e fim exato. Repetir cadastro e convite. Sem extensão indevida. [Kiri 29/12](evidencias/validacao-pull-kiri.json)
 - [ ] **F1-03 · Limites concorrentes** — Testar limite menos um, limite e duas criações simultâneas pela UI e API. Apenas uma vaga pode ser ocupada. Importações históricas não devem consumir posts.
 - [ ] **F1-04 · Recursos do plano** — Validar acesso de cada plano com usuário autorizado e com papel insuficiente, incluindo chamadas diretas e trabalhos em fila.
 - [ ] **F1-05 · Asaas** — Em sandbox testar separadamente Pix, boleto e cartão. Conferir cliente, organização, vencimento, valor, fatura e renovação. Registrar as exigências de cada modalidade.
@@ -67,7 +67,7 @@ Implementação local registrada em [FASE-4-KIRI.md](FASE-4-KIRI.md). A verifica
 ## 5 · Inteligência e estratégia
 
 - [ ] **F5-01 · Radar** — Importar referências autorizadas, indisponíveis e repetidas. Registrar origem, janela e permissão. Sem fonte utilizável recorrer ao acervo próprio.
-- [ ] **F5-02 · Concorrentes** — Comparar vídeos com mesma idade e formato. Exemplo 48 mil contra mediana 8 mil resulta em 6 vezes. Histórico insuficiente fica sinalizado.
+- [x] **F5-02 · Concorrentes** — Comparar vídeos com mesma idade e formato. Exemplo 48 mil contra mediana 8 mil resulta em 6 vezes. Histórico insuficiente fica sinalizado. [Kiri 29/12](evidencias/validacao-pull-kiri.json)
 - [ ] **F5-03 · Banco de ideias** — Descartar tendência incompatível ou já abordada. Explicar seleção e guardar fontes sem copiar mídia de terceiros.
 - [ ] **F5-04 · Estratégia** — Gerar sete dias por marca com orçamento, datas locais e sazonalidade. Preservar publicações fixadas, aprovações e edições manuais.
 
@@ -81,7 +81,7 @@ Implementação local em [FASE-5-KIRI.md](FASE-5-KIRI.md). Conferência mínima 
 - [ ] **F6-04 · Voz e legendas** — Gerar voz com chave própria em ensaio aprovado. Verificar pronúncia, pausas, volume, sincronismo, contraste e áreas seguras no celular.
 - [ ] **F6-05 · Renderização** — Gerar imagem e vídeo curto com voz e legenda. Reiniciar render, revisar arquivo final, reabrir camadas e encaminhar versão aprovada ao calendário uma vez.
 - [ ] **F6-06 · Outros formatos** — Transformar trecho autorizado em peças editáveis. Validar contexto, enquadramento, direitos, proporção e adaptação por canal.
-- [ ] **F6-07 · Produção em lote** — Solicitar 30 peças, aprovar parte, interromper e retomar. Conferir progresso individual, nenhuma geração dupla e histórico de custos.
+- [~] **F6-07 · Produção em lote** — Solicitar 30 peças, aprovar parte, interromper e retomar. Conferir progresso individual, nenhuma geração dupla e histórico de custos. [Kiri 29/12](evidencias/validacao-pull-kiri.json)
 
 Nota de implementação (28/12/2026): Fase 6 entregue localmente, migração aplicada no Kiri e testes focados aprovados; critérios acima seguem abertos até o aceite integrado. Ver [FASE-6-KIRI](FASE-6-KIRI.md).
 
@@ -109,7 +109,7 @@ Nota de implementação (28/12/2026): Fase 8 entregue localmente, migração esc
 
 ## 9 · Operação e lançamento
 
-- [ ] **F9-01 · Superadmin** — Conceder e expirar plano, conferir totais e impersonação com motivo, início e fim auditados. Operador comum sem acesso.
+- [~] **F9-01 · Superadmin** — Conceder e expirar plano, conferir totais e impersonação com motivo, início e fim auditados. Operador comum sem acesso. [Kiri 29/12](evidencias/validacao-pull-kiri.json)
 - [ ] **F9-02 · Antiabuso** — Simular picos legítimos de agência e repetição abusiva. Aplicar contenção por organização e canal, aviso e revisão auditável.
 - [ ] **F9-03 · Privacidade** — Verificar identidade e escopo, exportar, solicitar exclusão e conferir banco, mídia, filas e retenções justificadas. Testar reaplicação após restauração.
 - [ ] **F9-04 · VPS** — Instalar revisão em VPS limpa autorizada pelo README. Verificar Caddy, certificados, serviços internos, migrações, tarefas e reinício.

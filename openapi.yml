@@ -6288,6 +6288,68 @@ paths:
           description: ""
       tags:
         - Admin Defaults
+  /admin/platform-apps:
+    get:
+      operationId: AdminPlatformAppsController_list
+      parameters: []
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Admin Platform Apps
+  /admin/platform-apps/{identifier}/promote:
+    post:
+      operationId: AdminPlatformAppsController_promote
+      parameters:
+        - name: identifier
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "201":
+          description: ""
+      tags:
+        - Admin Platform Apps
+  /admin/platform-apps/{identifier}:
+    put:
+      operationId: AdminPlatformAppsController_upsert
+      parameters:
+        - name: identifier
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlatformAppBodyDto"
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Admin Platform Apps
+    patch:
+      operationId: AdminPlatformAppsController_setEnabled
+      parameters:
+        - name: identifier
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlatformAppEnabledDto"
+      responses:
+        "200":
+          description: ""
+      tags:
+        - Admin Platform Apps
   /ai/moderate:
     post:
       operationId: AiModerateController_moderate
@@ -14060,12 +14122,12 @@ components:
         preferredLanguage:
           type: string
           enum:
+            - pt
             - en
             - ru
             - zh
             - fr
             - es
-            - pt
             - de
             - it
             - ja
@@ -14553,12 +14615,12 @@ components:
         preferredLanguage:
           type: string
           enum:
+            - pt
             - en
             - ru
             - zh
             - fr
             - es
-            - pt
             - de
             - it
             - ja
@@ -16903,6 +16965,12 @@ components:
       type: object
       properties: {}
     UpsertOrgProviderConfigDto:
+      type: object
+      properties: {}
+    PlatformAppBodyDto:
+      type: object
+      properties: {}
+    PlatformAppEnabledDto:
       type: object
       properties: {}
     ModerateRequest:

@@ -53,13 +53,14 @@ em **Settings → Channels → "Platform apps (one-click connect)"**:
    permite cadastro manual (write-only).
 
 Ordem de resolução (connect sem config vinculada):
-**app da plataforma no banco → app da plataforma no env → config da org**
-(avançado/BYO). Canal explicitamente vinculado a uma config da org mantém
+**configuração primária habilitada da organização → app ativo da plataforma no banco → app do ambiente**.
+Canal explicitamente vinculado a uma configuração da organização mantém
 aquela config. Endpoints: `GET/POST promote/PUT/PATCH
 /admin/platform-apps` (super admin). A migration
-`20261230120000_platform_provider_configuration` cria a tabela e promove o
-usuário mais antigo a super admin se ainda não houver nenhum (bootstrap do
-dono da instância). Deploy = rebuild da imagem + `prisma migrate deploy`;
+`20261230120000_platform_provider_configuration` cria apenas a tabela e o índice.
+O operador deve verificar a identidade do proprietário e registrar a concessão
+administrativa separadamente. A ordem de cadastro não concede privilégios.
+Para atualizar, reconstruir a imagem e executar `prisma migrate deploy`,
 buildar fora da e2-medium (build lá levou ~70 min) e só rodar a imagem nela.
 
 ## Cadastro por rede

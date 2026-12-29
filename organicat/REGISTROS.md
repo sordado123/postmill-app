@@ -2,6 +2,13 @@
 
 [Estado](../projectstate.md) · [Playbook](../PLAYBOOK.md) · [Aceite](ACEITE.md)
 
+## Revisão de 29/12/2026 · [Kiri](evidencias/validacao-pull-kiri.json)
+
+- **Banco · resolvido.** Recuperados os três SQL originais a partir do Kiri. O índice final é composto por organização e chave de produção. A proteção antiga de publicações não foi reaplicada a posts atuais. Em instalações anteriores a essa proteção, parar os workers e guardar os erros originais antes de migrar. [Resultado do ensaio e atualização](evidencias/migracao-regressao-kiri.json).
+- **Acesso administrativo · resolvido.** A migração cria a tabela e o índice sem alterar usuários. O Kiri continua sem superadmin. Uma concessão futura exige proprietário identificado explicitamente e registro da operação.
+- **Canais · corrigido em código.** A configuração vinculada ou a primária habilitada da organização precede os apps do banco da plataforma e do ambiente. A renovação distingue o ID da integração do ID comercial da Meta. A reconexão real depende das contas externas.
+- **Aceite · QA.** Separar falhas reais de interface das dependências de idioma, mídia e rede na execução do Chromium. Repetir na revisão corrigida e manter as homologações externas abertas.
+
 ## Decisões vigentes
 
 - D01 · Usar o fork Postmill, mudanças isoladas, documentação e auditoria antes do código. Kiri exclusivamente no desenvolvimento local.

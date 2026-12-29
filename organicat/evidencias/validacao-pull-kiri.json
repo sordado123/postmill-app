@@ -1,0 +1,110 @@
+{
+  "data": "2026-12-29",
+  "ambiente": "Kiri, PostgreSQL descartável, Redis, Qdrant e Chromium",
+  "antesDoPull": {
+    "base": "00652c2b3 com alterações locais",
+    "metodo": "Vitest completo nos oito pacotes. Cada arquivo é contado uma vez, pelo resultado mais recente após correções e repetição de casos com tempo excedido. Contratos legados repetidos com a flag BR desativada. Inclui 14 testes extras de Redis e renderização.",
+    "pacotes": {
+      "helpers": {
+        "aprovados": 591,
+        "ignorados": 0,
+        "arquivosComFalha": 0
+      },
+      "providers": {
+        "aprovados": 5561,
+        "ignorados": 10,
+        "arquivosComFalha": 0
+      },
+      "backend": {
+        "aprovados": 2837,
+        "ignorados": 0,
+        "arquivosComFalha": 0
+      },
+      "frontend": {
+        "aprovados": 9255,
+        "ignorados": 0,
+        "arquivosComFalha": 0
+      },
+      "nestjs-libraries": {
+        "aprovados": 13839,
+        "ignorados": 0,
+        "arquivosComFalha": 0
+      },
+      "commands": {
+        "aprovados": 51,
+        "ignorados": 0,
+        "arquivosComFalha": 0
+      },
+      "sdk": {
+        "aprovados": 28,
+        "ignorados": 0,
+        "arquivosComFalha": 0
+      },
+      "extension": {
+        "aprovados": 14,
+        "ignorados": 0,
+        "arquivosComFalha": 0
+      }
+    },
+    "integracao": {
+      "aprovados": 286,
+      "falhas": 0
+    },
+    "playwright": {
+      "aprovados": 127,
+      "falhas": 87,
+      "ignorados": 18,
+      "observacao": "Instância isolada e conexões externas bloqueadas. Cenários legados em inglês, incluindo Designer. Parte dos testes rodou antes de disponibilizar as mídias de exemplo e ajustar o idioma. A classificação individual das falhas está pendente."
+    },
+    "navegacaoAdmin": {
+      "rotas": 105,
+      "comErroAPI": 0,
+      "comErroConsole": 104
+    },
+    "cenariosLocais": {
+      "F0-03": "Contas sintéticas em três papéis. Navegação admin sem erros de API, com recursos bloqueados e erros de console. Revisão visual por papel e dispositivo incompleta.",
+      "F1-02": "Trial PRO de 14 dias sem cartão. Repetição sem estender prazo, alias após exclusão recusado, testes no limite da expiração. Aceite de convites e abuso parcial.",
+      "F2": "Isolamento de organizações, revogação de acesso e BYOK em testes de integração.",
+      "F3": "Conflito entre revisões de marca tratado com recarga. Aceite visual incompleto.",
+      "F4": "Expiração e rotação da aprovação, deduplicação e resultado incerto da publicação em testes locais.",
+      "F5-02": "research.logic.spec.ts · mesma janela e formato, 48.000 contra mediana de 8.000 em três observações (6×). Amostra insuficiente marcada como não comparável.",
+      "F6-07": "HTTP · lote de 30 com repetição concorrente persistiu 30. Ordem alterada retornou 409 e lote de 31 retornou 400. Pausa, retomada e três textos aprovados. Custos desconhecidos, sem geração paga.",
+      "F7": "Simulação com estratégia aprovada, deduplicação por janela e bloqueio de revisão desatualizada antes de gasto.",
+      "F8": "Persistência da regra comercial. CRM e confirmação de e-mail pendentes.",
+      "F9-01": "Concessão, expiração e encerramento de sessão conferidos no banco. Membro recebeu 403. Correção da distinção entre concessão e trial coberta por teste unitário, falta repetir o fluxo HTTP completo."
+    }
+  },
+  "aposPull": {
+    "revisao": "f3bb4bdcf com ajustes locais",
+    "testesFocadosAprovados": {
+      "helpers": 39,
+      "servicos": 149,
+      "backend": 56,
+      "frontend": 50,
+      "provedores": 116,
+      "ptBR": 19
+    },
+    "migracoes": {
+      "bancoDescartavel": 179,
+      "persistente": 177,
+      "superadminsPersistente": 0,
+      "pendentes": [
+        "20261230120000_platform_provider_configuration",
+        "20261230130000_integration_client_business_id"
+      ],
+      "historicoDivergente": [
+        "20261228151000_publication_upgrade_guard",
+        "20261228200000_production_studio",
+        "20261229161100_post_production_key_org_scope_drop"
+      ],
+      "observacao": "Não houve aplicação no banco persistente. O ensaio no banco descartável já tinha um superadmin, portanto não exercitou a promoção automática."
+    },
+    "verificacoes": [
+      "Typecheck de backend, frontend e provedores",
+      "Build de backend e frontend BR",
+      "ESLint em cinco arquivos corrigidos",
+      "OpenAPI regenerado e conferido com --check, 684 caminhos e 346 schemas"
+    ],
+    "ajustes": "Imports, erros do painel de apps, PostCSS e testes de credenciais. Recuperadas 509 chaves ausentes por catálogo em pt e en. Idiomas secundários podem exibir inglês nas chaves novas."
+  }
+}

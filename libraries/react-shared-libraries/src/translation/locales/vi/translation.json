@@ -9712,5 +9712,22 @@
   "byok_usage_credit": "Credit",
   "ops_truncated": "Only the 100 most recent posts requiring attention are shown.",
   "org_switch_error": "Could not switch organizations. Try again.",
-  "start_free_trial": "Start free trial"
+  "start_free_trial": "Start free trial",
+  "connect_steps_simple": "1 Connect · 2 Authorize · 3 Choose the account",
+  "connect_provider_simple": "Connect {{provider}}",
+  "reconnect_provider_simple": "Reconnect {{provider}}",
+  "coming_soon": "Coming soon",
+  "coming_soon_desc": "This channel is not available yet.",
+  "disable": "Disable",
+  "enable": "Enable",
+  "platform_apps_title": "Platform apps (one-click connect)",
+  "platform_apps_help": "Platform apps: with an active app here, any customer connects the channel just by approving consent — no keys to paste. Promote the app already saved in your organization.",
+  "platform_app_active": "Active — one-click",
+  "platform_app_missing": "Chưa cấu hình",
+  "platform_app_promote": "Promote from my org",
+  "platform_app_repromote": "Update from my org",
+  "platform_app_save_first": "Save the app in this org first (Add channel), then promote it.",
+  "platform_app_updated": "Platform app updated. Customers now connect in one click.",
+  "billing_n_channels": "{{count}} kênh",
+  "billing_n_posts_per_month": "{{count}} bài đăng mỗi tháng"
 }
