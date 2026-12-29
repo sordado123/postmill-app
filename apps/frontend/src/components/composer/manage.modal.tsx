@@ -80,6 +80,8 @@ import {
   buildTemplateFallback,
   buildTemplatePayload,
 } from '@postmill-ai/frontend/components/composer/template.content';
+import { CriarPostModeloB } from '@postmill-ai/frontend/components/organicat/modelo-b/criar-post';
+import { mergeHashtagsIntoContent } from '@postmill-ai/frontend/components/organicat/modelo-b/hashtags';
 
 const ColorPick: FC<{
   initial: string | null;
@@ -180,6 +182,31 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
   }, []);
 
   const { addEditSets, mutate, customClose, dummy } = props;
+  // Organicat modelo B "Criar post" presentation (opt-in from the create
+  // route). Same store/logic; only the layout recomposes.
+  const modeloB = !!props.modeloB && !dummy && !addEditSets;
+  const hashtagsRef = useRef('');
+  const mergeHashtags = useCallback(
+    (value: string) => {
+      const state = useLaunchStore.getState();
+      const override =
+        state.current !== 'global'
+          ? state.internal.find(
+              (item) => item.integration.id === state.current
+            )?.integrationValue?.[0]
+          : undefined;
+      const target = override || state.global?.[0];
+      if (!target) return;
+      const merged = mergeHashtagsIntoContent(target.content || '', value);
+      if (merged === target.content) return;
+      if (override) {
+        setInternalValueText(state.current, 0, merged);
+      } else {
+        setGlobalValueText(0, merged);
+      }
+    },
+    [setGlobalValueText, setInternalValueText]
+  );
 
   // The store date freezes at composer mount; a user who never opens the date
   // picker and submits minutes later hits a 400 "Cannot schedule a post in the
@@ -216,6 +243,8 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
     providerValidation,
     setGlobalValueMedia,
     setInternalValueMedia,
+    setGlobalValueText,
+    setInternalValueText,
   } = useLaunchStore(
     useShallow((state) => ({
       hide: state.hide,
@@ -247,6 +276,8 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
       providerValidation: state.providerValidation,
       setGlobalValueMedia: state.setGlobalValueMedia,
       setInternalValueMedia: state.setInternalValueMedia,
+      setGlobalValueText: state.setGlobalValueText,
+      setInternalValueText: state.setInternalValueText,
     }))
   );
 
@@ -1116,6 +1147,11 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
         );
         return;
       }
+      // Modelo B: the Hashtags field edits the caption's trailing hashtag
+      // block; fold it back into the stored caption before building posts.
+      if (modeloB) {
+        mergeHashtags(hashtagsRef.current);
+      }
       // 3.8: claim the loading lock at the very top so a second click during the
       // (network) preflight/getAllValues round-trip can't start a duplicate flow.
       setLoading(true);
@@ -1575,7 +1611,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
         setLoading(false);
       }
     },
-    [channelPickerOpen, mutate, setSubmissionPending, submit, t, toaster]
+    [channelPickerOpen, mergeHashtags, modeloB, mutate, setSubmissionPending, submit, t, toaster]
   );
 
   const renderTags = useCallback(
@@ -1644,6 +1680,376 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
     });
   }, [modal, repeater, setRepeater, t]);
 
+  const openTemplates = useCallback(() => {
+    modal.openModal({
+      title: t('templates_and_drafts', 'Templates & drafts'),
+      // Applying a template/signature closes only the library — the composer
+      // must stay open with its content. Loading a draft navigates to it, so
+      // that one also closes this composer when it is modal-mounted (no-op on
+      // the route composer).
+      children: (close) => (
+        <ComposerLibraryModal
+          templateFallbackPosts={templateFallbackPosts}
+          onTemplateFallbackUnavailable={
+            templateFallbackUnavailable
+              ? () =>
+                  toaster.show(
+                    t(
+                      'template_unavailable_mixed_group',
+                      "This template can't be applied to a group with an unavailable channel"
+                    ),
+                    'warning'
+                  )
+              : undefined
+          }
+          onLoadDraft={(group) => {
+            if (props.onLoadDraft) {
+              props.onLoadDraft(group);
+            } else {
+              router.push(`/posts/post/${group}`);
+            }
+            modal.closeCurrent();
+          }}
+          onClose={close}
+        />
+      ),
+    });
+  }, [
+    modal,
+    props.onLoadDraft,
+    router,
+    t,
+    templateFallbackPosts,
+    templateFallbackUnavailable,
+    toaster,
+  ]);
+
+  const openAssistant = useCallback(() => {
+    // B4: no active AI provider → guide instead of a silent no-op
+    // (CopilotKit must not mount without one).
+    if (!aiActive) {
+      toaster.show(
+        t(
+          'connect_ai_provider_for_assistant',
+          'Connect an AI provider in Settings to use the assistant'
+        ),
+        'warning'
+      );
+      return;
+    }
+    setAssistantOpen(true);
+  }, [aiActive, t, toaster]);
+
+  // Shared blocks: the classic layout and modelo B mount the exact same
+  // editor / channel tabs / assistant, only recomposed.
+  const channelTabsBlock = (
+    <div
+      className="relative"
+      data-tour={
+        existingData.integration
+          ? undefined
+          : 'create-post-channels'
+      }
+    >
+      {!existingData.integration && (
+        <>
+          <SelectCurrent
+            onEditChannels={() =>
+              handleChannelPickerOpenChange(true)
+            }
+          />
+          <PicksSocialsComponent
+            toolTip={true}
+            open={channelPickerOpen}
+            onOpenChange={handleChannelPickerOpenChange}
+            hideTrigger
+            forcePanel
+          />
+        </>
+      )}
+    </div>
+  );
+  const editorBlock = (
+    <>
+    <div
+      data-tour="create-post-editor"
+      // fit-content, not 0: the editor must never be shorter than
+      // its own content, or the toolbar, thread button and the
+      // "Before you post" panel below draw on top of each other
+      // when the column runs short. The column scrolls instead.
+      className="flex-1 flex min-h-fit"
+    >
+      <EditorWrapper totalPosts={1} value="" />
+    </div>
+    {current === 'global' && invalidIntegrations.length > 0 && (
+      <section
+        aria-label={t(
+          'channels_needing_details',
+          'Channels needing details'
+        )}
+        className="flex flex-col gap-[8px] rounded-[12px] border border-newTableBorder bg-newSettings p-[12px]"
+      >
+        <h2 className="text-[14px] font-[600] text-textColor">
+          {t(
+            'channels_needing_details',
+            'Channels needing details'
+          )}
+        </h2>
+        {invalidIntegrations.map(({ integration }) => {
+          const count =
+            providerValidation[integration.id]?.errors.length || 1;
+          const platform = getChannelPlatformName(integration);
+          return (
+            <Button
+              key={integration.id}
+              secondary
+              className="w-full justify-start px-[12px]"
+              innerClassName="justify-start gap-[10px]"
+              onClick={() => setCurrent(integration.id)}
+            >
+              <span aria-hidden="true" className="flex shrink-0">
+                <PlatformIcon
+                  identifier={integration.identifier}
+                  name={platform}
+                  size={20}
+                  rounded
+                />
+              </span>
+              <span>
+                {t(
+                  'platform_needs_details',
+                  '{{platform}} needs {{count}} details',
+                  { platform, count }
+                )}
+              </span>
+            </Button>
+          );
+        })}
+      </section>
+    )}
+    {preflightData && (
+      <PreflightPanel
+        data={preflightData}
+        expanded={preflightExpanded}
+        onToggle={() => setPreflightExpanded((value) => !value)}
+        onFix={fixPreflightFinding}
+      />
+    )}
+    <div
+      className={clsx(
+        'flex-1 flex flex-col rounded-[12px] gap-[12px] overflow-hidden bg-newSettings',
+        current === 'global' && 'hidden'
+      )}
+    >
+      <button
+        type="button"
+        aria-expanded={showSettings}
+        aria-controls="social-settings"
+        onClick={() => setShowSettings(!showSettings)}
+        className={clsx(
+          'bg-newSettings text-textColor border border-newTableBorder rounded-[12px] flex items-center gap-[8px] cursor-pointer p-[12px] text-start',
+          showSettings ? 'rounded-b-none!' : ''
+        )}
+      >
+        <div className="flex-1 text-[14px] font-[600]">
+          {currentIntegrationText}
+        </div>
+        <div>
+          <ChevronDownIcon
+            rotated={showSettings}
+            className="text-newTableText"
+          />
+        </div>
+      </button>
+      <div
+        className={clsx(
+          !showSettings ? 'hidden' : 'flex-1',
+          'text-[14px] text-textColor font-[500] relative'
+        )}
+      >
+        <div className="flex flex-col gap-[12px] text-[14px] text-textColor">
+          <div
+            id="social-settings"
+            className="flex flex-col gap-[12px] text-[14px] text-textColor"
+          />
+        </div>
+      </div>
+    </div>
+    </>
+  );
+  const assistantPortal = aiActive &&
+        assistantOpen &&
+        createPortal(
+          <div className="fixed inset-0 z-300 flex items-center justify-center p-[16px]">
+            <div
+              className="absolute inset-0 bg-black/50 backdrop-blur-xs"
+              onClick={() => setAssistantOpen(false)}
+            />
+            <div className="relative w-[600px] max-w-full h-[80vh] max-h-[720px] bg-newBgColorInner border border-newBorder rounded-[16px] shadow-xl flex flex-col overflow-hidden">
+              <div className="h-[52px] shrink-0 border-b border-newBorder flex items-center justify-between px-[16px]">
+                <div className="flex items-center gap-[8px] text-[16px] font-[600] text-textColor">
+                  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="text-btnPrimaryAccent"
+                  >
+    <path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3Z" />
+    <path d="M19 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z" />
+                  </svg>
+                  {t('your_assistant', 'Your Assistant')}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setAssistantOpen(false)}
+                  aria-label={t('close', 'Close')}
+                  className="w-[32px] h-[32px] rounded-[8px] flex items-center justify-center hover:bg-boxHover text-textColor"
+                >
+                  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+                  >
+    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+              </div>
+              <div
+                className="flex-1 min-h-0"
+                style={
+                  {
+    '--copilot-kit-primary-color': 'var(--new-btn-text)',
+    '--copilot-kit-background-color': 'var(--new-bg-color)',
+                  } as React.CSSProperties
+                }
+              >
+                <CopilotChat
+                  className="h-full"
+                  Input={AssistantInput}
+                  instructions={`
+You are an assistant that helps the user refine and schedule social media posts.
+Use the setPosts action with the complete ordered array of post content strings when applying requested text changes. Keep unrelated post content unchanged.
+
+"Current content of posts" contains post text in order. "Attached media metadata for each post" contains the matching 1-based postNumber and its attached media. Use available file names, media types, dimensions, duration, alt text, descriptions, source design names, and post text to inform your suggestions. Never claim that you have watched a video, listened to audio, or seen on-screen text or pixels.
+
+When responding to a request about a post with an attached video, start your first response with one sentence that names the video file and says that you cannot watch or listen to it and are working from its available file name, description or alt text, and post text. Only after that sentence should you propose captions or other changes. The video limitation sentence applies even when the post text is empty.
+
+When a post has an attached image with alt text, ground the caption you propose in that alt text.
+`}
+                  labels={{
+    title: t('your_assistant', 'Your Assistant'),
+    initial: t(
+      'assistant_initial_message',
+      'Hi! I can help you to refine your social media posts.'
+    ),
+                  }}
+                />
+              </div>
+            </div>
+          </div>,
+          document.body
+        );
+
+  if (modeloB) {
+    return (
+      <>
+        <CriarPostModeloB
+          editor={editorBlock}
+          channelTabs={channelTabsBlock}
+          topActions={
+            <>
+              {!dummy && <BrandPicker openDirection="down" />}
+              <button
+                type="button"
+                onClick={openTemplates}
+                className="border border-[#c9d4c9] bg-white text-[#17201a] rounded-[8px] px-[14px] h-[38px] text-[13.5px] font-[600] hover:bg-[#f3f5f3]"
+              >
+                {t('templates_and_drafts', 'Templates & drafts')}
+              </button>
+              <button
+                type="button"
+                onClick={openAssistant}
+                aria-label={t('your_assistant', 'Your Assistant')}
+                className="border border-[#c9d4c9] bg-white text-[#17201a] rounded-[8px] px-[14px] h-[38px] flex items-center gap-[6px] text-[13.5px] font-[600] hover:bg-[#f3f5f3]"
+              >
+                {t('assistant', 'Assistant')}
+              </button>
+            </>
+          }
+          extras={
+            <>
+              {renderTags('modelo-b-tags')}
+              <button
+                type="button"
+                aria-label={t('color_on_the_calendar', 'Color on the calendar')}
+                onClick={openColorPicker}
+                className="border rounded-[8px] border-[#c9d4c9] bg-white h-[38px] px-[12px] flex items-center gap-[8px] text-[13px] font-[600] text-[#17201a]"
+              >
+                <span
+                  className="w-[16px] h-[16px] rounded-full border border-[#d8ded8]"
+                  style={{ backgroundColor: groupColor || DEFAULT_POST_COLOR }}
+                />
+                {t('color_on_the_calendar', 'Color on the calendar')}
+              </button>
+              <RepeatComponent repeat={repeater} onChange={setRepeater} />
+              {contentHasLink && (
+                <ShortlinkPicker
+                  enabled={shortLinkEnabled}
+                  onChange={(v) => {
+    shortlinkUserToggled.current = true;
+    setShortLinkEnabled(v);
+                  }}
+                />
+              )}
+              {submitMode === 'schedule' && (
+                <BestTimePicker
+                  integrationIds={selectedIntegrationIds}
+                  onSelect={pickDate}
+                  disabled={loading || locked}
+                  timezone={props.timezone}
+                />
+              )}
+              {selectedIntegrations.length > 0 && !loading && !locked && (
+                <KebabMenu
+                  ariaLabel={t('more_save_options', 'More save options')}
+                  size={36}
+                  items={[
+    {
+      label: t('save_as_template', 'Save as Template'),
+      onClick: () => void saveAsTemplate(),
+    },
+                  ]}
+                />
+              )}
+            </>
+          }
+          providers={<ShowAllProviders ref={ref} />}
+          date={date}
+          timezone={props.timezone}
+          onPickDate={pickDate}
+          submitMode={submitMode}
+          onSubmitModeChange={setSubmitMode}
+          loading={loading}
+          locked={locked}
+          onSchedule={schedule(submitMode)}
+          onDraft={schedule('draft')}
+          hashtagsRef={hashtagsRef}
+          onMergeHashtags={mergeHashtags}
+        />
+        {assistantPortal}
+      </>
+    );
+  }
+
   return (
     <div className={clsx('w-full h-full flex-1 flex relative', props.padding ?? 'p-[8px] lg:p-[40px] lg:custom:p-[8px]')}>
       <div className="flex flex-1 bg-newBgColorInner rounded-[20px] flex-col overflow-hidden">
@@ -1699,246 +2105,70 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                   className="gap-[12px] md:gap-[32px] lg:custom:gap-[8px] flex flex-col pe-[8px] pt-[12px] md:pt-[20px] lg:custom:pt-[12px] ps-[20px] lg:custom:ps-[12px] absolute top-0 left-0 w-full h-full overflow-x-hidden overflow-y-scroll scrollbar scrollbar-thumb-newColColor scrollbar-track-newBgColorInner"
                 >
                   {/* Two groups, reordered below 2xl: the destination pickers
-                      (channels + brand) sit on their own full-width row below
-                      the actions, which is the only way three pills and two
-                      buttons fit without wrapping mid-group. At lg–xl widths the
-                      shared row squeezes this group (min-w-0) until the
-                      shrink-proof "Select Channels" pill paints over the brand
-                      pill, so the swap holds until 2xl, where the row is wide
-                      enough for both groups side by side. */}
+      (channels + brand) sit on their own full-width row below
+      the actions, which is the only way three pills and two
+      buttons fit without wrapping mid-group. At lg–xl widths the
+      shared row squeezes this group (min-w-0) until the
+      shrink-proof "Select Channels" pill paints over the brand
+      pill, so the swap holds until 2xl, where the row is wide
+      enough for both groups side by side. */}
                   <div className="flex w-full items-center gap-[8px] flex-wrap lg:custom:flex-nowrap">
-                    <div className="order-2 2xl:order-1 w-full 2xl:w-auto 2xl:flex-1 flex items-center gap-[8px] min-w-0 lg:custom:order-1 lg:custom:w-auto lg:custom:flex-1">
-                      <div
-                        className="flex min-w-0"
-                        data-tour={
-                          existingData.integration
-                            ? 'create-post-channels'
-                            : undefined
-                        }
-                      >
-                        {existingData.integration && (
-                          <PicksSocialsComponent toolTip={true} />
-                        )}
-                      </div>
-                      {!dummy && <BrandPicker openDirection="down" />}
-                    </div>
-                    <div className="order-1 2xl:order-2 flex items-center gap-[8px] flex-wrap lg:custom:order-2 lg:custom:flex-nowrap">
-                    {!dummy && !addEditSets && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          modal.openModal({
-                            title: t('templates_and_drafts', 'Templates & drafts'),
-                            // Applying a template/signature closes only the
-                            // library — the composer must stay open with its
-                            // content. Loading a draft navigates to it, so that
-                            // one also closes this composer when it is
-                            // modal-mounted (no-op on the route composer).
-                            children: (close) => (
-                              <ComposerLibraryModal
-                                templateFallbackPosts={templateFallbackPosts}
-                                onTemplateFallbackUnavailable={
-                                  templateFallbackUnavailable
-                                    ? () =>
-                                        toaster.show(
-                                          t(
-                                            'template_unavailable_mixed_group',
-                                            "This template can't be applied to a group with an unavailable channel"
-                                          ),
-                                          'warning'
-                                        )
-                                    : undefined
-                                }
-                                onLoadDraft={(group) => {
-                                  if (props.onLoadDraft) {
-                                    props.onLoadDraft(group);
-                                  } else {
-                                    router.push(`/posts/post/${group}`);
-                                  }
-                                  modal.closeCurrent();
-                                }}
-                                onClose={close}
-                              />
-                            ),
-                          })
-                        }
-                        className="border border-newTableBorder bg-btnSimple text-textColor rounded-[8px] px-[12px] lg:px-[16px] h-[36px] lg:h-[44px] text-[13px] lg:text-[15px] font-[500] hover:bg-boxHover"
-                      >
-                        {t('templates_and_drafts', 'Templates & drafts')}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        // B4: no active AI provider → guide instead of a silent
-                        // no-op (CopilotKit must not mount without one).
-                        if (!aiActive) {
-                          toaster.show(
-                            t(
-                              'connect_ai_provider_for_assistant',
-                              'Connect an AI provider in Settings to use the assistant'
-                            ),
-                            'warning'
-                          );
-                          return;
-                        }
-                        setAssistantOpen(true);
-                      }}
-                      aria-label={t('your_assistant', 'Your Assistant')}
-                      data-tooltip-id="tooltip"
-                      data-tooltip-content={t('your_assistant', 'Your Assistant')}
-                      className="border border-newTableBorder bg-btnSimple text-textColor rounded-[8px] px-[12px] lg:px-[16px] h-[36px] lg:h-[44px] flex items-center gap-[6px] text-[13px] lg:text-[15px] font-[500] hover:bg-boxHover"
-                    >
-                      <svg
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="text-btnPrimaryAccent"
-                      >
-                        <path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3Z" />
-                        <path d="M19 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z" />
-                      </svg>
-                      <span className="hidden sm:inline lg:custom:hidden">
-                        {t('assistant', 'Assistant')}
-                      </span>
-                    </button>
-                    </div>
+    <div className="order-2 2xl:order-1 w-full 2xl:w-auto 2xl:flex-1 flex items-center gap-[8px] min-w-0 lg:custom:order-1 lg:custom:w-auto lg:custom:flex-1">
+      <div
+        className="flex min-w-0"
+        data-tour={
+          existingData.integration
+            ? 'create-post-channels'
+            : undefined
+        }
+      >
+        {existingData.integration && (
+          <PicksSocialsComponent toolTip={true} />
+        )}
+      </div>
+      {!dummy && <BrandPicker openDirection="down" />}
+    </div>
+    <div className="order-1 2xl:order-2 flex items-center gap-[8px] flex-wrap lg:custom:order-2 lg:custom:flex-nowrap">
+    {!dummy && !addEditSets && (
+      <button
+        type="button"
+        onClick={openTemplates}
+        className="border border-newTableBorder bg-btnSimple text-textColor rounded-[8px] px-[12px] lg:px-[16px] h-[36px] lg:h-[44px] text-[13px] lg:text-[15px] font-[500] hover:bg-boxHover"
+      >
+        {t('templates_and_drafts', 'Templates & drafts')}
+      </button>
+    )}
+    <button
+      type="button"
+      onClick={openAssistant}
+      aria-label={t('your_assistant', 'Your Assistant')}
+      data-tooltip-id="tooltip"
+      data-tooltip-content={t('your_assistant', 'Your Assistant')}
+      className="border border-newTableBorder bg-btnSimple text-textColor rounded-[8px] px-[12px] lg:px-[16px] h-[36px] lg:h-[44px] flex items-center gap-[6px] text-[13px] lg:text-[15px] font-[500] hover:bg-boxHover"
+    >
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="text-btnPrimaryAccent"
+      >
+        <path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3Z" />
+        <path d="M19 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z" />
+      </svg>
+      <span className="hidden sm:inline lg:custom:hidden">
+        {t('assistant', 'Assistant')}
+      </span>
+    </button>
+    </div>
                   </div>
                   <div className="flex flex-1 gap-[6px] flex-col">
-                    <div
-                      className="relative"
-                      data-tour={
-                        existingData.integration
-                          ? undefined
-                          : 'create-post-channels'
-                      }
-                    >
-                      {!existingData.integration && (
-                        <>
-                          <SelectCurrent
-                            onEditChannels={() =>
-                              handleChannelPickerOpenChange(true)
-                            }
-                          />
-                          <PicksSocialsComponent
-                            toolTip={true}
-                            open={channelPickerOpen}
-                            onOpenChange={handleChannelPickerOpenChange}
-                            hideTrigger
-                            forcePanel
-                          />
-                        </>
-                      )}
-                    </div>
-                    <div
-                      data-tour="create-post-editor"
-                      // fit-content, not 0: the editor must never be shorter than
-                      // its own content, or the toolbar, thread button and the
-                      // "Before you post" panel below draw on top of each other
-                      // when the column runs short. The column scrolls instead.
-                      className="flex-1 flex min-h-fit"
-                    >
-                      <EditorWrapper totalPosts={1} value="" />
-                    </div>
-                    {current === 'global' && invalidIntegrations.length > 0 && (
-                      <section
-                        aria-label={t(
-                          'channels_needing_details',
-                          'Channels needing details'
-                        )}
-                        className="flex flex-col gap-[8px] rounded-[12px] border border-newTableBorder bg-newSettings p-[12px]"
-                      >
-                        <h2 className="text-[14px] font-[600] text-textColor">
-                          {t(
-                            'channels_needing_details',
-                            'Channels needing details'
-                          )}
-                        </h2>
-                        {invalidIntegrations.map(({ integration }) => {
-                          const count =
-                            providerValidation[integration.id]?.errors.length || 1;
-                          const platform = getChannelPlatformName(integration);
-                          return (
-                            <Button
-                              key={integration.id}
-                              secondary
-                              className="w-full justify-start px-[12px]"
-                              innerClassName="justify-start gap-[10px]"
-                              onClick={() => setCurrent(integration.id)}
-                            >
-                              <span aria-hidden="true" className="flex shrink-0">
-                                <PlatformIcon
-                                  identifier={integration.identifier}
-                                  name={platform}
-                                  size={20}
-                                  rounded
-                                />
-                              </span>
-                              <span>
-                                {t(
-                                  'platform_needs_details',
-                                  '{{platform}} needs {{count}} details',
-                                  { platform, count }
-                                )}
-                              </span>
-                            </Button>
-                          );
-                        })}
-                      </section>
-                    )}
-                    {preflightData && (
-                      <PreflightPanel
-                        data={preflightData}
-                        expanded={preflightExpanded}
-                        onToggle={() => setPreflightExpanded((value) => !value)}
-                        onFix={fixPreflightFinding}
-                      />
-                    )}
-                    <div
-                      className={clsx(
-                        'flex-1 flex flex-col rounded-[12px] gap-[12px] overflow-hidden bg-newSettings',
-                        current === 'global' && 'hidden'
-                      )}
-                    >
-                      <button
-                        type="button"
-                        aria-expanded={showSettings}
-                        aria-controls="social-settings"
-                        onClick={() => setShowSettings(!showSettings)}
-                        className={clsx(
-                          'bg-newSettings text-textColor border border-newTableBorder rounded-[12px] flex items-center gap-[8px] cursor-pointer p-[12px] text-start',
-                          showSettings ? 'rounded-b-none!' : ''
-                        )}
-                      >
-                        <div className="flex-1 text-[14px] font-[600]">
-                          {currentIntegrationText}
-                        </div>
-                        <div>
-                          <ChevronDownIcon
-                            rotated={showSettings}
-                            className="text-newTableText"
-                          />
-                        </div>
-                      </button>
-                      <div
-                        className={clsx(
-                          !showSettings ? 'hidden' : 'flex-1',
-                          'text-[14px] text-textColor font-[500] relative'
-                        )}
-                      >
-                        <div className="flex flex-col gap-[12px] text-[14px] text-textColor">
-                          <div
-                            id="social-settings"
-                            className="flex flex-col gap-[12px] text-[14px] text-textColor"
-                          />
-                        </div>
-                      </div>
-                    </div>
+    {channelTabsBlock}
+    {editorBlock}
                   </div>
                 </div>
               </div>
@@ -1992,19 +2222,19 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                 aria-label={t('color_on_the_calendar', 'Color on the calendar')}
                 onClick={() =>
                   modal.openModal({
-                    title: t('color_on_the_calendar', 'Color on the calendar'),
-                    withCloseButton: true,
-                    // Self-close on apply so the composer (and the post) stay.
-                    children: (close) => (
-                      <ColorPick
-                        initial={groupColor}
-                        onApply={(color) => {
-                          colorUserToggled.current = true;
-                          setGroupColor(color);
-                          close();
-                        }}
-                      />
-                    ),
+    title: t('color_on_the_calendar', 'Color on the calendar'),
+    withCloseButton: true,
+    // Self-close on apply so the composer (and the post) stay.
+    children: (close) => (
+      <ColorPick
+        initial={groupColor}
+        onApply={(color) => {
+          colorUserToggled.current = true;
+          setGroupColor(color);
+          close();
+        }}
+      />
+    ),
                   })
                 }
                 className="border rounded-[8px] border-newTextColor/10 h-[36px] lg:h-[44px] px-[12px] lg:px-[16px] flex items-center gap-[8px] text-[13px] lg:text-[15px] font-[600] text-textColor select-none lg:maxMedia:hidden lg:custom:hidden"
@@ -2029,8 +2259,8 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                 width={200}
                 trigger={
                   <span className="flex items-center gap-[8px]">
-                    {t('more', 'More')}
-                    <DropdownArrowSmallIcon />
+    {t('more', 'More')}
+    <DropdownArrowSmallIcon />
                   </span>
                 }
                 triggerClassName="border rounded-[8px] border-newTextColor/10 h-[36px] lg:h-[44px] px-[12px] lg:px-[16px] text-[13px] lg:text-[15px] font-[600] text-textColor select-none hover:bg-boxHover"
@@ -2039,8 +2269,8 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                   { label: t('tags', 'Tags'), onClick: openTags },
                   { label: t('post_color', 'Post color'), onClick: openColorPicker },
                   {
-                    label: t('repeat', 'Repeat'),
-                    onClick: openRepeat,
+    label: t('repeat', 'Repeat'),
+    onClick: openRepeat,
                   },
                 ]}
               />
@@ -2120,14 +2350,14 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                 </Button>
                 {selectedIntegrations.length > 0 && !loading && !locked && (
                   <KebabMenu
-                    ariaLabel={t('more_save_options', 'More save options')}
-                    size={36}
-                    items={[
-                      {
-                        label: t('save_as_template', 'Save as Template'),
-                        onClick: () => void saveAsTemplate(),
-                      },
-                    ]}
+    ariaLabel={t('more_save_options', 'More save options')}
+    size={36}
+    items={[
+      {
+        label: t('save_as_template', 'Save as Template'),
+        onClick: () => void saveAsTemplate(),
+      },
+    ]}
                   />
                 )}
               </>
@@ -2169,87 +2399,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
           </div>
         </div>
       </div>
-      {aiActive &&
-        assistantOpen &&
-        createPortal(
-          <div className="fixed inset-0 z-300 flex items-center justify-center p-[16px]">
-            <div
-              className="absolute inset-0 bg-black/50 backdrop-blur-xs"
-              onClick={() => setAssistantOpen(false)}
-            />
-            <div className="relative w-[600px] max-w-full h-[80vh] max-h-[720px] bg-newBgColorInner border border-newBorder rounded-[16px] shadow-xl flex flex-col overflow-hidden">
-              <div className="h-[52px] shrink-0 border-b border-newBorder flex items-center justify-between px-[16px]">
-                <div className="flex items-center gap-[8px] text-[16px] font-[600] text-textColor">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="text-btnPrimaryAccent"
-                  >
-                    <path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3Z" />
-                    <path d="M19 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z" />
-                  </svg>
-                  {t('your_assistant', 'Your Assistant')}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setAssistantOpen(false)}
-                  aria-label={t('close', 'Close')}
-                  className="w-[32px] h-[32px] rounded-[8px] flex items-center justify-center hover:bg-boxHover text-textColor"
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  >
-                    <path d="M6 6l12 12M18 6L6 18" />
-                  </svg>
-                </button>
-              </div>
-              <div
-                className="flex-1 min-h-0"
-                style={
-                  {
-                    '--copilot-kit-primary-color': 'var(--new-btn-text)',
-                    '--copilot-kit-background-color': 'var(--new-bg-color)',
-                  } as React.CSSProperties
-                }
-              >
-                <CopilotChat
-                  className="h-full"
-                  Input={AssistantInput}
-                  instructions={`
-You are an assistant that helps the user refine and schedule social media posts.
-Use the setPosts action with the complete ordered array of post content strings when applying requested text changes. Keep unrelated post content unchanged.
-
-"Current content of posts" contains post text in order. "Attached media metadata for each post" contains the matching 1-based postNumber and its attached media. Use available file names, media types, dimensions, duration, alt text, descriptions, source design names, and post text to inform your suggestions. Never claim that you have watched a video, listened to audio, or seen on-screen text or pixels.
-
-When responding to a request about a post with an attached video, start your first response with one sentence that names the video file and says that you cannot watch or listen to it and are working from its available file name, description or alt text, and post text. Only after that sentence should you propose captions or other changes. The video limitation sentence applies even when the post text is empty.
-
-When a post has an attached image with alt text, ground the caption you propose in that alt text.
-`}
-                  labels={{
-                    title: t('your_assistant', 'Your Assistant'),
-                    initial: t(
-                      'assistant_initial_message',
-                      'Hi! I can help you to refine your social media posts.'
-                    ),
-                  }}
-                />
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
+      {assistantPortal}
     </div>
   );
 };

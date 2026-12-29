@@ -66,7 +66,7 @@ export const ExportButton: FC<ExportButtonProps> = ({
             strokeLinecap="round"
           />
         </svg>
-        {exporting ? 'Exporting...' : 'Export'}
+        {exporting ? t('exporting_ellipsis', 'Exportando...') : t('export_report', 'Exportar relatório')}
       </button>
       {open && (
         <>

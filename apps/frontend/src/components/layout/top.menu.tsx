@@ -116,7 +116,7 @@ export const useMenuItem = () => {
         !permissions.hasPermission('comments', 'read'),
     },
     {
-      name: t('analytics', 'Analytics'),
+      name: t('results', 'Resultados'),
       icon: (
         <svg
           xmlns="http://www.w3.org/2000/svg"

@@ -170,6 +170,15 @@ vi.mock('@postmill-ai/frontend/components/shared/platform-avatar', () => ({
 
 }));
 
+// Modelo B shell (top nav / media library / Instagram preview) is chrome
+// around the calendar; these tests exercise the calendar wiring itself.
+vi.mock(
+  '@postmill-ai/frontend/components/organicat/modelo-b/calendar-screen',
+  () => ({
+    ModeloBCalendarScreen: ({ children }: any) => <>{children}</>,
+  })
+);
+
 import { LaunchesComponent } from './launches.component';
 import { Filters } from './filters';
 

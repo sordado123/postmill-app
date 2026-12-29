@@ -148,9 +148,12 @@ export const AiImage: FC<{
   value: string;
   onChange: (params: { id: string; path: string }) => void;
   disabled?: boolean;
+  /** Modelo B: render the trigger as a full-size labelled button. */
+  triggerClassName?: string;
+  triggerLabel?: string;
 }> = (props) => {
   const t = useT();
-  const { onChange, disabled } = props;
+  const { onChange, disabled, triggerClassName, triggerLabel } = props;
   const [loading, setLoading] = useState(false);
   const modals = useModals();
 
@@ -172,7 +175,7 @@ export const AiImage: FC<{
 
   return (
     <div
-      className="relative"
+      className={triggerClassName ? 'relative w-full' : 'relative'}
       title={
         disabled
           ? t(
@@ -185,10 +188,11 @@ export const AiImage: FC<{
       <button
         type="button"
         onClick={openImageModal}
-        aria-label={t('ai_image_label', 'AI Image')}
+        aria-label={triggerLabel || t('ai_image_label', 'AI Image')}
         disabled={disabled}
         className={clsx(
-          'border-0 h-[30px] rounded-[6px] justify-center items-center flex bg-newColColor px-[8px]',
+          triggerClassName ||
+            'border-0 h-[30px] rounded-[6px] justify-center items-center flex bg-newColColor px-[8px]',
           disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'
         )}
       >
@@ -227,8 +231,14 @@ export const AiImage: FC<{
               </defs>
             </svg>
           </div>
-          <div className="text-[10px] font-[600] iconBreak:hidden block">
-            {t('ai_image_label', 'AI Image')}
+          <div
+            className={
+              triggerLabel
+                ? 'text-[15px] font-[600]'
+                : 'text-[10px] font-[600] iconBreak:hidden block'
+            }
+          >
+            {triggerLabel || t('ai_image_label', 'AI Image')}
           </div>
         </div>
       </button>

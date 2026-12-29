@@ -291,6 +291,7 @@ export default function CreatePostPage() {
         selectedChannels={selectedChannels}
         onlyValues={onlyValues}
         set={set}
+        modeloB
         onLoadDraft={handleLoadDraft}
       />
     </>

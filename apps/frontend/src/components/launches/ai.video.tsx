@@ -176,9 +176,12 @@ export const AiVideo: FC<{
   value: string;
   onChange: (params: { id: string; path: string }) => void;
   disabled?: boolean;
+  /** Modelo B: render the trigger as a full-size labelled button. */
+  triggerClassName?: string;
+  triggerLabel?: string;
 }> = (props) => {
   const t = useT();
-  const { onChange, disabled } = props;
+  const { onChange, disabled, triggerClassName, triggerLabel } = props;
   const [loading, setLoading] = useState(false);
   const modals = useModals();
 
@@ -200,7 +203,7 @@ export const AiVideo: FC<{
 
   return (
     <div
-      className="relative"
+      className={triggerClassName ? 'relative w-full' : 'relative'}
       title={
         disabled
           ? t(
@@ -213,10 +216,11 @@ export const AiVideo: FC<{
       <button
         type="button"
         onClick={openVideoModal}
-        aria-label={t('ai_video_label', 'AI Video')}
+        aria-label={triggerLabel || t('ai_video_label', 'AI Video')}
         disabled={disabled}
         className={clsx(
-          'border-0 h-[30px] rounded-[6px] justify-center items-center flex bg-newColColor px-[8px]',
+          triggerClassName ||
+            'border-0 h-[30px] rounded-[6px] justify-center items-center flex bg-newColColor px-[8px]',
           disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'
         )}
       >
@@ -252,8 +256,14 @@ export const AiVideo: FC<{
               </defs>
             </svg>
           </div>
-          <div className="text-[10px] font-[600] iconBreak:hidden block">
-            {t('ai_video_label', 'AI Video')}
+          <div
+            className={
+              triggerLabel
+                ? 'text-[15px] font-[600]'
+                : 'text-[10px] font-[600] iconBreak:hidden block'
+            }
+          >
+            {triggerLabel || t('ai_video_label', 'AI Video')}
           </div>
         </div>
       </button>

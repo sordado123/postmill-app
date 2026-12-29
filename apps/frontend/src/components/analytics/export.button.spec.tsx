@@ -23,7 +23,7 @@ describe('ExportButton', () => {
     mockDownload.mockResolvedValue(undefined);
     render(<ExportButton from="2024-01-01" to="2024-01-07" integrations={['i1']} compare />);
 
-    fireEvent.click(screen.getByText('Export'));
+    fireEvent.click(screen.getByText('Exportar relatório'));
     fireEvent.click(screen.getByText('CSV'));
 
     await waitFor(() =>
@@ -41,11 +41,11 @@ describe('ExportButton', () => {
     mockDownload.mockRejectedValue(new Error('boom'));
     render(<ExportButton from="2024-01-01" to="2024-01-07" />);
 
-    fireEvent.click(screen.getByText('Export'));
+    fireEvent.click(screen.getByText('Exportar relatório'));
     fireEvent.click(screen.getByText('JSON'));
 
     await waitFor(() => expect(mockDownload).toHaveBeenCalled());
     // Button recovers to its idle label after the failure.
-    await waitFor(() => expect(screen.getByText('Export')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Exportar relatório')).toBeTruthy());
   });
 });

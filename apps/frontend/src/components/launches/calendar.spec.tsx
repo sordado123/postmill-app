@@ -330,14 +330,14 @@ describe('CalendarItem', () => {
       expect(screen.getByText('Published')).toBeTruthy();
     });
 
-    it('renders a blue Scheduled dot for QUEUE state', () => {
+    it('renders a green Scheduled dot for QUEUE state (modelo B)', () => {
       const post = basePost({ state: 'QUEUE' });
       const { container } = render(
         <CalendarItem {...baseProps()} state="QUEUE" post={post} />
       );
       const dot = container.querySelector('[data-tooltip-content="Scheduled"]');
       expect(dot).toBeTruthy();
-      expect(dot!.className).toContain('bg-blue-500');
+      expect(dot!.className).toContain('bg-[#2e9e4f]');
     });
 
     it('renders an amber Draft dot for DRAFT state', () => {

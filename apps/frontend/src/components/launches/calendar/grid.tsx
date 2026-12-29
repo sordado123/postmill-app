@@ -392,6 +392,10 @@ const CalendarColumn: FC<{
   }, [getDate, sets, signature, router, modal, randomHour, t, timezone, activeBrandId, canCreatePosts]);
 
   const addProvider = useAddProvider();
+  // Modelo B month cell: today reads green with a "• Hoje" label.
+  const isToday =
+    display === 'month' &&
+    getDate.format('YYYY-MM-DD') === now.format('YYYY-MM-DD');
   const newPostTime = getDate.format('LT');
   const newPostLabel = t('new_post_at_time', 'New post · {{time}}', {
     time: newPostTime,
@@ -400,17 +404,35 @@ const CalendarColumn: FC<{
     <div
       className={clsx(
         'flex flex-col w-full min-h-full relative',
-        isBeforeNow && 'repeated-strip',
+        isBeforeNow && display !== 'month' && 'repeated-strip',
         loading && 'animate-pulse',
-        isBeforeNow
-          ? 'cursor-not-allowed'
-          : 'border border-newTextColor/5 rounded-[8px]'
+        display === 'month'
+          ? clsx(
+              'border rounded-[12px] bg-white',
+              isToday
+                ? 'border-[#2e9e4f] bg-[#eef6ee]'
+                : 'border-[#e3e8e3]',
+              isBeforeNow && 'cursor-not-allowed'
+            )
+          : isBeforeNow
+            ? 'cursor-not-allowed'
+            : 'border border-newTextColor/5 rounded-[8px]'
       )}
       ref={drop as any}
     >
       {postAnalyticsDrawer}
       {display === 'month' && (
-        <div className={clsx('pt-[6px] text-[14px]')}>{getDate.date()}</div>
+        <div
+          className={clsx(
+            'pt-[8px] px-[10px] text-[15px] text-left',
+            isToday
+              ? 'font-[700] text-[#2e7d40]'
+              : 'font-[600] text-[#17201a]'
+          )}
+        >
+          {getDate.date()}
+          {isToday && <> • {t('today', 'Hoje')}</>}
+        </div>
       )}
       <div
         className={clsx(

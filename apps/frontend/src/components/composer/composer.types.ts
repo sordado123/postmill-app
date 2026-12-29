@@ -28,6 +28,11 @@ export interface AddEditModalProps {
     image?: Array<{ id: string; path: string }>;
   }>;
   onLoadDraft?: (group: string) => void;
+  /**
+   * Organicat modelo B "Criar post" presentation (left form card + live
+   * phone preview). Opt-in per surface; logic/state are unchanged.
+   */
+  modeloB?: boolean;
 }
 
 // Public props for the single <Composer/> entry point. The route pages

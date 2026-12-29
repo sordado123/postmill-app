@@ -30,7 +30,14 @@ export const MonthView = () => {
 
     const days = [];
     for (let i = 1; i <= 7; i++) {
-      days.push(newDayjs(undefined, timezone).day(i).format('dddd'));
+      // Modelo B weekday header: short uppercase (SEG, TER, QUA, …).
+      days.push(
+        newDayjs(undefined, timezone)
+          .day(i)
+          .format('ddd')
+          .replace('.', '')
+          .toUpperCase()
+      );
     }
     return days;
   }, [resolvedLanguage, timezone]);
@@ -73,7 +80,7 @@ export const MonthView = () => {
           {localizedDays.map((day) => (
             <div
               key={day}
-              className="z-20 p-2 bg-newTableHeader flex justify-center items-center flex-col h-[62px] rounded-[8px] sticky top-0"
+              className="z-20 p-2 bg-white flex justify-center items-center flex-col h-[62px] sticky top-0 text-[13px] font-[600] tracking-[0.6px] text-[#5c6a60]"
             >
               <div>{day}</div>
             </div>
@@ -81,7 +88,10 @@ export const MonthView = () => {
           {calendarDays.map((date, index) => (
             <div
               key={index}
-              className="text-center items-center justify-center flex"
+              className={
+                'text-center items-center justify-center flex' +
+                (date.label === 'current-month' ? '' : ' opacity-45')
+              }
             >
               <CalendarColumn
                 getDate={date.day.endOf('day')}

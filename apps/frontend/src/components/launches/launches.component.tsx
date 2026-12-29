@@ -23,6 +23,7 @@ import { useGuidedTourRegistration } from '@postmill-ai/frontend/components/guid
 import { POSTS_TOUR } from '@postmill-ai/frontend/components/guided-tour/definitions';
 import { useBrands } from '@postmill-ai/frontend/components/settings/brand/use-brands';
 import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
+import { ModeloBCalendarScreen } from '@postmill-ai/frontend/components/organicat/modelo-b/calendar-screen';
 
 // Lazy: research slots are a collapsed <details> panel, not part of the
 // calendar's first paint — keep research-copy/dayjs-tz out of this chunk.
@@ -244,7 +245,7 @@ export const LaunchesComponent = () => {
       <CalendarWeekProvider integrations={sortedIntegrations}>
         <LaunchesAgentContext />
         <PostDeepLink />
-        <div className="bg-newBgColorInner flex-1 min-w-0 flex-col flex p-[20px] mobile:p-[12px] gap-[12px]">
+        <ModeloBCalendarScreen>
           <ResearchCalendar />
           <UndatedDraftsTray />
           {error ? (
@@ -290,7 +291,7 @@ export const LaunchesComponent = () => {
               </div>
             </>
           )}
-        </div>
+        </ModeloBCalendarScreen>
       </CalendarWeekProvider>
     </DNDProvider>
   );

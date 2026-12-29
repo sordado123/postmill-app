@@ -10,6 +10,7 @@ import { useIntegrationList } from '@postmill-ai/frontend/components/launches/he
 import { Integrations } from '@postmill-ai/frontend/components/launches/calendar.context';
 import { AnalyticsFilterBar } from './filters/filter.bar';
 import { OverviewTab } from './views/overview.tab';
+import { ResultadosModeloB } from './views/resultados.modelo-b';
 import { ChannelsTab } from './views/channels.tab';
 import { PostsTab } from './views/posts.tab';
 import { DrillBreadcrumb } from './drill/drill.breadcrumb';
@@ -188,6 +189,20 @@ export const AnalyticsDashboard: FC = () => {
   // Campaign scope (1.6): the overview response flags itself `campaign-posts`
   // when campaign-filtered, so metrics derive from post snapshots only.
   const campaignScoped = overviewData?.scope === 'campaign-posts';
+
+  // Modelo B "Melhores posts" — top posts for the Resultados hero, same
+  // posts API/scope as the Posts tab. Declared before the tab query.
+  const { data: topPostsData, isLoading: topPostsLoading } = usePosts({
+    from,
+    to,
+    integrations: activeIntegrations,
+    sort: 'engagement',
+    dir: 'desc',
+    page: 1,
+    limit: 4,
+    tz: getTimezone(),
+    campaigns: selectedCampaigns,
+  });
 
   const {
     data: postsData,
@@ -405,27 +420,53 @@ export const AnalyticsDashboard: FC = () => {
     ['overview', 'channels', 'posts', 'insights', 'shortlinks', 'watchlist', 'usage'] as const
   ).map((key) => ({ key, label: tabLabels[key] }));
 
+  const rangeDays =
+    Math.round(
+      (new Date(`${to}T12:00:00`).getTime() -
+        new Date(`${from}T12:00:00`).getTime()) /
+        86400000
+    ) + 1;
+  const periodPreset = [7, 30, 90].includes(rangeDays) ? String(rangeDays) : 'custom';
+  const rangeLabel = `${rangeDays} dias • ${new Date(`${from}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '')} — ${new Date(`${to}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).replace('.', '')}`;
+
   return (
     <ErrorBoundary>
       <div
         className="flex-1 flex flex-col min-h-0 min-w-0"
       >
-        <div className="sticky top-0 z-40 bg-newBgColor border-b border-newTableBorder px-[20px] py-[12px] mobile:px-[16px]">
-          <AnalyticsFilterBar
-            from={from}
-            to={to}
-            compare={compare}
-            onRangeChange={handleRangeChange}
-            integrations={integrations}
-            selectedChannels={selectedChannels}
-            onChannelsChange={handleChannelChange}
-            campaigns={campaigns}
-            selectedCampaigns={selectedCampaigns}
-            onCampaignsChange={handleCampaignsChange}
-            onClearAll={clearFilters}
-            exportSlot={
-              <div className="flex items-center gap-[8px]">
-                <ShareButton />
+        <div className="flex-1 min-w-0 overflow-y-auto bg-[#f3f5f3] px-[28px] py-[26px] mobile:px-[16px]">
+          {/* Organicat modelo B — Resultados header */}
+          <div className="mb-[22px] flex flex-wrap items-start justify-between gap-[16px]">
+            <div>
+              <h1 className="text-[42px] font-bold leading-[48px] tracking-tight text-[#17201a] mobile:text-[32px] mobile:leading-[38px]">
+                {t('results', 'Resultados')}
+              </h1>
+              <p className="mt-[2px] text-[16px] text-[#5c6a60]">{rangeLabel}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-[10px] pt-[6px]">
+              <label className="flex h-[44px] items-center gap-[8px] rounded-[10px] border border-[#cfd8cf] bg-white px-[14px] text-[15px] font-medium text-[#17201a]">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" strokeLinecap="round" /></svg>
+                <select
+                  aria-label="Período"
+                  value={periodPreset}
+                  onChange={(e) => {
+                    const days = Number(e.target.value);
+                    if (!days) return;
+                    handleRangeChange({
+                      from: newDayjs().subtract(days - 1, 'day').format('YYYY-MM-DD'),
+                      to: newDayjs().format('YYYY-MM-DD'),
+                      compare: true,
+                    });
+                  }}
+                  className="cursor-pointer bg-transparent outline-hidden"
+                >
+                  <option value="7">Últimos 7 dias</option>
+                  <option value="30">Últimos 30 dias</option>
+                  <option value="90">Últimos 90 dias</option>
+                  {periodPreset === 'custom' && <option value="custom">Período personalizado</option>}
+                </select>
+              </label>
+              <div className="[&>div>button]:h-[44px]! [&>div>button]:rounded-[10px]! [&>div>button]:border-[#cfd8cf]! [&>div>button]:bg-white! [&>div>button]:px-[16px]! [&>div>button]:text-[15px]! [&>div>button]:text-[#17201a]!">
                 <ExportButton
                   from={from}
                   to={to}
@@ -434,11 +475,40 @@ export const AnalyticsDashboard: FC = () => {
                   campaigns={selectedCampaigns}
                 />
               </div>
-            }
-          />
-        </div>
+              <ShareButton />
+            </div>
+          </div>
 
-        <div className="flex-1 min-w-0 overflow-y-auto px-[20px] py-[16px] mobile:px-[16px]">
+          {tab === 'overview' && (
+            <div className="mb-[28px]">
+              <ResultadosModeloB
+                data={overviewData}
+                loading={overviewLoading}
+                posts={topPostsData?.posts}
+                postsLoading={topPostsLoading}
+                onSelectMetric={handleSelectMetric}
+                onSelectPost={handleSelectPost}
+                onSeeAllPosts={() => handleTabChange('posts')}
+              />
+            </div>
+          )}
+
+          {/* Detalhes: filtros, abas e drill-downs existentes (gates intactos) */}
+          <div className="mb-[16px] rounded-[16px] border border-[#e3e8e3] bg-newBgColor px-[16px] py-[12px]">
+            <AnalyticsFilterBar
+              from={from}
+              to={to}
+              compare={compare}
+              onRangeChange={handleRangeChange}
+              integrations={integrations}
+              selectedChannels={selectedChannels}
+              onChannelsChange={handleChannelChange}
+              campaigns={campaigns}
+              selectedCampaigns={selectedCampaigns}
+              onCampaignsChange={handleCampaignsChange}
+              onClearAll={clearFilters}
+            />
+          </div>
           {campaignScoped && (
             <div className="flex items-center gap-[8px] mb-[16px] px-[14px] py-[10px] rounded-[10px] bg-newTableHeader border border-newTableBorder text-[13px] text-newTableText">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600 shrink-0">

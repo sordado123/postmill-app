@@ -293,7 +293,8 @@ export const CalendarWeekProvider: FC<{
   const [dateOverrides, setDateOverrides] = useState<Record<string, string>>({});
   const [trendings] = useState<string[]>([]);
   const searchParams = useSearchParams();
-  const [displaySaved, setDisplaySaved] = useCookie('calendar-display', 'week');
+  // Modelo B calendar opens on the month grid; a saved preference still wins.
+  const [displaySaved, setDisplaySaved] = useCookie('calendar-display', 'month');
   const display = searchParams.get('display') || displaySaved;
 
   // List view state — the list now renders the same date-range posts as the

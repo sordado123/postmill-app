@@ -261,12 +261,12 @@ export const CalendarItem: FC<{
   const status = (() => {
     switch (card.status) {
       case 'PUBLISHED':
-        return { cls: 'bg-green-500', label: t('published', 'Published') };
+        return { cls: 'bg-[#3b82d6]', label: t('published', 'Published') };
       case 'SCHEDULED':
-        return { cls: 'bg-blue-500', label: t('scheduled', 'Scheduled') };
+        return { cls: 'bg-[#2e9e4f]', label: t('scheduled', 'Scheduled') };
       case 'PUBLISHING':
         return {
-          cls: 'bg-blue-500 animate-pulse',
+          cls: 'bg-[#2e9e4f] animate-pulse',
           label: t('publishing', 'Publishing'),
         };
       case 'FAILED':
