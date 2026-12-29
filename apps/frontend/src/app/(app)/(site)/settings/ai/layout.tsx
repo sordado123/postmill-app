@@ -7,6 +7,7 @@ import { SettingsSubnav } from '@postmill-ai/frontend/components/settings/settin
 export default function AiSettingsLayout({ children }: { children: React.ReactNode }) {
   const t = useT();
   const items = [
+    { href: '/settings/ai/minhas-chaves', label: t('my_ai_keys', 'Minhas chaves de IA') },
     { href: '/settings/ai/llm-providers', label: t('llm_providers', 'LLM Providers') },
     { href: '/settings/ai/model-defaults', label: t('model_defaults', 'Model Defaults') },
     { href: '/settings/ai/prompt-templates', label: t('prompt_templates', 'Prompt Templates') },

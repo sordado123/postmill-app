@@ -214,6 +214,18 @@ export const SETTINGS_NAV: SettingsNavItem[] = [
     ),
   },
   {
+    key: 'my-ai-keys',
+    href: '/settings/ai/minhas-chaves',
+    labelKey: 'my_ai_keys',
+    labelDefault: 'Minhas chaves de IA',
+    descKey: 'my_ai_keys_description',
+    descDefault: 'Suas chaves de IA por tarefa: texto, imagem, vídeo, voz, avatar e legendas.',
+    section: 'Automation',
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9"/><path d="M17 4l3 3"/></svg>
+    ),
+  },
+  {
     key: 'shortlinks',
     href: '/settings/shortlinks',
     labelKey: 'shortlinks',
@@ -277,7 +289,7 @@ export const SETTINGS_NAV: SettingsNavItem[] = [
     icon: (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2"/><path d="M6 17L3 2l3.05 2.66"/><path d="M16.54 6.76a3 3 0 0 1 3.05 3.64"/><path d="M6 17.01l-2.5 4.99"/></svg>
     ),
-    gate: ({ user }) => !!user?.tier?.webhooks,
+    // visível com cadeado na página (upsell), não escondido
     permission: { resource: 'webhooks', action: 'read' },
   },
   {
@@ -307,8 +319,7 @@ export const SETTINGS_NAV: SettingsNavItem[] = [
     icon: (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
     ),
-    gate: ({ user, isGeneral, showLogout }) =>
-      !!user?.tier?.api && isGeneral && showLogout,
+    // visível com cadeado na página (upsell), não escondido
     // Access (API keys, MCP, CLI) and Approved Apps are self-scoped routes with
     // no org permission; only the Apps sub-tab needs oauth_apps:manage.
     permission: null,

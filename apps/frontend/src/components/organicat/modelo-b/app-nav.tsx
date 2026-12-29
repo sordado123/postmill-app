@@ -19,6 +19,7 @@ import {
 import { useBrands } from '@postmill-ai/frontend/components/settings/brand/use-brands';
 import { LeafLogo } from './calendar-top-nav';
 import { modeloB } from './theme';
+import { LockIcon } from '@postmill-ai/frontend/components/organicat/byok/plan-lock';
 
 /**
  * Modelo B — the single app navigation for every (site) route in the
@@ -47,6 +48,8 @@ interface NavItem {
   /** Prefixes that win over activePrefixes (a more specific sibling). */
   excludePrefixes?: string[];
   hide?: boolean;
+  locked?: boolean;
+  lockPlan?: string;
 }
 
 const PLAN_LABELS: Record<string, string> = {
@@ -122,8 +125,16 @@ const useModeloBNavItems = (): { primary: NavItem[]; secondary: NavItem[] } => {
       label: t('modelo_b_nav_pilot', 'Piloto'),
       href: brandHref('pilot'),
       activePrefixes: brandTabPrefixes('pilot'),
-      // Same plan gate as the brand tabs: Piloto from Profissional.
-      hide: !!user?.tier && !user.tier.pilot,
+      locked: !!user?.tier && !user.tier.pilot,
+      lockPlan: 'Profissional',
+    },
+    {
+      key: 'intelligence',
+      label: t('modelo_b_nav_intelligence', 'Inteligência'),
+      href: brandHref('research'),
+      activePrefixes: brandTabPrefixes('research'),
+      locked: !!user?.tier && !user.tier.intelligence,
+      lockPlan: 'Profissional',
     },
     {
       key: 'results',
@@ -143,24 +154,26 @@ const useModeloBNavItems = (): { primary: NavItem[]; secondary: NavItem[] } => {
     {
       key: 'agency',
       label: t('modelo_b_nav_agency', 'Agência'),
-      href: brandHref('commerce'),
+      href: brandId ? `/brands/${brandId}/commerce?secao=agencia` : '/brands',
       activePrefixes: brandTabPrefixes('commerce'),
-      hide: shellHide('/brands'),
+      locked: !!user?.tier && !brandKits,
+      lockPlan: 'Profissional',
     },
     {
       key: 'studio',
       label: t('modelo_b_nav_studio', 'Estúdio'),
       href: brandHref('production'),
       activePrefixes: brandTabPrefixes('production'),
-      // Same plan gate as the brand tabs: Estúdio from Agência.
-      hide: !!user?.tier && !user.tier.studio,
+      locked: !!user?.tier && !user.tier.studio,
+      lockPlan: 'Agência',
     },
     {
       key: 'sales',
       label: t('modelo_b_nav_sales', 'Vendas'),
-      href: brandHref('commerce'),
+      href: brandId ? `/brands/${brandId}/commerce?secao=vendas` : '/brands',
       activePrefixes: brandTabPrefixes('commerce'),
-      hide: shellHide('/brands'),
+      locked: !!user?.tier && !brandKits,
+      lockPlan: 'Profissional',
     },
     {
       key: 'inbox',
@@ -185,9 +198,11 @@ const useModeloBNavItems = (): { primary: NavItem[]; secondary: NavItem[] } => {
             `/brands/${brandId}/pilot`,
             `/brands/${brandId}/production`,
             `/brands/${brandId}/commerce`,
+            `/brands/${brandId}/research`,
           ]
         : [],
-      hide: shellHide('/brands'),
+      locked: !!user?.tier && !brandKits,
+      lockPlan: 'Profissional',
     },
     {
       key: 'files',
@@ -331,6 +346,11 @@ const CreateControl: FC = () => {
   );
 };
 
+const itemHref = (item: NavItem) => (item.locked ? '/billing' : item.href);
+const LockBadge = ({ item }: { item: NavItem }) =>
+  item.locked ? (
+    <span className="ms-[5px] inline-flex items-center" title={`Plano ${item.lockPlan || ''}`} aria-label={`Recurso do plano ${item.lockPlan || ''}`}><LockIcon /></span>
+  ) : null;
 const primaryLinkClass = (active: boolean) =>
   clsx(
     'px-[16px] py-[9px] rounded-full text-[15px] whitespace-nowrap transition-colors',
@@ -425,12 +445,12 @@ export const ModeloBAppNav: FC<{ className?: string }> = ({ className }) => {
               return (
                 <Link
                   key={item.key}
-                  href={item.href}
+                  href={itemHref(item)}
                   aria-current={active ? 'page' : undefined}
                   className={primaryLinkClass(active)}
                   style={linkStyle(active)}
                 >
-                  {item.label}
+                  {item.label}<LockBadge item={item} />
                 </Link>
               );
             })}
@@ -468,12 +488,12 @@ export const ModeloBAppNav: FC<{ className?: string }> = ({ className }) => {
             return (
               <Link
                 key={item.key}
-                href={item.href}
+                href={itemHref(item)}
                 aria-current={active ? 'page' : undefined}
                 className={secondaryLinkClass(active)}
                 style={linkStyle(active)}
               >
-                {item.label}
+                {item.label}<LockBadge item={item} />
               </Link>
             );
           })}
@@ -519,7 +539,7 @@ export const ModeloBAppNav: FC<{ className?: string }> = ({ className }) => {
               return (
                 <Link
                   key={item.key}
-                  href={item.href}
+                  href={itemHref(item)}
                   aria-current={active ? 'page' : undefined}
                   className="flex items-center min-h-[48px] px-[14px] rounded-[12px] text-[16px]"
                   style={
@@ -528,7 +548,7 @@ export const ModeloBAppNav: FC<{ className?: string }> = ({ className }) => {
                       : { color: modeloB.muted, fontWeight: 500 }
                   }
                 >
-                  {item.label}
+                  {item.label}<LockBadge item={item} />
                 </Link>
               );
             })}

@@ -7,7 +7,7 @@ import { useT } from '@postmill-ai/react/translation/get.transation.service.clie
 import { useUser } from '@postmill-ai/frontend/components/layout/user.context';
 import { useBrands } from '@postmill-ai/frontend/components/settings/brand/use-brands';
 import { CampaignSelector } from '@postmill-ai/frontend/components/campaigns/selector/campaign-selector';
-import { SettingsGate } from '@postmill-ai/frontend/components/settings/settings-gate';
+import { PlanLock, GuidedBrandSetup } from '@postmill-ai/frontend/components/organicat/byok/plan-lock';
 import { OverflowTabs } from '@postmill-ai/frontend/components/ui/overflow-tabs';
 
 function BrandEditLayoutInner({ children }: { children: React.ReactNode }) {
@@ -96,13 +96,14 @@ function BrandEditLayoutInner({ children }: { children: React.ReactNode }) {
       hint: t('tab_knowledge_hint', 'What the AI knows about this brand'),
     },
   ];
-  const editTabs = allTabs.filter((tab) => {
-    if (!user?.tier) return true;
-    if (tab.key === 'research') return !!user.tier.intelligence;
-    if (tab.key === 'pilot') return !!user.tier.pilot;
-    if (tab.key === 'production') return !!user.tier.studio;
-    return true;
-  });
+  const lockedPlan = (key: string): string | null => {
+    if (!user?.tier) return null;
+    if (key === 'research' && !user.tier.intelligence) return 'Profissional';
+    if (key === 'pilot' && !user.tier.pilot) return 'Profissional';
+    if (key === 'production' && !user.tier.studio) return 'Agência';
+    return null;
+  };
+  const editTabs = allTabs.map((tab) => ({ ...tab, locked: lockedPlan(tab.key) }));
 
   return (
     <div className="flex flex-col">
@@ -133,14 +134,14 @@ function BrandEditLayoutInner({ children }: { children: React.ReactNode }) {
       </p>
       <div className="mb-[16px]">
         <OverflowTabs
-          items={editTabs.map((tab) => ({ key: tab.key, label: tab.label }))}
+          items={editTabs.map((tab) => ({ key: tab.key, label: tab.locked ? `${tab.label} 🔒 ${tab.locked}` : tab.label }))}
           activeKey={
             editTabs.find((tab) => pathname.startsWith(tab.href))?.key ||
             'voice'
           }
           onSelect={(key) => {
             const tab = editTabs.find((candidate) => candidate.key === key);
-            if (tab) router.push(tab.href);
+            if (tab) router.push(tab.locked ? '/billing' : tab.href);
           }}
           variant="outline"
           semantics="nav"
@@ -148,7 +149,14 @@ function BrandEditLayoutInner({ children }: { children: React.ReactNode }) {
         />
       </div>
 
-      {children}
+      {(() => {
+        const active = editTabs.find((tab) => pathname.startsWith(tab.href));
+        return active?.locked ? (
+          <PlanLock feature={active.label} plan={active.locked} />
+        ) : (
+          children
+        );
+      })()}
     </div>
   );
 }
@@ -159,9 +167,7 @@ export const BrandEditLayout = ({
   children: React.ReactNode;
 }) => {
   const user = useUser();
-  return (
-    <SettingsGate allow={user ? !!user.tier?.brand_kits : undefined}>
-      <BrandEditLayoutInner>{children}</BrandEditLayoutInner>
-    </SettingsGate>
-  );
+  if (user && !user.tier?.brand_kits)
+    return <GuidedBrandSetup feature="Piloto, Estúdio e Vendas" />;
+  return <BrandEditLayoutInner>{children}</BrandEditLayoutInner>;
 };

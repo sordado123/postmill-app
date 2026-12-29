@@ -221,6 +221,10 @@ export function CommerceWorkspace() {
   const { id } = useParams<{ id: string }>();
   const base = '/commerce/brands/' + id;
   const [notice, setNotice] = useState('');
+  useEffect(() => {
+    const secao = new URLSearchParams(window.location.search).get('secao');
+    if (secao) document.getElementById(`secao-${secao}`)?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
   // Busy is per action path (frontend low): one mutation no longer
   // disables every button on the page.
   const [busyKeys, setBusyKeys] = useState<ReadonlySet<string>>(new Set());
@@ -1287,7 +1291,7 @@ export function CommerceWorkspace() {
         </Windowed>
       </section>
 
-      <section className={card} aria-label="Vendas e automação">
+      <section id="secao-vendas" className={card} aria-label="Vendas e automação">
         <h3 className="font-semibold">
           Vendas (importação manual) e automação por prioridade
         </h3>
@@ -1506,7 +1510,7 @@ export function CommerceWorkspace() {
         </Windowed>
       </section>
 
-      <section className={card} aria-label="Agência e personalização">
+      <section id="secao-agencia" className={card} aria-label="Agência e personalização">
         <h3 className="font-semibold">
           {canAgency
             ? 'Agência — clientes, portal e personalização'

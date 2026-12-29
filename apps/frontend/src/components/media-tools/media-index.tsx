@@ -5,9 +5,6 @@ import Link from 'next/link';
 import clsx from 'clsx';
 import ProviderIcon from '@postmill-ai/frontend/components/shared/provider-icon';
 import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
-import { usePermissions } from '@postmill-ai/frontend/components/layout/use-permissions';
-import { MEDIA_SETUP_HREF } from '@postmill-ai/frontend/components/layout/use-media-tools-status';
-import { EmptyState } from '@postmill-ai/frontend/components/ui/empty-state';
 import { LoadingRows } from '@postmill-ai/frontend/components/ui/loading-rows';
 import { studioBadgeKey } from '@postmill-ai/frontend/components/media-tools/studio-kit/i18n-keys';
 import {
@@ -31,6 +28,13 @@ import { MediaQueuePanel } from '@postmill-ai/frontend/components/media-tools/me
 // Below this many studios a filter row is noise, not help.
 const MIN_STUDIOS_FOR_FILTER = 5;
 
+const MEDIA_TASKS: { key: string; title: string; desc: string; badges: StudioBadge[] }[] = [
+  { key: 'imagem', title: 'Imagem', desc: 'Fotos e artes geradas por IA', badges: ['Image', 'Vector'] },
+  { key: 'video', title: 'Vídeo', desc: 'Vídeos gerados por IA', badges: ['Video'] },
+  { key: 'voz', title: 'Voz', desc: 'Narração e minha voz', badges: ['Voice', 'Audio', 'Music'] },
+  { key: 'avatar', title: 'Avatar', desc: 'Criar meu avatar falante', badges: ['Avatar'] },
+  { key: 'legendas', title: 'Legendas', desc: 'Transcrição automática', badges: ['Transcription'] },
+];
 const ArrowIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M5 12h14" />
@@ -174,7 +178,6 @@ const StudioCard: React.FC<{ tab: MediaTab }> = ({ tab }) => {
 
 export const MediaIndex: React.FC = () => {
   const t = useT();
-  const permissions = usePermissions();
   const { data: enabledProviders } = useEnabledMediaProviders();
   const [filter, setFilter] = useState<StudioBadge | null>(null);
 
@@ -186,14 +189,11 @@ export const MediaIndex: React.FC = () => {
   // Same predicate as the rail (media-tools.nav + the shared hook), so the index
   // and the rail always show the same studios.
   const studios = useMemo(
-    () =>
-      SORTED_MEDIA_TABS.filter(
-        (tab) =>
-          tab.section === 'Providers' &&
-          (enabledProviders?.has(providerIdentifier(tab.href)) ?? false)
-      ),
-    [enabledProviders]
+    () => SORTED_MEDIA_TABS.filter((tab) => tab.section === 'Providers'),
+    []
   );
+  const isReady = (tab: MediaTab) =>
+    enabledProviders?.has(providerIdentifier(tab.href)) ?? false;
 
   const badges = useMemo(() => {
     const seen = new Set<StudioBadge>();
@@ -209,7 +209,6 @@ export const MediaIndex: React.FC = () => {
   // either nothing is configured OR the request 403'd for a member without
   // `media-config:manage` — which is also why the CTA below is gated.
   const loading = enabledProviders === undefined;
-  const canConfigure = permissions.hasPermission('media-config', 'manage');
   const showFilters = studios.length >= MIN_STUDIOS_FOR_FILTER && badges.length > 1;
 
   return (
@@ -273,7 +272,7 @@ export const MediaIndex: React.FC = () => {
       <section className="flex flex-col gap-[12px]">
         <div className="flex flex-wrap items-center justify-between gap-[10px]">
           <h2 className="eyebrow-label">
-            {t('media_section_ai_media', 'AI Media')}
+            {t('media_section_ai_media', 'Criar com IA, por tarefa')}
           </h2>
           {showFilters && (
             <div className="flex flex-wrap gap-[6px]" role="group" aria-label={t('media_index_filter_aria', 'Filter studios by output')}>
@@ -295,37 +294,37 @@ export const MediaIndex: React.FC = () => {
 
         {loading ? (
           <LoadingRows rows={2} columns={4} />
-        ) : studios.length === 0 ? (
-          <EmptyState
-            title={t('media_index_empty_title', 'No AI studios connected')}
-            description={
-              canConfigure
-                ? t(
-                    'media_index_empty_description',
-                    'Add a provider key and its studio appears here, ready to generate images, video and audio.'
-                  )
-                : t(
-                    'media_index_empty_description_member',
-                    'An admin can connect AI providers to unlock image, video and audio studios.'
-                  )
-            }
-            action={
-              canConfigure ? (
-                <Link
-                  href={MEDIA_SETUP_HREF}
-                  className="inline-flex items-center gap-[8px] px-[16px] py-[9px] rounded-[8px] bg-[#3d9a50] text-white text-[13px] font-[600] hover:bg-[#3d9a50]/85 transition-colors"
-                >
-                  {t('media_index_empty_cta', 'Connect a provider')}
-                  <ArrowIcon />
-                </Link>
-              ) : undefined
-            }
-          />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-[10px]">
-            {visibleStudios.map((tab) => (
-              <StudioCard key={tab.href} tab={tab} />
-            ))}
+          <div className="flex flex-col gap-[24px]">
+            {MEDIA_TASKS.map((task) => {
+              const inTask = visibleStudios.filter((tab) =>
+                tab.badges?.some((b) => task.badges.includes(b))
+              );
+              if (!inTask.length) return null;
+              return (
+                <div key={task.key} className="flex flex-col gap-[10px]">
+                  <div className="flex flex-wrap items-baseline gap-[10px]">
+                    <h3 className="text-[18px] font-[700] text-[#17201a]">{task.title}</h3>
+                    <span className="text-[13px] text-[#5c6a60]">{task.desc}</span>
+                    <Link href="/settings/ai/minhas-chaves" className="text-[13px] font-[600] text-[#2e7d40]">Minhas chaves de IA</Link>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-[10px]">
+                    {inTask.map((tab) =>
+                      isReady(tab) ? (
+                        <StudioCard key={tab.href} tab={tab} />
+                      ) : (
+                        <Link key={tab.href} href="/settings/ai/minhas-chaves" className="flex items-start gap-[12px] rounded-[16px] border border-dashed border-[#cbd5cb] bg-white/60 p-[14px]">
+                          <span className="min-w-0 flex flex-col gap-[4px]">
+                            <span className="text-[14px] font-[600] text-[#5c6a60] truncate">{tab.label}</span>
+                            <span className="text-[12px] font-[600] text-[#9a5b13]">Conectar minha chave →</span>
+                          </span>
+                        </Link>
+                      )
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </section>
