@@ -91,6 +91,12 @@
       "@postmill-ai/provider-apple/*": [
         "libraries/providers/apple/src/*"
       ],
+      "@postmill-ai/provider-asaas": [
+        "libraries/providers/asaas/src"
+      ],
+      "@postmill-ai/provider-asaas/*": [
+        "libraries/providers/asaas/src/*"
+      ],
       "@postmill-ai/provider-azure": [
         "libraries/providers/azure/src"
       ],
