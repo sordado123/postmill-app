@@ -285,7 +285,7 @@ export const CustomVariables: FC<{
       }
       if (!url) {
         toaster.show(
-          t('failed_to_connect_to_provider', 'Não foi possível conectar. Tente de novo.'),
+          t('failed_to_connect_to_provider', 'Failed to connect to provider'),
           'warning'
         );
         return;
@@ -494,6 +494,7 @@ export const AddProviderComponent: FC<{
     }>;
     setupInstructions?: string;
     platformConfigured?: boolean;
+    orgConfigured?: boolean;
   }>;
   article: Array<{
     identifier: string;
@@ -626,7 +627,7 @@ export const AddProviderComponent: FC<{
             nonce = start.nonce;
           } catch {
             toaster.show(
-              t('failed_to_connect_to_provider', 'Não foi possível conectar. Tente de novo.'),
+              t('failed_to_connect_to_provider', 'Failed to connect to provider'),
               'warning'
             );
             return;
@@ -726,7 +727,7 @@ export const AddProviderComponent: FC<{
             toaster.show(
               t(
                 'could_not_connect_to_platform',
-                'Não foi possível conectar. Tente de novo.'
+                'Could not connect to the platform'
               ),
               'warning'
             );
@@ -893,7 +894,7 @@ export const AddProviderComponent: FC<{
             }
             if (!url) {
               toaster.show(
-                t('failed_to_connect_to_provider', 'Não foi possível conectar. Tente de novo.'),
+                t('failed_to_connect_to_provider', 'Failed to connect to provider'),
                 'warning'
               );
               return;

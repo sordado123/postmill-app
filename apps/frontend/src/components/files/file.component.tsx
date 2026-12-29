@@ -1,7 +1,7 @@
 'use client';
 
-import React, {
 import { fallbackLng } from '@postmill-ai/react/translation/i18n.config';
+import React, {
   FC,
   useCallback,
   useEffect,

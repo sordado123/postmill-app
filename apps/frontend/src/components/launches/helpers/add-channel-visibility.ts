@@ -6,6 +6,7 @@ export type AddChannelProvider = {
   isChromeExtension?: boolean;
   customFields?: unknown;
   platformConfigured?: boolean;
+  orgConfigured?: boolean;
   authType?: 'oauth1' | 'oauth2' | 'token' | 'direct' | null;
 };
 
@@ -50,7 +51,7 @@ export type SaasChannelState = 'connect' | 'coming-soon' | 'own-flow';
 export const saasChannelState = (
   provider: AddChannelProvider
 ): SaasChannelState => {
-  if (provider.platformConfigured) return 'connect';
+  if (provider.orgConfigured || provider.platformConfigured) return 'connect';
   if (
     provider.authType === 'direct' ||
     provider.isExternal ||

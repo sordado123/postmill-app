@@ -434,14 +434,14 @@ export class IntegrationRepository {
     providerConfigId?: string,
     providerVersion?: string,
     rootInternalId?: string,
-    clientBusinessId?: string,
     // Set by refresh/re-auth callers (background token rotation, extension
     // cookie re-auth) to identify the existing row they are rotating. A
     // refresh-only call that misses its still-live row (concurrent delete or
     // rename, soft-delete, refreshNeeded) is a no-op and never falls back to
     // insert/revive; fresh connects and explicit OAuth reconnects omit it and
     // keep the locked admission/revival path.
-    refreshIntegrationId?: string
+    refreshIntegrationId?: string,
+    clientBusinessId?: string
   ) {
     const postTimes = timezone
       ? {

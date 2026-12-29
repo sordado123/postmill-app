@@ -199,9 +199,7 @@ export class IntegrationManager {
   }
 
   async getAllIntegrations(orgId?: string) {
-    // Channel credentials are two-scope now: the org's own (BYO per-tenant
-    // channel app) configs plus the platform app credentials in the deployment
-    // env. The deprecated platform-global DB scope is read nowhere here.
+    // The channel list can use an org app or a shared app (DB or environment).
     const enabledIdentifiers = orgId
       ? await this._orgProviderConfigManager.getEnabledIdentifiers(orgId)
       : [];
@@ -247,8 +245,10 @@ export class IntegrationManager {
               // Add Channel routes on this: token-auth providers (LINE) have no
               // composer connect flow and are configured in Settings → Channels.
               authType: p.setupDescriptor?.authType ?? null,
-              // True when the deployment env provides a platform app for this
-              // provider — the frontend renders it as one-click Connect.
+              // Expose availability only. Org-only OAuth remains connectable
+              // without exposing any credentials or implying a shared app.
+              orgConfigured: !!(orgId && enabledIdentifiers.includes(p.identifier) &&
+                await this._orgProviderConfigManager.getClientInfo(orgId, p.identifier)),
               platformConfigured: await this.#platformConfigured(p.identifier),
               ...(p.extensionCookies
                 ? { extensionCookies: p.extensionCookies }
@@ -498,10 +498,8 @@ export class IntegrationManager {
   }
 
   // INTERNAL USE ONLY - returns decrypted client credentials.
-  // Org credentials resolve ONLY through an explicit configId (each named
-  // credential set has its own auth) — the by-identifier "primary config"
-  // fallback for unbound integrations is gone. Without a configId the order is:
-  // platform env app, then undefined.
+  // Use the named org config, or its enabled primary when unbound.
+  // Only fall back to the platform DB and then env if the org has no credentials.
   async getClientInformation(
     integration: string,
     orgId?: string,
@@ -532,21 +530,20 @@ export class IntegrationManager {
       // credential cache that plug methods read via getOrgCredential. It does
       // NOT participate in credential resolution below.
       await this._orgProviderConfigManager.ensureFresh(orgId);
-      // A specific named credential set always wins over the platform default
-      // (BYO-app override). No configId → no org-credential resolution.
       const orgInfo = configId
         ? await this._orgProviderConfigManager.getClientInfoById(orgId, configId)
-        : undefined;
+        : await this._orgProviderConfigManager.getClientInfo(orgId, integration);
       if (orgInfo?.client_id || orgInfo?.token) {
+        const version = configId
+          ? configVersion
+          : (await this._orgProviderConfigManager.getConfig(orgId, integration))
+              ?.version ?? 'v1';
         return this._withTelegramCommsWebhookToken(
-          { ...orgInfo, version: configVersion },
+          { ...orgInfo, version },
           integration,
           orgId,
         );
       }
-      // SaaS one-click resolution for an unbound connect: platform DB app →
-      // platform env app → org primary config (advanced/BYO). A channel
-      // explicitly bound to an org config resolved above and keeps it.
       const platformInfo = await this._platformApps
         ?.getClientInfo(integration)
         .catch(() => undefined);
@@ -565,17 +562,7 @@ export class IntegrationManager {
           orgId,
         );
       }
-      const orgPrimary = await this._orgProviderConfigManager
-        .getClientInfo(orgId, integration)
-        .catch(() => undefined);
-      const fallback = orgInfo || orgPrimary;
-      return fallback
-        ? this._withTelegramCommsWebhookToken(
-            { ...fallback, version: configVersion },
-            integration,
-            orgId,
-          )
-        : undefined;
+      return undefined;
     }
     // No org context: platform DB app first, then platform env app.
     const platformInfo = await this._platformApps

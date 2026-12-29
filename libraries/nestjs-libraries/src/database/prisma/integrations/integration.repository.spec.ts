@@ -834,7 +834,8 @@ describe('IntegrationRepository', () => {
 
     const refresh = (
       internalId = 'existing-channel',
-      integrationId = 'int-existing'
+      integrationId = 'int-existing',
+      clientBusinessId?: string
     ) =>
       repository.createOrUpdateIntegration(
         undefined,
@@ -856,7 +857,8 @@ describe('IntegrationRepository', () => {
         undefined,
         undefined,
         undefined,
-        integrationId
+        integrationId,
+        clientBusinessId
       );
 
     const subscription = (totalChannels = 2) => ({
@@ -964,6 +966,15 @@ describe('IntegrationRepository', () => {
       expect(mockIntegration.upsert).toHaveBeenCalled();
     });
 
+    it('keeps the Meta business id separate from the refresh target', async () => {
+      mockIntegration.update.mockResolvedValue({ id: 'int-existing' });
+      await refresh('existing-channel', 'int-existing', 'meta-business');
+      expect(mockIntegration.update).toHaveBeenCalledWith(expect.objectContaining({
+        where: expect.objectContaining({ id: 'int-existing' }),
+        data: expect.objectContaining({ clientBusinessId: 'meta-business' }),
+      }));
+    });
+
     it('refresh-only: conditionally updates the live target by id without the lock or count', async () => {
       mockIntegration.update.mockResolvedValue({ id: 'int-existing' });
 
@@ -981,6 +992,7 @@ describe('IntegrationRepository', () => {
         refreshNeeded: false,
       });
       expect(updateArgs.data).not.toHaveProperty('deletedAt');
+      expect(updateArgs.data).not.toHaveProperty('clientBusinessId');
       expect(updateArgs.data).not.toHaveProperty('internalId');
       expect(updateArgs.data).not.toHaveProperty('organizationId');
       expect(updateArgs.data).not.toHaveProperty('refreshNeeded');

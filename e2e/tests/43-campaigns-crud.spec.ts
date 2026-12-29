@@ -119,12 +119,8 @@ test('campaigns CRUD — create / update / delete', async ({ page }) => {
       findings.notes.push('REDIRECTED_TO_AUTH — not authenticated');
     }
 
-    const newButton = page.getByRole('button', { name: /^new$/i }).first();
-    if (await newButton.isVisible({ timeout: 4000 }).catch(() => false)) {
-      await newButton.click();
-    } else {
-      findings.gaps.push('GAP: New Campaign button not found on /campaigns');
-    }
+    const newButton = page.getByRole('button', { name: /^(new campaign|nova campanha)$/i });
+    await newButton.click({ timeout: 10000 });
     await page.getByRole('dialog').first().waitFor({ timeout: 5000 }).catch(() => {});
 
     findings.formPresent = await page

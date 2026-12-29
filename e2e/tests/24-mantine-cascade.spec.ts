@@ -97,7 +97,7 @@ test('narrow navigation labels have equal computed size and weight', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 800, height: 900 });
-  await openDashboard(page);
+  await page.goto('/dashboard', { waitUntil: 'domcontentloaded' });
 
   const navigation = page.getByRole('navigation', {
     name: 'Primary',

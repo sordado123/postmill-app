@@ -22,7 +22,7 @@ vi.mock('@postmill-ai/frontend/components/layout/new-modal', () => ({
   useModals: () => ({ openModal: mock.openModal, closeAll: mock.closeAll }),
 }));
 vi.mock('@postmill-ai/frontend/components/layout/use-permissions', () => ({
-  usePermissions: () => ({ hasPermission: () => true }),
+  usePermissions: () => ({ hasPermission: () => true, isSuperAdmin: false }),
 }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: mock.push }),
@@ -34,7 +34,8 @@ vi.mock('@postmill-ai/react/toaster/toaster', () => ({
   useToaster: () => ({ show: mock.toasterShow }),
 }));
 vi.mock('@postmill-ai/react/translation/get.transation.service.client', () => ({
-  useT: () => (_key: string, fallback?: string) => fallback || _key,
+  useT: () => (_key: string, fallback?: string, values?: { provider?: string }) =>
+    (fallback || _key).replace('{{provider}}', values?.provider ?? ''),
 }));
 vi.mock('next/image', () => ({
   default: ({ src, alt, className }: any) => (
@@ -67,6 +68,7 @@ vi.mock('@postmill-ai/frontend/components/launches/web3/web3.list', () => ({
 const socialProvider = {
   identifier: 'mastodon',
   name: 'Mastodon',
+  platformConfigured: true,
   isExternal: false,
   isWeb3: false,
 };
@@ -131,6 +133,15 @@ afterEach(() => {
 });
 
 describe('AddProviderComponent OAuth start', () => {
+  it('lets a customer use an org-only app and blocks an unconfigured app', () => {
+    renderComponent(false, [
+      { ...socialProvider, platformConfigured: false, orgConfigured: true },
+      { ...socialProvider, identifier: 'x', name: 'X', platformConfigured: false },
+    ]);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Conectar Mastodon' }).disabled).toBe(false);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: /^X —/ }).disabled).toBe(true);
+  });
+
   it('copies an invite link and closes only after a successful start response', async () => {
     mock.fetch.mockResolvedValue({
       ok: true,
@@ -139,7 +150,7 @@ describe('AddProviderComponent OAuth start', () => {
     });
 
     renderComponent(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Mastodon' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Conectar Mastodon' }));
 
     await waitFor(() => expect(mock.copy).toHaveBeenCalledWith(startUrl));
     expect(mock.closeAll).toHaveBeenCalled();
@@ -157,7 +168,7 @@ describe('AddProviderComponent OAuth start', () => {
     });
 
     renderComponent(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Mastodon' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Conectar Mastodon' }));
 
     await waitFor(() =>
       expect(mock.toasterShow).toHaveBeenCalledWith(
@@ -188,7 +199,7 @@ describe('AddProviderComponent OAuth start', () => {
       });
 
       renderComponent(true);
-      fireEvent.click(screen.getByRole('button', { name: 'Mastodon' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Conectar Mastodon' }));
 
       await waitFor(() => expect(mock.toasterShow).toHaveBeenCalled());
       expect(mock.toasterShow).toHaveBeenCalledWith(expect.any(String), 'warning');
@@ -222,7 +233,7 @@ describe('AddProviderComponent OAuth start', () => {
     });
 
     renderComponent(false, [socialProvider], true);
-    fireEvent.click(screen.getByRole('button', { name: 'Mastodon' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Conectar Mastodon' }));
 
     await waitFor(() => expect(mock.toasterShow).toHaveBeenCalled());
     expect(window.open).not.toHaveBeenCalled();
@@ -237,7 +248,7 @@ describe('AddProviderComponent OAuth start', () => {
     });
 
     renderComponent(false);
-    fireEvent.click(screen.getByRole('button', { name: 'Mastodon' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Conectar Mastodon' }));
 
     await waitFor(() => expect(window.location.href).toBe(startUrl));
   });

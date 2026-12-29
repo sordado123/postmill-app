@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { AddProviderComponent } from './add.provider.component';
 
 const mock = vi.hoisted(() => ({
+  isSuperAdmin: true,
   fetch: vi.fn(),
   toasterShow: vi.fn(),
   openModal: vi.fn(),
@@ -21,7 +22,7 @@ vi.mock('@postmill-ai/frontend/components/layout/new-modal', () => ({
   useModals: () => ({ openModal: mock.openModal, closeAll: mock.closeAll }),
 }));
 vi.mock('@postmill-ai/frontend/components/layout/use-permissions', () => ({
-  usePermissions: () => ({ hasPermission: () => true }),
+  usePermissions: () => ({ hasPermission: () => true, isSuperAdmin: mock.isSuperAdmin }),
 }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: mock.push }),
@@ -89,10 +90,18 @@ const renderComponent = (
   );
 
 beforeEach(() => {
+  mock.isSuperAdmin = true;
   vi.clearAllMocks();
 });
 
 describe('Add Channel — LINE credential routing', () => {
+  it('does not expose the credential form to customers', () => {
+    mock.isSuperAdmin = false;
+    renderComponent(false, [line]);
+    expect(screen.queryByText('Open channel settings')).toBeNull();
+    expect(screen.getByText(/LINE —/)).toBeTruthy();
+  });
+
   it('does not list LINE and points to Settings → Channels', () => {
     renderComponent(false, [line, x]);
 

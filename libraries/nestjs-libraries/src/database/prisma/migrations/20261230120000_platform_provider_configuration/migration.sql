@@ -18,14 +18,5 @@ CREATE TABLE IF NOT EXISTS "PlatformProviderConfiguration" (
 CREATE UNIQUE INDEX IF NOT EXISTS "PlatformProviderConfiguration_identifier_key"
     ON "PlatformProviderConfiguration"("identifier");
 
--- Instance-owner bootstrap: there is no other path that sets isSuperAdmin,
--- so a fresh SaaS deployment would have nobody able to manage platform apps.
--- Promote the earliest activated user, only when no super admin exists yet.
-UPDATE "User" SET "isSuperAdmin" = true
-WHERE "id" = (
-    SELECT "id" FROM "User"
-    WHERE "activated" = true
-    ORDER BY "createdAt" ASC
-    LIMIT 1
-)
-AND NOT EXISTS (SELECT 1 FROM "User" WHERE "isSuperAdmin" = true);
+-- Administrative access is granted separately to a verified operator.
+-- Never infer platform ownership from registration or activation order.

@@ -71,6 +71,8 @@ async function installMocks(page: Page, role: 'editor' | 'member' = 'editor') {
     const request = route.request();
     const method = request.method();
     const url = new URL(request.url());
+    const isBackend = url.origin === 'https://api.postmill.ai' ||
+      url.origin === process.env.E2E_BACKEND_ORIGIN;
     const rawPathname = url.pathname;
     // Mocks match backend paths without the frontend's `/api` prefix, but decisions
     // about what may be proxied have to see the request as the browser sent it.
@@ -111,7 +113,7 @@ async function installMocks(page: Page, role: 'editor' | 'member' = 'editor') {
     if (method === 'GET' && pathname.startsWith('/campaigns/for/')) return json(route, []);
     if (method === 'GET' && pathname === '/channels/config') return json(route, []);
     if (method === 'GET' && pathname === '/channels/config/providers') return json(route, []);
-    if (method === 'GET' && pathname === '/brands' && (url.origin === 'https://api.postmill.ai' || url.pathname.startsWith('/api/'))) {
+    if (method === 'GET' && pathname === '/brands' && (isBackend || url.pathname.startsWith('/api/'))) {
       return json(route, state.brands);
     }
     if (method === 'PUT' && pathname.startsWith('/brands/')) {
@@ -341,7 +343,7 @@ async function installMocks(page: Page, role: 'editor' | 'member' = 'editor') {
       return route.fulfill({ status: response.status, headers: responseHeaders, body: Buffer.from(await response.arrayBuffer()) });
     }
 
-    if (url.origin === 'https://api.postmill.ai') {
+    if (isBackend) {
       return method === 'GET' ? json(route, {}) : json(route, { message: 'Unexpected API mutation blocked' }, 503);
     }
     return route.continue();

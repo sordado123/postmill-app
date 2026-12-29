@@ -437,7 +437,7 @@ describe('IntegrationManager', () => {
       getAllConfigs: vi.fn(),
       getConfig: vi.fn(),
       getConfigById: vi.fn(),
-      getClientInfo: vi.fn(),
+      getClientInfo: vi.fn().mockResolvedValue(undefined),
       getClientInfoById: vi.fn(),
       isEnabled: vi.fn(),
       ensureFresh: vi.fn(),
@@ -514,6 +514,7 @@ describe('IntegrationManager', () => {
     });
 
     it('marks providers without an env app as platformConfigured: false', async () => {
+      mockOrgPcm.getClientInfo.mockResolvedValue({ client_id: 'org-app', client_secret: 'org-only' });
       mockOrgPcm.getEnabledIdentifiers.mockResolvedValue(['linkedin']);
       mockOrgPcm.getAllConfigs.mockResolvedValue([
         { identifier: 'linkedin', enabled: true } as any,
@@ -524,6 +525,8 @@ describe('IntegrationManager', () => {
 
       expect(result.social).toHaveLength(1);
       expect(result.social[0].platformConfigured).toBe(false);
+      expect(result.social[0].orgConfigured).toBe(true);
+      expect(JSON.stringify(result.social)).not.toContain('org-only');
     });
 
     it('org context: org-enabled and env-enabled providers list together', async () => {
@@ -1127,7 +1130,7 @@ describe('IntegrationManager', () => {
     });
   });
 
-  // ---- Credential resolution (explicit configId BYO > platform env app) ----
+  // ---- Credential resolution (org > platform DB > platform env) ----
 
   describe('getClientInformation', () => {
     it('returns env app credentials without an orgId (env-only resolution)', async () => {
@@ -1151,32 +1154,49 @@ describe('IntegrationManager', () => {
       expect(result).toBeUndefined();
     });
 
-    it('does NOT resolve org credentials without an explicit configId (no primary-config fallback)', async () => {
+    it('keeps an unbound connection on its org primary and pinned version over both platform apps', async () => {
       stubEnvApp('x');
+      const platform = { getClientInfo: vi.fn().mockResolvedValue({ client_id: 'shared' }) };
+      const scoped = new IntegrationManager(
+        mockOrgPcm as any, fakeKernel, fakeResolutionService(fakeKernel),
+        {} as any, {} as any, {} as any, undefined, platform as any,
+      );
+      mockOrgPcm.getConfig.mockResolvedValue({ version: 'v2' });
       mockOrgPcm.getClientInfo.mockResolvedValue({
         client_id: 'org-id',
         client_secret: 'org-secret',
         instanceUrl: '',
       });
 
-      const result = await manager.getClientInformation('x', 'org-1');
-
-      // The by-identifier fallback is gone: the env app wins, the org's
-      // primary config is never even queried.
-      expect(mockOrgPcm.getClientInfo).not.toHaveBeenCalled();
+      const result = await scoped.getClientInformation('x', 'org-1');
+      expect(platform.getClientInfo).not.toHaveBeenCalled();
+      expect(mockOrgPcm.getClientInfo).toHaveBeenCalledWith('org-1', 'x');
       expect(mockOrgPcm.getClientInfoById).not.toHaveBeenCalled();
       expect(result).toEqual({
-        client_id: 'x-id',
-        client_secret: 'x-secret',
+        client_id: 'org-id',
+        client_secret: 'org-secret',
         instanceUrl: '',
-        version: 'v1',
+        version: 'v2',
       });
+      mockOrgPcm.getClientInfo.mockResolvedValue(undefined);
+      await expect(scoped.getClientInformation('x', 'org-2')).resolves.toMatchObject({ client_id: 'shared' });
+      platform.getClientInfo.mockResolvedValue(undefined);
+      await expect(scoped.getClientInformation('x', 'org-2')).resolves.toMatchObject({ client_id: 'x-id' });
     });
 
-    it('returns undefined with an orgId, no configId and no env app', async () => {
+    it('uses the org primary when no platform app or explicit config is available', async () => {
+      const primary = { client_id: 'org-id', client_secret: 'org-secret', instanceUrl: '' };
+      mockOrgPcm.getClientInfo.mockResolvedValue(primary);
+      await expect(manager.getClientInformation('x', 'org-1')).resolves.toEqual({
+        ...primary, version: 'v1',
+      });
+      expect(mockOrgPcm.getClientInfo).toHaveBeenCalledWith('org-1', 'x');
+    });
+
+    it('returns undefined when neither the platform nor the org has credentials', async () => {
       const result = await manager.getClientInformation('x', 'org-1');
 
-      expect(mockOrgPcm.getClientInfo).not.toHaveBeenCalled();
+      expect(mockOrgPcm.getClientInfo).toHaveBeenCalledWith('org-1', 'x');
       expect(result).toBeUndefined();
     });
 

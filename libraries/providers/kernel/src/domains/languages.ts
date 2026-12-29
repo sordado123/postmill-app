@@ -5,12 +5,12 @@
  * A cross-package test enforces equality so the two cannot drift.
  */
 export const LANGUAGE_CODES = [
+  'pt',
   'en',
   'ru',
   'zh',
   'fr',
   'es',
-  'pt',
   'de',
   'it',
   'ja',

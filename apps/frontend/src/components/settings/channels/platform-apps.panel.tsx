@@ -25,11 +25,13 @@ export const PlatformAppsPanel: FC = () => {
   const fetch = useFetch();
   const toaster = useToaster();
   const [busy, setBusy] = useState<string | null>(null);
-  const { data, mutate } = useSWR<PlatformApp[]>(
+  const { data, error, mutate } = useSWR<PlatformApp[]>(
     '/admin/platform-apps',
     async (url: string) => {
       const res = await fetch(url);
-      if (!res.ok) throw await createFetchError(res);
+      if (!res.ok) {
+        throw createFetchError('channels_load_failed', 'Failed to load channel data', res.status);
+      }
       return res.json();
     }
   );
@@ -38,19 +40,24 @@ export const PlatformAppsPanel: FC = () => {
     setBusy(identifier);
     try {
       const res = await run();
-      if (!res.ok) throw await createFetchError(res);
+      if (!res.ok) {
+        throw createFetchError('channel_save_failed', 'Failed to save channel', res.status);
+      }
       await mutate();
       toaster.show(
         t('platform_app_updated', 'Platform app updated. Customers now connect in one click.'),
         'success'
       );
-    } catch (err: any) {
-      toaster.show(err?.message || 'Failed', 'warning');
+    } catch {
+      toaster.show(t('channel_save_failed', 'Failed to save channel'), 'warning');
     } finally {
       setBusy(null);
     }
   };
 
+  if (error && !data) {
+    return <p role="alert">{t('channels_load_failed', 'Failed to load channel data')}</p>;
+  }
   if (!data?.length) return null;
 
   return (
