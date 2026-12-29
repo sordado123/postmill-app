@@ -44,7 +44,7 @@ export const ProviderCard = ({ provider, onConfigure, onToggle }: ProviderCardPr
   const t = useT();
 
   return (
-    <div className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[16px] flex flex-col gap-[12px]">
+    <div className="bg-white border border-[#e3e8e3] rounded-[8px] p-[16px] flex flex-col gap-[12px]">
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-[10px]">
           <ProviderIcon identifier={provider.identifier} name={provider.name} size={36} />
@@ -56,7 +56,7 @@ export const ProviderCard = ({ provider, onConfigure, onToggle }: ProviderCardPr
               ? 'bg-green-500/20 text-green-800 dark:text-green-400'
               : provider.isConfigured
                 ? 'bg-yellow-500/20 text-yellow-800 dark:text-yellow-400'
-                : 'bg-newTableHeader text-newTableText'
+                : 'bg-[#eef1ee] text-[#5c6a60]'
           }`}
         >
           {provider.enabled && provider.isConfigured
@@ -72,7 +72,7 @@ export const ProviderCard = ({ provider, onConfigure, onToggle }: ProviderCardPr
           <span
             key={op}
             className={`text-[11px] rounded-[4px] px-[6px] py-[2px] ${
-              OPERATION_COLORS[op] || 'bg-newTableHeader text-newTableText'
+              OPERATION_COLORS[op] || 'bg-[#eef1ee] text-[#5c6a60]'
             }`}
           >
             {OPERATION_LABELS[op] || op}
@@ -80,9 +80,9 @@ export const ProviderCard = ({ provider, onConfigure, onToggle }: ProviderCardPr
         ))}
       </div>
 
-      <div className="flex items-center justify-between pt-[8px] border-t border-newTableBorder">
+      <div className="flex items-center justify-between pt-[8px] border-t border-[#e3e8e3]">
         <button
-          className="text-[13px] text-textColor hover:underline"
+          className="text-[13px] text-[#17201a] hover:underline"
           onClick={() => onConfigure(provider.identifier)}
         >
           {provider.isConfigured ? t('edit_config', 'Edit Config') : t('configure', 'Configure')}
@@ -90,12 +90,12 @@ export const ProviderCard = ({ provider, onConfigure, onToggle }: ProviderCardPr
 
         {provider.isConfigured && (
           <label className="flex items-center gap-[6px] cursor-pointer">
-            <span className="text-[12px] text-newTableText">
+            <span className="text-[12px] text-[#5c6a60]">
               {t('enabled', 'Enabled')}
             </span>
             <input
               type="checkbox"
-              className="accent-btnPrimary"
+              className="accent-[#3d9a50]"
               checked={provider.enabled}
               onChange={(e) => onToggle(provider.identifier, e.target.checked)}
             />

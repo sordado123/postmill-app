@@ -11,11 +11,11 @@ import { useT } from '@postmill-ai/react/translation/get.transation.service.clie
 const DesignerLoading = () => {
   const t = useT();
   return (
-    <div className="h-full w-full flex flex-col bg-newBgColor">
-      <div className="h-[44px] shrink-0 border-b border-studioBorder bg-newBgColorInner" />
+    <div className="h-full w-full flex flex-col bg-[#f3f5f3]">
+      <div className="h-[44px] shrink-0 border-b border-[#e3e8e3] bg-white" />
       <div className="flex-1 flex flex-col items-center justify-center gap-3">
         <Logo size={32} className="animate-pulse" />
-        <span className="text-[12px] text-newTableText">{t('designer_loading', 'Loading Designer…')}</span>
+        <span className="text-[12px] text-[#5c6a60]">{t('designer_loading', 'Loading Designer…')}</span>
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ export default function Page() {
   const t = useT();
   return (
     <div className="p-[20px] mobile:p-[16px]">
-      <Link href="/brands" className="text-[13px] text-newTableText hover:text-textColor">
+      <Link href="/brands" className="text-[13px] text-[#5c6a60] hover:text-[#17201a]">
         {t('back_to_brand_studio', 'Back to Brand Studio')}
       </Link>
       <KnowledgeBase legacy />

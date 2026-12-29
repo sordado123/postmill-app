@@ -109,8 +109,8 @@ const Toggle: React.FC<{
         onChange={(e) => onChange(e.target.checked)}
         aria-labelledby={labelledBy}
       />
-      <div className="relative w-[44px] h-[24px] bg-newTableBorder rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:inset-s-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-[20px] after:w-[20px] after:transition-all peer-checked:bg-btnPrimary peer-focus-visible:ring-2 peer-focus-visible:ring-btnPrimary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-newBgColorInner" />
-      {label && <span className="text-[13px] text-textColor">{label}</span>}
+      <div className="relative w-[44px] h-[24px] bg-newTableBorder rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:inset-s-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-[20px] after:w-[20px] after:transition-all peer-checked:bg-[#3d9a50] peer-focus-visible:ring-2 peer-focus-visible:ring-btnPrimary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-newBgColorInner" />
+      {label && <span className="text-[13px] text-[#17201a]">{label}</span>}
     </label>
   );
 };
@@ -287,12 +287,12 @@ export const NotificationPreferencesPanel: React.FC = () => {
       return (
         <div className="flex flex-col gap-[16px]">
           <div className="text-[20px]">{t('notifications', 'Notifications')}</div>
-          <div className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[24px] flex flex-col items-center gap-[12px]">
+          <div className="bg-white border border-[#e3e8e3] rounded-[12px] p-[24px] flex flex-col items-center gap-[12px]">
             <span className="text-[14px] text-red-500">
               {t('failed_to_load_preferences', 'Failed to load preferences')}
             </span>
             <button
-              className="text-[13px] bg-newBgColorInner border border-newTableBorder rounded-[8px] px-[16px] py-[8px] hover:bg-boxHover transition-colors"
+              className="text-[13px] bg-white border border-[#e3e8e3] rounded-[8px] px-[16px] py-[8px] hover:bg-[#e6f3e8] transition-colors"
               onClick={() => mutate()}
             >
               {t('try_again', 'Try again')}
@@ -305,7 +305,7 @@ export const NotificationPreferencesPanel: React.FC = () => {
     return (
       <div className="flex flex-col gap-[16px]">
         <div className="text-[20px]">{t('notifications', 'Notifications')}</div>
-        <div className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[24px] animate-pulse">
+        <div className="bg-white border border-[#e3e8e3] rounded-[12px] p-[24px] animate-pulse">
           {t('loading', 'Loading')}
         </div>
       </div>
@@ -316,7 +316,7 @@ export const NotificationPreferencesPanel: React.FC = () => {
     <div className="flex flex-col gap-[16px]">
       <div className="flex flex-col gap-[4px]">
         <h3 className="text-[20px]">{t('notifications', 'Notifications')}</h3>
-        <p className="text-[13px] text-newTableText max-w-[640px]">
+        <p className="text-[13px] text-[#5c6a60] max-w-[640px]">
           {t(
             'notifications_settings_description',
             'Choose which channels and categories of notifications you receive. Master toggles control each channel; category toggles let you opt in or out of specific notification types.'
@@ -324,12 +324,12 @@ export const NotificationPreferencesPanel: React.FC = () => {
         </p>
       </div>
 
-      <div className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[24px] flex flex-col gap-[24px]">
+      <div className="bg-white border border-[#e3e8e3] rounded-[12px] p-[24px] flex flex-col gap-[24px]">
         <div>
           <h4 id={`${ids}-channels-heading`} className="text-[16px] font-semibold mb-[4px]">
             {t('notification_channels', 'Channels')}
           </h4>
-          <p className="text-[13px] text-newTableText mb-[12px]">
+          <p className="text-[13px] text-[#5c6a60] mb-[12px]">
             {t(
               'notification_channels_description',
               'Enable or disable each delivery channel. Disabling a channel turns off all notifications sent through it.'
@@ -339,7 +339,7 @@ export const NotificationPreferencesPanel: React.FC = () => {
             {CHANNEL_ORDER.map((channel) => (
               <div
                 key={channel}
-                className="flex items-center justify-between border border-newTableBorder rounded-[8px] p-[12px]"
+                className="flex items-center justify-between border border-[#e3e8e3] rounded-[8px] p-[12px]"
               >
                 <span
                   id={`${ids}-channel-${channel}-label`}
@@ -357,18 +357,18 @@ export const NotificationPreferencesPanel: React.FC = () => {
           </div>
         </div>
 
-        <div className="border-t border-newTableBorder pt-[24px]">
+        <div className="border-t border-[#e3e8e3] pt-[24px]">
           <h4 className="text-[16px] font-semibold mb-[4px]">
             {t('notification_categories', 'Categories')}
           </h4>
-          <p className="text-[13px] text-newTableText mb-[12px]">
+          <p className="text-[13px] text-[#5c6a60] mb-[12px]">
             {t(
               'notification_categories_description',
               'Fine-tune which categories are delivered on each channel.'
             )}
           </p>
-          <div className="border border-newTableBorder rounded-[8px] overflow-hidden">
-            <div className="grid grid-cols-[1fr_repeat(3,auto)] gap-[12px] px-[16px] py-[10px] bg-newTableHeader text-[12px] text-newTableText uppercase tracking-wider">
+          <div className="border border-[#e3e8e3] rounded-[8px] overflow-hidden">
+            <div className="grid grid-cols-[1fr_repeat(3,auto)] gap-[12px] px-[16px] py-[10px] bg-[#eef1ee] text-[12px] text-[#5c6a60] uppercase tracking-wider">
               <span>{t('category', 'Category')}</span>
               {CHANNEL_ORDER.map((channel) => (
                 <span
@@ -384,7 +384,7 @@ export const NotificationPreferencesPanel: React.FC = () => {
               <div
                 key={row.category}
                 className={`grid grid-cols-[1fr_repeat(3,auto)] gap-[12px] px-[16px] py-[12px] items-center ${
-                  idx !== allCategories.length - 1 ? 'border-b border-newTableBorder' : ''
+                  idx !== allCategories.length - 1 ? 'border-b border-[#e3e8e3]' : ''
                 }`}
               >
                 <span
@@ -407,7 +407,7 @@ export const NotificationPreferencesPanel: React.FC = () => {
           </div>
         </div>
 
-        <div className="border-t border-newTableBorder pt-[24px]">
+        <div className="border-t border-[#e3e8e3] pt-[24px]">
           <h4
             id={`${ids}-digest-heading`}
             className="text-[16px] font-semibold mb-[4px]"
@@ -416,7 +416,7 @@ export const NotificationPreferencesPanel: React.FC = () => {
           </h4>
           <p
             id={`${ids}-digest-description`}
-            className="text-[13px] text-newTableText mb-[12px]"
+            className="text-[13px] text-[#5c6a60] mb-[12px]"
           >
             {t(
               'digest_settings_description',
@@ -431,7 +431,7 @@ export const NotificationPreferencesPanel: React.FC = () => {
             disabled={saving}
             aria-labelledby={`${ids}-digest-heading`}
             aria-describedby={`${ids}-digest-description`}
-            className="px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[14px] outline-hidden focus-visible:ring-2 focus-visible:ring-btnPrimary focus-visible:ring-offset-2 focus-visible:ring-offset-newBgColorInner"
+            className="px-[12px] py-[8px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] text-[14px] outline-hidden focus-visible:ring-2 focus-visible:ring-btnPrimary focus-visible:ring-offset-2 focus-visible:ring-offset-newBgColorInner"
           >
             <option value="instant">{t('instant', 'Instant')}</option>
             <option value="daily">{t('daily', 'Daily')}</option>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import useCookie from 'react-use-cookie';
 import EventEmitter from 'events';
 import { useT } from '@postmill-ai/react/translation/get.transation.service.client';
+import { ORGANICAT } from '@postmill-ai/helpers/branding';
 
 export const modeEmitter = new EventEmitter();
 
@@ -17,9 +18,19 @@ const ModeComponent = () => {
   }, [mode]);
 
   useEffect(() => {
+    // Organicat (modelo B) is light-only: never let a stale dark cookie
+    // flip the body back, and persist light so cookie readers (embedded
+    // billing, feedback) agree. The toggle itself renders nothing below.
+    if (ORGANICAT) {
+      document.body.classList.remove('dark');
+      document.body.classList.add('light');
+      if (mode !== 'light') setMode('light');
+      return;
+    }
     document.body.classList.remove('dark', 'light');
     document.body.classList.add(mode);
-  }, [mode]);
+  }, [mode, setMode]);
+  if (ORGANICAT) return null;
   return (
     <button
       type="button"

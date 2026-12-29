@@ -346,7 +346,7 @@ export const ProviderFormModal: React.FC<ProviderFormModalProps> = ({
             {translate('config_status_configured', 'Configured')}
           </span>
           {editProvider?.updatedAt && (
-            <span className="text-newTableText">
+            <span className="text-[#5c6a60]">
               {translate('config_last_updated', 'Last updated {{date}}', {
                 date: formatDateForLanguage(editProvider.updatedAt, 'MMM D, YYYY h:mm A'),
               })}
@@ -369,7 +369,7 @@ export const ProviderFormModal: React.FC<ProviderFormModalProps> = ({
         <div
           className={`p-[12px] rounded-[8px] text-[13px] ${
             testResult.ok
-              ? 'bg-[#1a3a1a] text-textColor'
+              ? 'bg-[#1a3a1a] text-[#17201a]'
               : 'bg-[#3a1a1a] text-[#f87171]'
           }`}
         >
@@ -388,7 +388,7 @@ export const ProviderFormModal: React.FC<ProviderFormModalProps> = ({
       <div className="flex gap-[12px] justify-end mt-[8px]">
         <button
           onClick={onClose}
-          className="px-[16px] py-[8px] rounded-[8px] bg-btnSimple text-newTableText text-[13px] hover:bg-boxHover transition-colors"
+          className="px-[16px] py-[8px] rounded-[8px] bg-btnSimple text-[#5c6a60] text-[13px] hover:bg-[#e6f3e8] transition-colors"
         >
           {translate('cancel', 'Cancel')}
         </button>
@@ -404,7 +404,7 @@ export const ProviderFormModal: React.FC<ProviderFormModalProps> = ({
         <button
           onClick={handleSave}
           disabled={saving || !state.name.trim()}
-          className="px-[16px] py-[8px] rounded-[8px] bg-btnPrimary text-white text-[13px] font-medium hover:bg-btnPrimary/80 transition-colors disabled:opacity-50"
+          className="px-[16px] py-[8px] rounded-[8px] bg-[#3d9a50] text-white text-[13px] font-medium hover:bg-[#3d9a50]/80 transition-colors disabled:opacity-50"
         >
           {saving
             ? translate('saving', 'Saving...')

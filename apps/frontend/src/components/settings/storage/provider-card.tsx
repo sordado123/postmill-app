@@ -52,7 +52,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
       : null;
 
   return (
-    <div className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[16px] flex flex-col gap-[12px]">
+    <div className="bg-white border border-[#e3e8e3] rounded-[12px] p-[16px] flex flex-col gap-[12px]">
       <div className="flex items-center gap-[12px]">
         <ProviderIcon
           identifier={provider.type}
@@ -60,10 +60,10 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
           size={36}
         />
         <div className="flex-1 min-w-0">
-          <h4 className="text-[14px] font-medium text-textColor truncate">
+          <h4 className="text-[14px] font-medium text-[#17201a] truncate">
             {provider.name}
           </h4>
-          <p className="text-[12px] text-newTableText">
+          <p className="text-[12px] text-[#5c6a60]">
             {t('storage_type_' + provider.type, typeLabels[provider.type] || provider.type)}
             {provider.bucket ? ` · ${provider.bucket}` : ''}
             {provider.region ? ` · ${provider.region}` : ''}
@@ -71,14 +71,14 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
         </div>
         <div className="flex items-center gap-[6px]">
           {provider.type === 'LOCAL' ? (
-            <div className="px-[8px] py-[2px] rounded-full text-[11px] font-medium bg-[#1a3a1a] text-textColor">
+            <div className="px-[8px] py-[2px] rounded-full text-[11px] font-medium bg-[#1a3a1a] text-[#17201a]">
               {t('always_on', 'Always on')}
             </div>
           ) : (
             <div
               className={`px-[8px] py-[2px] rounded-full text-[11px] font-medium ${
                 provider.mounted
-                  ? 'bg-[#1a3a1a] text-textColor'
+                  ? 'bg-[#1a3a1a] text-[#17201a]'
                   : 'bg-[#3a1a1a] text-[#f87171]'
               }`}
             >
@@ -90,13 +90,13 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
 
       {usagePercent !== null && (
         <div className="flex flex-col gap-[4px]">
-          <div className="flex justify-between text-[11px] text-newTableText">
+          <div className="flex justify-between text-[11px] text-[#5c6a60]">
             <span>{t('usage', 'Usage')}</span>
             <span>{usagePercent}%</span>
           </div>
-          <div className="h-[4px] bg-newTableHeader rounded-full overflow-hidden">
+          <div className="h-[4px] bg-[#eef1ee] rounded-full overflow-hidden">
             <div
-              className="h-full bg-btnPrimary rounded-full transition-all"
+              className="h-full bg-[#3d9a50] rounded-full transition-all"
               style={{ width: `${Math.min(usagePercent, 100)}%` }}
             />
           </div>
@@ -109,14 +109,14 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
             {provider.mounted ? (
               <button
                 onClick={() => onUnmount(provider.id)}
-                className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-newTableHeader text-[#f87171] hover:bg-[#3a2a2a] transition-colors"
+                className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-[#eef1ee] text-[#f87171] hover:bg-[#3a2a2a] transition-colors"
               >
                 {t('unmount', 'Unmount')}
               </button>
             ) : (
               <button
                 onClick={() => onMount(provider.id)}
-                className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-newTableHeader text-textColor hover:bg-[#1a3a1a] transition-colors"
+                className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-[#eef1ee] text-[#17201a] hover:bg-[#1a3a1a] transition-colors"
               >
                 {t('mount', 'Mount')}
               </button>
@@ -125,20 +125,20 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
         )}
         <button
           onClick={() => onEdit(provider.id)}
-          className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-newTableHeader text-newTableText hover:bg-[#3a3a3a] transition-colors"
+          className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-[#eef1ee] text-[#5c6a60] hover:bg-[#3a3a3a] transition-colors"
         >
           {t('edit', 'Edit')}
         </button>
         <button
           onClick={() => onTest(provider.id)}
-          className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-newTableHeader text-blue-700 dark:text-blue-400 hover:bg-[#1a2a3a] transition-colors"
+          className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-[#eef1ee] text-blue-700 dark:text-blue-400 hover:bg-[#1a2a3a] transition-colors"
         >
           {t('test', 'Test')}
         </button>
         {provider.type !== 'LOCAL' && hasOtherProviders && (
           <button
             onClick={() => onMigrate?.(provider.id)}
-            className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-newTableHeader text-[#f59e0b] hover:bg-[#3a2a1a] transition-colors"
+            className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-[#eef1ee] text-[#f59e0b] hover:bg-[#3a2a1a] transition-colors"
           >
             {t('migrate', 'Migrate')}
           </button>
@@ -146,7 +146,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
         {provider.type !== 'LOCAL' && (
           <button
             onClick={() => onDelete(provider.id)}
-            className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-newTableHeader text-[#f87171] hover:bg-[#3a1a1a] transition-colors ml-auto"
+            className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-[#eef1ee] text-[#f87171] hover:bg-[#3a1a1a] transition-colors ml-auto"
           >
             {t('delete', 'Delete')}
           </button>

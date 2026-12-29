@@ -63,7 +63,7 @@ export function ForgotReturn({ token }: { token: string }) {
     <FormProvider {...form}>
       <form method="post" onSubmit={form.handleSubmit(onSubmit)}>
         <div>
-          <h1 className="text-3xl font-bold text-start mb-4 cursor-pointer">
+          <h1 className="text-[28px] font-[700] tracking-[-0.3px] text-[#17201a] text-start mb-4 cursor-pointer">
             {t('forgot_password_1', 'Forgot password')}
           </h1>
         </div>
@@ -92,7 +92,7 @@ export function ForgotReturn({ token }: { token: string }) {
                 </Button>
               </div>
               <p className="mt-4 text-sm">
-                <Link href="/auth/login" className="underline cursor-pointer">
+                <Link href="/auth/login" className="underline cursor-pointer text-[#2e7d40] font-[600]">
                   {t('go_back_to_login', 'Go back to login')}
                 </Link>
               </p>
@@ -107,7 +107,7 @@ export function ForgotReturn({ token }: { token: string }) {
               )}
             </div>
             <p className="mt-4 text-sm">
-              <Link href="/auth/login" className="underline cursor-pointer">
+              <Link href="/auth/login" className="underline cursor-pointer text-[#2e7d40] font-[600]">
                 {t('go_back_to_login', 'Go back to login')}
               </Link>
             </p>

@@ -58,10 +58,10 @@ export function CostBar() {
 
   let body: React.ReactNode;
   if (!storedEstimate) {
-    body = <span className="text-xs text-newTextColor/65">{t('estimating', 'Estimating…')}</span>;
+    body = <span className="text-xs text-[#17201a]/65">{t('estimating', 'Estimating…')}</span>;
   } else if (storedEstimate.approximate) {
     body = (
-      <span className="text-xs text-newTextColor/70">
+      <span className="text-xs text-[#17201a]/70">
         {t('billed_by_usage', 'Billed by usage')}
         {surcharge > 0 && (
           <>
@@ -74,11 +74,11 @@ export function CostBar() {
   } else {
     const total = storedEstimate.usd + surcharge;
     body = (
-      <span className="text-sm text-newTextColor/80">
+      <span className="text-sm text-[#17201a]/80">
         {t('estimated_cost', 'Estimated cost')}{' '}
-        <span className="text-textColor font-semibold">${total.toFixed(4)}</span>
+        <span className="text-[#17201a] font-semibold">${total.toFixed(4)}</span>
         {surcharge > 0 && (
-          <span className="text-[10px] text-newTextColor/65">
+          <span className="text-[10px] text-[#17201a]/65">
             {' '}
             {t('incl_enhance_note', '(incl. ${{amount}} enhance)', { amount: surcharge.toFixed(2) })}
           </span>
@@ -88,7 +88,7 @@ export function CostBar() {
   }
 
   return (
-    <div className="flex items-center justify-between rounded-lg border border-studioBorder bg-newBgColorInner px-3 py-2.5">
+    <div className="flex items-center justify-between rounded-lg border border-[#e3e8e3] bg-white px-3 py-2.5">
       {body}
     </div>
   );

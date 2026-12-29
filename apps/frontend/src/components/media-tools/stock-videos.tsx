@@ -71,7 +71,7 @@ export const StockVideos: FC<StockVideosProps> = ({ mode = 'browse', onSelect, o
         closeOnClickOutside: true,
         closeOnEscape: true,
         withCloseButton: true,
-        classNames: { modal: 'w-[100%] max-w-[min(1100px,calc(100vw-24px))] text-textColor' },
+        classNames: { modal: 'w-[100%] max-w-[min(1100px,calc(100vw-24px))] text-[#17201a]' },
         children: <StockPreviewModal item={video} type="video" canImport={canImport} />,
         size: '80%',
       }),
@@ -87,7 +87,7 @@ export const StockVideos: FC<StockVideosProps> = ({ mode = 'browse', onSelect, o
 
   if (lastPage && !lastPage.configured) {
     return (
-      <div className="flex items-center justify-center h-full text-newTextColor/60">
+      <div className="flex items-center justify-center h-full text-[#17201a]/60">
         {t('stock_browsing_not_configured', "Stock browsing isn't configured")}
       </div>
     );
@@ -98,7 +98,7 @@ export const StockVideos: FC<StockVideosProps> = ({ mode = 'browse', onSelect, o
       {/* Toolbar — always mounted in every state */}
       <div className={compact ? 'flex flex-col gap-[12px]' : 'flex flex-col sm:flex-row sm:items-center gap-[12px]'}>
         <div className="relative flex-1">
-          <svg className="absolute left-[14px] top-1/2 -translate-y-1/2 w-[16px] h-[16px] text-newTextColor/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="absolute left-[14px] top-1/2 -translate-y-1/2 w-[16px] h-[16px] text-[#17201a]/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
           </svg>
           <input
@@ -106,14 +106,14 @@ export const StockVideos: FC<StockVideosProps> = ({ mode = 'browse', onSelect, o
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder={t('search_videos_placeholder', 'Search videos...')}
-            className="w-full h-[44px] pl-[38px] pr-[34px] rounded-[8px] bg-newBgColorInner border border-newColColor text-[14px] outline-hidden focus:border-[#2B5CD3] text-textColor"
+            className="w-full h-[44px] pl-[38px] pr-[34px] rounded-[8px] bg-white border border-newColColor text-[14px] outline-hidden focus:border-[#3d9a50] text-[#17201a]"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label={t('clear_search', 'Clear search')}
-              className="absolute right-[10px] top-1/2 -translate-y-1/2 w-[20px] h-[20px] flex items-center justify-center text-newTextColor/60 hover:text-newTextColor rounded-full focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2B5CD3]"
+              className="absolute right-[10px] top-1/2 -translate-y-1/2 w-[20px] h-[20px] flex items-center justify-center text-[#17201a]/60 hover:text-[#17201a] rounded-full focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#3d9a50]"
             >
               ✕
             </button>
@@ -124,14 +124,14 @@ export const StockVideos: FC<StockVideosProps> = ({ mode = 'browse', onSelect, o
             value={orientation}
             onChange={e => setOrientation(e.target.value)}
             aria-label={t('filter_by_orientation', 'Filter by orientation')}
-            className="appearance-none h-[44px] w-full sm:w-auto pl-[12px] pr-[32px] rounded-[8px] bg-newBgColorInner border border-newColColor text-[13px] text-textColor outline-hidden cursor-pointer"
+            className="appearance-none h-[44px] w-full sm:w-auto pl-[12px] pr-[32px] rounded-[8px] bg-white border border-newColColor text-[13px] text-[#17201a] outline-hidden cursor-pointer"
           >
             <option value="">{t('all_orientations', 'All orientations')}</option>
             <option value="landscape">{t('landscape', 'Landscape')}</option>
             <option value="portrait">{t('portrait', 'Portrait')}</option>
             <option value="square">{t('square', 'Square')}</option>
           </select>
-          <svg className="absolute right-[10px] top-1/2 -translate-y-1/2 w-[14px] h-[14px] text-newTextColor/60 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="absolute right-[10px] top-1/2 -translate-y-1/2 w-[14px] h-[14px] text-[#17201a]/60 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
           </svg>
         </div>
@@ -140,14 +140,14 @@ export const StockVideos: FC<StockVideosProps> = ({ mode = 'browse', onSelect, o
             value={size}
             onChange={e => setSize(e.target.value)}
             aria-label={t('filter_by_size', 'Filter by size')}
-            className="appearance-none h-[44px] w-full sm:w-auto pl-[12px] pr-[32px] rounded-[8px] bg-newBgColorInner border border-newColColor text-[13px] text-textColor outline-hidden cursor-pointer"
+            className="appearance-none h-[44px] w-full sm:w-auto pl-[12px] pr-[32px] rounded-[8px] bg-white border border-newColColor text-[13px] text-[#17201a] outline-hidden cursor-pointer"
           >
             <option value="">{t('all_sizes', 'All sizes')}</option>
             <option value="small">{t('small', 'Small')}</option>
             <option value="medium">{t('priority_medium', 'Medium')}</option>
             <option value="large">{t('large', 'Large')}</option>
           </select>
-          <svg className="absolute right-[10px] top-1/2 -translate-y-1/2 w-[14px] h-[14px] text-newTextColor/60 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="absolute right-[10px] top-1/2 -translate-y-1/2 w-[14px] h-[14px] text-[#17201a]/60 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
           </svg>
         </div>
@@ -156,13 +156,13 @@ export const StockVideos: FC<StockVideosProps> = ({ mode = 'browse', onSelect, o
       {/* Content states */}
       {error && items.length === 0 ? (
         <div className="flex flex-col items-center justify-center h-[320px] gap-[10px] text-center px-[20px]">
-          <svg className="w-[44px] h-[44px] text-newTextColor/30" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+          <svg className="w-[44px] h-[44px] text-[#17201a]/30" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m0 3.75h.008M10.34 3.94l-7.5 12.99A1.5 1.5 0 004.14 19.5h15.72a1.5 1.5 0 001.3-2.25l-7.5-12.99a1.5 1.5 0 00-2.6 0z" />
           </svg>
-          <div className="text-[15px] font-[600] text-textColor">
+          <div className="text-[15px] font-[600] text-[#17201a]">
             {t('something_went_wrong', 'Something went wrong')}{error.status ? ` (HTTP ${error.status})` : ''}
           </div>
-          <div className="text-[13px] text-newTextColor/65 max-w-[320px]">
+          <div className="text-[13px] text-[#17201a]/65 max-w-[320px]">
             {error.status === 401 || error.status === 403
               ? t('session_may_have_expired', 'Your session may have expired — try signing in again.')
               : t('could_not_reach_video_library', "We couldn't reach the video library. Give it another go in a moment.")}
@@ -170,7 +170,7 @@ export const StockVideos: FC<StockVideosProps> = ({ mode = 'browse', onSelect, o
           <button
             type="button"
             onClick={() => mutate()}
-            className="mt-[6px] px-[16px] h-[36px] rounded-[8px] bg-[#2B5CD3] text-white text-[13px] hover:bg-[#1e4ab5] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2B5CD3]"
+            className="mt-[6px] px-[16px] h-[36px] rounded-[8px] bg-[#3d9a50] text-white text-[13px] hover:bg-[#1e4ab5] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#3d9a50]"
           >
             {t('try_again', 'Try again')}
           </button>
@@ -178,10 +178,10 @@ export const StockVideos: FC<StockVideosProps> = ({ mode = 'browse', onSelect, o
       ) : initialLoading ? (
         <div className={compact ? 'grid grid-cols-2 gap-[10px]' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-[12px]'}>
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="rounded-[8px] overflow-hidden border border-newBorder bg-newBgColorInner">
-              <div className="aspect-video bg-newColColor/20 animate-pulse rounded-[8px]" />
+            <div key={i} className="rounded-[8px] overflow-hidden border border-newBorder bg-white">
+              <div className="aspect-video bg-[#eef1ee]/20 animate-pulse rounded-[8px]" />
               <div className="p-[8px]">
-                <div className="h-[11px] bg-newColColor/20 animate-pulse rounded-[4px] w-[60%]" />
+                <div className="h-[11px] bg-[#eef1ee]/20 animate-pulse rounded-[4px] w-[60%]" />
               </div>
             </div>
           ))}
@@ -194,28 +194,28 @@ export const StockVideos: FC<StockVideosProps> = ({ mode = 'browse', onSelect, o
           <div className="text-[15px] font-[600] text-dangerText">
             {t('stock_provider_unreachable', "Couldn't reach {{provider}}", { provider: stockSourceLabel(lastPage?.source || '') })}
           </div>
-          <div className="text-[13px] text-newTextColor/65 max-w-[340px]">
+          <div className="text-[13px] text-[#17201a]/65 max-w-[340px]">
             {t('stock_provider_check_key', 'Check the API key/configuration.')} ({providerError})
           </div>
           <button
             type="button"
             onClick={() => mutate()}
-            className="mt-[6px] px-[16px] h-[36px] rounded-[8px] bg-[#2B5CD3] text-white text-[13px] hover:bg-[#1e4ab5] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2B5CD3]"
+            className="mt-[6px] px-[16px] h-[36px] rounded-[8px] bg-[#3d9a50] text-white text-[13px] hover:bg-[#1e4ab5] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#3d9a50]"
           >
             {t('try_again', 'Try again')}
           </button>
         </div>
       ) : showEmpty ? (
         <div className="flex flex-col items-center justify-center h-[320px] gap-[10px] text-center px-[20px]">
-          <svg className="w-[44px] h-[44px] text-newTextColor/30" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+          <svg className="w-[44px] h-[44px] text-[#17201a]/30" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
           </svg>
-          <div className="text-[15px] font-[600] text-textColor">
+          <div className="text-[15px] font-[600] text-[#17201a]">
             {debouncedQuery
               ? t('no_videos_for_query', 'No videos for "{{query}}"', { query: debouncedQuery, interpolation: { escapeValue: false } })
               : t('find_perfect_clip', 'Find the perfect clip')}
           </div>
-          <div className="text-[13px] text-newTextColor/65 max-w-[340px]">
+          <div className="text-[13px] text-[#17201a]/65 max-w-[340px]">
             {debouncedQuery
               ? t('try_different_keyword', 'Try a different keyword or one of these popular searches.')
               : t('search_free_videos_pexels', 'Search thousands of free, high-quality stock videos from Pexels to get started.')}
@@ -226,7 +226,7 @@ export const StockVideos: FC<StockVideosProps> = ({ mode = 'browse', onSelect, o
                 key={s}
                 type="button"
                 onClick={() => setQuery(s)}
-                className="h-[30px] px-[14px] rounded-full border border-newColColor text-[12px] text-newTextColor/70 hover:text-btnPrimaryAccent hover:border-[#2B5CD3] transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2B5CD3]"
+                className="h-[30px] px-[14px] rounded-full border border-newColColor text-[12px] text-[#17201a]/70 hover:text-[#2e7d40] hover:border-[#3d9a50] transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#3d9a50]"
               >
                 {s}
               </button>
@@ -264,7 +264,7 @@ export const StockVideos: FC<StockVideosProps> = ({ mode = 'browse', onSelect, o
               return (
               <div
                 key={video.id}
-                className="group text-left rounded-[8px] overflow-hidden border border-newBorder bg-newBgColorInner"
+                className="group text-left rounded-[8px] overflow-hidden border border-newBorder bg-white"
               >
                 <button
                   type="button"
@@ -294,18 +294,18 @@ export const StockVideos: FC<StockVideosProps> = ({ mode = 'browse', onSelect, o
                   </div>
                 </button>
                 <div className="p-[8px]">
-                  <div className="text-[11px] text-newTextColor/60 truncate">
+                  <div className="text-[11px] text-[#17201a]/60 truncate">
                     {t('by', 'by')}{' '}
                     <a
                       href={video.authorUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={e => e.stopPropagation()}
-                      className="text-btnPrimaryAccent underline"
+                      className="text-[#2e7d40] underline"
                     >
                       {video.author}
                     </a>
-                    <span className="text-newTextColor/60 ml-[4px]">· {stockSourceLabel(video.source)}</span>
+                    <span className="text-[#17201a]/60 ml-[4px]">· {stockSourceLabel(video.source)}</span>
                   </div>
                 </div>
               </div>
@@ -319,8 +319,8 @@ export const StockVideos: FC<StockVideosProps> = ({ mode = 'browse', onSelect, o
               {!isFirstFetch && isValidating && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-[12px] mt-[12px]">
                   {Array.from({ length: 4 }).map((_, i) => (
-                    <div key={i} className="rounded-[8px] overflow-hidden border border-newBorder bg-newBgColorInner">
-                      <div className="aspect-video bg-newColColor/20 animate-pulse rounded-[8px]" />
+                    <div key={i} className="rounded-[8px] overflow-hidden border border-newBorder bg-white">
+                      <div className="aspect-video bg-[#eef1ee]/20 animate-pulse rounded-[8px]" />
                     </div>
                   ))}
                 </div>

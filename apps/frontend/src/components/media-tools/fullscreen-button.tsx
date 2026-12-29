@@ -22,7 +22,7 @@ export const FullscreenButton: FC<{ className?: string }> = ({ className }) => {
       data-tooltip-content={isFullscreen ? t('exit_full_screen_esc', 'Exit full screen (Esc)') : t('full_screen', 'Full screen')}
       className={
         className ??
-        'w-[28px] h-[28px] flex items-center justify-center rounded-[6px] text-newTextColor/60 hover:text-textColor hover:bg-boxHover transition-colors shrink-0'
+        'w-[28px] h-[28px] flex items-center justify-center rounded-[6px] text-[#17201a]/60 hover:text-[#17201a] hover:bg-[#e6f3e8] transition-colors shrink-0'
       }
     >
       {isFullscreen ? (

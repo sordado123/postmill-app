@@ -132,7 +132,7 @@ export const NoteCard: FC<NoteCardProps> = ({
   return (
     <div
       className={clsx(
-        'rounded-[8px] border border-newTableBorder bg-newBgColorInner p-[12px] flex flex-col gap-[8px]',
+        'rounded-[8px] border border-[#e3e8e3] bg-white p-[12px] flex flex-col gap-[8px]',
         resolved && 'opacity-60',
         isReply && 'ms-[24px]'
       )}
@@ -141,20 +141,20 @@ export const NoteCard: FC<NoteCardProps> = ({
         <UserAvatar src={note.author?.avatarUrl} name={authorName} alt={authorName} size={32} />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-[8px] flex-wrap">
-            <span className="text-[13px] font-semibold text-textColor">
+            <span className="text-[13px] font-semibold text-[#17201a]">
               {authorName}
             </span>
-            <span className="text-[11px] text-newTableText">
+            <span className="text-[11px] text-[#5c6a60]">
               {dayjsForLanguage(note.createdAt, i18next.resolvedLanguage).fromNow()}
             </span>
             {note.editedAt && (
-              <span className="text-[11px] text-newTableText">({t('edited', 'edited')})</span>
+              <span className="text-[11px] text-[#5c6a60]">({t('edited', 'edited')})</span>
             )}
             {note.pinned && (
-              <span className="text-[11px] text-btnPrimaryAccent">📌 {t('pinned', 'Pinned')}</span>
+              <span className="text-[11px] text-[#2e7d40]">📌 {t('pinned', 'Pinned')}</span>
             )}
             {resolved && (
-              <span className="text-[11px] text-newTableText">✓ {t('resolved_label', 'Resolved')}</span>
+              <span className="text-[11px] text-[#5c6a60]">✓ {t('resolved_label', 'Resolved')}</span>
             )}
           </div>
         </div>
@@ -175,7 +175,7 @@ export const NoteCard: FC<NoteCardProps> = ({
         />
       ) : (
         <SafeContent
-          className="note-body text-[13px] text-textColor wrap-break-word"
+          className="note-body text-[13px] text-[#17201a] wrap-break-word"
           content={note.content}
         />
       )}
@@ -191,8 +191,8 @@ export const NoteCard: FC<NoteCardProps> = ({
             className={clsx(
               'flex items-center gap-[4px] h-[24px] px-[8px] rounded-full border text-[12px] transition-colors',
               r.reactedByMe
-                ? 'border-btnPrimary bg-btnPrimary/10 text-textColor'
-                : 'border-newTableBorder text-newTableText hover:text-textColor'
+                ? 'border-[#3d9a50] bg-[#3d9a50]/10 text-[#17201a]'
+                : 'border-[#e3e8e3] text-[#5c6a60] hover:text-[#17201a]'
             )}
           >
             <span>{r.emoji}</span>
@@ -204,18 +204,18 @@ export const NoteCard: FC<NoteCardProps> = ({
             <button
               type="button"
               onClick={() => setEmojiOpen((v) => !v)}
-              className="h-[24px] px-[8px] rounded-full border border-newTableBorder text-[12px] text-newTableText hover:text-textColor"
+              className="h-[24px] px-[8px] rounded-full border border-[#e3e8e3] text-[12px] text-[#5c6a60] hover:text-[#17201a]"
             >
               ＋
             </button>
             {emojiOpen && (
-              <div className="absolute z-50 top-[28px] left-0 flex items-center gap-[4px] p-[6px] rounded-[8px] border border-newTableBorder bg-newBgColorInner shadow-lg">
+              <div className="absolute z-50 top-[28px] left-0 flex items-center gap-[4px] p-[6px] rounded-[8px] border border-[#e3e8e3] bg-white shadow-lg">
                 {QUICK_EMOJI.map((e) => (
                   <button
                     key={e}
                     type="button"
                     onClick={() => toggleReaction(e)}
-                    className="w-[28px] h-[28px] rounded-[6px] hover:bg-boxHover text-[16px]"
+                    className="w-[28px] h-[28px] rounded-[6px] hover:bg-[#e6f3e8] text-[16px]"
                   >
                     {e}
                   </button>
@@ -226,7 +226,7 @@ export const NoteCard: FC<NoteCardProps> = ({
               <button
                 type="button"
                 onClick={() => setReplying((v) => !v)}
-                className="h-[24px] px-[8px] text-[12px] text-newTableText hover:text-textColor ms-[4px]"
+                className="h-[24px] px-[8px] text-[12px] text-[#5c6a60] hover:text-[#17201a] ms-[4px]"
               >
                 {t('reply', 'Reply')}
               </button>

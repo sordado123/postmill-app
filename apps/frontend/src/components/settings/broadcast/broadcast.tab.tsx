@@ -57,40 +57,40 @@ export const BroadcastTab: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-[16px]">
-      <div className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[24px]">
+      <div className="bg-white border border-[#e3e8e3] rounded-[12px] p-[24px]">
         <div className="flex flex-col gap-[12px]">
           <div className="flex flex-col gap-[4px]">
-            <label className="text-[13px] text-textColor">
+            <label className="text-[13px] text-[#17201a]">
               {t('title', 'Title')} *
             </label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[14px] outline-hidden"
+              className="w-full px-[12px] py-[8px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] text-[14px] outline-hidden"
               placeholder={t('broadcast_title_placeholder', 'Announcement title')}
             />
           </div>
           <div className="flex flex-col gap-[4px]">
-            <label className="text-[13px] text-textColor">
+            <label className="text-[13px] text-[#17201a]">
               {t('message', 'Message')} *
             </label>
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               rows={3}
-              className="w-full px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[14px] outline-hidden resize-none"
+              className="w-full px-[12px] py-[8px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] text-[14px] outline-hidden resize-none"
               placeholder={t('broadcast_message_placeholder', 'Announcement message')}
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-[12px]">
             <div className="flex flex-col gap-[4px]">
-              <label className="text-[13px] text-textColor">{t('type', 'Type')}</label>
+              <label className="text-[13px] text-[#17201a]">{t('type', 'Type')}</label>
               <select
                 aria-label={t('type', 'Type')}
                 value={type}
                 onChange={(e) => setType(e.target.value)}
-                className="px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[14px] outline-hidden"
+                className="px-[12px] py-[8px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] text-[14px] outline-hidden"
               >
                 <option value="info">{t('info', 'Info')}</option>
                 <option value="warning">{t('warning', 'Warning')}</option>
@@ -98,14 +98,14 @@ export const BroadcastTab: React.FC = () => {
               </select>
             </div>
             <div className="flex flex-col gap-[4px]">
-              <label className="text-[13px] text-textColor">
+              <label className="text-[13px] text-[#17201a]">
                 {t('target_roles', 'Target roles (optional)')}
               </label>
               <input
                 type="text"
                 value={targetRoles}
                 onChange={(e) => setTargetRoles(e.target.value)}
-                className="w-full px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[14px] outline-hidden"
+                className="w-full px-[12px] py-[8px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] text-[14px] outline-hidden"
                 placeholder={t('target_roles_placeholder', 'owner,admin')}
               />
             </div>
@@ -114,7 +114,7 @@ export const BroadcastTab: React.FC = () => {
             <label className="flex items-center gap-[6px] cursor-pointer text-[13px]">
               <input
                 type="checkbox"
-                className="accent-btnPrimary w-[14px] h-[14px]"
+                className="accent-[#3d9a50] w-[14px] h-[14px]"
                 checked={sendEmail}
                 onChange={(e) => setSendEmail(e.target.checked)}
               />
@@ -123,7 +123,7 @@ export const BroadcastTab: React.FC = () => {
             <label className="flex items-center gap-[6px] cursor-pointer text-[13px]">
               <input
                 type="checkbox"
-                className="accent-btnPrimary w-[14px] h-[14px]"
+                className="accent-[#3d9a50] w-[14px] h-[14px]"
                 checked={sendInApp}
                 onChange={(e) => setSendInApp(e.target.checked)}
               />
@@ -134,7 +134,7 @@ export const BroadcastTab: React.FC = () => {
             type="button"
             onClick={handleSubmit}
             disabled={sending}
-            className="w-fit px-[16px] py-[8px] bg-btnPrimary text-white rounded-[8px] text-[14px] hover:bg-btnPrimary/90 disabled:opacity-50"
+            className="w-fit px-[16px] py-[8px] bg-[#3d9a50] text-white rounded-[8px] text-[14px] hover:bg-[#3d9a50]/90 disabled:opacity-50"
           >
             {sending ? t('sending', 'Sending...') : t('send_broadcast', 'Send Broadcast')}
           </button>

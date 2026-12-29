@@ -54,25 +54,25 @@ export const MemberPicker: React.FC<{
         type="button"
         data-testid="member-picker-toggle"
         onClick={() => setOpen((o) => !o)}
-        className="w-full text-start px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[14px] text-textColor"
+        className="w-full text-start px-[12px] py-[8px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] text-[14px] text-[#17201a]"
       >
         {selected
           ? `${selected.name || selected.email}${selected.name ? ` (${selected.email})` : ''}`
           : t('comms_pick_member', 'Select a team member…')}
       </button>
       {open && (
-        <div className="absolute z-10 mt-[4px] w-full bg-newBgColorInner border border-newTableBorder rounded-[8px] shadow-lg max-h-[260px] overflow-y-auto">
+        <div className="absolute z-10 mt-[4px] w-full bg-white border border-[#e3e8e3] rounded-[8px] shadow-lg max-h-[260px] overflow-y-auto">
           <div className="p-[8px]">
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('comms_filter_members', 'Filter by name, email, or role')}
-              className="w-full px-[10px] py-[6px] bg-newBgColor border border-newTableBorder rounded-[6px] text-[13px] outline-hidden"
+              className="w-full px-[10px] py-[6px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[6px] text-[13px] outline-hidden"
             />
           </div>
           {filtered.length === 0 && (
-            <div className="px-[12px] pb-[10px] text-[13px] text-textColor/60">
+            <div className="px-[12px] pb-[10px] text-[13px] text-[#17201a]/60">
               {t('comms_no_members_match', 'No members match')}
             </div>
           )}
@@ -86,16 +86,16 @@ export const MemberPicker: React.FC<{
                 setOpen(false);
                 setQuery('');
               }}
-              className="w-full text-start px-[12px] py-[8px] text-[13px] hover:bg-newBgColor flex items-center justify-between gap-[8px]"
+              className="w-full text-start px-[12px] py-[8px] text-[13px] hover:bg-[#f3f5f3] flex items-center justify-between gap-[8px]"
             >
               <span className="truncate">
                 {member.name || member.email}
                 {member.name && (
-                  <span className="text-textColor/60"> · {member.email}</span>
+                  <span className="text-[#17201a]/60"> · {member.email}</span>
                 )}
               </span>
               {member.roleKey && (
-                <span className="shrink-0 text-[11px] uppercase text-newTableText">
+                <span className="shrink-0 text-[11px] uppercase text-[#5c6a60]">
                   {member.roleKey}
                 </span>
               )}

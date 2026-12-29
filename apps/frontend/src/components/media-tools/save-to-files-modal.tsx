@@ -128,7 +128,7 @@ export const SaveToFilesModal: FC<SaveToFilesModalProps> = ({ url, name, source,
             type="button"
             aria-pressed={selectedFolderId === folder.id}
             className={`flex items-center w-full text-left gap-[8px] px-[8px] py-[6px] rounded-[6px] text-[13px] transition-all ${
-              selectedFolderId === folder.id ? 'bg-[#2B5CD3]/20 text-textColor' : 'text-textColor hover:bg-newColColor/50'
+              selectedFolderId === folder.id ? 'bg-[#3d9a50]/20 text-[#17201a]' : 'text-[#17201a] hover:bg-[#e6f3e8]'
             }`}
             style={{ paddingLeft: `${12 + depth * 16}px` }}
             onClick={() => setSelectedFolderId(folder.id)}
@@ -138,12 +138,12 @@ export const SaveToFilesModal: FC<SaveToFilesModalProps> = ({ url, name, source,
             </svg>
             <span className="flex-1 truncate">{folder.name}</span>
             {providerInfo && (
-              <span className="inline-flex items-center gap-[4px] bg-[#2B5CD3]/15 rounded-[4px] px-[5px] py-[2px] text-[11px] text-newTextColor/70">
+              <span className="inline-flex items-center gap-[4px] bg-[#3d9a50]/15 rounded-[4px] px-[5px] py-[2px] text-[11px] text-[#17201a]/70">
                 <ProviderIcon identifier={providerInfo.type} name={providerInfo.name} size={14} />
                 {providerInfo.type}
               </span>
             )}
-            <span className="text-[11px] text-newTextColor/60">{folder._count?.files || 0}</span>
+            <span className="text-[11px] text-[#17201a]/60">{folder._count?.files || 0}</span>
           </button>
           {folder.children?.length ? renderFolderTree(folder.children, depth + 1) : null}
         </div>
@@ -153,18 +153,18 @@ export const SaveToFilesModal: FC<SaveToFilesModalProps> = ({ url, name, source,
 
   return (
     <div className="flex flex-col gap-[15px] w-[500px] max-w-full">
-      <div className="text-[16px] font-[600] text-textColor">{t('save_to_files', 'Save to Files')}</div>
+      <div className="text-[16px] font-[600] text-[#17201a]">{t('save_to_files', 'Save to Files')}</div>
 
       <div>
-        <div className="text-[13px] font-[500] text-textColor mb-[6px]">{t('file_name_label', 'File Name')}</div>
+        <div className="text-[13px] font-[500] text-[#17201a] mb-[6px]">{t('file_name_label', 'File Name')}</div>
         <input
           type="text"
           value={fileName}
           onChange={e => setFileName(e.target.value)}
-          className="w-full h-[40px] px-[12px] rounded-[8px] bg-newBgColorInner border border-newColColor text-[14px] text-textColor outline-hidden focus:border-[#2B5CD3]"
+          className="w-full h-[40px] px-[12px] rounded-[8px] bg-white border border-newColColor text-[14px] text-[#17201a] outline-hidden focus:border-[#3d9a50]"
         />
         {source && (
-          <div className="mt-[8px] text-[12px] text-newTextColor/60">
+          <div className="mt-[8px] text-[12px] text-[#17201a]/60">
             {source === 'pixabay' && (
               <span>
                 {t('powered_by', 'Powered by')}{' '}
@@ -172,7 +172,7 @@ export const SaveToFilesModal: FC<SaveToFilesModalProps> = ({ url, name, source,
                   href="https://pixabay.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-btnPrimaryAccent hover:underline"
+                  className="text-[#2e7d40] hover:underline"
                 >
                   Pixabay
                 </a>
@@ -196,13 +196,13 @@ export const SaveToFilesModal: FC<SaveToFilesModalProps> = ({ url, name, source,
       </div>
 
       <div>
-        <div className="text-[13px] font-[500] text-textColor mb-[6px]">{t('destination_label', 'Destination')}</div>
-        <div className="max-h-[260px] overflow-y-auto border border-studioBorder rounded-[8px] p-[8px] bg-newBgColorInner">
+        <div className="text-[13px] font-[500] text-[#17201a] mb-[6px]">{t('destination_label', 'Destination')}</div>
+        <div className="max-h-[260px] overflow-y-auto border border-[#e3e8e3] rounded-[8px] p-[8px] bg-white">
           <button
             type="button"
             aria-pressed={selectedFolderId === null}
             className={`flex items-center w-full text-left gap-[8px] px-[8px] py-[6px] rounded-[6px] text-[13px] transition-all ${
-              selectedFolderId === null ? 'bg-[#2B5CD3]/20 text-textColor' : 'text-textColor hover:bg-newColColor/50'
+              selectedFolderId === null ? 'bg-[#3d9a50]/20 text-[#17201a]' : 'text-[#17201a] hover:bg-[#e6f3e8]'
             }`}
             onClick={() => setSelectedFolderId(null)}
           >
@@ -222,12 +222,12 @@ export const SaveToFilesModal: FC<SaveToFilesModalProps> = ({ url, name, source,
           value={newFolderName}
           onChange={e => setNewFolderName(e.target.value)}
           placeholder={t('new_folder_name_placeholder', 'New folder name...')}
-          className="flex-1 h-[36px] px-[12px] rounded-[8px] bg-newBgColorInner border border-newColColor text-[13px] text-textColor outline-hidden focus:border-[#2B5CD3]"
+          className="flex-1 h-[36px] px-[12px] rounded-[8px] bg-white border border-newColColor text-[13px] text-[#17201a] outline-hidden focus:border-[#3d9a50]"
           onKeyDown={e => { if (e.key === 'Enter') handleCreateFolder(); }}
         />
         <button
           onClick={handleCreateFolder}
-          className="px-[12px] h-[36px] rounded-[8px] bg-btnSimple text-textColor text-[13px] hover:bg-boxHover transition-all"
+          className="px-[12px] h-[36px] rounded-[8px] bg-btnSimple text-[#17201a] text-[13px] hover:bg-[#e6f3e8] transition-all"
         >
           {t('create', 'Create')}
         </button>
@@ -236,14 +236,14 @@ export const SaveToFilesModal: FC<SaveToFilesModalProps> = ({ url, name, source,
       <div className="flex justify-end gap-[10px] mt-[8px]">
         <button
           onClick={() => modal.closeAll()}
-          className="px-[16px] h-[40px] rounded-[8px] border border-newColColor text-textColor text-[13px] hover:bg-boxHover transition-all"
+          className="px-[16px] h-[40px] rounded-[8px] border border-newColColor text-[#17201a] text-[13px] hover:bg-[#e6f3e8] transition-all"
         >
           {t('cancel', 'Cancel')}
         </button>
         <button
           disabled={saving || !fileName.trim()}
           onClick={() => handleSave(false)}
-          className="px-[16px] h-[40px] rounded-[8px] bg-[#2B5CD3] text-white text-[13px] font-[500] hover:bg-[#2B5CD3]/80 disabled:opacity-50 transition-all"
+          className="px-[16px] h-[40px] rounded-[8px] bg-[#3d9a50] text-white text-[13px] font-[500] hover:bg-[#3d9a50]/80 disabled:opacity-50 transition-all"
         >
           {saving ? t('saving_dots', 'Saving...') : t('save_file', 'Save File')}
         </button>

@@ -14,11 +14,11 @@ export function StepFrame({ title, subtitle, titleAccessory, children }: StepFra
     <div className="flex flex-col h-full">
       <div className="px-[24px] pt-[24px] pb-[16px]">
         <div className="flex items-center justify-between gap-[12px] flex-wrap">
-          <h2 className="text-[20px] font-[600] text-textColor">{title}</h2>
+          <h2 className="text-[20px] font-[700] tracking-[-0.2px] text-[#17201a]">{title}</h2>
           {titleAccessory}
         </div>
         {subtitle && (
-          <p className="text-[13px] text-newTableText mt-[4px] max-w-[640px]">
+          <p className="text-[13px] text-[#5c6a60] mt-[4px] max-w-[640px] leading-[1.5]">
             {subtitle}
           </p>
         )}

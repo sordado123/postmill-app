@@ -169,7 +169,7 @@ export const InviteMemberForm = ({ onDone }: { onDone: () => void }) => {
           ))}
         </Select>
         <div className="flex gap-[5px] items-center">
-          <input type="checkbox" aria-label={t('send_invitation_via_email', 'Send invitation via email?')} {...form.register('sendEmail')} className="w-[16px] h-[16px] rounded-[4px] accent-btnPrimary cursor-pointer" />
+          <input type="checkbox" aria-label={t('send_invitation_via_email', 'Send invitation via email?')} {...form.register('sendEmail')} className="w-[16px] h-[16px] rounded-[4px] accent-[#3d9a50] cursor-pointer" />
           <span className="text-[13px]">{t('send_invitation_via_email', 'Send invitation via email?')}</span>
         </div>
         <Button type="submit" className="mt-[18px]">{t('send_invitation_link', 'Send Invitation Link')}</Button>
@@ -458,14 +458,14 @@ export const TeamsComponent = () => {
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(0); }}
             placeholder={t('search_by_name_or_email', 'Search by name or email...')}
-            className="w-full px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[14px] outline-hidden"
+            className="w-full px-[12px] py-[8px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] text-[14px] outline-hidden"
           />
         </div>
         <select
           aria-label={t('filter_by_role', 'Filter by role')}
           value={roleFilter}
           onChange={(e) => { setRoleFilter(e.target.value); setPage(0); }}
-          className="mobile:w-full px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[14px] outline-hidden"
+          className="mobile:w-full px-[12px] py-[8px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] text-[14px] outline-hidden"
         >
           <option value="all">{t('all_roles', 'All Roles')}</option>
           {(rolesList || []).map((r) => (
@@ -476,23 +476,23 @@ export const TeamsComponent = () => {
           aria-label={t('sort_by', 'Sort by')}
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as 'name' | 'joined')}
-          className="mobile:w-full px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[14px] outline-hidden"
+          className="mobile:w-full px-[12px] py-[8px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] text-[14px] outline-hidden"
         >
           <option value="joined">{t('joined_date', 'Joined Date')}</option>
           <option value="name">{t('name', 'Name')}</option>
         </select>
       </div>
 
-      <div className="bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px] overflow-x-auto">
+      <div className="bg-white border-[#e3e8e3] border rounded-[12px] p-[24px] overflow-x-auto">
         {isLoading && (
           <div className="flex flex-col gap-[8px] py-[16px]">
             {Array.from({ length: 5 }).map((_, i) => (
               <div key={i} className="flex items-center gap-[12px] animate-pulse" style={{ animationDelay: `${i * 100}ms` }}>
-                <div className="h-[16px] bg-newTableHeader rounded-[4px]" style={{ flex: i === 0 ? 2 : 1.5 }} />
-                <div className="h-[16px] bg-newTableHeader rounded-[4px]" style={{ flex: 1 }} />
-                <div className="h-[16px] bg-newTableHeader rounded-[4px]" style={{ flex: 1 }} />
-                <div className="h-[16px] bg-newTableHeader rounded-[4px]" style={{ flex: 1 }} />
-                <div className="h-[16px] bg-newTableHeader rounded-[4px]" style={{ flex: i < 3 ? 1 : 0.5 }} />
+                <div className="h-[16px] bg-[#eef1ee] rounded-[4px]" style={{ flex: i === 0 ? 2 : 1.5 }} />
+                <div className="h-[16px] bg-[#eef1ee] rounded-[4px]" style={{ flex: 1 }} />
+                <div className="h-[16px] bg-[#eef1ee] rounded-[4px]" style={{ flex: 1 }} />
+                <div className="h-[16px] bg-[#eef1ee] rounded-[4px]" style={{ flex: 1 }} />
+                <div className="h-[16px] bg-[#eef1ee] rounded-[4px]" style={{ flex: i < 3 ? 1 : 0.5 }} />
               </div>
             ))}
           </div>
@@ -501,13 +501,13 @@ export const TeamsComponent = () => {
         {!isLoading && error && !data && (
           <div className="flex flex-col items-center py-[40px] gap-[8px]">
             <div className="text-dangerText text-[14px]">{t('failed_loading_team', 'Failed to load team')}</div>
-            <button onClick={() => window.location.reload()} className="text-[12px] text-textColor hover:underline">{t('try_again', 'Try again')}</button>
+            <button onClick={() => window.location.reload()} className="text-[12px] text-[#17201a] hover:underline">{t('try_again', 'Try again')}</button>
           </div>
         )}
 
         {!isLoading && !error && (!data || data.length === 0) && (
           <div className="flex flex-col items-center py-[40px] gap-[16px]">
-            <div className="text-newTableText text-[14px]">{t('no_team_members', 'No team members yet')}</div>
+            <div className="text-[#5c6a60] text-[14px]">{t('no_team_members', 'No team members yet')}</div>
             {canManageMembers && <Button onClick={openInvite}>{t('invite_first_member', 'Invite your first member')}</Button>}
           </div>
         )}
@@ -541,7 +541,7 @@ export const TeamsComponent = () => {
                         })}
                         value={m.roleId || ''}
                         onChange={changeRole(m)}
-                        className="bg-newBgColor border border-newTableBorder rounded-[8px] px-[8px] py-[4px] text-[13px] outline-hidden"
+                        className="bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] px-[8px] py-[4px] text-[13px] outline-hidden"
                       >
                         {!m.roleId && <option value="">{t('select_role', 'Select Role')}</option>}
                         {(rolesList || []).map((r) => (
@@ -549,7 +549,7 @@ export const TeamsComponent = () => {
                         ))}
                       </select>
                     ) : (
-                      <span className="text-newTableText">{memberRoleDisplay(m.roleId)}</span>
+                      <span className="text-[#5c6a60]">{memberRoleDisplay(m.roleId)}</span>
                     ),
                 },
                 {
@@ -574,7 +574,7 @@ export const TeamsComponent = () => {
                     canManageMember(m) ? (
                       <div className="flex items-center justify-end gap-[12px]">
                         {m.disabled && (
-                          <button onClick={reEnable(m)} className="text-[12px] text-btnPrimary hover:underline transition-colors">
+                          <button onClick={reEnable(m)} className="text-[12px] text-[#2e7d40] hover:underline transition-colors">
                             {t('re_enable_member', 'Re-enable')}
                           </button>
                         )}
@@ -583,7 +583,7 @@ export const TeamsComponent = () => {
                         </button>
                       </div>
                     ) : (
-                      <span className="text-[12px] text-newTableText">—</span>
+                      <span className="text-[12px] text-[#5c6a60]">—</span>
                     ),
                 },
               ]}
@@ -599,8 +599,8 @@ export const TeamsComponent = () => {
             />
 
             {canManageMembers && selectedManageableIds.length > 0 && (
-              <div className="flex items-center gap-[8px] mt-[12px] pt-[12px] border-t border-newTableBorder">
-                <span className="text-[13px] text-newTableText">
+              <div className="flex items-center gap-[8px] mt-[12px] pt-[12px] border-t border-[#e3e8e3]">
+                <span className="text-[13px] text-[#5c6a60]">
                   {t('n_selected_count', '{{count}} selected', { count: selectedManageableIds.length })}
                 </span>
                 <Button secondary className="h-[32px]! text-[12px]!" onClick={bulkRemove}>

@@ -230,7 +230,7 @@ export const DeepgramPanel: React.FC<StudioCustomProps> = ({ onGenerated }) => {
 
   return (
     <div className="max-w-[760px] mx-auto flex flex-col gap-[18px]">
-      <p className="text-[13px] text-newTextColor/70">
+      <p className="text-[13px] text-[#17201a]/70">
         {t(
           'deepgram_intro',
           'Transcribe any audio or video from your library with Deepgram, then export captions (.srt / .vtt), copy the transcript, or send it to the composer.'
@@ -239,18 +239,18 @@ export const DeepgramPanel: React.FC<StudioCustomProps> = ({ onGenerated }) => {
 
       {/* Source */}
       <div className="flex flex-col gap-[8px]">
-        <label htmlFor="deepgram-source" className="text-[12px] font-[600] text-textColor">{t('deepgram_source_label', 'Source')}</label>
+        <label htmlFor="deepgram-source" className="text-[12px] font-[600] text-[#17201a]">{t('deepgram_source_label', 'Source')}</label>
         <div className="flex items-center gap-[10px] flex-wrap">
           <button
             id="deepgram-source"
             type="button"
             onClick={sourcePicker.open}
-            className="px-[14px] py-[9px] rounded-[8px] border border-studioBorder text-[13px] text-textColor hover:bg-boxHover transition-all"
+            className="px-[14px] py-[9px] rounded-[8px] border border-[#e3e8e3] text-[13px] text-[#17201a] hover:bg-[#e6f3e8] transition-all"
           >
             {source ? t('deepgram_change_file', 'Change file') : t('deepgram_pick_audio_video', 'Pick audio / video')}
           </button>
           {source && (
-            <span className="text-[12px] text-newTextColor/60 truncate max-w-[420px]">
+            <span className="text-[12px] text-[#17201a]/60 truncate max-w-[420px]">
               {source.type} · {source.url.split('/').pop()}
             </span>
           )}
@@ -260,12 +260,12 @@ export const DeepgramPanel: React.FC<StudioCustomProps> = ({ onGenerated }) => {
       {/* Options */}
       <div className="flex gap-[14px] flex-wrap">
         <div className="flex flex-col gap-[6px]">
-          <label htmlFor="deepgram-model" className="text-[12px] font-[600] text-textColor">{t('deepgram_model_label', 'Model')}</label>
+          <label htmlFor="deepgram-model" className="text-[12px] font-[600] text-[#17201a]">{t('deepgram_model_label', 'Model')}</label>
           <select
             id="deepgram-model"
             value={model}
             onChange={(e) => setModel(e.target.value)}
-            className="h-[38px] px-[10px] rounded-[8px] border border-studioBorder bg-newBgColorInner text-[13px] text-textColor"
+            className="h-[38px] px-[10px] rounded-[8px] border border-[#e3e8e3] bg-white text-[13px] text-[#17201a]"
           >
             {MODELS.map((m) => (
               <option key={m.value} value={m.value}>
@@ -275,13 +275,13 @@ export const DeepgramPanel: React.FC<StudioCustomProps> = ({ onGenerated }) => {
           </select>
         </div>
         <div className="flex flex-col gap-[6px]">
-          <label htmlFor="deepgram-language" className="text-[12px] font-[600] text-textColor">{t('language', 'Language')}</label>
+          <label htmlFor="deepgram-language" className="text-[12px] font-[600] text-[#17201a]">{t('language', 'Language')}</label>
           <input
             id="deepgram-language"
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
             placeholder={t('deepgram_auto_detect', 'auto-detect')}
-            className="h-[38px] px-[10px] rounded-[8px] border border-studioBorder bg-newBgColorInner text-[13px] text-textColor w-[160px]"
+            className="h-[38px] px-[10px] rounded-[8px] border border-[#e3e8e3] bg-white text-[13px] text-[#17201a] w-[160px]"
           />
         </div>
       </div>
@@ -290,7 +290,7 @@ export const DeepgramPanel: React.FC<StudioCustomProps> = ({ onGenerated }) => {
         type="button"
         onClick={transcribe}
         disabled={!source || loading}
-        className="self-start px-[20px] py-[10px] rounded-[8px] bg-[#2B5CD3] text-white text-[13px] font-[600] hover:bg-[#2B5CD3]/80 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+        className="self-start px-[20px] py-[10px] rounded-[8px] bg-[#3d9a50] text-white text-[13px] font-[600] hover:bg-[#3d9a50]/80 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
       >
         {loading ? t('deepgram_transcribing', 'Transcribing…') : t('deepgram_transcribe', 'Transcribe')}
       </button>
@@ -306,45 +306,45 @@ export const DeepgramPanel: React.FC<StudioCustomProps> = ({ onGenerated }) => {
 
       {/* Result */}
       {result && (
-        <div className="flex flex-col gap-[14px] border-t border-studioBorder pt-[18px]">
+        <div className="flex flex-col gap-[14px] border-t border-[#e3e8e3] pt-[18px]">
           <div className="flex flex-col gap-[8px]">
-            <label htmlFor="deepgram-transcript" className="text-[12px] font-[600] text-textColor">{t('deepgram_transcript_label', 'Transcript')}</label>
+            <label htmlFor="deepgram-transcript" className="text-[12px] font-[600] text-[#17201a]">{t('deepgram_transcript_label', 'Transcript')}</label>
             <textarea
               id="deepgram-transcript"
               value={transcript}
               onChange={(e) => setTranscript(e.target.value)}
               rows={6}
-              className="w-full p-[12px] rounded-[8px] border border-studioBorder bg-newBgColorInner text-[13px] text-textColor leading-[1.6] resize-y"
+              className="w-full p-[12px] rounded-[8px] border border-[#e3e8e3] bg-white text-[13px] text-[#17201a] leading-[1.6] resize-y"
             />
           </div>
 
           <div className="flex gap-[8px] flex-wrap">
-            <button type="button" onClick={copy} className="px-[12px] py-[8px] rounded-[8px] bg-btnSimple text-textColor text-[12px] hover:bg-boxHover transition-all">
+            <button type="button" onClick={copy} className="px-[12px] py-[8px] rounded-[8px] bg-btnSimple text-[#17201a] text-[12px] hover:bg-[#e6f3e8] transition-all">
               {t('copy', 'Copy')}
             </button>
-            <button type="button" onClick={() => download('transcript.srt', buildSrt(segments), 'application/x-subrip')} className="px-[12px] py-[8px] rounded-[8px] bg-btnSimple text-textColor text-[12px] hover:bg-boxHover transition-all">
+            <button type="button" onClick={() => download('transcript.srt', buildSrt(segments), 'application/x-subrip')} className="px-[12px] py-[8px] rounded-[8px] bg-btnSimple text-[#17201a] text-[12px] hover:bg-[#e6f3e8] transition-all">
               {t('deepgram_download_srt', 'Download .srt')}
             </button>
-            <button type="button" onClick={() => download('captions.vtt', buildVtt(segments), 'text/vtt')} className="px-[12px] py-[8px] rounded-[8px] bg-btnSimple text-textColor text-[12px] hover:bg-boxHover transition-all">
+            <button type="button" onClick={() => download('captions.vtt', buildVtt(segments), 'text/vtt')} className="px-[12px] py-[8px] rounded-[8px] bg-btnSimple text-[#17201a] text-[12px] hover:bg-[#e6f3e8] transition-all">
               {t('deepgram_download_vtt', 'Download .vtt')}
             </button>
-            <button type="button" onClick={() => download('transcript.txt', transcript, 'text/plain')} className="px-[12px] py-[8px] rounded-[8px] bg-btnSimple text-textColor text-[12px] hover:bg-boxHover transition-all">
+            <button type="button" onClick={() => download('transcript.txt', transcript, 'text/plain')} className="px-[12px] py-[8px] rounded-[8px] bg-btnSimple text-[#17201a] text-[12px] hover:bg-[#e6f3e8] transition-all">
               {t('deepgram_download_txt', 'Download .txt')}
             </button>
-            <button type="button" onClick={saveToFiles} className="px-[12px] py-[8px] rounded-[8px] bg-btnSimple text-textColor text-[12px] hover:bg-boxHover transition-all">
+            <button type="button" onClick={saveToFiles} className="px-[12px] py-[8px] rounded-[8px] bg-btnSimple text-[#17201a] text-[12px] hover:bg-[#e6f3e8] transition-all">
               {t('deepgram_save_to_files', 'Save to Files')}
             </button>
             {source?.type === 'video' && (
-              <button type="button" onClick={openCaptionInDesigner} className="px-[12px] py-[8px] rounded-[8px] bg-btnSimple text-textColor text-[12px] hover:bg-boxHover transition-all">
+              <button type="button" onClick={openCaptionInDesigner} className="px-[12px] py-[8px] rounded-[8px] bg-btnSimple text-[#17201a] text-[12px] hover:bg-[#e6f3e8] transition-all">
                 {t('deepgram_edit_in_designer', 'Edit in Designer')}
               </button>
             )}
             {source?.type === 'audio' && (
-              <button type="button" onClick={openAudioInDesigner} className="px-[12px] py-[8px] rounded-[8px] bg-btnSimple text-textColor text-[12px] hover:bg-boxHover transition-all">
+              <button type="button" onClick={openAudioInDesigner} className="px-[12px] py-[8px] rounded-[8px] bg-btnSimple text-[#17201a] text-[12px] hover:bg-[#e6f3e8] transition-all">
                 {t('deepgram_edit_in_designer', 'Edit in Designer')}
               </button>
             )}
-            <button type="button" onClick={sendToComposer} className="px-[12px] py-[8px] rounded-[8px] bg-[#2B5CD3] text-white text-[12px] font-[500] hover:bg-[#2B5CD3]/80 transition-all">
+            <button type="button" onClick={sendToComposer} className="px-[12px] py-[8px] rounded-[8px] bg-[#3d9a50] text-white text-[12px] font-[500] hover:bg-[#3d9a50]/80 transition-all">
               {t('deepgram_send_to_composer', 'Send to composer')}
             </button>
           </div>
@@ -353,8 +353,8 @@ export const DeepgramPanel: React.FC<StudioCustomProps> = ({ onGenerated }) => {
           <div className="flex flex-col gap-[6px] max-h-[280px] overflow-y-auto">
             {segments.map((s, i) => (
               <div key={i} className="flex gap-[10px] text-[12px]">
-                <span className="shrink-0 text-newTextColor/60 tabular-nums w-[64px]">{timecode(s.start, '.').slice(0, 8)}</span>
-                <span className="text-textColor">{s.text}</span>
+                <span className="shrink-0 text-[#17201a]/60 tabular-nums w-[64px]">{timecode(s.start, '.').slice(0, 8)}</span>
+                <span className="text-[#17201a]">{s.text}</span>
               </div>
             ))}
           </div>

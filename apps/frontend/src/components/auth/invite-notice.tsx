@@ -43,10 +43,10 @@ export function InviteNotice({
 
   return (
     <div
-      className="bg-amber-500/10 border border-amber-500/30 rounded-[10px] p-4 mb-4"
+      className="bg-amber-500/10 border border-amber-500/30 rounded-[16px] p-4 mb-4"
       role="alert"
     >
-      <p className="text-amber-400 text-sm mb-2">{message}</p>
+      <p className="text-amber-800 text-sm mb-2">{message}</p>
       <Link
         href={continueHref ?? '/dashboard'}
         onClick={(e) => {
@@ -59,7 +59,7 @@ export function InviteNotice({
           }
           navigateAfterAuth('reload', getAndClearReturnUrl);
         }}
-        className="text-amber-400 underline hover:font-bold text-sm"
+        className="text-amber-800 underline hover:font-bold text-sm"
       >
         {t('continue_to_dashboard', 'Continue to dashboard')}
       </Link>

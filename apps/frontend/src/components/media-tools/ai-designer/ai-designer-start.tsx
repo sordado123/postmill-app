@@ -65,7 +65,7 @@ const NoticeContent: React.FC<{ notice: string }> = ({ notice }) => {
   return (
     <SafeContent
       content={html}
-      className="space-y-2 [&_a]:text-btnPrimaryAccent [&_a]:underline"
+      className="space-y-2 [&_a]:text-[#2e7d40] [&_a]:underline"
     />
   );
 };
@@ -403,7 +403,7 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
         className={`group relative flex items-center gap-2.5 p-3 rounded-xl border text-left transition-colors ${
           active
             ? 'border-designerAccent bg-designerAccent/10'
-            : 'border-studioBorder hover:border-designerAccent/60 hover:bg-boxHover'
+            : 'border-[#e3e8e3] hover:border-designerAccent/60 hover:bg-[#e6f3e8]'
         }`}
       >
         {preset.provider && (
@@ -415,10 +415,10 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
           />
         )}
         <span className="min-w-0 flex flex-col">
-          <span className="text-[13px] font-medium text-textColor truncate">
+          <span className="text-[13px] font-medium text-[#17201a] truncate">
             {preset.name}
           </span>
-          <span className="text-[11px] text-newTableText tabular-nums">
+          <span className="text-[11px] text-[#5c6a60] tabular-nums">
             {preset.width} × {preset.height}
           </span>
         </span>
@@ -438,12 +438,12 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
 
   return (
     <div
-      className={`flex flex-col h-full bg-studioBg ${surface}`}
+      className={`flex flex-col h-full bg-white ${surface}`}
     >
-      <div className="flex items-center justify-between gap-[10px] px-[16px] h-[52px] border-b border-studioBorder shrink-0">
+      <div className="flex items-center justify-between gap-[10px] px-[16px] h-[52px] border-b border-[#e3e8e3] shrink-0">
         <div className="flex items-center gap-[10px] shrink-0">
           <Logo size={22} className="" />
-          <h1 className="text-[15px] font-[600] text-textColor whitespace-nowrap">
+          <h1 className="text-[15px] font-[600] text-[#17201a] whitespace-nowrap">
             {t('ai_designer', 'AI Designer')}
           </h1>
         </div>
@@ -467,7 +467,7 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
 
           {/* Mode selector */}
           <div className="space-y-2">
-            <div className="flex items-center gap-2 p-1 rounded-lg border border-studioBorder bg-newBgColorInner w-fit">
+            <div className="flex items-center gap-2 p-1 rounded-lg border border-[#e3e8e3] bg-white w-fit">
               {(['chat', 'prompt'] as AiDesignerMode[]).map((m) => (
                 <button
                   key={m}
@@ -475,15 +475,15 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
                   onClick={() => setMode(m)}
                   className={`px-4 py-1.5 rounded-md text-[13px] font-medium transition-colors ${
                     mode === m
-                      ? 'bg-designerAccent/20 text-textColor'
-                      : 'text-textColor/60 hover:text-textColor'
+                      ? 'bg-designerAccent/20 text-[#17201a]'
+                      : 'text-[#17201a]/60 hover:text-[#17201a]'
                   }`}
                 >
                   {m === 'chat' ? t('chat', 'Chat') : t('prompt', 'Prompt')}
                 </button>
               ))}
             </div>
-            <p className="text-[12px] text-textColor/60">
+            <p className="text-[12px] text-[#17201a]/60">
               {mode === 'chat'
                 ? t(
                     'chat_mode_description',
@@ -499,10 +499,10 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
           {/* Output type — sessions are single-mode, so the user picks image
               or video first and only that format list is shown. */}
           <section className="space-y-2">
-            <h2 className="text-[14px] font-semibold text-textColor">
+            <h2 className="text-[14px] font-semibold text-[#17201a]">
               {t('output_type', 'Output type')}
             </h2>
-            <div className="flex items-center gap-2 p-1 rounded-lg border border-studioBorder bg-newBgColorInner w-fit">
+            <div className="flex items-center gap-2 p-1 rounded-lg border border-[#e3e8e3] bg-white w-fit">
               {(['image', 'video'] as const).map((ot) => (
                 <button
                   key={ot}
@@ -511,8 +511,8 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
                   aria-pressed={outputType === ot}
                   className={`px-4 py-1.5 rounded-md text-[13px] font-medium transition-colors ${
                     outputType === ot
-                      ? 'bg-designerAccent/20 text-textColor'
-                      : 'text-textColor/60 hover:text-textColor'
+                      ? 'bg-designerAccent/20 text-[#17201a]'
+                      : 'text-[#17201a]/60 hover:text-[#17201a]'
                   }`}
                 >
                   {ot === 'image'
@@ -521,7 +521,7 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
                 </button>
               ))}
             </div>
-            <p className="text-[12px] text-textColor/60">
+            <p className="text-[12px] text-[#17201a]/60">
               {t(
                 'output_type_hint',
                 'A session produces either images or a video — not both.'
@@ -534,10 +534,10 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
           <section className="space-y-3">
             <div className="flex items-center gap-3">
               <div>
-                <h2 className="text-[14px] font-semibold text-textColor">
+                <h2 className="text-[14px] font-semibold text-[#17201a]">
                   {t('channels_image', 'Channels / Image')}
                 </h2>
-                <p className="text-[12px] text-textColor/60">
+                <p className="text-[12px] text-[#17201a]/60">
                   {t(
                     'select_output_formats_hint',
                     'Select the output formats you want designs for — pick one or more.'
@@ -545,7 +545,7 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
                 </p>
               </div>
               {selectedChannels.length > 0 && (
-                <span className="shrink-0 px-2 py-0.5 rounded-full bg-designerAccent/15 text-[11px] font-medium text-textColor tabular-nums">
+                <span className="shrink-0 px-2 py-0.5 rounded-full bg-designerAccent/15 text-[11px] font-medium text-[#17201a] tabular-nums">
                   {t('n_selected_count', '{{count}} selected', {
                     count: selectedChannels.length,
                   })}
@@ -565,19 +565,19 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
                 className={`flex items-center gap-2.5 p-3 rounded-xl border border-dashed text-left transition-colors ${
                   showCustomSizes || customSizes.length > 0
                     ? 'border-designerAccent bg-designerAccent/10'
-                    : 'border-studioBorder hover:border-designerAccent/60 hover:bg-boxHover'
+                    : 'border-[#e3e8e3] hover:border-designerAccent/60 hover:bg-[#e6f3e8]'
                 }`}
               >
-                <span className="shrink-0 w-[26px] h-[26px] rounded-md border border-dashed border-newTableText flex items-center justify-center text-newTableText">
+                <span className="shrink-0 w-[26px] h-[26px] rounded-md border border-dashed border-newTableText flex items-center justify-center text-[#5c6a60]">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                     <path d="M12 5v14M5 12h14" />
                   </svg>
                 </span>
                 <span className="min-w-0 flex flex-col">
-                  <span className="text-[13px] font-medium text-textColor truncate">
+                  <span className="text-[13px] font-medium text-[#17201a] truncate">
                     {t('custom_sizes', 'Custom sizes')}
                   </span>
-                  <span className="text-[11px] text-newTableText tabular-nums">
+                  <span className="text-[11px] text-[#5c6a60] tabular-nums">
                     {customSizes.length > 0
                       ? t('n_added_count', '{{count}} added', { count: customSizes.length })
                       : t('set_your_own', 'Set your own')}
@@ -594,10 +594,10 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
           <section className="space-y-3">
             <div className="flex items-center gap-3">
               <div>
-                <h2 className="text-[14px] font-semibold text-textColor">
+                <h2 className="text-[14px] font-semibold text-[#17201a]">
                   {t('channels_video', 'Channels / Video')}
                 </h2>
-                <p className="text-[12px] text-textColor/60">
+                <p className="text-[12px] text-[#17201a]/60">
                   {t(
                     'video_formats_hint',
                     'Delivered as a video draft you can animate and export in the Designer. Video sessions are video-only.'
@@ -605,7 +605,7 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
                 </p>
               </div>
               {selectedChannels.length > 0 && (
-                <span className="shrink-0 px-2 py-0.5 rounded-full bg-designerAccent/15 text-[11px] font-medium text-textColor tabular-nums">
+                <span className="shrink-0 px-2 py-0.5 rounded-full bg-designerAccent/15 text-[11px] font-medium text-[#17201a] tabular-nums">
                   {t('n_selected_count', '{{count}} selected', {
                     count: selectedChannels.length,
                   })}
@@ -620,12 +620,12 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
 
           {/* Custom sizes — revealed by the Custom sizes card in the image grid above. */}
           {outputType === 'image' && showCustomSizes && (
-          <section id="ai-designer-custom-sizes" className="space-y-3 rounded-xl border border-studioBorder bg-newBgColorInner/40 p-4">
+          <section id="ai-designer-custom-sizes" className="space-y-3 rounded-xl border border-[#e3e8e3] bg-white/40 p-4">
             <div>
-              <h2 className="text-[14px] font-semibold text-textColor">
+              <h2 className="text-[14px] font-semibold text-[#17201a]">
                 {t('custom_sizes', 'Custom sizes')}
               </h2>
-              <p className="text-[12px] text-newTableText">
+              <p className="text-[12px] text-[#5c6a60]">
                 {t(
                   'custom_size_range_hint',
                   'Anything from 16 to 4096 pixels per side.'
@@ -642,9 +642,9 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
                 value={customW}
                 onChange={(e) => setCustomW(e.target.value)}
                 placeholder={t('width_abbreviation', 'W')}
-                className="w-24 h-[40px] rounded-lg border border-studioBorder bg-newBgColorInner px-3 text-[14px] text-textColor text-center outline-hidden focus:border-designerAccent"
+                className="w-24 h-[40px] rounded-lg border border-[#e3e8e3] bg-white px-3 text-[14px] text-[#17201a] text-center outline-hidden focus:border-designerAccent"
               />
-              <span className="text-textColor/40">×</span>
+              <span className="text-[#17201a]/40">×</span>
               <label htmlFor="custom-height" className="sr-only">
                 {t('custom_height', 'Custom height')}
               </label>
@@ -654,7 +654,7 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
                 value={customH}
                 onChange={(e) => setCustomH(e.target.value)}
                 placeholder={t('height_abbreviation', 'H')}
-                className="w-24 h-[40px] rounded-lg border border-studioBorder bg-newBgColorInner px-3 text-[14px] text-textColor text-center outline-hidden focus:border-designerAccent"
+                className="w-24 h-[40px] rounded-lg border border-[#e3e8e3] bg-white px-3 text-[14px] text-[#17201a] text-center outline-hidden focus:border-designerAccent"
               />
               <Button
                 type="button"
@@ -670,13 +670,13 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
                 {customSizes.map((s) => (
                   <div
                     key={s.id}
-                    className="flex items-center gap-2 px-2 py-1 rounded-lg border border-studioBorder bg-newBgColorInner text-[12px] text-textColor"
+                    className="flex items-center gap-2 px-2 py-1 rounded-lg border border-[#e3e8e3] bg-white text-[12px] text-[#17201a]"
                   >
                     {s.width} × {s.height}
                     <button
                       type="button"
                       onClick={() => removeCustomSize(s.id)}
-                      className="text-newTableText hover:text-dangerText"
+                      className="text-[#5c6a60] hover:text-dangerText"
                       aria-label={t('remove_custom_size', 'Remove custom size')}
                     >
                       ✕
@@ -691,15 +691,15 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
           {/* Save path & brand */}
           <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex flex-col gap-[6px]">
-              <span className="text-[14px] text-textColor">
+              <span className="text-[14px] text-[#17201a]">
                 {t('save_to_folder', 'Save to folder')}
               </span>
               <button
                 type="button"
                 onClick={openFolderPicker}
-                className="h-[42px] flex items-center gap-[8px] rounded-[8px] border border-studioBorder bg-newBgColorInner px-[16px] text-[14px] text-textColor text-left hover:border-designerAccent/60 transition-colors"
+                className="h-[42px] flex items-center gap-[8px] rounded-[8px] border border-[#e3e8e3] bg-white px-[16px] text-[14px] text-[#17201a] text-left hover:border-designerAccent/60 transition-colors"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-newTableText" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#5c6a60]" aria-hidden="true">
                   <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
                 </svg>
                 <span className="truncate">
@@ -709,14 +709,14 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
             </div>
 
             <div className="flex flex-col gap-[6px]">
-              <label htmlFor="brandProfileId" className="text-[14px] text-textColor">
+              <label htmlFor="brandProfileId" className="text-[14px] text-[#17201a]">
                 {t('brand_profile', 'Brand profile')}
               </label>
               <select
                 id="brandProfileId"
                 value={brandProfileId}
                 onChange={(e) => handleBrandChange(e.target.value)}
-                className="h-[42px] rounded-[8px] border border-studioBorder bg-newBgColorInner px-[16px] text-[14px] text-textColor outline-hidden focus:border-designerAccent"
+                className="h-[42px] rounded-[8px] border border-[#e3e8e3] bg-white px-[16px] text-[14px] text-[#17201a] outline-hidden focus:border-designerAccent"
               >
                 <option value="">{t('none', 'None')}</option>
                 {brands?.filter((brand) => brand.enabled).map((brand) => (
@@ -726,7 +726,7 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
                 ))}
               </select>
               {activeBrand && (
-                <div className="text-[11px] text-newTableText">
+                <div className="text-[11px] text-[#5c6a60]">
                   {t('brand_kit_summary', '{{colors}} colors · {{fonts}} fonts · {{logos}} logos · {{assets}} reference images · {{formats}} preferred formats', {
                     colors: activeBrand.palette?.length || 0,
                     fonts: (activeBrand.fontFamilies?.length || 0) + (activeBrand.customFonts?.length || 0),
@@ -735,7 +735,7 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
                     formats: activeBrand.preferredFormats?.length || 0,
                   })}
                   {' · '}
-                  <a href={`/brands/${activeBrand.id}/kit`} className="text-btnPrimaryAccent hover:underline">
+                  <a href={`/brands/${activeBrand.id}/kit`} className="text-[#2e7d40] hover:underline">
                     {t('edit_brand_kit', 'Edit Brand Kit')}
                   </a>
                 </div>
@@ -743,14 +743,14 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
             </div>
 
             <div className="flex flex-col gap-[6px]">
-              <label htmlFor="aiDesignerStyleId" className="text-[14px] text-textColor">
+              <label htmlFor="aiDesignerStyleId" className="text-[14px] text-[#17201a]">
                 {t('style', 'Style')}
               </label>
               <select
                 id="aiDesignerStyleId"
                 value={styleId}
                 onChange={(e) => setStyleId(e.target.value)}
-                className="h-[42px] rounded-[8px] border border-studioBorder bg-newBgColorInner px-[16px] text-[14px] text-textColor outline-hidden focus:border-designerAccent"
+                className="h-[42px] rounded-[8px] border border-[#e3e8e3] bg-white px-[16px] text-[14px] text-[#17201a] outline-hidden focus:border-designerAccent"
               >
                 <option value="">{t('let_ai_decide', 'Let AI decide')}</option>
                 {STYLE_PRESETS.map((preset) => (
@@ -787,10 +787,10 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
 
           {/* Reference images */}
           <section className="space-y-3">
-            <h2 className="text-[14px] font-semibold text-textColor">
+            <h2 className="text-[14px] font-semibold text-[#17201a]">
               {t('reference_images', 'Reference images')}
             </h2>
-            <p className="text-[12px] text-newTableText">
+            <p className="text-[12px] text-[#5c6a60]">
               {t(
                 'reference_images_guide_the_brief',
                 'Visual references guide style, mood and subject. Choose Logo to place the original logo asset directly, without regenerating it.'
@@ -808,14 +808,14 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
                   : t('add_reference', 'Add reference')}
               </Button>
               {referenceImporting && (
-                <span className="text-[12px] text-newTableText">
+                <span className="text-[12px] text-[#5c6a60]">
                   {t('importing_stock_reference_ellipsis', 'Importing stock reference…')}
                 </span>
               )}
               {referenceItems.map((item) => (
                 <div
                   key={`${item.source}-${item.url}`}
-                  className="flex items-center gap-2 px-2 py-1 rounded-lg border border-studioBorder bg-newBgColorInner text-[12px] text-textColor"
+                  className="flex items-center gap-2 px-2 py-1 rounded-lg border border-[#e3e8e3] bg-white text-[12px] text-[#17201a]"
                 >
                   {item.thumbnail || item.url ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -838,8 +838,8 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
                       )}
                       className={`px-1.5 py-0.5 rounded-sm border text-[10px] ${
                         logoFileId === item.fileId
-                          ? 'border-designerAccent bg-designerAccent/20 text-btnPrimaryAccent'
-                          : 'border-studioBorder text-textColor/60'
+                          ? 'border-designerAccent bg-designerAccent/20 text-[#2e7d40]'
+                          : 'border-[#e3e8e3] text-[#17201a]/60'
                       }`}
                     >
                       {t('logo', 'Logo')}
@@ -855,7 +855,7 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
                         )
                       );
                     }}
-                    className="text-newTableText hover:text-dangerText"
+                    className="text-[#5c6a60] hover:text-dangerText"
                     aria-label={t('remove_reference', 'Remove reference')}
                   >
                     ✕
@@ -871,7 +871,7 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="ai-designer-prompt"
-                  className="block text-[14px] font-semibold text-textColor"
+                  className="block text-[14px] font-semibold text-[#17201a]"
                 >
                   {t('prompt', 'Prompt')}
                 </label>
@@ -905,14 +905,14 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
                   'Describe the design you want…'
                 )}
                 rows={4}
-                className="w-full rounded-lg border border-studioBorder bg-newBgColorInner p-3 text-[14px] text-textColor outline-hidden focus:border-designerAccent resize-none"
+                className="w-full rounded-lg border border-[#e3e8e3] bg-white p-3 text-[14px] text-[#17201a] outline-hidden focus:border-designerAccent resize-none"
               />
               {!!documentItems.length && (
                 <div className="flex flex-wrap gap-2">
                   {documentItems.map((item) => (
                     <span
                       key={item.fileId}
-                      className="inline-flex items-center gap-2 px-2 py-1 rounded-lg border border-studioBorder bg-newBgColorInner text-[12px] text-textColor"
+                      className="inline-flex items-center gap-2 px-2 py-1 rounded-lg border border-[#e3e8e3] bg-white text-[12px] text-[#17201a]"
                     >
                       {item.name}
                       <button
@@ -956,7 +956,7 @@ export const AiDesignerStart: React.FC<AiDesignerStartProps> = ({
             {isConnected &&
               selectedChannels.length === 0 &&
               customSizes.length === 0 && (
-                <p className="text-[12px] text-newTableText">
+                <p className="text-[12px] text-[#5c6a60]">
                   {t(
                     'select_at_least_one_format_to_continue',
                     'Select at least one format to continue'

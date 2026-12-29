@@ -35,10 +35,10 @@ export function ProviderInfoModal({
         {entry?.providerId && (
           <ProviderIcon identifier={entry.providerId} name={name} size={40} />
         )}
-        <span className="text-[18px] font-[600] text-textColor">{name}</span>
+        <span className="text-[18px] font-[600] text-[#17201a]">{name}</span>
       </div>
 
-      <p className="text-[14px] leading-[1.6] text-newTableText">
+      <p className="text-[14px] leading-[1.6] text-[#5c6a60]">
         {description ||
           t('provider_no_description', 'No description available yet.')}
       </p>
@@ -50,13 +50,13 @@ export function ProviderInfoModal({
               href={entry.website}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[13px] text-btnPrimaryAccent hover:underline"
+              className="text-[13px] text-[#2e7d40] hover:underline"
             >
               {t('visit_website', 'Visit website')} ↗
             </a>
           )}
           {href && (
-            <a href={href} className="text-[13px] text-btnPrimaryAccent hover:underline">
+            <a href={href} className="text-[13px] text-[#2e7d40] hover:underline">
               {t('open', 'Open')} ↗
             </a>
           )}

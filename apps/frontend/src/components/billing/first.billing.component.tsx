@@ -20,6 +20,8 @@ import dynamic from 'next/dynamic';
 import { LogoTextComponent } from '@postmill-ai/frontend/components/ui/logo-text.component';
 import {
   pricing,
+  PLAN_DISPLAY_NAMES,
+  TRIAL_DAYS,
   PlanInterface,
 } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/pricing';
 import { capitalize } from 'lodash';
@@ -38,7 +40,7 @@ import { DeveloperIconComponent } from '@postmill-ai/frontend/components/develop
 import { Button } from '@postmill-ai/react/form/button';
 import { useToaster } from '@postmill-ai/react/toaster/toaster';
 import { usePermissions } from '@postmill-ai/frontend/components/layout/use-permissions';
-import { formatPlanPrice } from '@postmill-ai/helpers/branding';
+import { formatPlanPrice, ORGANICAT } from '@postmill-ai/helpers/branding';
 import { shouldRetryReadError } from '@postmill-ai/frontend/components/shared/swr-read-retry';
 import {
   PayerIdentityFields,
@@ -68,18 +70,29 @@ const JoinOver: FC<{ onShowYouTube: () => void }> = ({ onShowYouTube }) => {
   const user = useUser();
   return (
     <>
-      <div className="text-[46px] font-[600] leading-[110%] tablet:text-[36px] mobile:text-![30px] whitespace-pre-line text-balance">
-        {t('billing_join_over', 'Join Over')}{' '}
-        <span className="text-[#1d9bf0]">
-          {t('billing_entrepreneurs_count', '20,000+ Entrepreneurs')}
-        </span>{' '}
-        {t('billing_who_use', 'who use')}{' '}
-        {t(
-          'billing_postmill_grow_social',
-          'Postmill To Grow Their Social Presence'
+      <div className="text-[46px] font-[700] tracking-[-0.5px] leading-[110%] tablet:text-[36px] mobile:text-![30px] whitespace-pre-line text-balance text-[#17201a]">
+        {ORGANICAT ? (
+          <>
+            Escolha seu plano e{' '}
+            <span className="text-[#2e7d40]">comece a publicar</span> com
+            constância
+          </>
+        ) : (
+          <>
+            {t('billing_join_over', 'Join Over')}{' '}
+            <span className="text-[#2e7d40]">
+              {t('billing_entrepreneurs_count', '20,000+ Entrepreneurs')}
+            </span>{' '}
+            {t('billing_who_use', 'who use')}{' '}
+            {t(
+              'billing_postmill_grow_social',
+              'Postmill To Grow Their Social Presence'
+            )}
+          </>
         )}
       </div>
 
+      {!ORGANICAT && (
       <div className="flex">
         <button
           type="button"
@@ -103,6 +116,7 @@ const JoinOver: FC<{ onShowYouTube: () => void }> = ({ onShowYouTube }) => {
           </div>
         </button>
       </div>
+      )}
 
       {!!user?.allowTrial && (
         <div className="flex mt-[32px] mb-[10px] gap-[15px] tablet:mt-[32px] tablet:mb-[32px] text-[16px] font-[500] mobile:flex-col">
@@ -110,17 +124,19 @@ const JoinOver: FC<{ onShowYouTube: () => void }> = ({ onShowYouTube }) => {
             <div>
               <CheckIconComponent />
             </div>
-            <div>{t('billing_no_risk_trial', '14-day free trial, no card required')}</div>
+            <div>{ORGANICAT ? `${TRIAL_DAYS} dias grátis, sem cartão` : t('billing_no_risk_trial', '14-day free trial, no card required')}</div>
           </div>
           <div className="flex-1 flex gap-[8px] justify-center mobile:justify-start">
             <div>
               <CheckIconComponent />
             </div>
             <div>
-              {t(
-                'billing_pay_nothing_30_days',
-                'Pay NOTHING for the first 14 days'
-              )}
+              {ORGANICAT
+                ? `Você não paga nada nos primeiros ${TRIAL_DAYS} dias`
+                : t(
+                    'billing_pay_nothing_30_days',
+                    'Pay NOTHING for the first 14 days'
+                  )}
             </div>
           </div>
           <div className="flex gap-[8px]">
@@ -296,8 +312,8 @@ export const FirstBillingComponent = () => {
   const price = useMemo(() => Object.entries(pricing), []);
 
   return (
-    <div className="blurMe flex flex-1 flex-col bg-newBgColorInner pb-[60px] mobile:pb-[100px]">
-      <div className="h-[92px] px-[80px] tablet:px-[32px] mobile:px-![16px] py-[20px] flex border-b border-newColColor">
+    <div className="blurMe flex flex-1 flex-col bg-white border border-[#e3e8e3] rounded-[16px] overflow-hidden shadow-[0_1px_2px_rgba(23,32,26,.05),0_8px_24px_rgba(23,32,26,.05)] pb-[60px] mobile:pb-[100px]">
+      <div className="h-[92px] px-[80px] tablet:px-[32px] mobile:px-![16px] py-[20px] flex border-b border-[#e3e8e3] bg-white">
         <div className="flex-1 flex items-center text-textColor">
           <LogoTextComponent />
         </div>
@@ -325,7 +341,7 @@ export const FirstBillingComponent = () => {
             <JoinOver onShowYouTube={showYouTube} />
           </div>
           {permissions.isError ? (
-            <div className="flex flex-col gap-[16px] rounded-[12px] border border-newColColor p-[24px]">
+            <div className="flex flex-col gap-[16px] rounded-[16px] border border-newColColor p-[24px]">
               <div className="text-[18px] font-[600]">
                 {t(
                   'permissions_load_failed_title',
@@ -345,7 +361,7 @@ export const FirstBillingComponent = () => {
               </div>
             </div>
           ) : permissions.isResolved && !canManageBilling ? (
-            <div className="flex flex-col gap-[16px] rounded-[12px] border border-newColColor p-[24px]">
+            <div className="flex flex-col gap-[16px] rounded-[16px] border border-newColColor p-[24px]">
               <div className="text-[18px] font-[600]">
                 {t(
                   'billing_manager_required_title',
@@ -361,7 +377,7 @@ export const FirstBillingComponent = () => {
             </div>
           ) : isEmbedded ? (
             error ? (
-              <div className="flex flex-col gap-[16px] rounded-[12px] border border-newColColor p-[24px]">
+              <div className="flex flex-col gap-[16px] rounded-[16px] border border-newColColor p-[24px]">
                 <div className="text-[18px] font-[600]">
                   {t(
                     'billing_checkout_failed',
@@ -393,14 +409,14 @@ export const FirstBillingComponent = () => {
             // Embedded provider configured but Stripe.js could not load (no
             // publishable key at build time) — say so instead of pretending the
             // deployment is app-store only.
-            <div className="rounded-[12px] border border-newColColor p-[24px] text-[14px] text-textItemBlur">
+            <div className="rounded-[16px] border border-newColColor p-[24px] text-[14px] text-textItemBlur">
               {t(
                 'billing_checkout_unavailable',
                 'Checkout is temporarily unavailable. Please try again later.'
               )}
             </div>
           ) : payments.checkoutMode === 'hosted' ? (
-            <div className="flex flex-col gap-[16px] rounded-[12px] border border-newColColor p-[24px]">
+            <div className="flex flex-col gap-[16px] rounded-[16px] border border-newColColor p-[24px]">
               <div className="text-[18px] font-[600]">
                 {t('billing_hosted_title', 'Complete your subscription')}
               </div>
@@ -427,7 +443,7 @@ export const FirstBillingComponent = () => {
               </Button>
             </div>
           ) : (
-            <div className="rounded-[12px] border border-newColColor p-[24px] text-[14px] text-textItemBlur">
+            <div className="rounded-[16px] border border-newColColor p-[24px] text-[14px] text-textItemBlur">
               {t(
                 'billing_native_only',
                 'Subscriptions for this deployment are managed through the mobile app store.'
@@ -444,12 +460,12 @@ export const FirstBillingComponent = () => {
               <div className="flex-1 text-[24px] font-[700]">
                 {t('billing_choose_plan', 'Choose a Plan')}
               </div>
-              <div className="h-[44px] px-[6px] mobile:px-0 flex items-center justify-center mobile:justify-start gap-[12px] border border-newColColor rounded-[12px] select-none">
+              <div className="h-[48px] px-[6px] mobile:px-0 flex items-center justify-center mobile:justify-start gap-[4px] border border-[#e3e8e3] bg-[#f3f5f3] rounded-full select-none">
                 <button
                   type="button"
                   disabled={!canChangePlan}
                   className={clsx(
-                    'm-0 p-0 border-0 h-[32px] mobile:flex-1 rounded-[6px] text-[16px] px-[12px] flex justify-center items-center',
+                    'm-0 p-0 border-0 h-[36px] mobile:flex-1 rounded-full text-[15px] font-[600] px-[16px] flex justify-center items-center',
                     period === 'MONTHLY'
                       ? 'bg-boxFocused text-textItemFocused'
                       : 'bg-transparent',
@@ -463,7 +479,7 @@ export const FirstBillingComponent = () => {
                   type="button"
                   disabled={!canChangePlan}
                   className={clsx(
-                    'm-0 p-0 border-0 gap-[10px] h-[32px] mobile:flex-1 rounded-[6px] text-[16px] px-[12px] flex justify-center items-center',
+                    'm-0 p-0 border-0 gap-[10px] h-[36px] mobile:flex-1 rounded-full text-[15px] font-[600] px-[16px] flex justify-center items-center',
                     period === 'YEARLY'
                       ? 'bg-boxFocused text-textItemFocused'
                       : 'bg-transparent',
@@ -472,8 +488,8 @@ export const FirstBillingComponent = () => {
                   onClick={() => setPeriod('YEARLY')}
                 >
                   <div>{t('billing_yearly', 'Yearly')}</div>
-                  <div className="bg-[#AA0FA4] text-[white] px-[8px] rounded-[4px] mobile:hidden">
-                    {t('billing_20_percent_off', '20% Off')}
+                  <div className="bg-[#3d9a50] text-[white] px-[8px] py-[2px] text-[12px] rounded-full mobile:hidden">
+                    {ORGANICAT ? '2 meses grátis' : t('billing_20_percent_off', '20% Off')}
                   </div>
                 </button>
               </div>
@@ -487,15 +503,17 @@ export const FirstBillingComponent = () => {
                     onClick={() => setTier(key as PlanInterface['current'])}
                     key={key}
                     className={clsx(
-                      'm-0 p-0 border-0 bg-transparent text-left select-none w-[266px] h-[138px] tablet:w-full tablet:h-[124px] p-[24px] tablet:p-[15px] rounded-[20px] flex flex-col',
+                      'm-0 p-0 bg-white text-left select-none w-[266px] h-[138px] tablet:w-full tablet:h-[124px] p-[24px] tablet:p-[15px] rounded-[16px]! shadow-[0_1px_2px_rgba(23,32,26,.05),0_8px_24px_rgba(23,32,26,.05)] flex flex-col',
                       canChangePlan ? 'cursor-pointer' : 'cursor-not-allowed opacity-60',
                       key === tier
-                        ? 'border-[1.5px] border-[#618DFF]'
-                        : 'border-[1.5px] border-newColColor'
+                        ? 'border-[1.5px] border-[#3d9a50] bg-[#e6f3e8]'
+                        : 'border-[1.5px] border-[#e3e8e3] hover:border-[#c9d4c9]'
                     )}
                   >
-                    <div className="text-[20px] mobile:text-[18px] font-[500]">
-                      {capitalize(key)}
+                    <div className="text-[20px] mobile:text-[18px] font-[700] text-[#17201a]">
+                      {ORGANICAT
+                        ? PLAN_DISPLAY_NAMES[key as PlanInterface['current']]
+                        : capitalize(key)}
                     </div>
                     <div className="text-[24px] mobile:text-[18px] font-[400]">
                       <span className="text-[44px] mobile:text-[30px] font-[600]">
@@ -721,7 +739,7 @@ export const BillingFeatures: FC<{ tier: PlanInterface['current'] }> = ({
             {feature.badge && feature.badge !== 'unlimited' && (
               <span
                 className={clsx(
-                  'inline-flex items-center px-[6px] py-px rounded-[4px] text-[11px] font-[500]',
+                  'inline-flex items-center px-[6px] py-px rounded-[16px] text-[11px] font-[500]',
                   feature.badge === 'no'
                     ? 'bg-red-500/20 text-dangerText'
                     : 'bg-green-500/20 text-(--positive,#32d583)'

@@ -503,7 +503,7 @@ export const FileManager: FC<{
         closeOnClickOutside: true,
         closeOnEscape: true,
         withCloseButton: true,
-        classNames: { modal: 'w-[100%] max-w-[min(820px,calc(100vw-24px))] text-textColor' },
+        classNames: { modal: 'w-[100%] max-w-[min(820px,calc(100vw-24px))] text-[#17201a]' },
         children: (
           <FilePreviewModal
             file={file}
@@ -1082,7 +1082,7 @@ export const FileManager: FC<{
       {inlineSidebar && sidebarOpen && (
         <div
           id="files-folder-sidebar"
-          className="hidden lg:flex lg:flex-col self-start sticky top-[20px] min-h-0"
+          className="hidden lg:flex lg:flex-col self-start sticky top-[20px] min-h-0 bg-white border border-[#e3e8e3] rounded-[16px] shadow-[0_1px_2px_rgba(23,32,26,.05),0_8px_24px_rgba(23,32,26,.05)] p-[12px]"
         >
           <FolderTree
             folders={foldersData || []}
@@ -1125,18 +1125,18 @@ export const FileManager: FC<{
         />
         <div
           className={clsx(
-            'relative h-full w-[280px] max-w-[85vw] bg-newBgColor border-e border-studioBorder shadow-2xl flex flex-col text-textColor',
+            'relative h-full w-[280px] max-w-[85vw] bg-white border-e border-[#e3e8e3] shadow-2xl flex flex-col text-[#17201a]',
             'transition-transform duration-300 ease-out will-change-transform',
             folderDrawerOpen ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full'
           )}
         >
-          <div className="h-[56px] shrink-0 flex items-center justify-between px-[16px] bg-studioBg border-b border-studioBorder">
+          <div className="h-[56px] shrink-0 flex items-center justify-between px-[16px] bg-white border-b border-[#e3e8e3]">
             <div className="text-[16px] font-[600]">{t('folders', 'Folders')}</div>
             <button
               type="button"
               aria-label={t('close', 'Close')}
               onClick={() => setFolderDrawerOpen(false)}
-              className="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-newTableText hover:bg-[#2B5CD3]/15 hover:text-textColor transition-all"
+              className="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#5c6a60] hover:bg-[#3d9a50]/15 hover:text-[#17201a] transition-all"
             >
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                 <path d="M1 1L13 13M13 1L1 13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -1188,7 +1188,7 @@ export const FileManager: FC<{
           // folders notices it. This stays until dismissed or opened.
           <div
             role="status"
-            className="mb-[15px] flex items-start gap-[10px] rounded-[12px] border border-newTableBorder bg-newBgColorInner p-[12px]"
+            className="mb-[15px] flex items-start gap-[10px] rounded-[12px] border border-[#e3e8e3] bg-white p-[12px]"
           >
             <span
               aria-hidden="true"
@@ -1197,14 +1197,14 @@ export const FileManager: FC<{
               <CheckmarkIcon className="h-[10px] w-[10px]" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-[500] text-textColor">
+              <p className="text-[13px] font-[500] text-[#17201a]">
                 {t('upload_complete', 'Upload complete')}
               </p>
               <ul className="mt-[2px] flex flex-col gap-[2px]">
                 {uploadNoticeDestinations.map((destination) => (
                   <li
                     key={destination.folderId ?? 'root'}
-                    className="flex flex-wrap items-center gap-x-[6px] gap-y-[2px] text-[13px] text-newTableText"
+                    className="flex flex-wrap items-center gap-x-[6px] gap-y-[2px] text-[13px] text-[#5c6a60]"
                   >
                     <span>
                       {destination.name
@@ -1228,7 +1228,7 @@ export const FileManager: FC<{
                       <button
                         type="button"
                         onClick={() => openUploadDestination(destination.folderId)}
-                        className="text-btnPrimaryAccent hover:underline"
+                        className="text-[#2e7d40] hover:underline"
                       >
                         {t('open_folder', 'Open folder')}
                       </button>
@@ -1241,7 +1241,7 @@ export const FileManager: FC<{
               type="button"
               aria-label={t('dismiss_upload_notice', 'Dismiss upload notice')}
               onClick={() => setUploadNotice(null)}
-              className="shrink-0 rounded-[6px] p-[4px] text-newTableText transition-colors hover:bg-boxHover hover:text-textColor"
+              className="shrink-0 rounded-[6px] p-[4px] text-[#5c6a60] transition-colors hover:bg-[#e6f3e8] hover:text-[#17201a]"
             >
               <CloseIcon size={14} />
             </button>
@@ -1256,10 +1256,10 @@ export const FileManager: FC<{
                 value={search}
                 onChange={e => setSearchAndReset(e.target.value)}
                 placeholder={t('search_files_by_name_tags', 'Search files by name, tags...')}
-                className="w-full h-[44px] pl-[40px] pr-[14px] rounded-[8px] bg-newBgColorInner border border-newColColor text-[14px] outline-hidden focus:border-[#2B5CD3] text-textColor"
+                className="w-full h-[44px] pl-[40px] pr-[14px] rounded-[8px] bg-white border border-newColColor text-[14px] outline-hidden focus:border-[#3d9a50] text-[#17201a]"
               />
               <svg
-                className="absolute left-[12px] top-[50%] translate-y-[-50%] text-newTextColor/60"
+                className="absolute left-[12px] top-[50%] translate-y-[-50%] text-[#17201a]/60"
                 width="16" height="16" viewBox="0 0 16 16" fill="none"
               >
                 <circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" strokeWidth="1.5" />
@@ -1274,7 +1274,7 @@ export const FileManager: FC<{
                 const picked = SORT_OPTIONS.find(o => `${o.field}-${o.order}` === e.target.value);
                 if (picked) setSortAndReset(picked.field, picked.order);
               }}
-              className="h-[44px] px-[12px] rounded-[8px] bg-newBgColorInner border border-newColColor text-[13px] text-textColor outline-hidden focus:border-[#2B5CD3] shrink-0"
+              className="h-[44px] px-[12px] rounded-[8px] bg-white border border-newColColor text-[13px] text-[#17201a] outline-hidden focus:border-[#3d9a50] shrink-0"
             >
               {SORT_OPTIONS.map(option => (
                 <option key={`${option.field}-${option.order}`} value={`${option.field}-${option.order}`}>
@@ -1291,8 +1291,8 @@ export const FileManager: FC<{
                 aria-label={t('grid_view', 'Grid view')}
                 aria-pressed={viewMode === 'grid'}
                 className={clsx('p-[10px] rounded-[8px] border transition-all', viewMode === 'grid'
-                  ? 'border-[#2B5CD3] text-btnPrimaryAccent bg-[#2B5CD3]/10'
-                  : 'border-newColColor text-textColor hover:bg-boxHover')}
+                  ? 'border-[#3d9a50] text-[#2e7d40] bg-[#3d9a50]/10'
+                  : 'border-newColColor text-[#17201a] hover:bg-[#e6f3e8]')}
               >
                 <GridIcon />
               </button>
@@ -1301,8 +1301,8 @@ export const FileManager: FC<{
                 aria-label={t('list_view', 'List view')}
                 aria-pressed={viewMode === 'list'}
                 className={clsx('p-[10px] rounded-[8px] border transition-all', viewMode === 'list'
-                  ? 'border-[#2B5CD3] text-btnPrimaryAccent bg-[#2B5CD3]/10'
-                  : 'border-newColColor text-textColor hover:bg-boxHover')}
+                  ? 'border-[#3d9a50] text-[#2e7d40] bg-[#3d9a50]/10'
+                  : 'border-newColColor text-[#17201a] hover:bg-[#e6f3e8]')}
               >
                 <ListViewIcon />
               </button>
@@ -1318,7 +1318,7 @@ export const FileManager: FC<{
                 aria-expanded={folderDrawerOpen}
                 aria-controls="files-folder-drawer"
                 className={clsx(
-                  'px-[12px] h-[44px] rounded-[8px] border border-newColColor text-[13px] text-textColor hover:bg-boxHover transition-colors flex items-center gap-[6px]',
+                  'px-[12px] h-[44px] rounded-[8px] border border-newColColor text-[13px] text-[#17201a] hover:bg-[#e6f3e8] transition-colors flex items-center gap-[6px]',
                   inlineSidebar && 'lg:hidden'
                 )}
               >
@@ -1337,8 +1337,8 @@ export const FileManager: FC<{
                   className={clsx(
                     'hidden lg:flex px-[12px] h-[44px] rounded-[8px] border text-[13px] transition-colors items-center gap-[6px]',
                     sidebarOpen
-                      ? 'border-[#2B5CD3] text-btnPrimaryAccent bg-[#2B5CD3]/10'
-                      : 'border-newColColor text-textColor hover:bg-boxHover'
+                      ? 'border-[#3d9a50] text-[#2e7d40] bg-[#3d9a50]/10'
+                      : 'border-newColColor text-[#17201a] hover:bg-[#e6f3e8]'
                   )}
                 >
                   <FolderIcon />
@@ -1352,7 +1352,7 @@ export const FileManager: FC<{
               {standalone && (
                 <button
                   onClick={() => setShowTrash(!showTrash)}
-                  className="px-[12px] h-[44px] rounded-[8px] border border-newColColor text-[13px] text-textColor hover:bg-boxHover transition-colors flex items-center gap-[6px]"
+                  className="px-[12px] h-[44px] rounded-[8px] border border-newColColor text-[13px] text-[#17201a] hover:bg-[#e6f3e8] transition-colors flex items-center gap-[6px]"
                 >
                   <TrashIcon size={16} aria-hidden="true" />
                   {t('trash', 'Trash')}
@@ -1465,7 +1465,7 @@ export const FileManager: FC<{
           {/* Revalidating with previous data on screen: a corner hint instead
               of unmounting the grid. */}
           {isValidating && !!data && (
-            <div className="absolute top-[8px] end-[8px] pointer-events-none rounded-full bg-newBgColorInner/80 border border-newTableBorder p-[6px]">
+            <div className="absolute top-[8px] end-[8px] pointer-events-none rounded-full bg-white/80 border border-[#e3e8e3] p-[6px]">
               <Spinner width={16} height={16} />
             </div>
           )}
@@ -1477,7 +1477,7 @@ export const FileManager: FC<{
               disabled={page === 0}
               onClick={() => goToPage(Math.max(0, page - 1))}
               className={clsx('p-[8px] rounded-[6px] border border-newColColor transition-all',
-                page === 0 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-boxHover text-textColor')}
+                page === 0 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-[#e6f3e8] text-[#17201a]')}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 12L6 8L10 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
@@ -1498,8 +1498,8 @@ export const FileManager: FC<{
                   onClick={() => goToPage(pageNum)}
                   className={clsx('w-[36px] h-[36px] rounded-[6px] text-[13px] font-medium transition-all',
                     page === pageNum
-                      ? 'bg-[#2B5CD3] text-textColor'
-                      : 'text-textColor hover:bg-boxHover border border-newColColor')}
+                      ? 'bg-[#3d9a50] text-[#17201a]'
+                      : 'text-[#17201a] hover:bg-[#e6f3e8] border border-newColColor')}
                 >
                   {pageNum + 1}
                 </button>
@@ -1509,7 +1509,7 @@ export const FileManager: FC<{
               disabled={page >= pages - 1}
               onClick={() => goToPage(Math.min(pages - 1, page + 1))}
               className={clsx('p-[8px] rounded-[6px] border border-newColColor transition-all',
-                page >= pages - 1 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-boxHover text-textColor')}
+                page >= pages - 1 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-[#e6f3e8] text-[#17201a]')}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4L10 8L6 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
@@ -1545,7 +1545,7 @@ export const FileManager: FC<{
               }
             }}
           />
-          <div className="relative h-full w-[340px] max-w-[90vw] bg-newBgColor border-s border-studioBorder shadow-2xl flex flex-col">
+          <div className="relative h-full w-[340px] max-w-[90vw] bg-[#f3f5f3] border-s border-[#e3e8e3] shadow-2xl flex flex-col">
             <FileDetailsPanel
               key={detailsFile.id}
               file={detailsFile}
@@ -1595,7 +1595,7 @@ export const FileManager: FC<{
             }
           }}
         >
-          <div className="bg-newBgColorInner rounded-[12px] w-full max-w-4xl max-h-[80vh] overflow-auto p-[24px]">
+          <div className="bg-white rounded-[12px] w-full max-w-4xl max-h-[80vh] overflow-auto p-[24px]">
             <TrashComponent onClose={() => setShowTrash(false)} />
           </div>
         </div>

@@ -20,7 +20,7 @@ const STATUS_META: Record<StudioJob['status'], StatusMeta> = {
   processing: { labelKey: 'render_status_rendering', label: 'Rendering', className: 'text-amber-600 bg-amber-500/10' },
   completed: { labelKey: 'render_status_ready', label: 'Ready', className: 'text-(--positive,#32d583) bg-green-500/10' },
   failed: { labelKey: 'render_status_failed', label: 'Failed', className: 'text-red-700 dark:text-red-400 bg-red-500/10' },
-  expired: { labelKey: 'render_status_expired', label: 'Expired', className: 'text-newTableText bg-newTableBorder' },
+  expired: { labelKey: 'render_status_expired', label: 'Expired', className: 'text-[#5c6a60] bg-newTableBorder' },
 };
 
 // A job written by a path this UI doesn't know about must still render. The
@@ -30,7 +30,7 @@ const statusMeta = (status: string): StatusMeta =>
   STATUS_META[status as StudioJob['status']] ?? {
     labelKey: `render_status_${status}`,
     label: status,
-    className: 'text-newTableText bg-newTableBorder',
+    className: 'text-[#5c6a60] bg-newTableBorder',
   };
 
 type PreviewKind = 'image' | 'video' | 'audio' | 'file';
@@ -248,7 +248,7 @@ export const RenderQueue: FC<RenderQueueProps> = ({
 
   if (!isLoading && (!jobs || jobs.length === 0)) {
     return (
-      <div className="text-[12px] text-newTextColor/60 px-[4px] py-[10px]">
+      <div className="text-[12px] text-[#17201a]/60 px-[4px] py-[10px]">
         {t('studio_renders_appear_here', 'Your renders will appear here.')}
       </div>
     );
@@ -280,10 +280,10 @@ export const RenderQueue: FC<RenderQueueProps> = ({
             key={job.id}
             id={`media-job-${job.id}`}
             ref={highlighted ? scrollIntoViewRef : undefined}
-            className={`rounded-[10px] border bg-newBgColorInner overflow-hidden transition-colors ${
+            className={`rounded-[10px] border bg-white overflow-hidden transition-colors ${
               highlighted
-                ? 'border-[#2B5CD3] ring-2 ring-[#2B5CD3]/40'
-                : 'border-studioBorder'
+                ? 'border-[#3d9a50] ring-2 ring-[#3d9a50]/40'
+                : 'border-[#e3e8e3]'
             }`}
           >
             {job.status === 'completed' && previewUrl && !isStt &&
@@ -297,7 +297,7 @@ export const RenderQueue: FC<RenderQueueProps> = ({
             )}
             <div className="flex items-center justify-between gap-[8px] px-[10px] py-[8px]">
               <div className="min-w-0">
-                <div className="text-[12px] text-textColor truncate first-letter:uppercase">
+                <div className="text-[12px] text-[#17201a] truncate first-letter:uppercase">
                   {OPERATION_LABEL[job.operation]
                     ? t(OPERATION_LABEL[job.operation].labelKey, OPERATION_LABEL[job.operation].label)
                     : job.operation.replace(/[_-]+/g, ' ')}
@@ -321,14 +321,14 @@ export const RenderQueue: FC<RenderQueueProps> = ({
                 <button
                   type="button"
                   onClick={() => copyTranscript(job)}
-                  className="flex-1 px-[10px] py-[7px] rounded-[8px] bg-btnSimple text-textColor text-[12px] hover:bg-boxHover transition-all"
+                  className="flex-1 px-[10px] py-[7px] rounded-[8px] bg-btnSimple text-[#17201a] text-[12px] hover:bg-[#e6f3e8] transition-all"
                 >
                   {t('copy', 'Copy')}
                 </button>
                 <button
                   type="button"
                   onClick={() => insertTranscript(job)}
-                  className="flex-1 px-[10px] py-[7px] rounded-[8px] bg-[#2B5CD3] text-white text-[12px] font-[500] hover:bg-[#2B5CD3]/80 transition-all"
+                  className="flex-1 px-[10px] py-[7px] rounded-[8px] bg-[#3d9a50] text-white text-[12px] font-[500] hover:bg-[#3d9a50]/80 transition-all"
                 >
                   {t('to_composer', 'To composer')}
                 </button>
@@ -339,7 +339,7 @@ export const RenderQueue: FC<RenderQueueProps> = ({
                 <a
                   href={previewUrl}
                   download
-                  className="flex-1 px-[10px] py-[7px] rounded-[8px] bg-btnSimple text-textColor text-center text-[12px] hover:bg-boxHover transition-all"
+                  className="flex-1 px-[10px] py-[7px] rounded-[8px] bg-btnSimple text-[#17201a] text-center text-[12px] hover:bg-[#e6f3e8] transition-all"
                 >
                   {t('download', 'Download')}
                 </a>
@@ -353,7 +353,7 @@ export const RenderQueue: FC<RenderQueueProps> = ({
                     const promoted = await promoteJob(job);
                     if (promoted) openInDesigner(promoted);
                   }}
-                  className="flex-1 px-[10px] py-[7px] rounded-[8px] bg-btnSimple text-textColor text-[12px] hover:bg-boxHover transition-all"
+                  className="flex-1 px-[10px] py-[7px] rounded-[8px] bg-btnSimple text-[#17201a] text-[12px] hover:bg-[#e6f3e8] transition-all"
                 >
                   {t('edit_in_designer', 'Edit in Designer')}
                 </button>
@@ -361,7 +361,7 @@ export const RenderQueue: FC<RenderQueueProps> = ({
                   <button
                     type="button"
                     onClick={() => copyLink(job)}
-                    className="flex-1 px-[10px] py-[7px] rounded-[8px] bg-btnSimple text-textColor text-[12px] hover:bg-boxHover transition-all"
+                    className="flex-1 px-[10px] py-[7px] rounded-[8px] bg-btnSimple text-[#17201a] text-[12px] hover:bg-[#e6f3e8] transition-all"
                   >
                     {t('copy_link', 'Copy Link')}
                   </button>
@@ -369,7 +369,7 @@ export const RenderQueue: FC<RenderQueueProps> = ({
                 <button
                   type="button"
                   onClick={() => post(job)}
-                  className="flex-1 px-[10px] py-[7px] rounded-[8px] bg-[#2B5CD3] text-white text-[12px] font-[500] hover:bg-[#2B5CD3]/80 transition-all"
+                  className="flex-1 px-[10px] py-[7px] rounded-[8px] bg-[#3d9a50] text-white text-[12px] font-[500] hover:bg-[#3d9a50]/80 transition-all"
                 >
                   {t('post', 'Post')}
                 </button>

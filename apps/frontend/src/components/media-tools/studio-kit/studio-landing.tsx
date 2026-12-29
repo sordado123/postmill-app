@@ -28,11 +28,11 @@ export function StudioLanding({
   const t = useT();
   const ns = studioNs(identifier, title);
   return (
-    <div className="h-full overflow-y-auto bg-studioBg">
+    <div className="h-full overflow-y-auto bg-white">
       <div className="max-w-[760px] mx-auto px-[24px] py-[40px] mobile:py-[28px] flex flex-col">
         {/* Hero */}
         <div className="flex flex-col items-center text-center gap-[16px]">
-          <span className="inline-flex items-center justify-center w-[88px] h-[88px] rounded-[20px] bg-newBgColor border border-studioBorder shadow-xs">
+          <span className="inline-flex items-center justify-center w-[88px] h-[88px] rounded-[20px] bg-[#f3f5f3] border border-[#e3e8e3] shadow-xs">
             <ProviderIcon identifier={landing.icon || identifier} name={title} size={56} />
           </span>
 
@@ -43,8 +43,8 @@ export function StudioLanding({
             </span>
           </div>
 
-          <h1 className="text-[28px] mobile:text-[23px] font-[700] text-textColor leading-tight">{title}</h1>
-          <p className="text-[16px] font-[600] text-btnPrimaryAccent">
+          <h1 className="text-[28px] mobile:text-[23px] font-[700] text-[#17201a] leading-tight">{title}</h1>
+          <p className="text-[16px] font-[600] text-[#2e7d40]">
             {t(studioLandingTaglineKey(ns), landing.tagline)}
           </p>
 
@@ -53,7 +53,7 @@ export function StudioLanding({
               {landing.badges.map((b) => (
                 <span
                   key={b}
-                  className="px-[10px] py-[4px] rounded-full bg-[#2B5CD3]/12 border border-studioBorder text-textColor text-[12px] font-[500]"
+                  className="px-[10px] py-[4px] rounded-full bg-[#e6f3e8] border border-[#e3e8e3] text-[#17201a] text-[12px] font-[500]"
                 >
                   {t(studioBadgeKey(b), b)}
                 </span>
@@ -61,7 +61,7 @@ export function StudioLanding({
             </div>
           )}
 
-          <p className="text-[14px] leading-[1.6] text-newTextColor/70 max-w-[560px]">
+          <p className="text-[14px] leading-[1.6] text-[#17201a]/70 max-w-[560px]">
             {t(studioLandingDescKey(ns), landing.description)}
           </p>
         </div>
@@ -70,7 +70,7 @@ export function StudioLanding({
         <div className="flex flex-wrap items-center justify-center gap-[10px] mt-[24px]">
           <a
             href={`/settings/content/ai-media?search=${encodeURIComponent(identifier)}`}
-            className="inline-flex items-center gap-[8px] px-[20px] py-[11px] rounded-[10px] bg-[#2B5CD3] text-white text-[14px] font-[600] hover:bg-[#2B5CD3]/85 transition-all"
+            className="inline-flex items-center gap-[8px] px-[20px] py-[11px] rounded-[10px] bg-[#3d9a50] text-white text-[14px] font-[600] hover:bg-[#3d9a50]/85 transition-all"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
@@ -82,7 +82,7 @@ export function StudioLanding({
             href={landing.website}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-[8px] px-[20px] py-[11px] rounded-[10px] bg-transparent border border-studioBorder text-textColor text-[14px] font-[600] hover:bg-boxHover transition-all"
+            className="inline-flex items-center gap-[8px] px-[20px] py-[11px] rounded-[10px] bg-transparent border border-[#e3e8e3] text-[#17201a] text-[14px] font-[600] hover:bg-[#e6f3e8] transition-all"
           >
             {t('studio_visit_website', 'Visit website')}
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -95,19 +95,19 @@ export function StudioLanding({
 
         {/* Highlights */}
         {landing.highlights?.length > 0 && (
-          <div className="mt-[32px] rounded-[14px] border border-studioBorder bg-newBgColor/40 p-[20px]">
-            <div className="text-[11px] font-[700] uppercase tracking-wider text-newTableText mb-[14px]">
+          <div className="mt-[32px] rounded-[14px] border border-[#e3e8e3] bg-[#f3f5f3]/40 p-[20px]">
+            <div className="text-[11px] font-[700] uppercase tracking-wider text-[#5c6a60] mb-[14px]">
               {t('studio_what_you_can_do', 'What you can do')}
             </div>
             <div className="grid grid-cols-2 mobile:grid-cols-1 gap-x-[20px] gap-y-[12px]">
               {landing.highlights.map((h, i) => (
                 <div key={h} className="flex items-start gap-[10px]">
-                  <span className="mt-px inline-flex items-center justify-center w-[18px] h-[18px] shrink-0 rounded-full bg-[#2B5CD3]/15 text-btnPrimaryAccent">
+                  <span className="mt-px inline-flex items-center justify-center w-[18px] h-[18px] shrink-0 rounded-full bg-[#3d9a50]/15 text-[#2e7d40]">
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M20 6 9 17l-5-5" />
                     </svg>
                   </span>
-                  <span className="text-[13px] leading-[1.45] text-newTextColor/80">
+                  <span className="text-[13px] leading-[1.45] text-[#17201a]/80">
                     {t(studioLandingHighlightKey(ns, i), h)}
                   </span>
                 </div>
@@ -116,7 +116,7 @@ export function StudioLanding({
           </div>
         )}
 
-        <p className="mt-[20px] text-center text-[12px] text-newTextColor/60">
+        <p className="mt-[20px] text-center text-[12px] text-[#17201a]/60">
           {t(
             'studio_credentials_encrypted_note',
             'Credentials are encrypted at rest and never leave your workspace.'

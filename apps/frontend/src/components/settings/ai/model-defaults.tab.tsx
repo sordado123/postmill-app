@@ -94,13 +94,13 @@ const AiDefaultRow: React.FC<{
   const isAuto = row.source === 'auto' || row.source === null;
 
   return (
-    <div className="flex flex-col gap-[8px] p-[16px] rounded-[8px] border border-newTableBorder bg-newBgColorInner">
+    <div className="flex flex-col gap-[8px] p-[16px] rounded-[8px] border border-[#e3e8e3] bg-white">
       <div className="flex justify-between items-start">
         <div>
-          <div className="text-[14px] font-[600] text-textColor">
+          <div className="text-[14px] font-[600] text-[#17201a]">
             {t(CATEGORY_LABELS[row.category][0], CATEGORY_LABELS[row.category][1])}
           </div>
-          <div className="text-[12px] text-newTextColor/60">
+          <div className="text-[12px] text-[#17201a]/60">
             {t(CATEGORY_HELP[row.category][0], CATEGORY_HELP[row.category][1])}
           </div>
         </div>
@@ -131,7 +131,7 @@ const AiDefaultRow: React.FC<{
         }}
       />
       {empty ? (
-        <div className="text-[11px] text-newTextColor/60">
+        <div className="text-[11px] text-[#17201a]/60">
           {t(
             'no_ai_providers_enabled',
             'No AI providers enabled — enable one in Settings → AI to set a default.'
@@ -139,7 +139,7 @@ const AiDefaultRow: React.FC<{
         </div>
       ) : (
         isAuto && (
-          <div className="text-[11px] text-newTextColor/60">
+          <div className="text-[11px] text-[#17201a]/60">
             {t('auto_default', 'Auto — picks a model from your enabled providers.')}
           </div>
         )
@@ -203,7 +203,7 @@ export const ModelDefaultsTab: React.FC = () => {
   );
 
   if (isLoading || !data) {
-    return <div className="text-newTextColor/60 text-[14px]">{t('loading', 'Loading')}</div>;
+    return <div className="text-[#17201a]/60 text-[14px]">{t('loading', 'Loading')}</div>;
   }
 
   return (

@@ -22,7 +22,7 @@ export function BrazilianTemplates() {
   if (error || !brand) return <div role="alert"><p>{t('brand_business_load_error', 'Could not load brand information.')}</p><Button onClick={() => mutate()}>{t('try_again', 'Try again')}</Button></div>;
   const template = BRAZILIAN_TEMPLATES.find(item => item.id === selected)!;
   return <div className="grid gap-[24px] max-w-[1100px]">
-    <header><h2 className="text-[24px]">{t('brand_brazilian_templates', 'Brazilian templates')}</h2><p className="text-newTableText">{t('brand_templates_brazil_intro', 'Choose a niche, adapt the copy and open editable artwork in the Designer. No AI call is needed.')}</p></header>
+    <header><h2 className="text-[24px]">{t('brand_brazilian_templates', 'Brazilian templates')}</h2><p className="text-[#5c6a60]">{t('brand_templates_brazil_intro', 'Choose a niche, adapt the copy and open editable artwork in the Designer. No AI call is needed.')}</p></header>
     <div role="group" aria-label={t('brand_template_niches', 'Template niches')} className="grid grid-cols-3 mobile:grid-cols-2 gap-[12px]">
       {BRAZILIAN_TEMPLATES.map(item => <Button key={item.id} secondary={item.id !== selected} aria-pressed={selected === item.id} onClick={() => setSelected(item.id)}>{item.name}</Button>)}
     </div>
@@ -66,17 +66,17 @@ function TemplateEditor({ brand, initial, onDraft }: { brand: Brand; initial: Te
       <Textarea name="body" label={t('brand_template_body', 'Artwork text')} maxLength={150} />
       <Input name="cta" label={t('brand_business_cta', 'Preferred call to action')} maxLength={64} required />
       <Textarea name="caption" label={t('brand_template_caption', 'Editable post caption')} maxLength={2000} />
-      <p className="text-[13px] text-newTableText">{t('brand_template_copy_hint', 'Download the caption before opening the Designer. Artwork is saved separately; review all claims before publishing.')}</p>
+      <p className="text-[13px] text-[#5c6a60]">{t('brand_template_copy_hint', 'Download the caption before opening the Designer. Artwork is saved separately; review all claims before publishing.')}</p>
       {notice && <p role="alert" className="text-dangerText">{notice}</p>}
       <div className="flex flex-wrap gap-[12px]"><Button secondary onClick={downloadCopy}>{t('brand_template_download_copy', 'Download text')}</Button><Button type="submit" disabled={!canCreate} loading={busy}>{t('brand_template_open', 'Create editable artwork')}</Button></div>
       {!canCreate && <p>{t('brand_template_permission', 'An active brand and media creation permission are required to save artwork.')}</p>}
     </div>
-    <aside className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[24px] self-start">
+    <aside className="bg-white border border-[#e3e8e3] rounded-[12px] p-[24px] self-start">
       <h3 className="text-[16px]">{t('preview', 'Preview')}</h3>
-      <div className="aspect-square flex flex-col justify-between bg-studioBg text-textColor rounded-[8px] p-[24px] mt-[16px] overflow-hidden">
+      <div className="aspect-square flex flex-col justify-between bg-white text-[#17201a] rounded-[8px] p-[24px] mt-[16px] overflow-hidden">
         <p className="text-[14px]">{brand.name}</p><h4 className="text-[30px] leading-tight font-bold break-words">{values.title}</h4><p className="text-[18px] break-words">{values.body}</p><p className="text-[18px] break-words">{values.cta}</p>
       </div>
-      <p className="mt-[12px] text-[12px] text-newTableText">{t('brand_template_preview_hint', 'Composition preview. Adjust typography, colors and layout in the Designer before export.')}</p>
+      <p className="mt-[12px] text-[12px] text-[#5c6a60]">{t('brand_template_preview_hint', 'Composition preview. Adjust typography, colors and layout in the Designer before export.')}</p>
     </aside>
   </form></FormProvider>;
 }

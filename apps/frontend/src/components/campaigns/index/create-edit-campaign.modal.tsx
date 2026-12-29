@@ -192,7 +192,7 @@ export const CreateEditCampaignModal: FC<CreateEditCampaignModalProps> = ({ edit
               name="description"
               label={t('description', 'Description')}
               placeholder={t('campaign_desc_placeholder', 'Optional description')}
-              className="min-h-[80px] resize-none bg-newBgColor"
+              className="min-h-[80px] resize-none bg-[#f3f5f3]"
             />
             <div className="grid grid-cols-1 gap-[12px] sm:grid-cols-2">
               {(['startDate', 'endDate'] as const).map((field) => (
@@ -207,7 +207,7 @@ export const CreateEditCampaignModal: FC<CreateEditCampaignModalProps> = ({ edit
                     showTime={false}
                     allowPast
                     showTimezone={false}
-                    className="ml-0! w-full bg-newBgColor font-normal"
+                    className="ml-0! w-full bg-[#f3f5f3] font-normal"
                   />
                 </div>
               ))}
@@ -225,34 +225,34 @@ export const CreateEditCampaignModal: FC<CreateEditCampaignModalProps> = ({ edit
               value={values.color || null}
               onChange={(color) => form.setValue('color', color || '', { shouldDirty: true })}
             />
-            <div className="flex items-start gap-[12px] rounded-[8px] border border-newTableBorder bg-newBgColor p-[12px]">
+            <div className="flex items-start gap-[12px] rounded-[8px] border border-[#e3e8e3] bg-[#f3f5f3] p-[12px]">
               <Checkbox name="utmEnabled" label={t('track_campaign_clicks', 'Track link clicks from this campaign')} />
               <div className="flex flex-col gap-[2px]">
-                <div className="text-[11px] text-newTableText">
+                <div className="text-[11px] text-[#5c6a60]">
                   {t('track_campaign_clicks_hint', 'Adds a small tag to links in this campaign’s posts, so clicks show up in your results.')}
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-col gap-[16px] md:border-s md:border-newTableBorder md:ps-[24px]">
+          <div className="flex flex-col gap-[16px] md:border-s md:border-[#e3e8e3] md:ps-[24px]">
             <div className="flex flex-col gap-[4px]">
-              <div className="text-[18px] font-[600] text-textColor">{t('goals', 'Goals')}</div>
-              <div className="text-[13px] text-newTableText">
+              <div className="text-[18px] font-[600] text-[#17201a]">{t('goals', 'Goals')}</div>
+              <div className="text-[13px] text-[#5c6a60]">
                 {values.endDate
                   ? t('campaign_goals_deadline', 'What should this campaign reach by {{date}}? Optional.', { date: formatDisplayDate(values.endDate) })
                   : t('campaign_goals_optional', 'What should this campaign reach? Optional.')}
               </div>
-              <div className="text-[11px] text-newTableText">{goalWindow}</div>
+              <div className="text-[11px] text-[#5c6a60]">{goalWindow}</div>
             </div>
             {fields.length === 0 && (
-              <p className="text-[12px] text-newTableText">{t('no_goals', 'No goals set yet.')}</p>
+              <p className="text-[12px] text-[#5c6a60]">{t('no_goals', 'No goals set yet.')}</p>
             )}
             <div className="flex flex-col">
               {fields.map((field, index) => {
                 const metric = values.goals[index]?.metric || field.metric;
                 return (
-                  <div key={field.id} className="flex flex-col gap-[8px] border-b border-newTableBorder py-[12px] first:pt-0 last:border-b-0">
+                  <div key={field.id} className="flex flex-col gap-[8px] border-b border-[#e3e8e3] py-[12px] first:pt-0 last:border-b-0">
                     <div className="grid grid-cols-[minmax(0,1fr)_100px] items-end gap-[8px]">
                       <Select
                         name={`goals.${index}.metric`}
@@ -274,7 +274,7 @@ export const CreateEditCampaignModal: FC<CreateEditCampaignModalProps> = ({ edit
                       />
                     </div>
                     <div className="flex items-start justify-between gap-[12px]">
-                      <p className="flex-1 text-[11px] leading-[16px] text-newTableText">
+                      <p className="flex-1 text-[11px] leading-[16px] text-[#5c6a60]">
                         {campaignGoalDescription(metric, t)} {goalWindow}
                       </p>
                       <Button type="button" secondary onClick={() => remove(index)}>
@@ -293,8 +293,8 @@ export const CreateEditCampaignModal: FC<CreateEditCampaignModalProps> = ({ edit
           </div>
         </div>
 
-        <div className="sticky bottom-0 z-10 mt-[16px] flex shrink-0 flex-wrap items-center justify-end gap-[12px] border-t border-newTableBorder bg-newBgColorInner pt-[16px] pb-[env(safe-area-inset-bottom)]">
-          <div className="me-auto min-w-[200px] flex-1 text-[12px] text-newTableText">
+        <div className="sticky bottom-0 z-10 mt-[16px] flex shrink-0 flex-wrap items-center justify-end gap-[12px] border-t border-[#e3e8e3] bg-white pt-[16px] pb-[env(safe-area-inset-bottom)]">
+          <div className="me-auto min-w-[200px] flex-1 text-[12px] text-[#5c6a60]">
             {t('campaign_edit_later_hint', 'Everything except the name can be changed later.')}
           </div>
           <Button type="button" secondary onClick={onDone}>{t('cancel', 'Cancel')}</Button>

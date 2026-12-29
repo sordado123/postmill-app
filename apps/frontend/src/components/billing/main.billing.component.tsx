@@ -13,6 +13,7 @@ import { useToaster } from '@postmill-ai/react/toaster/toaster';
 import clsx from 'clsx';
 import {
   pricing,
+  PLAN_DISPLAY_NAMES,
   PlanInterface,
 } from '@postmill-ai/nestjs-libraries/database/prisma/subscriptions/pricing';
 import { FAQComponent } from '@postmill-ai/frontend/components/billing/faq.component';
@@ -294,7 +295,7 @@ export const Features: FC<{
             {feature.badge && (
               <span
                 className={clsx(
-                  'inline-flex items-center px-[8px] py-[2px] rounded-[4px] text-[12px] font-[500] w-fit',
+                  'inline-flex items-center px-[8px] py-[2px] rounded-[16px] text-[12px] font-[500] w-fit',
                   feature.badge === 'no'
                     ? 'bg-red-500/20 text-dangerText'
                     : 'bg-green-500/20 text-(--positive,#32d583)'
@@ -790,7 +791,7 @@ export const MainBillingComponent: FC<{
 
       {finishTrial && permissions.isResolved && canManageBilling && <FinishTrial close={() => setFinishTrial(false)} />}
       {finishTrial && permissions.isResolved && !canManageBilling && (
-        <div className="bg-newBgColorInner border border-newTableBorder rounded-[4px] p-[16px] text-[14px] text-textItemBlur">
+        <div className="bg-newBgColorInner border border-newTableBorder rounded-[16px] p-[16px] text-[14px] text-textItemBlur">
           {t(
             'billing_finish_trial_manager_required',
             'Only an owner or billing manager can finish the trial.'
@@ -822,7 +823,7 @@ export const MainBillingComponent: FC<{
         />
       )}
       {requiresPayerIdentity && canPurchase && (
-        <div className="bg-newBgColorInner border border-newTableBorder rounded-[4px] p-[24px] max-w-[560px]">
+        <div className="bg-newBgColorInner border border-newTableBorder rounded-[16px] p-[24px] max-w-[560px]">
           <PayerIdentityFields
             payerName={payerName}
             taxId={taxId}
@@ -836,9 +837,18 @@ export const MainBillingComponent: FC<{
         {Object.entries(pricing).map(([name, values]) => (
           <div
             key={name}
-            className="flex-1 bg-newBgColorInner border border-newTableBorder rounded-[4px] p-[24px] gap-[16px] flex flex-col [@media(max-width:1024px)]:items-center"
+            className={clsx(
+              'flex-1 bg-white border rounded-[16px] p-[24px] gap-[16px] flex flex-col shadow-[0_1px_2px_rgba(23,32,26,.05),0_8px_24px_rgba(23,32,26,.05)] [@media(max-width:1024px)]:items-center',
+              currentPackage === name.toUpperCase()
+                ? 'border-[#3d9a50]'
+                : 'border-[#e3e8e3]'
+            )}
           >
-            <div className="text-[18px]">{name}</div>
+            <div className="text-[18px] font-[700] text-[#17201a]">
+              {ORGANICAT
+                ? PLAN_DISPLAY_NAMES[name.toUpperCase() as TierKey]
+                : name}
+            </div>
             {subscription?.pendingTier === name.toUpperCase() &&
               !cancelScheduled &&
               !lapsed && (
@@ -855,7 +865,7 @@ export const MainBillingComponent: FC<{
                       )}
                 </div>
               )}
-            <div className="text-[38px] flex gap-[2px] items-center">
+            <div className="text-[38px] font-[700] tracking-[-0.5px] text-[#17201a] flex gap-[2px] items-center">
               <div>
                 {formatPlanPrice(monthlyOrYearly === 'on' ? values.year_price : values.month_price)}
               </div>

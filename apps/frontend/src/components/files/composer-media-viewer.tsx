@@ -338,7 +338,7 @@ export const ComposerMediaViewer: FC<{
               {itemIsVideo && !item.thumbnail ? (
                 <VideoFrame url={mediaDirectory.set(item.path)} />
               ) : itemIsAudio ? (
-                <span className="flex h-full w-full items-center justify-center bg-newBgColorInner text-textColor" aria-hidden="true">
+                <span className="flex h-full w-full items-center justify-center bg-white text-[#17201a]" aria-hidden="true">
                   ♪
                 </span>
               ) : (

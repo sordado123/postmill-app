@@ -400,17 +400,17 @@ export const FileDetailsPanel: FC<{
     <div
       ref={panelRef}
       className={clsx(
-        'flex flex-col overflow-y-auto scrollbar scrollbar-thumb-newColColor scrollbar-track-transparent',
+        'flex flex-col overflow-y-auto scrollbar scrollbar-thumb-[#c9d4cb] scrollbar-track-transparent',
         drawerMode
-          ? 'flex-1 w-full bg-newBgColorInner'
-          : 'w-[340px] shrink-0 bg-newBgColorInner rounded-[12px] border border-newBorder'
+          ? 'flex-1 w-full bg-white'
+          : 'w-[340px] shrink-0 bg-white rounded-[12px] border border-newBorder'
       )}
     >
       <div className="flex items-center justify-between px-[16px] py-[14px] border-b border-newBorder">
-        <div className="text-[14px] font-[600] text-textColor">{t('details', 'Details')}</div>
+        <div className="text-[14px] font-[600] text-[#17201a]">{t('details', 'Details')}</div>
         <button
           onClick={onClose}
-          className="p-[4px] rounded-[4px] text-textColor/60 hover:text-textColor hover:bg-boxHover transition-all"
+          className="p-[4px] rounded-[4px] text-[#17201a]/60 hover:text-[#17201a] hover:bg-[#e6f3e8] transition-all"
         >
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
             <path d="M12 4L4 12M4 4L12 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -437,7 +437,7 @@ export const FileDetailsPanel: FC<{
 
         <div className="space-y-[14px]">
           <div>
-            <label htmlFor="file-details-name" className="text-[11px] text-textColor/40 uppercase tracking-wider font-[500]">{t('name', 'Name')}</label>
+            <label htmlFor="file-details-name" className="text-[11px] text-[#17201a]/40 uppercase tracking-wider font-[500]">{t('name', 'Name')}</label>
             {editingName ? (
               <input
                 id="file-details-name"
@@ -448,7 +448,7 @@ export const FileDetailsPanel: FC<{
                 onChange={(e) => setName(e.target.value)}
                 onBlur={handleSaveName}
                 onKeyDown={(e) => { if (e.key === 'Enter') handleSaveName(); if (e.key === 'Escape') { setName(displayName); setEditingName(false); } }}
-                className="w-full mt-[4px] bg-transparent border-b border-[#2B5CD3] text-[13px] text-textColor outline-hidden"
+                className="w-full mt-[4px] bg-transparent border-b border-[#3d9a50] text-[13px] text-[#17201a] outline-hidden"
               />
             ) : (
               <div
@@ -456,7 +456,7 @@ export const FileDetailsPanel: FC<{
                 role="button"
                 tabIndex={0}
                 aria-label={t('edit_name', 'Edit name')}
-                className="mt-[4px] text-[13px] text-textColor cursor-pointer hover:text-btnPrimaryAccent truncate"
+                className="mt-[4px] text-[13px] text-[#17201a] cursor-pointer hover:text-[#2e7d40] truncate"
                 onClick={() => setEditingName(true)}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setEditingName(true); } }}
               >
@@ -466,7 +466,7 @@ export const FileDetailsPanel: FC<{
           </div>
 
           <div>
-            <label htmlFor="file-details-description" className="text-[11px] text-textColor/40 uppercase tracking-wider font-[500]">{t('description', 'Description')}</label>
+            <label htmlFor="file-details-description" className="text-[11px] text-[#17201a]/40 uppercase tracking-wider font-[500]">{t('description', 'Description')}</label>
             <textarea
               id="file-details-description"
               value={description}
@@ -474,17 +474,17 @@ export const FileDetailsPanel: FC<{
               onBlur={handleSaveDescription}
               placeholder={t('add_a_description_placeholder', 'Add a description...')}
               rows={3}
-              className="w-full mt-[4px] bg-newBgColor border border-newColColor rounded-[6px] px-[10px] py-[8px] text-[13px] text-textColor outline-hidden focus:border-[#2B5CD3] resize-none placeholder:text-textColor/30"
+              className="w-full mt-[4px] bg-[#f3f5f3] border border-newColColor rounded-[6px] px-[10px] py-[8px] text-[13px] text-[#17201a] outline-hidden focus:border-[#3d9a50] resize-none placeholder:text-[#17201a]/30"
             />
           </div>
 
           <div>
-            <label htmlFor="file-details-tags" className="text-[11px] text-textColor/40 uppercase tracking-wider font-[500]">{t('tags', 'Tags')}</label>
+            <label htmlFor="file-details-tags" className="text-[11px] text-[#17201a]/40 uppercase tracking-wider font-[500]">{t('tags', 'Tags')}</label>
             <div className="flex flex-wrap gap-[6px] mt-[6px]">
               {tags.map((tag) => (
                 <span
                   key={tag}
-                  className="inline-flex items-center gap-[4px] px-[8px] py-[3px] rounded-[12px] bg-[#2B5CD3]/15 text-[12px] text-btnPrimaryAccent"
+                  className="inline-flex items-center gap-[4px] px-[8px] py-[3px] rounded-[12px] bg-[#3d9a50]/15 text-[12px] text-[#2e7d40]"
                 >
                   {tag}
                   <button
@@ -506,7 +506,7 @@ export const FileDetailsPanel: FC<{
                   if (e.key === ',' || e.key === 'Tab') { e.preventDefault(); handleAddTag(tagsInput.replace(',', '')); }
                 }}
                 placeholder={t('add_tag_placeholder', 'Add tag...')}
-                className="flex-1 min-w-[80px] bg-transparent border-b border-newColColor text-[12px] text-textColor outline-hidden focus:border-[#2B5CD3] placeholder:text-textColor/30"
+                className="flex-1 min-w-[80px] bg-transparent border-b border-newColColor text-[12px] text-[#17201a] outline-hidden focus:border-[#3d9a50] placeholder:text-[#17201a]/30"
               />
             </div>
           </div>
@@ -514,7 +514,7 @@ export const FileDetailsPanel: FC<{
           <div className="border-t border-newBorder pt-[14px]">
             <label
               htmlFor="file-details-campaigns"
-              className="text-[11px] text-textColor/40 uppercase tracking-wider font-[500] block mb-[6px]"
+              className="text-[11px] text-[#17201a]/40 uppercase tracking-wider font-[500] block mb-[6px]"
             >
               {t('campaigns', 'Campaigns')}
             </label>
@@ -528,12 +528,12 @@ export const FileDetailsPanel: FC<{
 
           <div className="border-t border-newBorder pt-[14px] space-y-[8px]">
             <div className="flex justify-between text-[12px]">
-              <span className="text-newTableText">{t('file_size', 'File size')}</span>
-              <span className="text-textColor">{fileSize(file.fileSize, t)}</span>
+              <span className="text-[#5c6a60]">{t('file_size', 'File size')}</span>
+              <span className="text-[#17201a]">{fileSize(file.fileSize, t)}</span>
             </div>
             <div className="flex justify-between gap-[12px] text-[12px]">
-              <span className="text-newTableText">{t('type', 'Type')}</span>
-              <span className="text-end text-textColor">
+              <span className="text-[#5c6a60]">{t('type', 'Type')}</span>
+              <span className="text-end text-[#17201a]">
                 {presentation.isDesign
                   ? t(designLabel.key, designLabel.fallback)
                   : file.type || t('file_type_image', 'image')}
@@ -541,20 +541,20 @@ export const FileDetailsPanel: FC<{
             </div>
             {presentation.hasVideoDuration && duration && (
               <div className="flex justify-between text-[12px]">
-                <span className="text-newTableText">{t('duration', 'Duration')}</span>
-                <span className="text-textColor">{duration}</span>
+                <span className="text-[#5c6a60]">{t('duration', 'Duration')}</span>
+                <span className="text-[#17201a]">{duration}</span>
               </div>
             )}
             <div className="flex justify-between text-[12px]">
-              <span className="text-newTableText">{t('created', 'Created')}</span>
-              <span className="text-textColor">{formatDate(file.createdAt)}</span>
+              <span className="text-[#5c6a60]">{t('created', 'Created')}</span>
+              <span className="text-[#17201a]">{formatDate(file.createdAt)}</span>
             </div>
           </div>
 
           <div className="border-t border-newBorder pt-[14px] space-y-[8px]">
             <button
               onClick={handleCopyUrl}
-              className="w-full flex items-center gap-[8px] px-[12px] py-[8px] rounded-[8px] text-[13px] text-textColor hover:bg-boxHover transition-all"
+              className="w-full flex items-center gap-[8px] px-[12px] py-[8px] rounded-[8px] text-[13px] text-[#17201a] hover:bg-[#e6f3e8] transition-all"
             >
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                 <rect x="2" y="4" width="8" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.2" />
@@ -564,7 +564,7 @@ export const FileDetailsPanel: FC<{
             </button>
             <button
               onClick={handleDownload}
-              className="w-full flex items-center gap-[8px] px-[12px] py-[8px] rounded-[8px] text-[13px] text-textColor hover:bg-boxHover transition-all"
+              className="w-full flex items-center gap-[8px] px-[12px] py-[8px] rounded-[8px] text-[13px] text-[#17201a] hover:bg-[#e6f3e8] transition-all"
             >
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                 <path d="M7 1V9M7 9L3.5 5.5M7 9L10.5 5.5M2 11V12C2 12.5523 2.44772 13 3 13H11C11.5523 13 12 12.5523 12 12V11" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -573,7 +573,7 @@ export const FileDetailsPanel: FC<{
             </button>
             <button
               onClick={handleOpen}
-              className="w-full flex items-center gap-[8px] px-[12px] py-[8px] rounded-[8px] text-[13px] text-textColor hover:bg-boxHover transition-all"
+              className="w-full flex items-center gap-[8px] px-[12px] py-[8px] rounded-[8px] text-[13px] text-[#17201a] hover:bg-[#e6f3e8] transition-all"
             >
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M10 7H4M4 7l3-3M4 7l3 3" />
@@ -585,7 +585,7 @@ export const FileDetailsPanel: FC<{
               <button
                 disabled={isOpening}
                 onClick={() => openFile(file, onClose)}
-                className="w-full flex items-center gap-[8px] px-[12px] py-[8px] rounded-[8px] text-[13px] text-textColor hover:bg-boxHover transition-all disabled:opacity-60"
+                className="w-full flex items-center gap-[8px] px-[12px] py-[8px] rounded-[8px] text-[13px] text-[#17201a] hover:bg-[#e6f3e8] transition-all disabled:opacity-60"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M12 20h9" />
@@ -598,7 +598,7 @@ export const FileDetailsPanel: FC<{
             )}
             <button
               onClick={handleDelete}
-              className="w-full flex items-center gap-[8px] px-[12px] py-[8px] rounded-[8px] text-[13px] text-dangerText hover:bg-boxHover transition-all"
+              className="w-full flex items-center gap-[8px] px-[12px] py-[8px] rounded-[8px] text-[13px] text-dangerText hover:bg-[#e6f3e8] transition-all"
             >
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                 <path d="M2 3.5H12M4.5 3.5V2.5C4.5 2.22386 4.72386 2 5 2H9C9.27614 2 9.5 2.22386 9.5 2.5V3.5M5.5 6.5V10.5M8.5 6.5V10.5M3.16667 3.5L3.83333 11.6667C3.87363 12.1289 4.26222 12.5 4.72727 12.5H9.27273C9.73778 12.5 10.1264 12.1289 10.1667 11.6667L10.8333 3.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />

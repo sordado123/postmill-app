@@ -222,7 +222,7 @@ export const CopyCampaignModal: FC<{ campaignId: string; name: string; onDone: (
   return (
     <div className="flex flex-col gap-[16px] p-[16px] min-w-[400px]">
       <div className="flex flex-col gap-[4px]">
-        <label className="text-[12px] text-newTableText">
+        <label className="text-[12px] text-[#5c6a60]">
           {t('copy_name', 'Copy name')}
         </label>
         <input
@@ -234,12 +234,12 @@ export const CopyCampaignModal: FC<{ campaignId: string; name: string; onDone: (
             setCopyName(e.target.value);
           }}
           disabled={fieldsDisabled}
-          className="px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[14px] outline-hidden disabled:opacity-60"
+          className="px-[12px] py-[8px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] text-[14px] outline-hidden disabled:opacity-60"
           placeholder={t('campaign_name_placeholder', 'Campaign name')}
         />
       </div>
 
-      <label className="flex items-center gap-[8px] text-[13px] text-textColor cursor-pointer">
+      <label className="flex items-center gap-[8px] text-[13px] text-[#17201a] cursor-pointer">
         <input
           type="checkbox"
           checked={shiftDates}
@@ -248,12 +248,12 @@ export const CopyCampaignModal: FC<{ campaignId: string; name: string; onDone: (
             setShiftDates(e.target.checked);
           }}
           disabled={fieldsDisabled}
-          className="w-[16px] h-[16px] rounded-[4px] accent-btnPrimary cursor-pointer"
+          className="w-[16px] h-[16px] rounded-[4px] accent-[#3d9a50] cursor-pointer"
         />
         {t('shift_dates', 'Shift dates by 1 month')}
       </label>
 
-      <label className="flex items-center gap-[8px] text-[13px] text-textColor cursor-pointer">
+      <label className="flex items-center gap-[8px] text-[13px] text-[#17201a] cursor-pointer">
         <input
           type="checkbox"
           checked={resetSchedule}
@@ -262,13 +262,13 @@ export const CopyCampaignModal: FC<{ campaignId: string; name: string; onDone: (
             setResetSchedule(e.target.checked);
           }}
           disabled={fieldsDisabled}
-          className="w-[16px] h-[16px] rounded-[4px] accent-btnPrimary cursor-pointer"
+          className="w-[16px] h-[16px] rounded-[4px] accent-[#3d9a50] cursor-pointer"
         />
         {t('reset_schedule', 'Reset schedule to now')}
       </label>
 
       {isLocked && (
-        <p role="status" className="text-[12px] text-newTableText">
+        <p role="status" className="text-[12px] text-[#5c6a60]">
           {t(
             'copy_campaign_unconfirmed_locked',
             'This copy is waiting to be confirmed. Retry with the same details, or start a new copy before changing the options.'

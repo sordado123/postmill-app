@@ -51,9 +51,9 @@ export const CampaignOverview: FC<{
         endDate={dashboard.campaign?.endDate}
       />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-[16px]">
-        <section className="p-[16px] border border-newTableBorder rounded-[12px] bg-newBgColor flex flex-col gap-[12px]">
+        <section className="p-[16px] border border-[#e3e8e3] rounded-[12px] bg-[#f3f5f3] flex flex-col gap-[12px]">
           <div className="flex items-center justify-between gap-[8px]">
-            <h3 className="text-[16px] font-semibold text-textColor">
+            <h3 className="text-[16px] font-semibold text-[#17201a]">
               {t('up_next', 'Up next')}
             </h3>
             {(dashboard.stateCounts?.DRAFT || 0) > 0 && (
@@ -61,14 +61,14 @@ export const CampaignOverview: FC<{
                 href={campaignDashboardUrl(campaignId, 'posts', {
                   postFilter: 'in-review',
                 })}
-                className="text-[12px] text-btnPrimaryAccent hover:underline"
+                className="text-[12px] text-[#2e7d40] hover:underline"
               >
                 {t('review_drafts', 'Review drafts')}
               </Link>
             )}
           </div>
           {upcoming.length === 0 ? (
-            <p className="text-[13px] text-newTableText">
+            <p className="text-[13px] text-[#5c6a60]">
               {t('no_upcoming_campaign_posts', 'No scheduled posts are coming up.')}
             </p>
           ) : (
@@ -79,12 +79,12 @@ export const CampaignOverview: FC<{
                   href={campaignDashboardUrl(campaignId, 'posts', {
                     postFilter: 'scheduled',
                   })}
-                  className="flex flex-col gap-[4px] rounded-[8px] border border-newTableBorder bg-newBgColorInner p-[12px] hover:border-newTableText"
+                  className="flex flex-col gap-[4px] rounded-[8px] border border-[#e3e8e3] bg-white p-[12px] hover:border-newTableText"
                 >
-                  <span className="text-[13px] text-textColor line-clamp-2">
+                  <span className="text-[13px] text-[#17201a] line-clamp-2">
                     {post.title || plainText(post.content) || t('untitled_post', 'Untitled post')}
                   </span>
-                  <span className="text-[12px] text-newTableText">
+                  <span className="text-[12px] text-[#5c6a60]">
                     {post.publishDate
                       ? dayjs(post.publishDate).format(
                           withClockPreference(t('campaign_post_date_format', 'MMM D, YYYY HH:mm'))
@@ -98,32 +98,32 @@ export const CampaignOverview: FC<{
           )}
         </section>
 
-        <section className="p-[16px] border border-newTableBorder rounded-[12px] bg-newBgColor flex flex-col gap-[12px]">
+        <section className="p-[16px] border border-[#e3e8e3] rounded-[12px] bg-[#f3f5f3] flex flex-col gap-[12px]">
           <div className="flex items-center justify-between gap-[8px]">
-            <h3 className="text-[16px] font-semibold text-textColor">
+            <h3 className="text-[16px] font-semibold text-[#17201a]">
               {t('latest_team_note', 'Latest team note')}
             </h3>
             <Link
               href={teamNotesUrl}
-              className="text-[12px] text-btnPrimaryAccent hover:underline"
+              className="text-[12px] text-[#2e7d40] hover:underline"
             >
               {t('view_team_notes', 'View team notes')}
             </Link>
           </div>
           {notesLoading ? (
-            <p className="text-[13px] text-newTableText">{t('loading', 'Loading')}</p>
+            <p className="text-[13px] text-[#5c6a60]">{t('loading', 'Loading')}</p>
           ) : notesError && !notes ? (
             <ErrorState
               title={t('failed_to_load_discussion', 'Failed to load discussion')}
               onRetry={() => retryNotes()}
             />
           ) : latestNote ? (
-            <div className="flex flex-col gap-[8px] rounded-[8px] border border-newTableBorder bg-newBgColorInner p-[12px]">
+            <div className="flex flex-col gap-[8px] rounded-[8px] border border-[#e3e8e3] bg-white p-[12px]">
               <SafeContent
                 content={latestNote.content}
-                className="text-[13px] text-textColor line-clamp-4"
+                className="text-[13px] text-[#17201a] line-clamp-4"
               />
-              <span className="text-[12px] text-newTableText">
+              <span className="text-[12px] text-[#5c6a60]">
                 {latestNote.author?.name || t('team_member_fallback', 'Team member')}
                 {' · '}
                 {dayjs(latestNote.createdAt).format(
@@ -132,7 +132,7 @@ export const CampaignOverview: FC<{
               </span>
             </div>
           ) : (
-            <p className="text-[13px] text-newTableText">
+            <p className="text-[13px] text-[#5c6a60]">
               {t('no_team_notes_overview', 'No team notes yet. Start the conversation in Team notes.')}
             </p>
           )}

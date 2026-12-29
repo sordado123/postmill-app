@@ -35,7 +35,7 @@ const StatusBadge: FC<{ archived: boolean }> = ({ archived }) => {
   const t = useT();
   if (archived) {
     return (
-      <span className="text-[11px] bg-newTableText/20 text-newTableText px-[8px] py-[2px] rounded-full">
+      <span className="text-[11px] bg-[#eef1ee] text-[#5c6a60] px-[8px] py-[2px] rounded-full">
         {t('archived', 'Archived')}
       </span>
     );
@@ -195,7 +195,7 @@ export const DashboardHeader: FC<DashboardHeaderProps> = ({
   const createdByElement = campaign.createdBy?.id ? (
     <Link
       href={`/profile/${campaign.createdBy.id}`}
-      className="text-btnPrimaryAccent underline"
+      className="text-[#2e7d40] underline"
     >
       {createdByName}
     </Link>
@@ -205,7 +205,7 @@ export const DashboardHeader: FC<DashboardHeaderProps> = ({
 
   return (
     // Wide screens: actions sit beside the title instead of on a row of their own.
-    <div className="relative flex flex-col lg:flex-row-reverse lg:items-start lg:justify-between gap-[16px] p-[16px] border border-newTableBorder rounded-[12px] bg-newBgColor">
+    <div className="relative flex flex-col lg:flex-row-reverse lg:items-start lg:justify-between gap-[16px] p-[16px] border border-[#e3e8e3] rounded-[12px] bg-[#f3f5f3]">
       <div className="flex flex-wrap items-center justify-end gap-[8px] lg:shrink-0">
         {(canUpdate || (shareEnabled && publicUrl)) && (
           <Button
@@ -254,16 +254,16 @@ export const DashboardHeader: FC<DashboardHeaderProps> = ({
         <div className="flex flex-col gap-[8px]">
           <div className="flex items-center gap-[12px]">
             <div
-              className="w-[16px] h-[16px] rounded-full border border-newTableBorder"
+              className="w-[16px] h-[16px] rounded-full border border-[#e3e8e3]"
               style={{ backgroundColor: campaign.color || '#2b5cd3' }}
             />
-            <h1 className="text-[24px] font-semibold text-textColor">{campaign.name}</h1>
+            <h1 className="text-[24px] font-semibold text-[#17201a]">{campaign.name}</h1>
             <StatusBadge archived={campaign.archived} />
           </div>
           {campaign.description && (
-            <p className="text-[13px] text-newTableText">{campaign.description}</p>
+            <p className="text-[13px] text-[#5c6a60]">{campaign.description}</p>
           )}
-          <div className="flex flex-wrap items-center gap-[12px] text-[12px] text-newTableText">
+          <div className="flex flex-wrap items-center gap-[12px] text-[12px] text-[#5c6a60]">
             {(campaign.startDate || campaign.endDate) && (
               <span>
                 {campaign.startDate ? formatDisplayDate(dayjs.utc(campaign.startDate)) : t('no_start_date', 'No start date')}
@@ -273,7 +273,7 @@ export const DashboardHeader: FC<DashboardHeaderProps> = ({
             )}
             {campaign.brand && (
               <span>
-                {t('brand', 'Brand')}: <Link href={`/brands/${campaign.brand.id}`} className="text-btnPrimaryAccent hover:underline">{campaign.brand.name}</Link>
+                {t('brand', 'Brand')}: <Link href={`/brands/${campaign.brand.id}`} className="text-[#2e7d40] hover:underline">{campaign.brand.name}</Link>
               </span>
             )}
             {campaign.client && (
@@ -290,7 +290,7 @@ export const DashboardHeader: FC<DashboardHeaderProps> = ({
               {campaign.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="px-[8px] py-[2px] rounded-full bg-btnPrimary/15 text-btnPrimaryAccent text-[11px]"
+                  className="px-[8px] py-[2px] rounded-full bg-[#3d9a50]/15 text-[#2e7d40] text-[11px]"
                 >
                   {tag}
                 </span>
@@ -301,8 +301,8 @@ export const DashboardHeader: FC<DashboardHeaderProps> = ({
       </div>
 
       {shareEnabled && publicUrl && (
-        <div className="flex flex-col sm:flex-row gap-[8px] items-start sm:items-center p-[12px] bg-newBgColor border border-newTableBorder rounded-[8px]">
-          <span className="text-[12px] text-newTableText flex-1 truncate">{publicUrl}</span>
+        <div className="flex flex-col sm:flex-row gap-[8px] items-start sm:items-center p-[12px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px]">
+          <span className="text-[12px] text-[#5c6a60] flex-1 truncate">{publicUrl}</span>
           <Button onClick={copyPublicUrl}>{t('copy_link', 'Copy Link')}</Button>
         </div>
       )}

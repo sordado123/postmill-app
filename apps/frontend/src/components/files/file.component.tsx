@@ -138,7 +138,7 @@ export const Pagination: FC<{
       <li className={clsx(current === 0 && 'opacity-20 pointer-events-none')}>
         <button
           type="button"
-          className="cursor-pointer inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 h-10 px-4 py-2 gap-1 ps-2.5 text-gray-400 hover:text-white border-[#1F1F1F] hover:bg-boxHover"
+          className="cursor-pointer inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 h-10 px-4 py-2 gap-1 ps-2.5 text-gray-400 hover:text-white border-[#1F1F1F] hover:bg-[#e6f3e8]"
           aria-label={t('go_to_previous_page', 'Go to previous page')}
           onClick={() => setPage(current - 1)}
           disabled={current === 0}
@@ -150,7 +150,7 @@ export const Pagination: FC<{
       {paginationItems.map((item, index) => (
         <li key={item === '...' ? `ellipsis-${index}` : item}>
           {item === '...' ? (
-            <span className="inline-flex items-center justify-center h-10 w-10 text-textColor select-none">
+            <span className="inline-flex items-center justify-center h-10 w-10 text-[#17201a] select-none">
               ...
             </span>
           ) : (
@@ -160,10 +160,10 @@ export const Pagination: FC<{
               onClick={() => setPage(item - 1)}
               disabled={current === item - 1}
               className={clsx(
-                'cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border hover:bg-boxHover h-10 w-10 hover:text-white border-newBorder',
+                'cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border hover:bg-[#e6f3e8] h-10 w-10 hover:text-white border-newBorder',
                 current === item - 1
-                  ? 'bg-btnPrimary text-white!'
-                  : 'text-textColor hover:text-white'
+                  ? 'bg-[#3d9a50] text-white!'
+                  : 'text-[#17201a] hover:text-white'
               )}
             >
               {item}
@@ -178,7 +178,7 @@ export const Pagination: FC<{
       >
         <button
           type="button"
-          className="text-textColor hover:text-white group cursor-pointer inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 h-10 px-4 py-2 gap-1 pe-2.5 text-gray-400 border-[#1F1F1F] hover:bg-boxHover"
+          className="text-[#17201a] hover:text-white group cursor-pointer inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 h-10 px-4 py-2 gap-1 pe-2.5 text-gray-400 border-[#1F1F1F] hover:bg-[#e6f3e8]"
           aria-label={t('go_to_next_page', 'Go to next page')}
           onClick={() => setPage(current + 1)}
           disabled={current + 1 === totalPages}
@@ -590,7 +590,7 @@ export const MultiFileComponent: FC<{
     <>
       <div className="b1 flex flex-col gap-[8px] rounded-bl-[8px] select-none w-full">
         {carousel && (value?.length || 0) > 1 && (
-          <div className="flex flex-wrap items-center gap-[8px] px-[12px] pt-[10px] text-[12px] text-newTableText">
+          <div className="flex flex-wrap items-center gap-[8px] px-[12px] pt-[10px] text-[12px] text-[#5c6a60]">
             <span>
               {t(
                 photoOnly ? 'carousel_photo_count' : 'carousel_media_count',
@@ -649,7 +649,7 @@ export const MultiFileComponent: FC<{
                 <div
                   key={`${media.id}-${index}`}
                   data-media-index={index}
-                  className="group/media relative h-[72px] w-[72px] lg:custom:h-[48px] lg:custom:w-[48px] rounded-[7px] border-2 border-newTableBorder transition-all [&.sortable-ghost]:border-dashed [&.sortable-ghost]:bg-newSettings"
+                  className="group/media relative h-[72px] w-[72px] lg:custom:h-[48px] lg:custom:w-[48px] rounded-[7px] border-2 border-[#e3e8e3] transition-all [&.sortable-ghost]:border-dashed [&.sortable-ghost]:bg-newSettings"
                 >
                   <div className="media-content group relative h-full w-full overflow-hidden rounded-[5px] group-[.sortable-ghost]/media:hidden">
                     <button
@@ -669,7 +669,7 @@ export const MultiFileComponent: FC<{
                         <VideoFrame url={mediaDirectory.set(media?.path)} />
                       ) : composerMediaType(media.path) === 'audio' ? (
                         <span className="flex h-full w-full items-center justify-center">
-                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="text-textColor/60" aria-hidden="true">
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="text-[#17201a]/60" aria-hidden="true">
                             <path d="M2 10V14C2 15.1046 2.89543 16 4 16H6L11.2929 20.2929C11.7458 20.7458 12.5 20.4243 12.5 19.8047V4.19534C12.5 3.57571 11.7458 3.25419 11.2929 3.70711L6 8H4C2.89543 8 2 8.89543 2 10Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                             <path d="M15.5355 8.46448C16.4684 9.39734 16.9948 10.6611 17 11.9927C17.0052 13.3243 16.4888 14.5921 15.564 15.5355" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                           </svg>
@@ -690,15 +690,15 @@ export const MultiFileComponent: FC<{
                       {index + 1}
                     </span>
                     {carousel && value.length > 1 && index === 0 && (
-                      <span className="absolute inset-x-0 bottom-0 bg-btnPrimary px-[4px] py-[2px] text-center text-[10px] font-[600] text-white">
+                      <span className="absolute inset-x-0 bottom-0 bg-[#3d9a50] px-[4px] py-[2px] text-center text-[10px] font-[600] text-white">
                         {t('cover', 'Cover')}
                       </span>
                     )}
                   </div>
-                  <div className="drop-here absolute inset-0 hidden items-center justify-center text-center text-[10px] font-[600] text-newTableText group-[.sortable-ghost]/media:flex">
+                  <div className="drop-here absolute inset-0 hidden items-center justify-center text-center text-[10px] font-[600] text-[#5c6a60] group-[.sortable-ghost]/media:flex">
                     {t('drop_here', 'Drop here')}
                   </div>
-                  <DragHandleIcon className="dragging absolute inset-s-[-9px] top-[-9px] z-20 cursor-move rounded-full bg-newBgColorInner p-[2px] opacity-0 shadow-menu transition-opacity group-hover/media:opacity-100 group-focus-within/media:opacity-100 [@media(hover:none)]:opacity-100" />
+                  <DragHandleIcon className="dragging absolute inset-s-[-9px] top-[-9px] z-20 cursor-move rounded-full bg-white p-[2px] opacity-0 shadow-menu transition-opacity group-hover/media:opacity-100 group-focus-within/media:opacity-100 [@media(hover:none)]:opacity-100" />
                   <RemoveBadge
                     label={t(
                       photoOnly ? 'remove_photo_number' : 'remove_media_number',
@@ -721,7 +721,7 @@ export const MultiFileComponent: FC<{
                       { number: index + 1 }
                     )}
                     className="absolute bottom-[-5px] end-[-5px] z-30 opacity-0 transition-opacity group-hover/media:opacity-100 group-focus-within/media:opacity-100 [@media(hover:none)]:opacity-100"
-                    triggerClassName="bg-newBgColorInner text-textColor shadow-menu"
+                    triggerClassName="bg-white text-[#17201a] shadow-menu"
                     triggerDataAttributes={{ 'data-composer-media-settings': '' }}
                     items={[
                       ...(index > 0
@@ -745,7 +745,7 @@ export const MultiFileComponent: FC<{
           {pendingMedia.map((pending) => (
             <div
               key={pending.key}
-              className="relative flex h-[72px] w-[72px] items-center justify-center rounded-[7px] border-2 border-dashed border-newTableBorder"
+              className="relative flex h-[72px] w-[72px] items-center justify-center rounded-[7px] border-2 border-dashed border-[#e3e8e3]"
               title={t('importing', 'Importing…')}
               data-composer-pending-media
             >
@@ -759,7 +759,7 @@ export const MultiFileComponent: FC<{
           ))}
         </div>
         {dragging && (
-          <div className="px-[12px] text-[12px] text-newTableText" aria-live="polite">
+          <div className="px-[12px] text-[12px] text-[#5c6a60]" aria-live="polite">
             {t(
               photoOnly
                 ? 'moving_photo_to_position'
@@ -775,7 +775,7 @@ export const MultiFileComponent: FC<{
           </div>
         )}
         {removedMedia && (
-          <div className="mx-[12px] mb-[8px] flex items-center justify-between rounded-[6px] bg-newSettings px-[10px] py-[7px] text-[12px] text-textColor" role="status">
+          <div className="mx-[12px] mb-[8px] flex items-center justify-between rounded-[6px] bg-newSettings px-[10px] py-[7px] text-[12px] text-[#17201a]" role="status">
             <span>
               {t(
                 removedMedia.photoOnly ? 'photo_removed' : 'media_removed',
@@ -787,7 +787,7 @@ export const MultiFileComponent: FC<{
             </Button>
           </div>
         )}
-        <div className="flex flex-nowrap items-center gap-[8px] px-[12px] border-t border-newColColor w-full b1 text-textColor overflow-x-auto scrollbar-none">
+        <div className="flex flex-nowrap items-center gap-[8px] px-[12px] border-t border-newColColor w-full b1 text-[#17201a] overflow-x-auto scrollbar-none">
           {!mediaNotAvailable && (
             <div className="flex flex-nowrap shrink-0 py-[10px] b2 items-center gap-[4px]">
               <button
@@ -795,7 +795,7 @@ export const MultiFileComponent: FC<{
                 onClick={mediaPicker.open}
                 aria-label={t('insert_media', 'Insert Media')}
                 data-composer-media-picker
-                className="cursor-pointer h-[30px] rounded-[6px] justify-center items-center flex bg-newColColor px-[8px]"
+                className="cursor-pointer h-[30px] rounded-[6px] justify-center items-center flex bg-[#eef1ee] px-[8px]"
               >
                 <div className="flex gap-[8px] items-center">
                   <div>
@@ -960,7 +960,7 @@ export const FileComponent: FC<{
       <div className="text-[14px]">{label}</div>
       <div className="text-[12px]">{description}</div>
       {!!value && (
-        <div className="my-[20px] w-[200px] h-[200px] border-2 border-newTableBorder">
+        <div className="my-[20px] w-[200px] h-[200px] border-2 border-[#e3e8e3]">
           {type === 'audio' ||
           hasExtension(value.path, 'mp3', 'wav', 'ogg', 'm4a') ? (
             // eslint-disable-next-line jsx-a11y/media-has-caption -- User-uploaded media preview; captions are not available.
@@ -996,7 +996,7 @@ export const FileComponent: FC<{
       <div className="flex gap-[5px]">
         <Button onClick={mediaPicker.open}>{t('select', 'Select')}</Button>
         {permissions.hasPermission('media', 'read') && (
-          <Button onClick={showDesignModal} className="bg-btnPrimary!">
+          <Button onClick={showDesignModal} className="bg-[#3d9a50]!">
             {t('editor', 'Editor')}
           </Button>
         )}

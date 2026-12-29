@@ -19,7 +19,7 @@ export const GoogleProvider = () => {
       role="button"
       tabIndex={0}
       aria-busy={waiting}
-      className={`${waiting ? 'opacity-60 ' : ''}cursor-pointer flex-1 bg-white h-[52px] rounded-[10px] flex justify-center items-center text-[#0E0E0E] gap-[10px]`}
+      className={`${waiting ? 'opacity-60 ' : ''}cursor-pointer flex-1 bg-white border border-[#c9d4c9] hover:bg-[#f3f5f3] h-[52px] rounded-full! flex justify-center items-center text-[#0E0E0E] gap-[10px]`}
     >
       <div>
         <svg

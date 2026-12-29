@@ -109,13 +109,13 @@ function BrandEditLayoutInner({ children }: { children: React.ReactNode }) {
       <div className="flex items-center gap-[12px] mb-[8px]">
         <Link
           href="/brands"
-          className="text-[13px] text-newTableText hover:text-textColor"
+          className="text-[13px] text-[#5c6a60] hover:text-[#17201a]"
         >
           {t('back_to_brand_studio', 'Back to Brand Studio')}
         </Link>
-        <h3 className="text-[20px]">{brand?.name ?? t('brand', 'Brand')}</h3>
+        <h3 className="text-[24px] font-[700] tracking-[-0.02em] text-[#17201a]">{brand?.name ?? t('brand', 'Brand')}</h3>
       </div>
-      <p className="text-[13px] text-newTableText mb-[16px] max-w-[640px] leading-relaxed">
+      <p className="text-[13px] text-[#5c6a60] mb-[16px] max-w-[640px] leading-relaxed">
         {t(
           'brand_studio_editor_intro',
           'This Brand Kit is the source of truth for this brand. Its voice, visuals, formats, templates, and knowledge are used across Designer, AI Designer, and AI copy.',
@@ -128,7 +128,7 @@ function BrandEditLayoutInner({ children }: { children: React.ReactNode }) {
 
       {/* Tab hints were built then dropped by the map (frontend low):
           show the active section's hint instead of dead data. */}
-      <p className="text-[13px] text-newTableText mb-[8px] max-w-[640px]">
+      <p className="text-[13px] text-[#5c6a60] mb-[8px] max-w-[640px]">
         {editTabs.find((tab) => pathname.startsWith(tab.href))?.hint}
       </p>
       <div className="mb-[16px]">

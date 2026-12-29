@@ -210,7 +210,7 @@ const PriceBreakdown: FC = () => {
       <h4 className="mb-[16px] text-[24px] font-[700]">
         {t('billing_order_summary', 'Order Summary')}
       </h4>
-      <div className="rounded-[12px] border border-newColColor p-[20px] flex flex-col gap-[12px]">
+      <div className="rounded-[16px] border border-newColColor p-[20px] flex flex-col gap-[12px]">
         {/* Plan */}
         <div className="flex justify-between items-center">
           <div className="flex flex-col">
@@ -362,7 +362,7 @@ const AppliedCouponDisplay: FC<{
 
   return (
     <div className="flex flex-col gap-[8px]">
-      <div className="flex items-center gap-[12px] p-[16px] rounded-[12px] border border-promo/30 bg-promo/10">
+      <div className="flex items-center gap-[12px] p-[16px] rounded-[16px] border border-promo/30 bg-promo/10">
         <div className="flex-1">
           <div className="flex items-center gap-[8px] flex-wrap">
             <svg
@@ -577,7 +577,7 @@ export const CouponInput: FC<{ autoApplyCoupon?: string }> = ({
           onChange={(e) => setCouponCode(e.target.value)}
           placeholder={t('billing_enter_coupon_code', 'Enter coupon code')}
           disabled={isApplying}
-          className="flex-1 h-[44px] px-[16px] rounded-[8px] border border-newColColor bg-newBgColor text-textColor placeholder:text-newTableText focus:outline-hidden focus:border-boxFocused disabled:opacity-50"
+          className="flex-1 h-[48px] px-[20px] rounded-full border border-[#c9d4c9] bg-[#f3f5f3] text-[#17201a] placeholder:text-[#8a978d] focus:outline-hidden focus:border-[#3d9a50] focus:ring-2 focus:ring-[#3d9a50]/30 disabled:opacity-50"
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
@@ -593,7 +593,7 @@ export const CouponInput: FC<{ autoApplyCoupon?: string }> = ({
           type="button"
           onClick={() => handleApplyCoupon()}
           disabled={isApplying || !couponCode.trim()}
-          className="h-[44px] px-[24px] rounded-[8px] bg-boxFocused text-textItemFocused font-[600] hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+          className="h-[48px] px-[24px] bg-[#e6f3e8] text-[#2e7d40] font-[600] hover:bg-[#d8ecdb] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
         >
           {isApplying
             ? t('billing_applying', 'Applying...')
@@ -613,7 +613,7 @@ const SubmitBar: FC<{ loading: boolean }> = ({ loading }) => {
 
   return (
     <div className="animate-fadeIn h-[92px] mobile:h-auto fixed bottom-0 w-full px-[12px] pb-[12px] left-0 bg-newBgColor z-100">
-      <div className="w-full h-full border-t border-newColColor bg-newBgColorInner px-[80px] tablet:px-[33px] mobile:px-![16px] flex mobile:flex-col gap-[32px] mobile:gap-[16px] justify-end items-center font-[400] text-[14px] text-[#A3A3A3] mobile:py-[16px]">
+      <div className="w-full h-full border-t border-newColColor bg-newBgColorInner px-[80px] tablet:px-[33px] mobile:px-![16px] flex mobile:flex-col gap-[32px] mobile:gap-[16px] justify-end items-center font-[400] text-[14px] text-[#5c6a60] mobile:py-[16px]">
         {checkout.checkout.recurring?.trial?.trialEnd ? (
           <div>
             {t('billing_your_30_day_trial_is', 'Your 30-day trial is')}{' '}
@@ -639,7 +639,7 @@ const SubmitBar: FC<{ loading: boolean }> = ({ loading }) => {
         ) : null}
         <div>
           <Button
-            className="h-[42px] rounded-[10px] mobile:w-full"
+            className="h-[48px] rounded-full! px-[28px] mobile:w-full"
             type="submit"
             loading={loading}
           >

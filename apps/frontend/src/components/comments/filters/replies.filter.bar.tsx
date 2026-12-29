@@ -42,9 +42,9 @@ interface Chip {
 }
 
 const Section: FC<{ title: string; children: ReactNode }> = ({ title, children }) => (
-  <div className="shrink-0 rounded-[10px] border border-studioBorder bg-newBgColorInner overflow-hidden">
-    <div className="h-[40px] px-[14px] flex items-center bg-studioBg border-b border-studioBorder">
-      <span className="text-[13px] font-[600] text-textColor">{title}</span>
+  <div className="shrink-0 rounded-[10px] border border-[#e3e8e3] bg-white overflow-hidden">
+    <div className="h-[40px] px-[14px] flex items-center bg-white border-b border-[#e3e8e3]">
+      <span className="text-[13px] font-[600] text-[#17201a]">{title}</span>
     </div>
     <div className="p-[14px] flex flex-col gap-[14px]">{children}</div>
   </div>
@@ -221,16 +221,16 @@ export const RepliesFilterBar: FC<RepliesFilterBarProps> = ({
       />
       <div
         className={clsx(
-          'relative h-full w-[380px] max-w-[90vw] bg-newBgColor border-s border-studioBorder shadow-2xl flex flex-col text-textColor',
+          'relative h-full w-[380px] max-w-[90vw] bg-[#f3f5f3] border-s border-[#e3e8e3] shadow-2xl flex flex-col text-[#17201a]',
           'transition-transform duration-300 ease-out will-change-transform',
           open ? 'translate-x-0' : 'translate-x-full rtl:-translate-x-full'
         )}
       >
-        <div className="h-[56px] shrink-0 flex items-center justify-between px-[16px] bg-studioBg border-b border-studioBorder">
+        <div className="h-[56px] shrink-0 flex items-center justify-between px-[16px] bg-white border-b border-[#e3e8e3]">
           <div className="flex items-center gap-[8px]">
             <div className="text-[16px] font-[600]">{t('filters', 'Filters')}</div>
             {appliedCount > 0 && (
-              <span className="min-w-[20px] h-[20px] px-[6px] rounded-full bg-[#2B5CD3] text-white text-[11px] font-[600] flex items-center justify-center">
+              <span className="min-w-[20px] h-[20px] px-[6px] rounded-full bg-[#3d9a50] text-white text-[11px] font-[600] flex items-center justify-center">
                 {appliedCount}
               </span>
             )}
@@ -239,7 +239,7 @@ export const RepliesFilterBar: FC<RepliesFilterBarProps> = ({
             type="button"
             aria-label={t('close', 'Close')}
             onClick={() => setOpen(false)}
-            className="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-newTableText hover:bg-[#2B5CD3]/15 hover:text-textColor transition-all"
+            className="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#5c6a60] hover:bg-[#3d9a50]/15 hover:text-[#17201a] transition-all"
           >
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
               <path d="M1 1L13 13M13 1L1 13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -259,22 +259,22 @@ export const RepliesFilterBar: FC<RepliesFilterBarProps> = ({
                   className={clsx(
                     'px-[12px] py-[6px] text-[13px] font-[500] rounded-[8px] border transition-colors',
                     status === opt.value
-                      ? 'bg-[#2B5CD3] text-white border-[#2B5CD3]'
-                      : 'bg-newBgColorInner text-newTableText border-newTableBorder hover:text-textColor'
+                      ? 'bg-[#3d9a50] text-white border-[#3d9a50]'
+                      : 'bg-white text-[#5c6a60] border-[#e3e8e3] hover:text-[#17201a]'
                   )}
                 >
                   {opt.label}
                 </button>
               ))}
             </div>
-            <label className="flex items-center gap-[10px] cursor-pointer select-none text-[14px] text-textColor">
+            <label className="flex items-center gap-[10px] cursor-pointer select-none text-[14px] text-[#17201a]">
               <input
                 type="checkbox"
                 className="sr-only peer"
                 checked={unreadOnly}
                 onChange={(e) => onUnreadChange(e.target.checked)}
               />
-              <div className="relative w-[44px] h-[24px] shrink-0 bg-newTableBorder rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:inset-s-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-[20px] after:w-[20px] after:transition-all peer-checked:bg-btnPrimary peer-focus-visible:ring-2 peer-focus-visible:ring-btnPrimary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-newBgColorInner" />
+              <div className="relative w-[44px] h-[24px] shrink-0 bg-newTableBorder rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:inset-s-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-[20px] after:w-[20px] after:transition-all peer-checked:bg-[#3d9a50] peer-focus-visible:ring-2 peer-focus-visible:ring-btnPrimary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-newBgColorInner" />
               {t('comment_inbox.filter_unread_only', 'Unread only')}
             </label>
           </Section>
@@ -290,8 +290,8 @@ export const RepliesFilterBar: FC<RepliesFilterBarProps> = ({
                   className={clsx(
                     'px-[12px] py-[6px] text-[13px] font-[500] rounded-[8px] border transition-colors',
                     sentiment === opt.value
-                      ? 'bg-[#2B5CD3] text-white border-[#2B5CD3]'
-                      : 'bg-newBgColorInner text-newTableText border-newTableBorder hover:text-textColor'
+                      ? 'bg-[#3d9a50] text-white border-[#3d9a50]'
+                      : 'bg-white text-[#5c6a60] border-[#e3e8e3] hover:text-[#17201a]'
                   )}
                 >
                   {opt.label}
@@ -311,8 +311,8 @@ export const RepliesFilterBar: FC<RepliesFilterBarProps> = ({
                   className={clsx(
                     'px-[12px] py-[6px] text-[13px] font-[500] rounded-[8px] border transition-colors',
                     priority === opt.value
-                      ? 'bg-[#2B5CD3] text-white border-[#2B5CD3]'
-                      : 'bg-newBgColorInner text-newTableText border-newTableBorder hover:text-textColor'
+                      ? 'bg-[#3d9a50] text-white border-[#3d9a50]'
+                      : 'bg-white text-[#5c6a60] border-[#e3e8e3] hover:text-[#17201a]'
                   )}
                 >
                   {opt.label}
@@ -374,8 +374,8 @@ export const RepliesFilterBar: FC<RepliesFilterBarProps> = ({
                       className={clsx(
                         'px-[12px] py-[6px] text-[13px] font-[500] rounded-[8px] border transition-colors',
                         checked
-                          ? 'bg-[#2B5CD3] text-white border-[#2B5CD3]'
-                          : 'bg-newBgColorInner text-newTableText border-newTableBorder hover:text-textColor'
+                          ? 'bg-[#3d9a50] text-white border-[#3d9a50]'
+                          : 'bg-white text-[#5c6a60] border-[#e3e8e3] hover:text-[#17201a]'
                       )}
                     >
                       {brand.name}
@@ -392,7 +392,7 @@ export const RepliesFilterBar: FC<RepliesFilterBarProps> = ({
               <select
                 value={assigneeId || ''}
                 onChange={(e) => onAssigneeChange(e.target.value || undefined)}
-                className="w-full bg-newBgColorInner border border-newTableBorder rounded-[8px] px-[10px] h-[38px] text-[13px] text-textColor outline-hidden"
+                className="w-full bg-white border border-[#e3e8e3] rounded-[8px] px-[10px] h-[38px] text-[13px] text-[#17201a] outline-hidden"
               >
                 <option value="">{t('comment_inbox.filter_all_assignees', 'Anyone')}</option>
                 {teamMembers.map((m) => (
@@ -406,12 +406,12 @@ export const RepliesFilterBar: FC<RepliesFilterBarProps> = ({
 
         </div>
 
-        <div className="shrink-0 bg-studioBg border-t border-studioBorder p-[14px] pb-[calc(env(safe-area-inset-bottom)+14px)] flex items-center gap-[10px]">
+        <div className="shrink-0 bg-white border-t border-[#e3e8e3] p-[14px] pb-[calc(env(safe-area-inset-bottom)+14px)] flex items-center gap-[10px]">
           <button
             type="button"
             onClick={clearAll}
             disabled={appliedCount === 0}
-            className="flex-1 h-[40px] rounded-[8px] border border-newTableBorder text-[14px] font-[500] text-textColor hover:bg-[#2B5CD3]/10 transition-all disabled:opacity-40 disabled:cursor-default disabled:hover:bg-transparent"
+            className="flex-1 h-[40px] rounded-[8px] border border-[#e3e8e3] text-[14px] font-[500] text-[#17201a] hover:bg-[#3d9a50]/10 transition-all disabled:opacity-40 disabled:cursor-default disabled:hover:bg-transparent"
           >
             {appliedCount > 0
               ? t('clear_all_count', 'Clear all ({{count}})', { count: appliedCount })
@@ -420,7 +420,7 @@ export const RepliesFilterBar: FC<RepliesFilterBarProps> = ({
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="flex-1 h-[40px] rounded-[8px] bg-[#2B5CD3] text-white text-[14px] font-[600] hover:opacity-90 transition-all"
+            className="flex-1 h-[40px] rounded-[8px] bg-[#3d9a50] text-white text-[14px] font-[600] hover:opacity-90 transition-all"
           >
             {t('done', 'Done')}
           </button>
@@ -436,14 +436,14 @@ export const RepliesFilterBar: FC<RepliesFilterBarProps> = ({
         {chips.map((chip) => (
           <div
             key={chip.key}
-            className="flex items-center gap-[6px] h-[30px] pl-[12px] pr-[6px] rounded-full border border-newTableBorder bg-newBgColorInner text-[13px] max-w-[200px]"
+            className="flex items-center gap-[6px] h-[30px] pl-[12px] pr-[6px] rounded-full border border-[#e3e8e3] bg-white text-[13px] max-w-[200px]"
           >
             <span className="truncate">{chip.label}</span>
             <button
               type="button"
               aria-label={t('remove_filter', 'Remove filter')}
               onClick={chip.onClear}
-              className="w-[18px] h-[18px] shrink-0 flex items-center justify-center rounded-full hover:bg-[#2B5CD3]/15 hover:text-textColor transition-all"
+              className="w-[18px] h-[18px] shrink-0 flex items-center justify-center rounded-full hover:bg-[#3d9a50]/15 hover:text-[#17201a] transition-all"
             >
               <svg width="10" height="10" viewBox="0 0 14 14" fill="none">
                 <path d="M1 1L13 13M13 1L1 13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -455,7 +455,7 @@ export const RepliesFilterBar: FC<RepliesFilterBarProps> = ({
           <button
             type="button"
             onClick={clearAll}
-            className="h-[30px] px-[10px] text-[13px] font-[500] text-newTableText hover:text-textColor transition-all"
+            className="h-[30px] px-[10px] text-[13px] font-[500] text-[#5c6a60] hover:text-[#17201a] transition-all"
           >
             {t('clear_all', 'Clear all')}
           </button>
@@ -472,7 +472,7 @@ export const RepliesFilterBar: FC<RepliesFilterBarProps> = ({
             : t('filter', 'Filter')
         }
         onClick={() => setOpen(true)}
-        className="relative shrink-0 w-[42px] h-[42px] flex items-center justify-center rounded-[8px] border border-newTableBorder bg-newBgColorInner hover:text-textColor hover:border-[#2B5CD3]/50 transition-all"
+        className="relative shrink-0 w-[42px] h-[42px] flex items-center justify-center rounded-[8px] border border-[#e3e8e3] bg-white hover:text-[#17201a] hover:border-[#3d9a50]/50 transition-all"
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
           <path
@@ -484,7 +484,7 @@ export const RepliesFilterBar: FC<RepliesFilterBarProps> = ({
           />
         </svg>
         {appliedCount > 0 && (
-          <span className="absolute top-[-6px] inset-e-[-6px] min-w-[18px] h-[18px] px-[4px] rounded-full bg-[#2B5CD3] text-white text-[11px] font-[600] leading-[18px] text-center">
+          <span className="absolute top-[-6px] inset-e-[-6px] min-w-[18px] h-[18px] px-[4px] rounded-full bg-[#3d9a50] text-white text-[11px] font-[600] leading-[18px] text-center">
             {appliedCount}
           </span>
         )}

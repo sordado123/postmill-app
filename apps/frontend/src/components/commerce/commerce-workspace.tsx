@@ -16,10 +16,10 @@ import {
 import { parseMoneyCents } from '@postmill-ai/helpers/organicat/money-input';
 
 const card =
-  'border border-newTableBorder rounded-[12px] p-[16px] grid gap-[12px]';
+  'bg-white border border-[#e3e8e3] rounded-[16px] shadow-[0_1px_2px_rgba(23,32,26,.05),0_8px_24px_rgba(23,32,26,.05)] text-[#17201a] p-[20px] grid gap-[12px]';
 const row = 'flex flex-wrap items-center gap-[8px]';
 const input =
-  'border border-newTableBorder rounded-[8px] px-[10px] py-[8px] bg-transparent min-w-[160px]';
+  'border border-[#e3e8e3] rounded-[10px] px-[12px] py-[8px] bg-white text-[#17201a] outline-hidden focus:border-[#3d9a50] min-w-[160px]';
 const brl = (cents: number | null | undefined) =>
   cents === null || cents === undefined
     ? 'sem dados'
@@ -483,7 +483,7 @@ export function CommerceWorkspace() {
     <div className="grid gap-[16px]">
       <div>
         <h2 className="text-[20px]">Comunidade, vendas e agência</h2>
-        <p className="text-[13px] text-newTableText">
+        <p className="text-[13px] text-[#5c6a60]">
           Interações permitidas com intenção classificada, CRM com
           origem/consentimento/responsável/etapa, páginas com
           catálogo/formulário/QR/UTM, testes A/B, vendas importadas manualmente
@@ -579,7 +579,7 @@ export function CommerceWorkspace() {
         {canReadComments && (
           <details>
             <summary className="cursor-pointer">Refinamento opcional com IA</summary>
-            <p className="text-newTableText">Confira o texto antes de enviá-lo ao provedor da organização. Cada refinamento pode gerar uma cobrança. A IA não autoriza respostas.</p>
+            <p className="text-[#5c6a60]">Confira o texto antes de enviá-lo ao provedor da organização. Cada refinamento pode gerar uma cobrança. A IA não autoriza respostas.</p>
             <div className={row}>
               <input className={input} aria-label="Provedor de IA" placeholder="Provedor configurado" value={form.provider || ''} onChange={set('provider')} />
               <input className={input} aria-label="Versão do provedor" placeholder="Versão" value={form.version ?? 'v1'} onChange={set('version')} />

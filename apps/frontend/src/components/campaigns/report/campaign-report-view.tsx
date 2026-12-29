@@ -45,7 +45,7 @@ const ItemIcon: FC<{ icon?: string | null; name: string }> = ({ icon, name }) =>
     );
   }
   return (
-    <div className="w-[24px] h-[24px] rounded-full bg-newTableHeader flex items-center justify-center text-[11px] font-medium text-newTableText">
+    <div className="w-[24px] h-[24px] rounded-full bg-[#eef1ee] flex items-center justify-center text-[11px] font-medium text-[#5c6a60]">
       {name.charAt(0).toUpperCase()}
     </div>
   );
@@ -323,7 +323,10 @@ const CampaignReportViewContent: FC<{
         style={{ backgroundColor: color, color: readableTextColor(color) }}
       >
         <h1 className="text-[28px] font-[600]">{campaign.name}</h1>
-        <p className="text-[14px]">
+        {/* "Today" is computed in the viewer's timezone; the SSR pass uses
+            the server's, so near midnight the two can name different days
+            and trip a hydration mismatch on the public share page. */}
+        <p className="text-[14px]" suppressHydrationWarning>
           {t('campaign_report', 'Campaign Report')} &bull; {formatDateForLanguage(new Date(), t('campaign_report_header_date_format', 'MMM D, YYYY'))}
         </p>
         {campaign.description && <p className="text-[13px] max-w-[720px]">{campaign.description}</p>}
@@ -340,19 +343,19 @@ const CampaignReportViewContent: FC<{
         {kpiItems.map((kpi) => (
           <div
             key={kpi.label}
-            className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[16px] flex flex-col gap-[6px]"
+            className="bg-white border border-[#e3e8e3] rounded-[12px] p-[16px] flex flex-col gap-[6px]"
           >
-            <div className="text-[24px] font-[700] text-textColor">{formatNumber(kpi.value)}</div>
-            <div className="text-[12px] font-[500] text-newTableText uppercase tracking-wide">{kpi.label}</div>
+            <div className="text-[24px] font-[700] text-[#17201a]">{formatNumber(kpi.value)}</div>
+            <div className="text-[12px] font-[500] text-[#5c6a60] uppercase tracking-wide">{kpi.label}</div>
           </div>
         ))}
       </div>
 
       {trend && (
-        <div className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[16px] flex flex-col gap-[16px]">
+        <div className="bg-white border border-[#e3e8e3] rounded-[12px] p-[16px] flex flex-col gap-[16px]">
           <div className="flex flex-wrap items-baseline justify-between gap-[8px]">
-            <h2 className="text-[16px] font-[600] text-textColor">{t('performance', 'Performance')}</h2>
-            <span className="text-[12px] text-newTableText">
+            <h2 className="text-[16px] font-[600] text-[#17201a]">{t('performance', 'Performance')}</h2>
+            <span className="text-[12px] text-[#5c6a60]">
               {t('post_metrics_trend', 'Post metrics')} · {metricLabelT(trend.metric, t)}
             </span>
           </div>
@@ -361,7 +364,7 @@ const CampaignReportViewContent: FC<{
           </div>
           {analyticsChannelBars.labels.length > 0 && (
             <div>
-              <div className="text-[12px] font-medium text-newTableText mb-[8px]">
+              <div className="text-[12px] font-medium text-[#5c6a60] mb-[8px]">
                 {t('by_channel', 'By Channel')}
               </div>
               <div className="w-full aspect-4/3 max-h-[260px]">
@@ -398,13 +401,13 @@ const CampaignReportViewContent: FC<{
       )}
 
       {shareUrl && (
-        <div className="no-print bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[16px] flex flex-col gap-[12px]">
-          <div className="text-[13px] font-[500] text-textColor">{t('share_link', 'Share link')}</div>
+        <div className="no-print bg-white border border-[#e3e8e3] rounded-[12px] p-[16px] flex flex-col gap-[12px]">
+          <div className="text-[13px] font-[500] text-[#17201a]">{t('share_link', 'Share link')}</div>
           <div className="flex items-center gap-[8px]">
             <input
               readOnly
               value={shareUrl}
-              className="flex-1 px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[13px] text-textColor outline-hidden"
+              className="flex-1 px-[12px] py-[8px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] text-[13px] text-[#17201a] outline-hidden"
             />
             <Button secondary onClick={() => copyToClipboard(shareUrl)}>
               <span className="flex items-center gap-[8px]">
@@ -417,18 +420,18 @@ const CampaignReportViewContent: FC<{
       )}
 
       {report.goals && report.goals.length > 0 && (
-        <div className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[16px] flex flex-col gap-[16px]">
-          <h2 className="text-[16px] font-[600] text-textColor">{t('goals', 'Goals')}</h2>
+        <div className="bg-white border border-[#e3e8e3] rounded-[12px] p-[16px] flex flex-col gap-[16px]">
+          <h2 className="text-[16px] font-[600] text-[#17201a]">{t('goals', 'Goals')}</h2>
           <div className="flex flex-col gap-[14px]">
             {report.goals.map((goal, idx) => (
               <div key={`${goal.metric}-${goal.target}-${idx}`} className="flex flex-col gap-[6px]">
                 <div className="flex items-center justify-between text-[13px]">
-                  <span className="text-textColor">{campaignGoalLabel(goal.metric, t)}</span>
-                  <span className="text-newTableText">
+                  <span className="text-[#17201a]">{campaignGoalLabel(goal.metric, t)}</span>
+                  <span className="text-[#5c6a60]">
                     {formatGoalValue(goal.metric, goal.current)} / {formatGoalValue(goal.metric, goal.target)} ({goal.pct}%)
                   </span>
                 </div>
-                <div className="h-[8px] bg-newBgColor border border-newTableBorder rounded-[4px] overflow-hidden">
+                <div className="h-[8px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[4px] overflow-hidden">
                   <div
                     className="h-full rounded-[4px]"
                     style={{ width: `${Math.max(0, Math.min(100, goal.pct))}%`, backgroundColor: color }}
@@ -440,40 +443,40 @@ const CampaignReportViewContent: FC<{
         </div>
       )}
 
-      <div className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[16px] flex flex-col gap-[16px]">
-        <h2 className="text-[16px] font-[600] text-textColor">{t('posts', 'Posts')}</h2>
+      <div className="bg-white border border-[#e3e8e3] rounded-[12px] p-[16px] flex flex-col gap-[16px]">
+        <h2 className="text-[16px] font-[600] text-[#17201a]">{t('posts', 'Posts')}</h2>
         {sortedPosts.length === 0 ? (
-          <p className="text-[13px] text-newTableText">{t('no_posts', 'No posts yet.')}</p>
+          <p className="text-[13px] text-[#5c6a60]">{t('no_posts', 'No posts yet.')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse">
               <thead>
-                <tr className="bg-newTableHeader">
-                  <th className="text-start py-[12px] px-[16px] text-[12px] font-medium text-newTableText uppercase tracking-wide">{t('title', 'Title')}</th>
-                  <th className="text-start py-[12px] px-[16px] text-[12px] font-medium text-newTableText uppercase tracking-wide">{t('channel', 'Channel')}</th>
-                  <th className="text-start py-[12px] px-[16px] text-[12px] font-medium text-newTableText uppercase tracking-wide">{t('state', 'State')}</th>
-                  <th className="text-start py-[12px] px-[16px] text-[12px] font-medium text-newTableText uppercase tracking-wide">{t('date', 'Date')}</th>
-                  <th className="text-end py-[12px] px-[16px] text-[12px] font-medium text-newTableText uppercase tracking-wide">{t('views', 'Views')}</th>
-                  <th className="text-end py-[12px] px-[16px] text-[12px] font-medium text-newTableText uppercase tracking-wide">{t('likes', 'Likes')}</th>
-                  <th className="text-end py-[12px] px-[16px] text-[12px] font-medium text-newTableText uppercase tracking-wide">{t('replies', 'Replies')}</th>
+                <tr className="bg-[#eef1ee]">
+                  <th className="text-start py-[12px] px-[16px] text-[12px] font-medium text-[#5c6a60] uppercase tracking-wide">{t('title', 'Title')}</th>
+                  <th className="text-start py-[12px] px-[16px] text-[12px] font-medium text-[#5c6a60] uppercase tracking-wide">{t('channel', 'Channel')}</th>
+                  <th className="text-start py-[12px] px-[16px] text-[12px] font-medium text-[#5c6a60] uppercase tracking-wide">{t('state', 'State')}</th>
+                  <th className="text-start py-[12px] px-[16px] text-[12px] font-medium text-[#5c6a60] uppercase tracking-wide">{t('date', 'Date')}</th>
+                  <th className="text-end py-[12px] px-[16px] text-[12px] font-medium text-[#5c6a60] uppercase tracking-wide">{t('views', 'Views')}</th>
+                  <th className="text-end py-[12px] px-[16px] text-[12px] font-medium text-[#5c6a60] uppercase tracking-wide">{t('likes', 'Likes')}</th>
+                  <th className="text-end py-[12px] px-[16px] text-[12px] font-medium text-[#5c6a60] uppercase tracking-wide">{t('replies', 'Replies')}</th>
                 </tr>
               </thead>
               <tbody>
                 {sortedPosts.map((post) => (
-                  <tr key={post.id} className="border-b border-newTableBorder/60 last:border-b-0 hover:bg-boxHover transition-colors">
-                    <td className="py-[12px] px-[16px] text-[13px] text-textColor">
+                  <tr key={post.id} className="border-b border-[#e3e8e3]/60 last:border-b-0 hover:bg-[#e6f3e8] transition-colors">
+                    <td className="py-[12px] px-[16px] text-[13px] text-[#17201a]">
                       {post.title || stripHtml(post.content).slice(0, 60) || t('untitled', 'Untitled')}
                     </td>
-                    <td className="py-[12px] px-[16px] text-[13px] text-textColor">{post.integration?.name || '—'}</td>
+                    <td className="py-[12px] px-[16px] text-[13px] text-[#17201a]">{post.integration?.name || '—'}</td>
                     <td className="py-[12px] px-[16px] text-[13px]">
                       <span className={clsx('px-[8px] py-[2px] rounded-full text-[11px] font-medium', statePillClass(post.state))}>
                         {t(`post_state_${post.state.toLowerCase()}`, post.state)}
                       </span>
                     </td>
-                    <td className="py-[12px] px-[16px] text-[13px] text-newTableText">{formatDate(post.publishDate, t('campaign_report_date_format', 'MMM D, YYYY'))}</td>
-                    <td className="py-[12px] px-[16px] text-[13px] text-end tabular-nums text-textColor">{formatNumber(post.lastViews)}</td>
-                    <td className="py-[12px] px-[16px] text-[13px] text-end tabular-nums text-textColor">{formatNumber(post.lastLikes)}</td>
-                    <td className="py-[12px] px-[16px] text-[13px] text-end tabular-nums text-textColor">{formatNumber(post.lastComments)}</td>
+                    <td className="py-[12px] px-[16px] text-[13px] text-[#5c6a60]">{formatDate(post.publishDate, t('campaign_report_date_format', 'MMM D, YYYY'))}</td>
+                    <td className="py-[12px] px-[16px] text-[13px] text-end tabular-nums text-[#17201a]">{formatNumber(post.lastViews)}</td>
+                    <td className="py-[12px] px-[16px] text-[13px] text-end tabular-nums text-[#17201a]">{formatNumber(post.lastLikes)}</td>
+                    <td className="py-[12px] px-[16px] text-[13px] text-end tabular-nums text-[#17201a]">{formatNumber(post.lastComments)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -482,30 +485,30 @@ const CampaignReportViewContent: FC<{
         )}
       </div>
 
-      <div className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[16px] flex flex-col gap-[16px]">
-        <h2 className="text-[16px] font-[600] text-textColor">{t('channel_breakdown', 'Channel Breakdown')}</h2>
+      <div className="bg-white border border-[#e3e8e3] rounded-[12px] p-[16px] flex flex-col gap-[16px]">
+        <h2 className="text-[16px] font-[600] text-[#17201a]">{t('channel_breakdown', 'Channel Breakdown')}</h2>
         {sortedChannels.length === 0 ? (
-          <p className="text-[13px] text-newTableText">{t('no_channel_data', 'No channel data.')}</p>
+          <p className="text-[13px] text-[#5c6a60]">{t('no_channel_data', 'No channel data.')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse">
               <thead>
-                <tr className="bg-newTableHeader">
-                  <th className="text-start py-[12px] px-[16px] text-[12px] font-medium text-newTableText uppercase tracking-wide">{t('channel', 'Channel')}</th>
-                  <th className="text-end py-[12px] px-[16px] text-[12px] font-medium text-newTableText uppercase tracking-wide">{t('posts', 'Posts')}</th>
-                  <th className="text-end py-[12px] px-[16px] text-[12px] font-medium text-newTableText uppercase tracking-wide">{t('views', 'Views')}</th>
-                  <th className="text-end py-[12px] px-[16px] text-[12px] font-medium text-newTableText uppercase tracking-wide">{t('likes', 'Likes')}</th>
-                  <th className="text-end py-[12px] px-[16px] text-[12px] font-medium text-newTableText uppercase tracking-wide">{t('replies', 'Replies')}</th>
+                <tr className="bg-[#eef1ee]">
+                  <th className="text-start py-[12px] px-[16px] text-[12px] font-medium text-[#5c6a60] uppercase tracking-wide">{t('channel', 'Channel')}</th>
+                  <th className="text-end py-[12px] px-[16px] text-[12px] font-medium text-[#5c6a60] uppercase tracking-wide">{t('posts', 'Posts')}</th>
+                  <th className="text-end py-[12px] px-[16px] text-[12px] font-medium text-[#5c6a60] uppercase tracking-wide">{t('views', 'Views')}</th>
+                  <th className="text-end py-[12px] px-[16px] text-[12px] font-medium text-[#5c6a60] uppercase tracking-wide">{t('likes', 'Likes')}</th>
+                  <th className="text-end py-[12px] px-[16px] text-[12px] font-medium text-[#5c6a60] uppercase tracking-wide">{t('replies', 'Replies')}</th>
                 </tr>
               </thead>
               <tbody>
                 {sortedChannels.map((channel, index) => (
-                  <tr key={`${channel.integrationId ?? channel.name ?? 'channel'}-${index}`} className="border-b border-newTableBorder/60 last:border-b-0 hover:bg-boxHover transition-colors">
-                    <td className="py-[12px] px-[16px] text-[13px] text-textColor">{channel.name}</td>
-                    <td className="py-[12px] px-[16px] text-[13px] text-end tabular-nums text-textColor">{formatNumber(channel.posts)}</td>
-                    <td className="py-[12px] px-[16px] text-[13px] text-end tabular-nums text-textColor">{formatNumber(channel.views)}</td>
-                    <td className="py-[12px] px-[16px] text-[13px] text-end tabular-nums text-textColor">{formatNumber(channel.likes)}</td>
-                    <td className="py-[12px] px-[16px] text-[13px] text-end tabular-nums text-textColor">{formatNumber(channel.comments)}</td>
+                  <tr key={`${channel.integrationId ?? channel.name ?? 'channel'}-${index}`} className="border-b border-[#e3e8e3]/60 last:border-b-0 hover:bg-[#e6f3e8] transition-colors">
+                    <td className="py-[12px] px-[16px] text-[13px] text-[#17201a]">{channel.name}</td>
+                    <td className="py-[12px] px-[16px] text-[13px] text-end tabular-nums text-[#17201a]">{formatNumber(channel.posts)}</td>
+                    <td className="py-[12px] px-[16px] text-[13px] text-end tabular-nums text-[#17201a]">{formatNumber(channel.views)}</td>
+                    <td className="py-[12px] px-[16px] text-[13px] text-end tabular-nums text-[#17201a]">{formatNumber(channel.likes)}</td>
+                    <td className="py-[12px] px-[16px] text-[13px] text-end tabular-nums text-[#17201a]">{formatNumber(channel.comments)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -514,25 +517,25 @@ const CampaignReportViewContent: FC<{
         )}
       </div>
 
-      <div className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[16px] flex flex-col gap-[16px]">
-        <h2 className="text-[16px] font-[600] text-textColor">{t('tagged_items', 'Tagged Items')}</h2>
+      <div className="bg-white border border-[#e3e8e3] rounded-[12px] p-[16px] flex flex-col gap-[16px]">
+        <h2 className="text-[16px] font-[600] text-[#17201a]">{t('tagged_items', 'Tagged Items')}</h2>
         {Object.keys(report.itemInventory || {}).length === 0 ? (
-          <p className="text-[13px] text-newTableText">{t('no_tagged_items', 'No tagged items.')}</p>
+          <p className="text-[13px] text-[#5c6a60]">{t('no_tagged_items', 'No tagged items.')}</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-[16px]">
             {Object.entries(report.itemInventory || {}).map(([type, items]) => (
-              <div key={type} className="bg-newBgColor border border-newTableBorder rounded-[8px] p-[12px] flex flex-col gap-[10px]">
-                <h3 className="text-[13px] font-[600] text-textColor capitalize">{type}</h3>
+              <div key={type} className="bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] p-[12px] flex flex-col gap-[10px]">
+                <h3 className="text-[13px] font-[600] text-[#17201a] capitalize">{type}</h3>
                 {items.length === 0 ? (
-                  <p className="text-[12px] text-newTableText">{t('none', 'None')}</p>
+                  <p className="text-[12px] text-[#5c6a60]">{t('none', 'None')}</p>
                 ) : (
                   <ul className="flex flex-col gap-[8px]">
                     {items.map((item) => (
                       <li key={item.id} className="flex items-center gap-[8px]">
                         <ItemIcon icon={item.icon} name={item.name} />
                         <div className="flex flex-col min-w-0">
-                          <span className="text-[13px] text-textColor truncate">{item.name}</span>
-                          {item.subtitle && <span className="text-[11px] text-newTableText truncate">{item.subtitle}</span>}
+                          <span className="text-[13px] text-[#17201a] truncate">{item.name}</span>
+                          {item.subtitle && <span className="text-[11px] text-[#5c6a60] truncate">{item.subtitle}</span>}
                         </div>
                       </li>
                     ))}
@@ -583,6 +586,6 @@ function statePillClass(state: string): string {
     case 'DRAFT':
       return 'bg-amber-500/10 text-amber-700 dark:text-amber-400';
     default:
-      return 'bg-newTableText/10 text-newTableText';
+      return 'bg-newTableText/10 text-[#5c6a60]';
   }
 }

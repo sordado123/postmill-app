@@ -24,7 +24,7 @@ export const FolderBreadcrumb: FC<{
   return (
     <nav
       aria-label={t('folder_path', 'Folder path')}
-      className="flex items-center gap-[6px] text-[13px] text-newTableText mb-[15px] flex-wrap"
+      className="flex items-center gap-[6px] text-[13px] text-[#5c6a60] mb-[15px] flex-wrap"
     >
       {crumbs.map((crumb, index) => {
         const isLast = index === crumbs.length - 1;
@@ -42,7 +42,7 @@ export const FolderBreadcrumb: FC<{
               </svg>
             )}
             {isLast ? (
-              <span className="text-textColor" aria-current="page">
+              <span className="text-[#17201a]" aria-current="page">
                 {crumb.label}
               </span>
             ) : (

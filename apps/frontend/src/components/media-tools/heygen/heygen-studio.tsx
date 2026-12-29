@@ -41,7 +41,7 @@ export function HeyGenStudio() {
   if (!status) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#2B5CD3]" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#3d9a50]" />
       </div>
     );
   }
@@ -51,11 +51,11 @@ export function HeyGenStudio() {
   }
 
   return (
-    <div className={`flex flex-col h-full bg-studioBg ${surface}`}>
-      <div className="flex items-center justify-between gap-[10px] px-[16px] h-[52px] border-b border-studioBorder shrink-0">
+    <div className={`flex flex-col h-full bg-white ${surface}`}>
+      <div className="flex items-center justify-between gap-[10px] px-[16px] h-[52px] border-b border-[#e3e8e3] shrink-0">
         <div className="flex items-center gap-[10px] shrink-0">
           <Logo size={22} className="" />
-          <h1 className="text-[15px] font-[600] text-textColor whitespace-nowrap">{t('heygen_studio_title', 'HeyGen Studio')}</h1>
+          <h1 className="text-[15px] font-[600] text-[#17201a] whitespace-nowrap">{t('heygen_studio_title', 'HeyGen Studio')}</h1>
         </div>
         <div className="flex items-center gap-[8px] min-w-0">
           <OverflowTabs
@@ -91,14 +91,14 @@ export function HeyGenStudio() {
         </div>
 
         {/* Render queue */}
-        <div className="w-[320px] mobile:w-full shrink-0 border-l mobile:border-l-0 mobile:border-t border-studioBorder flex flex-col min-h-0">
-          <div className="flex items-center justify-between px-[14px] h-[44px] border-b border-studioBorder shrink-0">
-            <span className="text-[12px] font-[600] uppercase tracking-wider text-newTableText">{t('studio_render_queue', 'Render queue')}</span>
+        <div className="w-[320px] mobile:w-full shrink-0 border-l mobile:border-l-0 mobile:border-t border-[#e3e8e3] flex flex-col min-h-0">
+          <div className="flex items-center justify-between px-[14px] h-[44px] border-b border-[#e3e8e3] shrink-0">
+            <span className="text-[12px] font-[600] uppercase tracking-wider text-[#5c6a60]">{t('studio_render_queue', 'Render queue')}</span>
             <button
               type="button"
               onClick={() => mutateJobs()}
               aria-label={t('studio_refresh_queue', 'Refresh queue')}
-              className="w-[26px] h-[26px] flex items-center justify-center rounded-[6px] text-newTextColor/65 hover:text-textColor hover:bg-boxHover transition-all"
+              className="w-[26px] h-[26px] flex items-center justify-center rounded-[6px] text-[#17201a]/65 hover:text-[#17201a] hover:bg-[#e6f3e8] transition-all"
             >
               ⟳
             </button>

@@ -95,7 +95,7 @@ export const DataExportTab: React.FC = () => {
         title={t('data_export', 'Organization export')}
         description={t('data_export_description', 'Download a restorable archive of your organization, including files and provider credentials protected by your passphrase.')}
       />
-      <form method="post" onSubmit={createExport} className="max-w-[560px] rounded-[12px] border border-newTableBorder bg-newBgColorInner p-[16px] flex flex-col gap-[12px]">
+      <form method="post" onSubmit={createExport} className="max-w-[560px] rounded-[12px] border border-[#e3e8e3] bg-white p-[16px] flex flex-col gap-[12px]">
         <Input
           name="passphrase"
           type="password"
@@ -108,7 +108,7 @@ export const DataExportTab: React.FC = () => {
           maxLength={256}
           autoComplete="new-password"
         />
-        <p className="text-[12px] text-newTableText">
+        <p className="text-[12px] text-[#5c6a60]">
           {t('org_export_passphrase_help', 'Use at least 12 characters and store this passphrase separately. It is required to import the archive and cannot be recovered.')}
         </p>
         <div>
@@ -135,7 +135,7 @@ export const DataExportTab: React.FC = () => {
             header: t('actions', 'Actions'),
             render: (job) => job.status === 'completed' ? (
               downloadLinks[job.id] ? (
-                <a href={downloadLinks[job.id]} className="text-btnPrimaryAccent hover:underline">
+                <a href={downloadLinks[job.id]} className="text-[#2e7d40] hover:underline">
                   {t('org_export_download', 'Download archive')}
                 </a>
               ) : (

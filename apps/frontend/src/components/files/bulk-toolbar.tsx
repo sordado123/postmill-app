@@ -212,8 +212,8 @@ export const BulkToolbar: FC<{
   if (selectedFiles.length === 0) return null;
 
   return (
-    <div className="flex items-center gap-[8px] px-[12px] py-[8px] mb-[10px] bg-[#2B5CD3]/10 rounded-[8px] border border-[#2B5CD3]/20">
-      <div className="text-[13px] text-textColor font-[500]">
+    <div className="flex items-center gap-[8px] px-[12px] py-[8px] mb-[10px] bg-[#3d9a50]/10 rounded-[8px] border border-[#3d9a50]/20">
+      <div className="text-[13px] text-[#17201a] font-[500]">
         {t('selected_files_count', '{{count}} selected', { count: selectedFiles.length })}
       </div>
       <div className="flex-1" />
@@ -230,19 +230,19 @@ export const BulkToolbar: FC<{
       </button>
       <button
         onClick={() => setShowMoveDialog(true)}
-        className="px-[12px] py-[6px] rounded-[6px] text-[12px] text-textColor border border-newColColor hover:bg-boxHover transition-all"
+        className="px-[12px] py-[6px] rounded-[6px] text-[12px] text-[#17201a] border border-newColColor hover:bg-[#e6f3e8] transition-all"
       >
         {t('move_to_folder', 'Move to Folder')}
       </button>
       <button
         onClick={handleBulkDelete}
-        className="px-[12px] py-[6px] rounded-[6px] text-[12px] text-dangerText border border-newColColor hover:bg-boxHover transition-all"
+        className="px-[12px] py-[6px] rounded-[6px] text-[12px] text-dangerText border border-newColColor hover:bg-[#e6f3e8] transition-all"
       >
         {t('delete', 'Delete')}
       </button>
       <button
         onClick={onClearSelection}
-        className="px-[12px] py-[6px] rounded-[6px] text-[12px] text-textColor/60 hover:text-textColor transition-all"
+        className="px-[12px] py-[6px] rounded-[6px] text-[12px] text-[#17201a]/60 hover:text-[#17201a] transition-all"
       >
         {t('clear', 'Clear')}
       </button>
@@ -256,14 +256,14 @@ export const BulkToolbar: FC<{
           onClick={(e) => { if (e.target === e.currentTarget) setShowMoveDialog(false); }}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') setShowMoveDialog(false); }}
         >
-          <div className="bg-newBgColorInner border border-newBorder rounded-[12px] p-[20px] min-w-[300px] shadow-menu">
-            <div className="text-[14px] font-[600] text-textColor mb-[12px]">{t('move_to_folder', 'Move to Folder')}</div>
-            <div className="space-y-[4px] max-h-[250px] overflow-y-auto scrollbar scrollbar-thumb-newColColor">
+          <div className="bg-white border border-newBorder rounded-[12px] p-[20px] min-w-[300px] shadow-menu">
+            <div className="text-[14px] font-[600] text-[#17201a] mb-[12px]">{t('move_to_folder', 'Move to Folder')}</div>
+            <div className="space-y-[4px] max-h-[250px] overflow-y-auto scrollbar scrollbar-thumb-[#c9d4cb]">
               <button
                 onClick={() => setTargetFolderId(null)}
                 className={clsx(
                   'w-full text-left px-[10px] py-[6px] rounded-[6px] text-[13px] transition-all',
-                  targetFolderId === null ? 'bg-[#2B5CD3]/20 text-textColor' : 'text-textColor hover:bg-boxHover'
+                  targetFolderId === null ? 'bg-[#3d9a50]/20 text-[#17201a]' : 'text-[#17201a] hover:bg-[#e6f3e8]'
                 )}
               >
                 {t('root_no_folder', 'Root (no folder)')}
@@ -274,7 +274,7 @@ export const BulkToolbar: FC<{
                   onClick={() => setTargetFolderId(f.id)}
                   className={clsx(
                     'w-full text-left px-[10px] py-[6px] rounded-[6px] text-[13px] transition-all',
-                    targetFolderId === f.id ? 'bg-[#2B5CD3]/20 text-textColor' : 'text-textColor hover:bg-boxHover'
+                    targetFolderId === f.id ? 'bg-[#3d9a50]/20 text-[#17201a]' : 'text-[#17201a] hover:bg-[#e6f3e8]'
                   )}
                   style={{ paddingLeft: `${10 + f.depth * 16}px` }}
                 >
@@ -285,13 +285,13 @@ export const BulkToolbar: FC<{
             <div className="flex justify-end gap-[8px] mt-[16px]">
               <button
                 onClick={() => setShowMoveDialog(false)}
-                className="px-[14px] py-[8px] rounded-[8px] text-[13px] text-textColor border border-newColColor hover:bg-boxHover transition-all"
+                className="px-[14px] py-[8px] rounded-[8px] text-[13px] text-[#17201a] border border-newColColor hover:bg-[#e6f3e8] transition-all"
               >
                 {t('cancel', 'Cancel')}
               </button>
               <button
                 onClick={handleBulkMove}
-                className="px-[14px] py-[8px] rounded-[8px] text-[13px] text-white bg-[#2B5CD3] hover:bg-[#2B5CD3]/80 transition-all"
+                className="px-[14px] py-[8px] rounded-[8px] text-[13px] text-white bg-[#3d9a50] hover:bg-[#3d9a50]/80 transition-all"
               >
                 {t('move', 'Move')}
               </button>

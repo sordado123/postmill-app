@@ -51,7 +51,7 @@ const HeroPair: React.FC = () => {
       {/* Designer — the manual path. The faint rule grid reads as an artboard. */}
       <Link
         href="/media/designer"
-        className="group relative overflow-hidden rounded-[14px] border border-newTableBorder bg-newBgColorInner p-[22px] mobile:p-[18px] flex flex-col gap-[10px] min-h-[188px] hover:border-[#2B5CD3]/50 transition-colors"
+        className="group relative overflow-hidden rounded-[16px] border border-[#e3e8e3] bg-white shadow-[0_1px_2px_rgba(23,32,26,.05),0_8px_24px_rgba(23,32,26,.05)] p-[22px] mobile:p-[18px] flex flex-col gap-[10px] min-h-[188px] hover:border-[#3d9a50]/50 transition-colors"
       >
         <div
           aria-hidden="true"
@@ -65,20 +65,20 @@ const HeroPair: React.FC = () => {
           }}
         />
         <div className="relative flex flex-col gap-[8px] flex-1">
-          <span className="text-[11px] font-[600] uppercase tracking-[0.14em] text-newTableText dark:text-headingAccent">
+          <span className="text-[11px] font-[600] uppercase tracking-[0.14em] text-[#5c6a60] dark:text-headingAccent">
             {t('media_index_hero_manual', 'Start from a canvas')}
           </span>
-          <span className="text-[22px] mobile:text-[20px] font-[700] tracking-[-0.02em] text-textColor">
+          <span className="text-[22px] mobile:text-[20px] font-[700] tracking-[-0.02em] text-[#17201a]">
             {t('designer_tab', 'Designer')}
           </span>
-          <span className="text-[13px] leading-[1.5] text-newTableText max-w-[34ch]">
+          <span className="text-[13px] leading-[1.5] text-[#5c6a60] max-w-[34ch]">
             {t(
               'media_index_designer_pitch',
               'Layers, type, brand assets and precise control. Export every size you need from one design.'
             )}
           </span>
         </div>
-        <span className="relative inline-flex items-center gap-[6px] text-[13px] font-[600] text-btnPrimaryAccent">
+        <span className="relative inline-flex items-center gap-[6px] text-[13px] font-[600] text-[#2e7d40]">
           {t('media_index_open_designer', 'Open Designer')}
           <ArrowIcon />
         </span>
@@ -87,23 +87,23 @@ const HeroPair: React.FC = () => {
       {/* AI Designer — the generated path. The prompt field carries a real example. */}
       <Link
         href="/media/ai-designer"
-        className="group relative overflow-hidden rounded-[14px] border border-newTableBorder bg-newBgColorInner p-[22px] mobile:p-[18px] flex flex-col gap-[10px] min-h-[188px] hover:border-[#2B5CD3]/50 transition-colors"
+        className="group relative overflow-hidden rounded-[16px] border border-[#e3e8e3] bg-white shadow-[0_1px_2px_rgba(23,32,26,.05),0_8px_24px_rgba(23,32,26,.05)] p-[22px] mobile:p-[18px] flex flex-col gap-[10px] min-h-[188px] hover:border-[#3d9a50]/50 transition-colors"
       >
         <div className="flex flex-col gap-[8px] flex-1">
-          <span className="text-[11px] font-[600] uppercase tracking-[0.14em] text-newTableText dark:text-headingAccent">
+          <span className="text-[11px] font-[600] uppercase tracking-[0.14em] text-[#5c6a60] dark:text-headingAccent">
             {t('media_index_hero_generated', 'Start from a sentence')}
           </span>
-          <span className="text-[22px] mobile:text-[20px] font-[700] tracking-[-0.02em] text-textColor">
+          <span className="text-[22px] mobile:text-[20px] font-[700] tracking-[-0.02em] text-[#17201a]">
             {t('ai_designer', 'AI Designer')}
           </span>
-          <div className="rounded-[10px] border border-newTableBorder bg-newTableHeader px-[12px] py-[9px] text-[13px] text-newTextColor/70 truncate">
+          <div className="rounded-[10px] border border-[#e3e8e3] bg-[#eef1ee] px-[12px] py-[9px] text-[13px] text-[#17201a]/70 truncate">
             {t(
               'media_index_prompt_example',
               '“Launch post for our autumn coffee blend, warm and editorial”'
             )}
           </div>
         </div>
-        <span className="inline-flex items-center gap-[6px] text-[13px] font-[600] text-btnPrimaryAccent">
+        <span className="inline-flex items-center gap-[6px] text-[13px] font-[600] text-[#2e7d40]">
           {t('media_index_open_ai_designer', 'Describe a design')}
           <ArrowIcon />
         </span>
@@ -148,19 +148,19 @@ const StudioCard: React.FC<{ tab: MediaTab }> = ({ tab }) => {
   return (
     <Link
       href={tab.href}
-      className="group flex items-start gap-[12px] rounded-[12px] border border-newTableBorder bg-newBgColorInner p-[14px] hover:border-[#2B5CD3]/50 transition-colors"
+      className="group flex items-start gap-[12px] rounded-[16px] border border-[#e3e8e3] bg-white shadow-[0_1px_2px_rgba(23,32,26,.05),0_8px_24px_rgba(23,32,26,.05)] p-[14px] hover:border-[#3d9a50]/50 transition-colors"
     >
       <span className="shrink-0">
         <ProviderIcon identifier={identifier} name={tab.label} size={34} />
       </span>
       <span className="min-w-0 flex flex-col gap-[6px]">
-        <span className="text-[14px] font-[600] text-textColor truncate">{tab.label}</span>
+        <span className="text-[14px] font-[600] text-[#17201a] truncate">{tab.label}</span>
         {!!tab.badges?.length && (
           <span className="flex flex-wrap gap-[4px]">
             {tab.badges.map((badge) => (
               <span
                 key={badge}
-                className="px-[7px] py-[2px] rounded-full bg-[#2B5CD3]/12 text-[11px] font-[500] text-btnPrimaryAccent"
+                className="px-[7px] py-[2px] rounded-full bg-[#e6f3e8] text-[11px] font-[500] text-[#2e7d40]"
               >
                 {t(studioBadgeKey(badge), badge)}
               </span>
@@ -213,12 +213,12 @@ export const MediaIndex: React.FC = () => {
   const showFilters = studios.length >= MIN_STUDIOS_FOR_FILTER && badges.length > 1;
 
   return (
-    <div className="p-[20px] mobile:p-[16px] flex flex-col gap-[28px] max-w-[1180px]">
+    <div className="p-[4px] flex flex-col gap-[28px] max-w-[1180px]">
       <div className="flex flex-col gap-[6px]">
-        <h1 className="text-[26px] mobile:text-[22px] font-[700] tracking-[-0.02em] text-textColor">
+        <h1 className="text-[26px] mobile:text-[22px] font-[700] tracking-[-0.02em] text-[#17201a]">
           {t('media_index_title', 'Make something')}
         </h1>
-        <p className="text-[13px] text-newTableText">
+        <p className="text-[13px] text-[#5c6a60]">
           {t(
             'media_index_description',
             'Design it yourself, generate it with AI, or pull from a stock library.'
@@ -233,7 +233,7 @@ export const MediaIndex: React.FC = () => {
           <h2 className="eyebrow-label">
             {t('media_section_free_assets', 'Free assets')}
           </h2>
-          <p className="text-[13px] text-newTableText">
+          <p className="text-[13px] text-[#5c6a60]">
             {t('media_free_assets_description', 'Search the Content Pack and add free media to your next design.')}
           </p>
         </div>
@@ -244,20 +244,20 @@ export const MediaIndex: React.FC = () => {
               <Link
                 key={tab.href}
                 href={tab.href}
-                className="group flex min-h-[132px] flex-col gap-[12px] rounded-[12px] border border-newTableBorder bg-newBgColorInner p-[16px] hover:border-btnPrimary/50 transition-colors"
+                className="group flex min-h-[132px] flex-col gap-[12px] rounded-[12px] border border-[#e3e8e3] bg-white p-[16px] hover:border-[#3d9a50]/50 transition-colors"
               >
                 <span className="flex items-center gap-[10px]">
-                  <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[8px] bg-btnPrimary/12 text-btnPrimaryAccent">
+                  <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[8px] bg-[#3d9a50]/12 text-[#2e7d40]">
                     {tab.icon}
                   </span>
-                  <span className="text-[15px] font-[600] text-textColor">
+                  <span className="text-[15px] font-[600] text-[#17201a]">
                     {tab.labelKey ? t(tab.labelKey, tab.label) : tab.label}
                   </span>
                 </span>
-                <span className="flex-1 text-[12px] leading-[1.5] text-newTableText">
+                <span className="flex-1 text-[12px] leading-[1.5] text-[#5c6a60]">
                   {description ? t(description.key, description.fallback) : ''}
                 </span>
-                <span className="inline-flex items-center gap-[6px] text-[12px] font-[600] text-btnPrimaryAccent">
+                <span className="inline-flex items-center gap-[6px] text-[12px] font-[600] text-[#2e7d40]">
                   {t('media_free_assets_browse', 'Browse free assets')}
                   <ArrowIcon />
                 </span>
@@ -313,7 +313,7 @@ export const MediaIndex: React.FC = () => {
               canConfigure ? (
                 <Link
                   href={MEDIA_SETUP_HREF}
-                  className="inline-flex items-center gap-[8px] px-[16px] py-[9px] rounded-[8px] bg-[#2B5CD3] text-white text-[13px] font-[600] hover:bg-[#2B5CD3]/85 transition-colors"
+                  className="inline-flex items-center gap-[8px] px-[16px] py-[9px] rounded-[8px] bg-[#3d9a50] text-white text-[13px] font-[600] hover:bg-[#3d9a50]/85 transition-colors"
                 >
                   {t('media_index_empty_cta', 'Connect a provider')}
                   <ArrowIcon />
@@ -346,8 +346,8 @@ const FilterChip: React.FC<{
     className={clsx(
       'px-[11px] py-[5px] rounded-full text-[12px] font-[500] border transition-colors',
       active
-        ? 'bg-[#2B5CD3] border-[#2B5CD3] text-white'
-        : 'bg-newBgColorInner border-newTableBorder text-newTableText hover:text-textColor'
+        ? 'bg-[#3d9a50] border-[#3d9a50] text-white'
+        : 'bg-white border-[#e3e8e3] text-[#5c6a60] hover:text-[#17201a]'
     )}
   >
     {children}

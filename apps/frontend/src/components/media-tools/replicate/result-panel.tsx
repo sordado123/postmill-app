@@ -136,28 +136,28 @@ function DetailsCard() {
     ([, v]) => v !== undefined && v !== null && v !== ''
   );
   return (
-    <div className="mt-4 rounded-xl border border-studioBorder bg-newBgColorInner p-3">
+    <div className="mt-4 rounded-xl border border-[#e3e8e3] bg-white p-3">
       <div className="flex gap-6 mb-2">
         <div>
-          <div className="text-[10px] uppercase tracking-wider text-newTextColor/65">{t('model', 'Model')}</div>
-          <div className="text-sm text-textColor">{meta.modelName}</div>
+          <div className="text-[10px] uppercase tracking-wider text-[#17201a]/65">{t('model', 'Model')}</div>
+          <div className="text-sm text-[#17201a]">{meta.modelName}</div>
         </div>
         {estimate && !estimate.approximate && (
           <div>
-            <div className="text-[10px] uppercase tracking-wider text-newTextColor/65">{t('est_cost', 'Est. cost')}</div>
+            <div className="text-[10px] uppercase tracking-wider text-[#17201a]/65">{t('est_cost', 'Est. cost')}</div>
             <div className="text-sm text-green-700 dark:text-green-400">${estimate.usd.toFixed(4)}</div>
           </div>
         )}
       </div>
       {entries.length > 0 && (
-        <div className="border-t border-studioBorder pt-2 space-y-1">
+        <div className="border-t border-[#e3e8e3] pt-2 space-y-1">
           {entries.map(([k, v]) => {
             const display =
               typeof v === 'object' ? (v as any).url || (v as any).fileId || JSON.stringify(v) : String(v);
             return (
-              <div key={k} className="text-[11px] text-newTextColor/70">
-                <span className="text-newTextColor/65">{k.replace(/_/g, ' ')}: </span>
-                <span className="text-newTextColor/80">{display}</span>
+              <div key={k} className="text-[11px] text-[#17201a]/70">
+                <span className="text-[#17201a]/65">{k.replace(/_/g, ' ')}: </span>
+                <span className="text-[#17201a]/80">{display}</span>
               </div>
             );
           })}
@@ -355,10 +355,10 @@ export function ResultPanel({ medium }: { medium: Medium }) {
   if (!selectedModel) {
     return (
       <Frame>
-        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-studioBorder py-20 text-center">
+        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[#e3e8e3] py-20 text-center">
           <span className="text-5xl opacity-40">{MEDIUM_ICON[medium]}</span>
-          <p className="text-newTextColor/70">{t('nothing_generated_yet', 'Nothing generated yet')}</p>
-          <p className="text-xs text-newTextColor/65">
+          <p className="text-[#17201a]/70">{t('nothing_generated_yet', 'Nothing generated yet')}</p>
+          <p className="text-xs text-[#17201a]/65">
             {t('pick_model_configure_start', 'Pick a model and configure it to get started.')}
           </p>
         </div>
@@ -371,20 +371,20 @@ export function ResultPanel({ medium }: { medium: Medium }) {
     return (
       <Frame>
         <div className="flex flex-col gap-2">
-          <div className="text-xs text-newTextColor/65">
-            {t('example_of', 'Example of')} <span className="text-btnPrimaryAccent">{selectedModel.id}</span>
+          <div className="text-xs text-[#17201a]/65">
+            {t('example_of', 'Example of')} <span className="text-[#2e7d40]">{selectedModel.id}</span>
           </div>
           {selectedModel.coverImageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- external provider asset
             <img
               src={selectedModel.coverImageUrl}
               alt={t('model_example_alt', 'Model example')}
-              className="w-full rounded-2xl border border-studioBorder object-contain max-h-[60vh]"
+              className="w-full rounded-2xl border border-[#e3e8e3] object-contain max-h-[60vh]"
             />
           ) : (
-            <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-studioBorder py-20">
+            <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#e3e8e3] py-20">
               <span className="text-5xl opacity-40">{MEDIUM_ICON[medium]}</span>
-              <p className="text-xs text-newTextColor/65">
+              <p className="text-xs text-[#17201a]/65">
                 {t('no_example_available', 'No example available — generate to see output.')}
               </p>
             </div>
@@ -398,12 +398,12 @@ export function ResultPanel({ medium }: { medium: Medium }) {
   if (runState === 'running') {
     return (
       <Frame>
-        <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-studioBorder py-20">
+        <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-[#e3e8e3] py-20">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-designerAccent" />
-          <p className="text-newTextColor/80">
+          <p className="text-[#17201a]/80">
             {t('generating_your_medium', 'Generating your {{medium}}…', { medium: mediumNoun(t, medium) })}
           </p>
-          <p className="text-xs text-newTextColor/65">
+          <p className="text-xs text-[#17201a]/65">
             {medium === 'image'
               ? t('takes_10_30_seconds', 'This usually takes 10–30 seconds.')
               : t('takes_few_minutes', 'This can take a few minutes.')}
@@ -425,20 +425,20 @@ export function ResultPanel({ medium }: { medium: Medium }) {
         <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-red-900/50 bg-red-950/20 py-16 px-6">
           <p className="text-dangerText text-center">{error || t('generation_failed', 'Generation failed')}</p>
           {budgetExceeded && (
-            <p className="text-xs text-newTextColor/65 text-center max-w-sm">
-              <a href={AI_SETUP_HREF} className="text-btnPrimaryAccent underline">
+            <p className="text-xs text-[#17201a]/65 text-center max-w-sm">
+              <a href={AI_SETUP_HREF} className="text-[#2e7d40] underline">
                 {t('provider_error_open_settings', 'Open settings')}
               </a>
             </p>
           )}
           {!isInputError && !budgetExceeded && (
-            <p className="text-xs text-newTextColor/65 text-center max-w-sm">
+            <p className="text-xs text-[#17201a]/65 text-center max-w-sm">
               {t('check_replicate_balance_prefix', 'If a generation fails for no clear reason, check your')}{' '}
               <a
                 href="https://replicate.com/account/billing"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-btnPrimaryAccent underline"
+                className="text-[#2e7d40] underline"
               >
                 {t('replicate_balance_link', 'Replicate balance')}
               </a>{' '}
@@ -450,7 +450,7 @@ export function ResultPanel({ medium }: { medium: Medium }) {
           )}
           <button
             onClick={() => generate()}
-            className="px-4 py-2 rounded-lg bg-btnSimple text-textColor text-sm hover:bg-boxHover transition-colors"
+            className="px-4 py-2 rounded-lg bg-btnSimple text-[#17201a] text-sm hover:bg-[#e6f3e8] transition-colors"
           >
             {t('retry', 'Retry')}
           </button>
@@ -468,7 +468,7 @@ export function ResultPanel({ medium }: { medium: Medium }) {
       <Frame>
         <div className="flex flex-col gap-3">
           {selectedCategory === 'caption' && (
-            <p className="text-xs text-newTextColor/70">
+            <p className="text-xs text-[#17201a]/70">
               {t(
                 'captions_burned_note',
                 'Captions are burned into the video — the output is an MP4, not a subtitle file.'
@@ -484,7 +484,7 @@ export function ResultPanel({ medium }: { medium: Medium }) {
                   <img
                     src={url}
                     alt={t('result_number_alt', 'Result {{number}}', { number: i + 1 })}
-                    className="w-full rounded-2xl border border-studioBorder"
+                    className="w-full rounded-2xl border border-[#e3e8e3]"
                   />
                   <ActionOverlay
                     onDownload={() => handleDownload(url)}
@@ -504,15 +504,15 @@ export function ResultPanel({ medium }: { medium: Medium }) {
           )}
 
           {result.kind === 'audio' && urls.length > 0 && (
-            <div className="group relative rounded-2xl border border-studioBorder p-3">
+            <div className="group relative rounded-2xl border border-[#e3e8e3] p-3">
               <AudioPlayer src={urls[0]} />
               <ActionOverlay onDownload={() => handleDownload(urls[0])} onRegenerate={() => generate()} onNew={handleNew} />
             </div>
           )}
 
           {result.kind === 'text' && typeof result.text === 'string' && (
-            <div className="rounded-2xl border border-studioBorder bg-newBgColorInner p-4 max-h-[50vh] overflow-y-auto">
-              <p className="text-sm text-textColor whitespace-pre-wrap">
+            <div className="rounded-2xl border border-[#e3e8e3] bg-white p-4 max-h-[50vh] overflow-y-auto">
+              <p className="text-sm text-[#17201a] whitespace-pre-wrap">
                 {result.text || t('transcript_empty', 'No speech was detected.')}
               </p>
             </div>
@@ -525,7 +525,7 @@ export function ResultPanel({ medium }: { medium: Medium }) {
                 <button
                   onClick={() => handleSaveToFiles(urls[0])}
                   disabled={saving}
-                  className="px-3 py-1.5 rounded-lg bg-[#2B5CD3] text-white text-xs hover:bg-[#2B5CD3]/80 disabled:opacity-50 transition-colors flex items-center gap-1.5"
+                  className="px-3 py-1.5 rounded-lg bg-[#3d9a50] text-white text-xs hover:bg-[#3d9a50]/80 disabled:opacity-50 transition-colors flex items-center gap-1.5"
                 >
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
@@ -535,7 +535,7 @@ export function ResultPanel({ medium }: { medium: Medium }) {
               ) : (
                 <button
                   onClick={openInFiles}
-                  className="px-3 py-1.5 rounded-lg bg-btnSimple text-textColor text-xs hover:bg-boxHover transition-colors"
+                  className="px-3 py-1.5 rounded-lg bg-btnSimple text-[#17201a] text-xs hover:bg-[#e6f3e8] transition-colors"
                 >
                   {t('open_in_files', 'Open in Files')}
                 </button>
@@ -551,7 +551,7 @@ export function ResultPanel({ medium }: { medium: Medium }) {
                       metadata: result.metadata,
                     })
                   }
-                  className="px-3 py-1.5 rounded-lg bg-designerAccent/20 text-btnPrimaryAccent text-xs hover:bg-designerAccent/30 transition-colors"
+                  className="px-3 py-1.5 rounded-lg bg-designerAccent/20 text-[#2e7d40] text-xs hover:bg-designerAccent/30 transition-colors"
                 >
                   {t('open_in_designer', 'Open in Designer')}
                 </button>
@@ -563,7 +563,7 @@ export function ResultPanel({ medium }: { medium: Medium }) {
                 (savedPaths[urls[0]] || result.jobId) && (
                   <button
                     onClick={() => handleCopyLink(savedPaths[urls[0]] || urls[0])}
-                    className="px-3 py-1.5 rounded-lg bg-btnSimple text-textColor text-xs hover:bg-boxHover transition-colors"
+                    className="px-3 py-1.5 rounded-lg bg-btnSimple text-[#17201a] text-xs hover:bg-[#e6f3e8] transition-colors"
                   >
                     {t('copy_link', 'Copy Link')}
                   </button>
@@ -575,25 +575,25 @@ export function ResultPanel({ medium }: { medium: Medium }) {
             <div className="flex flex-wrap gap-2">
               <button
                 onClick={() => navigator.clipboard.writeText(result.text!)}
-                className="px-3 py-1.5 rounded-lg bg-btnSimple text-textColor text-xs hover:bg-boxHover transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-btnSimple text-[#17201a] text-xs hover:bg-[#e6f3e8] transition-colors"
               >
                 {t('copy', 'Copy')}
               </button>
               <button
                 onClick={() => downloadBlob(result.text!, 'transcript.txt', 'text/plain')}
-                className="px-3 py-1.5 rounded-lg bg-btnSimple text-textColor text-xs hover:bg-boxHover transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-btnSimple text-[#17201a] text-xs hover:bg-[#e6f3e8] transition-colors"
               >
                 {t('download_txt', 'Download .txt')}
               </button>
               {result.segments && result.segments.length > 0 && (
                 <button
                   onClick={() => downloadBlob(generateSrt(result.segments!), 'transcript.srt', 'text/plain')}
-                  className="px-3 py-1.5 rounded-lg bg-btnSimple text-textColor text-xs hover:bg-boxHover transition-colors"
+                  className="px-3 py-1.5 rounded-lg bg-btnSimple text-[#17201a] text-xs hover:bg-[#e6f3e8] transition-colors"
                 >
                   {t('download_srt', 'Download .srt')}
                 </button>
               )}
-              <button onClick={handleNew} className="px-3 py-1.5 rounded-lg bg-btnSimple text-textColor text-xs hover:bg-boxHover transition-colors">
+              <button onClick={handleNew} className="px-3 py-1.5 rounded-lg bg-btnSimple text-[#17201a] text-xs hover:bg-[#e6f3e8] transition-colors">
                 {t('new_label', 'New')}
               </button>
             </div>

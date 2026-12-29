@@ -73,13 +73,13 @@ export const CampaignDiscussionSection: FC<CampaignDiscussionSectionProps> = ({
   const count = notes?.length ?? 0;
 
   return (
-    <div className="p-[16px] border border-newTableBorder rounded-[12px] bg-newBgColor flex flex-col gap-[16px]">
+    <div className="p-[16px] border border-[#e3e8e3] rounded-[12px] bg-[#f3f5f3] flex flex-col gap-[16px]">
       <div className="flex items-center gap-[8px]">
-        <h3 className="text-[16px] font-semibold text-textColor">
+        <h3 className="text-[16px] font-semibold text-[#17201a]">
           {t('discussion', 'Discussion')}
         </h3>
         {count > 0 && (
-          <span className="text-[12px] text-newTableText">({count})</span>
+          <span className="text-[12px] text-[#5c6a60]">({count})</span>
         )}
       </div>
 
@@ -97,11 +97,11 @@ export const CampaignDiscussionSection: FC<CampaignDiscussionSectionProps> = ({
           {t('failed_to_load_discussion', 'Failed to load discussion')}
         </div>
       ) : isLoading ? (
-        <div className="text-[13px] text-newTableText">
+        <div className="text-[13px] text-[#5c6a60]">
           {t('loading', 'Loading')}
         </div>
       ) : count === 0 ? (
-        <div className="text-[13px] text-newTableText">
+        <div className="text-[13px] text-[#5c6a60]">
           {t(
             'no_discussion_yet',
             'No notes yet. Start the discussion about this campaign.'

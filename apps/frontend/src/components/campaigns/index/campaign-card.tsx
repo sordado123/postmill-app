@@ -42,7 +42,7 @@ export const CampaignCard: FC<CampaignCardProps> = ({
   return (
     <Link
       href={`/campaigns/${campaign.id}`}
-      className="flex items-stretch justify-between p-[16px] bg-newBgColor border border-newTableBorder rounded-[8px] gap-[16px] hover:bg-newBgColor/80 transition-colors"
+      className="flex items-stretch justify-between p-[16px] bg-white border border-[#e3e8e3] rounded-[16px] shadow-[0_1px_2px_rgba(23,32,26,.05),0_8px_24px_rgba(23,32,26,.05)] gap-[16px] hover:border-[#3d9a50]/50 transition-colors"
       style={campaign.color ? { borderLeftColor: campaign.color, borderLeftWidth: 4 } : undefined}
     >
       <div className="flex-1 flex flex-col gap-[8px] min-w-0">
@@ -50,7 +50,7 @@ export const CampaignCard: FC<CampaignCardProps> = ({
           <div className="flex items-center gap-[8px] min-w-0">
             <span className="text-[15px] font-medium truncate">{campaign.name}</span>
             {campaign.archived && (
-              <span className="shrink-0 text-[11px] bg-newTableText/20 text-newTableText px-[6px] py-px rounded-full">
+              <span className="shrink-0 text-[11px] bg-[#eef1ee] text-[#5c6a60] px-[6px] py-px rounded-full">
                 {t('archived', 'Archived')}
               </span>
             )}
@@ -77,9 +77,9 @@ export const CampaignCard: FC<CampaignCardProps> = ({
           )}
         </div>
         {campaign.description && (
-          <p className="text-[12px] text-newTableText">{campaign.description}</p>
+          <p className="text-[12px] text-[#5c6a60]">{campaign.description}</p>
         )}
-        <div className="flex gap-[16px] text-[12px] text-newTableText flex-wrap">
+        <div className="flex gap-[16px] text-[12px] text-[#5c6a60] flex-wrap">
           <span>{campaign._count.posts} {t('posts', 'Posts')}</span>
           {campaign.startDate && (
             <span>{formatDisplayDate(dayjs.utc(campaign.startDate))} - {campaign.endDate ? formatDisplayDate(dayjs.utc(campaign.endDate)) : t('ongoing', 'Ongoing')}</span>
@@ -99,7 +99,7 @@ export const CampaignCard: FC<CampaignCardProps> = ({
             {campaign.tags.map((tag) => (
               <span
                 key={tag}
-                className="px-[8px] py-[2px] rounded-full bg-btnPrimary/15 text-btnPrimaryAccent text-[11px]"
+                className="px-[8px] py-[2px] rounded-full bg-[#3d9a50]/15 text-[#2e7d40] text-[11px]"
               >
                 {tag}
               </span>
@@ -109,24 +109,24 @@ export const CampaignCard: FC<CampaignCardProps> = ({
         {engagement && (
           <div className="flex gap-[16px] text-[12px] flex-wrap">
             {engagement.totalViews > 0 && (
-              <span className="text-newTableText">
+              <span className="text-[#5c6a60]">
                 {t('views', 'Views')}: {Math.round(engagement.totalViews).toLocaleString()}
               </span>
             )}
             {engagement.totalLikes > 0 && (
-              <span className="text-newTableText">
+              <span className="text-[#5c6a60]">
                 {t('likes', 'Likes')}: {Math.round(engagement.totalLikes).toLocaleString()}
               </span>
             )}
             {engagement.totalComments > 0 && (
-              <span className="text-newTableText">
+              <span className="text-[#5c6a60]">
                 {t('replies', 'Replies')}: {Math.round(engagement.totalComments).toLocaleString()}
               </span>
             )}
           </div>
         )}
         {engagement?.topPost && (
-          <div className="text-[11px] text-newTableText">
+          <div className="text-[11px] text-[#5c6a60]">
             {t('top_post', 'Top post')}:{' '}
             {/* Untitled posts fall back to their content, which is stored as HTML. */}
             {stripHtmlValidation('none', engagement.topPost.title, false, true, false)}{' '}

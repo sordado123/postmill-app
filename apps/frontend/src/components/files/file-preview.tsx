@@ -16,13 +16,13 @@ const DocumentFallback: FC<{ file: FileItem; compact?: boolean }> = ({ file, com
   return (
     <div
       data-testid="file-preview-fallback"
-      className="flex h-full min-h-[inherit] w-full flex-col items-center justify-center gap-[10px] bg-newBgColorInner p-[16px] text-center text-newTextColor/60"
+      className="flex h-full min-h-[inherit] w-full flex-col items-center justify-center gap-[10px] bg-white p-[16px] text-center text-[#17201a]/60"
     >
       <svg width={compact ? 24 : 42} height={compact ? 24 : 42} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
         <path d="M14 2v6h6M8 13h8M8 17h5" />
       </svg>
-      <div className={clsx('text-textColor', compact ? 'text-[10px]' : 'text-[14px] font-[500]')}>
+      <div className={clsx('text-[#17201a]', compact ? 'text-[10px]' : 'text-[14px] font-[500]')}>
         {presentation.isDesign
           ? t(designLabel.key, designLabel.fallback)
           : t('document_preview_unavailable', 'No preview available')}
@@ -108,7 +108,7 @@ const LazyVideoThumbnail: FC<{
   return (
     <div ref={containerRef} className="h-full w-full">
       {!nearViewport ? (
-        <div className="flex h-full w-full items-center justify-center bg-newBgColorInner text-newTextColor/60" aria-hidden="true">
+        <div className="flex h-full w-full items-center justify-center bg-white text-[#17201a]/60" aria-hidden="true">
           <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor">
             <path d="M8 5v14l11-7z" />
           </svg>
@@ -147,7 +147,7 @@ export const FileThumbnail: FC<{ file: FileItem; className?: string }> = ({ file
 
   if (presentation.mediaKind === 'audio') {
     return (
-      <div className="flex h-full w-full items-center justify-center bg-newBgColorInner text-newTextColor/60">
+      <div className="flex h-full w-full items-center justify-center bg-white text-[#17201a]/60">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M9 18V5l12-2v13" />
           <circle cx="6" cy="18" r="3" />
@@ -212,7 +212,7 @@ export const FilePreview: FC<{ file: FileItem; drawer?: boolean }> = ({ file, dr
 
   if (preview.kind === 'audio' && preview.src) {
     return (
-      <div className="rounded-[8px] border border-newColColor bg-newBgColorInner p-[16px]">
+      <div className="rounded-[8px] border border-newColColor bg-white p-[16px]">
         <AudioPlayer src={mediaDirectory.set(preview.src)} height={drawer ? undefined : 56} />
       </div>
     );

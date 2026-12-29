@@ -45,7 +45,7 @@ export const FilePreviewModal: FC<{
   const isOpening = pendingFileId === file.id;
 
   return (
-    <div className="flex flex-col gap-[15px] w-[760px] max-w-full text-textColor">
+    <div className="flex flex-col gap-[15px] w-[760px] max-w-full text-[#17201a]">
       <div className="text-[16px] font-[600] truncate">{file.name}</div>
 
       <FilePreview file={previewFile} />
@@ -64,7 +64,7 @@ export const FilePreviewModal: FC<{
       )}
 
       {!mediaOnly && <div className="flex items-center justify-between gap-[10px] flex-wrap">
-        <div className="text-[12px] text-newTextColor/65">
+        <div className="text-[12px] text-[#17201a]/65">
           {(presentation.isDesign
             ? t(designLabel.key, designLabel.fallback)
             : file.type || t('file_type_file', 'file'))} · {fileSize(file.fileSize, t)}
@@ -84,14 +84,14 @@ export const FilePreviewModal: FC<{
                 modal.closeAll();
                 onDetails(previewFile);
               }}
-              className="px-[16px] py-[10px] rounded-[8px] border border-newColColor text-textColor text-[13px] font-[500] hover:bg-boxHover transition-all"
+              className="px-[16px] py-[10px] rounded-[8px] border border-newColColor text-[#17201a] text-[13px] font-[500] hover:bg-[#e6f3e8] transition-all"
             >
               {t('details', 'Details')}
             </button>
           )}
           <button
             onClick={() => window.open(mediaDirectory.set(file.path), '_blank')}
-            className="px-[16px] py-[10px] rounded-[8px] border border-newColColor text-textColor text-[13px] font-[500] hover:bg-boxHover transition-all"
+            className="px-[16px] py-[10px] rounded-[8px] border border-newColColor text-[#17201a] text-[13px] font-[500] hover:bg-[#e6f3e8] transition-all"
           >
             {t('download', 'Download')}
           </button>
@@ -101,7 +101,7 @@ export const FilePreviewModal: FC<{
                 modal.closeAll();
                 onNewPostDraft(file);
               }}
-              className="px-[16px] py-[10px] rounded-[8px] bg-btnPrimary text-white text-[13px] font-[500] hover:opacity-90 transition-all flex items-center gap-[6px]"
+              className="px-[16px] py-[10px] rounded-[8px] bg-[#3d9a50] text-white text-[13px] font-[500] hover:opacity-90 transition-all flex items-center gap-[6px]"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 5v14M5 12h14" />

@@ -240,7 +240,7 @@ function RecipeFields({ prefix = '' }: { prefix?: string }) {
             value={voice}
             onChange={(value) => form.setValue(prefix + 'voice', value)}
             ariaLabel={tr('ps_voice')}
-            className="h-[42px] bg-newBgColorInner px-[16px] border border-newTableBorder rounded-[8px]"
+            className="h-[42px] bg-white px-[16px] border border-[#e3e8e3] rounded-[8px]"
           />
         </div>
       ) : (
@@ -327,7 +327,7 @@ export function RecipeForm({
       <RecipeFields />
       <Input name="estimate" label={tr('ps_estimate')} inputMode="decimal" />
       <Textarea name="costNote" label={tr('ps_cost_note')} maxLength={500} />
-      <p className="text-newTableText">{tr('ps_cost_warning')}</p>
+      <p className="text-[#5c6a60]">{tr('ps_cost_warning')}</p>
     </Frame>
   );
 }
@@ -656,7 +656,7 @@ function SceneFields({
     ],
   });
   return (
-    <fieldset className="border border-newTableBorder rounded-[12px] p-[16px] grid gap-[12px]">
+    <fieldset className="bg-white border border-[#e3e8e3] rounded-[16px] shadow-[0_1px_2px_rgba(23,32,26,.05),0_8px_24px_rgba(23,32,26,.05)] p-[16px] grid gap-[12px]">
       <legend>
         {tr('ps_scene')} {i + 1}
       </legend>

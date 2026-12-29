@@ -170,27 +170,27 @@ export const StepBrand = forwardRef<SetupBrandHandle>(function StepBrand(_, ref)
       )}
     >
       {isLoading ? (
-        <div className="max-w-[680px] bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[20px]">
+        <div className="max-w-[680px] bg-newBgColorInner border border-newTableBorder rounded-[16px] p-[20px]">
           <p role="status" className="text-[13px] text-newTableText">{t('setup_brand_loading', 'Loading your brand...')}</p>
         </div>
       ) : !available ? (
-        <div className="max-w-[680px] bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[20px]">
+        <div className="max-w-[680px] bg-newBgColorInner border border-newTableBorder rounded-[16px] p-[20px]">
           <p className="text-[14px] text-textColor font-[500]">{t('setup_brand_unavailable_title', 'Brand Kits are not available here')}</p>
           <p className="text-[13px] text-newTableText mt-[6px]">
             {t('setup_brand_unavailable_body', 'Skip this optional step. You can review your plan or ask an administrator to set up a brand later.')}
           </p>
         </div>
       ) : loadError && !existingBrand ? (
-        <div role="alert" className="max-w-[680px] bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[20px]">
+        <div role="alert" className="max-w-[680px] bg-newBgColorInner border border-newTableBorder rounded-[16px] p-[20px]">
           <p className="text-[14px] font-[500] text-dangerText">{loadError}</p>
           <Button secondary onClick={() => { void mutate(); }} className="mt-[12px]">
             {t('try_again', 'Try again')}
           </Button>
         </div>
       ) : (
-        <div className="max-w-[680px] flex flex-col gap-[20px] bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[20px]">
+        <div className="max-w-[680px] flex flex-col gap-[20px] bg-newBgColorInner border border-newTableBorder rounded-[16px] p-[20px]">
           {loadError && (
-            <div role="alert" className="flex flex-wrap items-center justify-between gap-[12px] rounded-[8px] border border-newTableBorder p-[12px] text-[13px] text-dangerText">
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-[12px] rounded-[12px] border border-newTableBorder p-[12px] text-[13px] text-dangerText">
               {t('brand_refresh_failed', 'Some brand details could not be refreshed.')}
               <Button secondary onClick={() => { void mutate(); }}>{t('try_again', 'Try again')}</Button>
             </div>
@@ -211,7 +211,7 @@ export const StepBrand = forwardRef<SetupBrandHandle>(function StepBrand(_, ref)
           <div className="flex flex-col gap-[10px]">
             <div className="text-[14px] font-[500] text-textColor">{t('setup_brand_logo', 'Main logo')}</div>
             <div className="flex items-center gap-[12px]">
-              <div className="w-[64px] h-[64px] rounded-[8px] border border-newTableBorder bg-newBgColor flex items-center justify-center overflow-hidden text-[11px] text-newTableText">
+              <div className="w-[64px] h-[64px] rounded-[12px] border border-newTableBorder bg-newBgColor flex items-center justify-center overflow-hidden text-[11px] text-newTableText">
                 {mainLogo ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={mainLogo.path} alt={mainLogo.name} className="w-full h-full object-contain p-[4px]" />
@@ -245,8 +245,8 @@ export const StepBrand = forwardRef<SetupBrandHandle>(function StepBrand(_, ref)
             <div className="text-[14px] font-[500] text-textColor">{t('setup_brand_colours', 'Brand colors')}</div>
             <div className="flex flex-wrap items-center gap-[10px]">
               {palette.map((entry, index) => (
-                <div key={`${entry.hex}-${index}`} className="flex items-center gap-[6px] border border-newTableBorder rounded-[8px] px-[8px] py-[6px]">
-                  <span className="w-[20px] h-[20px] rounded-[4px] border border-newTableBorder" style={{ backgroundColor: entry.hex }} />
+                <div key={`${entry.hex}-${index}`} className="flex items-center gap-[6px] border border-newTableBorder rounded-[12px] px-[8px] py-[6px]">
+                  <span className="w-[20px] h-[20px] rounded-[16px] border border-newTableBorder" style={{ backgroundColor: entry.hex }} />
                   <span className="text-[12px] text-newTableText">{entry.hex}</span>
                   <Button
                     aria-label={t('setup_brand_remove_colour', 'Remove {{color}}', { color: entry.hex, colour: entry.hex })}

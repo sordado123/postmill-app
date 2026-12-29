@@ -92,7 +92,7 @@ function MultiFileInput({
   return (
     <div className="mb-3">
       {label && (
-        <label className="block text-xs text-newTextColor/70 mb-1">
+        <label className="block text-xs text-[#17201a]/70 mb-1">
           {label}
           {required && <span className="text-dangerText ml-1">*</span>}
         </label>
@@ -101,7 +101,7 @@ function MultiFileInput({
         <button
           type="button"
           onClick={picker.open}
-          className="flex-1 px-3 py-2 rounded-lg border border-studioBorder bg-newBgColorInner text-newTextColor text-sm text-left hover:bg-boxHover transition-colors"
+          className="flex-1 px-3 py-2 rounded-lg border border-[#e3e8e3] bg-white text-[#17201a] text-sm text-left hover:bg-[#e6f3e8] transition-colors"
         >
           {t('choose_x_files_ellipsis', 'Choose {{type}} files...', {
             type: mediaTypeNoun(t, acceptType),
@@ -111,14 +111,14 @@ function MultiFileInput({
           <button
             type="button"
             onClick={() => onChange([])}
-            className="px-2 py-2 rounded-lg text-newTextColor/60 hover:text-dangerText transition-colors"
+            className="px-2 py-2 rounded-lg text-[#17201a]/60 hover:text-dangerText transition-colors"
             aria-label={t('clear_files', 'Clear files')}
           >
             ✕
           </button>
         )}
       </div>
-      <div className="mt-1 text-[10px] text-newTextColor/65">
+      <div className="mt-1 text-[10px] text-[#17201a]/65">
         {t('x_of_max_files_selected', '{{selected}} of {{max}} selected', {
           selected: selected.length,
           max: maxFiles,
@@ -129,13 +129,13 @@ function MultiFileInput({
           {selected.map((item, index) => (
             <li
               key={`${item.fileId || item.url}-${index}`}
-              className="flex items-center gap-2 rounded-md bg-newBgColor/40 px-2 py-1 text-xs"
+              className="flex items-center gap-2 rounded-md bg-[#f3f5f3]/40 px-2 py-1 text-xs"
             >
               <span className="flex-1 truncate">{item.url || item.fileId}</span>
               <button
                 type="button"
                 onClick={() => onChange(selected.filter((_, itemIndex) => itemIndex !== index))}
-                className="px-1 text-newTextColor/60 hover:text-dangerText transition-colors"
+                className="px-1 text-[#17201a]/60 hover:text-dangerText transition-colors"
                 aria-label={t('remove_file', 'Remove file')}
               >
                 ✕
@@ -144,7 +144,7 @@ function MultiFileInput({
           ))}
         </ul>
       )}
-      {help && <p className="text-[10px] text-newTextColor/65 mt-1">{help}</p>}
+      {help && <p className="text-[10px] text-[#17201a]/65 mt-1">{help}</p>}
       {picker.element}
     </div>
   );
@@ -230,7 +230,7 @@ function SingleFileInput({ value, onChange, label, help, required, acceptType = 
   return (
     <div className="mb-3">
       {label && (
-        <label className="block text-xs text-newTextColor/70 mb-1">
+        <label className="block text-xs text-[#17201a]/70 mb-1">
           {label}
           {required && <span className="text-dangerText ml-1">*</span>}
         </label>
@@ -239,7 +239,7 @@ function SingleFileInput({ value, onChange, label, help, required, acceptType = 
         <button
           type="button"
           onClick={handleChooseFile}
-          className="flex-1 px-3 py-2 rounded-lg border border-studioBorder bg-newBgColorInner text-newTextColor text-sm text-left hover:bg-boxHover transition-colors"
+          className="flex-1 px-3 py-2 rounded-lg border border-[#e3e8e3] bg-white text-[#17201a] text-sm text-left hover:bg-[#e6f3e8] transition-colors"
         >
           {display ? (
             <span className="truncate block">{display}</span>
@@ -251,7 +251,7 @@ function SingleFileInput({ value, onChange, label, help, required, acceptType = 
           <button
             type="button"
             onClick={handleRecord}
-            className="px-3 py-2 rounded-lg border border-studioBorder bg-newBgColorInner text-newTextColor text-sm hover:bg-boxHover transition-colors shrink-0"
+            className="px-3 py-2 rounded-lg border border-[#e3e8e3] bg-white text-[#17201a] text-sm hover:bg-[#e6f3e8] transition-colors shrink-0"
           >
             {t('designer_start_recording', '● Record')}
           </button>
@@ -260,7 +260,7 @@ function SingleFileInput({ value, onChange, label, help, required, acceptType = 
           <button
             type="button"
             onClick={handleClear}
-            className="px-2 py-2 rounded-lg text-newTextColor/60 hover:text-dangerText transition-colors"
+            className="px-2 py-2 rounded-lg text-[#17201a]/60 hover:text-dangerText transition-colors"
             aria-label={t('clear_file', 'Clear file')}
           >
             ✕
@@ -271,7 +271,7 @@ function SingleFileInput({ value, onChange, label, help, required, acceptType = 
         // eslint-disable-next-line @next/next/no-img-element -- external media preview
         <img src={selected.url} alt={t('preview', 'Preview')} className="mt-2 w-full max-h-32 object-cover rounded-lg" />
       )}
-      {help && <p className="text-[10px] text-newTextColor/65 mt-1">{help}</p>}
+      {help && <p className="text-[10px] text-[#17201a]/65 mt-1">{help}</p>}
       {picker.element}
     </div>
   );

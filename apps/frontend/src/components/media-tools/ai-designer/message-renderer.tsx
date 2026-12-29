@@ -103,7 +103,7 @@ export const MessageRenderer: React.FC<MessageRendererProps> = ({
       );
     default:
       return (
-        <div className="text-[13px] text-textColor/60">
+        <div className="text-[13px] text-[#17201a]/60">
           {t('unknown_message_kind', 'Unknown message kind')}
         </div>
       );
@@ -111,7 +111,7 @@ export const MessageRenderer: React.FC<MessageRendererProps> = ({
 };
 
 const TextMessage: React.FC<{ content: string }> = ({ content }) => (
-  <div className="text-[14px] text-textColor whitespace-pre-wrap">{content}</div>
+  <div className="text-[14px] text-[#17201a] whitespace-pre-wrap">{content}</div>
 );
 
 const MarkdownMessage: React.FC<{ md: string }> = ({ md }) => {
@@ -119,7 +119,7 @@ const MarkdownMessage: React.FC<{ md: string }> = ({ md }) => {
   return (
     <SafeContent
       content={html}
-      className="text-[14px] text-textColor max-w-none space-y-2 [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:ps-5 [&_ol]:ps-5 [&_code]:text-[13px] [&_code]:bg-boxHover [&_code]:rounded-sm [&_code]:px-1 [&_a]:text-btnPrimaryAccent [&_a]:underline"
+      className="text-[14px] text-[#17201a] max-w-none space-y-2 [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:ps-5 [&_ol]:ps-5 [&_code]:text-[13px] [&_code]:bg-[#e6f3e8] [&_code]:rounded-sm [&_code]:px-1 [&_a]:text-[#2e7d40] [&_a]:underline"
     />
   );
 };
@@ -136,7 +136,7 @@ const MediaMessage: React.FC<{
       closeOnClickOutside: true,
       closeOnEscape: true,
       withCloseButton: true,
-      classNames: { modal: 'w-[100%] max-w-[min(900px,calc(100vw-24px))] text-textColor' },
+      classNames: { modal: 'w-[100%] max-w-[min(900px,calc(100vw-24px))] text-[#17201a]' },
       children: (close) => <MediaLightbox item={item} close={close} />,
       size: 'lg',
     });
@@ -165,7 +165,7 @@ const MediaMessage: React.FC<{
         <video
           src={item.url}
           controls
-          className="max-w-[280px] max-h-[200px] rounded-lg border border-studioBorder"
+          className="max-w-[280px] max-h-[200px] rounded-lg border border-[#e3e8e3]"
         >
           <track kind="captions" src="" label={t('no_captions', 'No captions')} />
         </video>
@@ -180,12 +180,12 @@ const MediaMessage: React.FC<{
           <img
             src={item.url}
             alt={item.caption || t('preview', 'Preview')}
-            className="max-w-[280px] max-h-[200px] rounded-lg border border-studioBorder object-contain"
+            className="max-w-[280px] max-h-[200px] rounded-lg border border-[#e3e8e3] object-contain"
           />
         </button>
       )}
       {item.caption && (
-        <span className="text-[11px] text-textColor/60">{item.caption}</span>
+        <span className="text-[11px] text-[#17201a]/60">{item.caption}</span>
       )}
     </div>
   );
@@ -201,14 +201,14 @@ const MediaMessage: React.FC<{
         return (
           <div
             key={designId}
-            className="flex flex-col items-start gap-2 rounded-lg border border-studioBorder bg-newBgColorInner p-3"
+            className="flex flex-col items-start gap-2 rounded-lg border border-[#e3e8e3] bg-white p-3"
           >
             {title && (
-              <div className="text-[13px] font-medium text-textColor">{title}</div>
+              <div className="text-[13px] font-medium text-[#17201a]">{title}</div>
             )}
             <div className="flex flex-wrap gap-3">{groupItems.map(tile)}</div>
             {isVideoDraft && (
-              <div className="text-[12px] text-textColor/60">
+              <div className="text-[12px] text-[#17201a]/60">
                 {t(
                   'video_draft_open_in_designer',
                   'Video draft — open in Designer to animate & export'
@@ -246,7 +246,7 @@ const MediaLightbox: React.FC<{
         className="max-w-full max-h-[75vh] rounded-lg object-contain"
       />
       {item.caption && (
-        <div className="text-[13px] text-textColor/70">{item.caption}</div>
+        <div className="text-[13px] text-[#17201a]/70">{item.caption}</div>
       )}
       {item.designId && (
         <Button
@@ -275,9 +275,9 @@ const ProgressMessage: React.FC<{
 
   return (
     <div className="flex flex-col gap-2 min-w-[220px]">
-      <div className="flex items-center justify-between text-[12px] text-textColor/80">
+      <div className="flex items-center justify-between text-[12px] text-[#17201a]/80">
         <span className="font-medium">{content.agent}</span>
-        <span className="text-newTableText">{content.phase}</span>
+        <span className="text-[#5c6a60]">{content.phase}</span>
       </div>
       <div className="h-2 w-full rounded-full bg-studioBorder overflow-hidden">
         <div
@@ -286,7 +286,7 @@ const ProgressMessage: React.FC<{
         />
       </div>
       {content.note && (
-        <div className="text-[12px] text-textColor/60">{content.note}</div>
+        <div className="text-[12px] text-[#17201a]/60">{content.note}</div>
       )}
     </div>
   );
@@ -309,7 +309,7 @@ export const TypingIndicator: React.FC<{ label?: string }> = ({ label }) => (
       className="h-[32px] w-auto"
     />
     {label && (
-      <span className="text-[12px] text-textColor/60">{label}</span>
+      <span className="text-[12px] text-[#17201a]/60">{label}</span>
     )}
   </div>
 );
@@ -417,7 +417,7 @@ const PlanMessage: React.FC<{
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="text-[14px] text-textColor">
+      <div className="text-[14px] text-[#17201a]">
         <strong className="font-medium">{t('intent_colon', 'Intent:')}</strong>{' '}
         {content.brief.intent}
       </div>
@@ -434,7 +434,7 @@ const PlanMessage: React.FC<{
                 className={`rounded-lg border p-3 transition-colors ${
                   selectedIds.includes(plan.variantId)
                     ? 'border-designerAccent bg-designerAccent/10'
-                    : 'border-studioBorder bg-newBgColorInner'
+                    : 'border-[#e3e8e3] bg-white'
                 }`}
               >
                 <Disclosure
@@ -458,11 +458,11 @@ const PlanMessage: React.FC<{
                         />
                         <span className="sr-only">{plan.concept}</span>
                       </label>
-                      <div className="min-w-0 text-[13px] font-medium text-textColor">
+                      <div className="min-w-0 text-[13px] font-medium text-[#17201a]">
                         {plan.concept}
-                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-normal text-textColor/60">
+                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-normal text-[#17201a]/60">
                           {styleTitle && (
-                            <span className="px-1.5 py-0.5 rounded-sm bg-designerAccent/15 text-[10px] font-medium text-textColor">
+                            <span className="px-1.5 py-0.5 rounded-sm bg-designerAccent/15 text-[10px] font-medium text-[#17201a]">
                               {styleTitle}
                             </span>
                           )}
@@ -481,7 +481,7 @@ const PlanMessage: React.FC<{
                               {plan.palette.slice(0, 6).map((color) => (
                                 <span
                                   key={color}
-                                  className="w-3 h-3 rounded-full border border-studioBorder"
+                                  className="w-3 h-3 rounded-full border border-[#e3e8e3]"
                                   style={{ backgroundColor: color }}
                                   title={color}
                                 />
@@ -524,7 +524,7 @@ const PlanMessage: React.FC<{
                                     e.target.value
                                   )
                                 }
-                                className="rounded-lg border border-studioBorder bg-newBgColorInner p-3 text-[14px] text-textColor outline-hidden focus:border-designerAccent resize-none"
+                                className="rounded-lg border border-[#e3e8e3] bg-white p-3 text-[14px] text-[#17201a] outline-hidden focus:border-designerAccent resize-none"
                               />
                             </div>
                           );
@@ -554,7 +554,7 @@ const PlanMessage: React.FC<{
       )}
 
       {canAccept && selectedIds.length > 1 && (
-        <div className="text-[12px] text-textColor/60">
+        <div className="text-[12px] text-[#17201a]/60">
           {t(
             'all_plans_will_be_generated',
             'All plans will be generated — select exactly one to generate only that variant.'
@@ -606,7 +606,7 @@ const PlanMessage: React.FC<{
             value={reviseText}
             onChange={(e) => setReviseText(e.target.value)}
             placeholder={t('what_would_you_like_to_change', 'What would you like to change?')}
-            className="min-h-[80px] rounded-lg border border-studioBorder bg-newBgColorInner p-3 text-[14px] text-textColor outline-hidden focus:border-designerAccent resize-none"
+            className="min-h-[80px] rounded-lg border border-[#e3e8e3] bg-white p-3 text-[14px] text-[#17201a] outline-hidden focus:border-designerAccent resize-none"
           />
           <div className="flex justify-end gap-2">
             <Button

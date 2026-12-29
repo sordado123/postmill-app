@@ -63,7 +63,7 @@ export const Voiceover: FC<VoiceoverProps> = ({ voices, onGenerated }) => {
 
   return (
     <div className="flex flex-col gap-[16px] max-w-[560px]">
-      <p className="text-[13px] text-newTextColor/60">
+      <p className="text-[13px] text-[#17201a]/60">
         {t('heygen_voiceover_intro', 'Generate a voiceover track from text using any HeyGen voice. It saves to your Files audio folder.')}
       </p>
 
@@ -71,17 +71,17 @@ export const Voiceover: FC<VoiceoverProps> = ({ voices, onGenerated }) => {
         type="button"
         onClick={() =>
           modal.openModal({
-            classNames: { modal: 'text-textColor' },
+            classNames: { modal: 'text-[#17201a]' },
             children: <VoicePicker voices={voices} selectedId={voice?.voiceId} onSelect={(v) => setVoice({ voiceId: v.voiceId, name: v.name })} />,
           })
         }
-        className="flex items-center justify-between gap-[8px] px-[12px] py-[10px] rounded-[10px] border border-studioBorder hover:border-[#2B5CD3] transition-all text-left"
+        className="flex items-center justify-between gap-[8px] px-[12px] py-[10px] rounded-[10px] border border-[#e3e8e3] hover:border-[#3d9a50] transition-all text-left"
       >
         <div>
-          <div className="text-[13px] text-textColor">{voice?.name || t('heygen_pick_a_voice', 'Pick a voice')}</div>
-          <div className="text-[11px] text-newTextColor/60">{t('heygen_voice_label', 'Voice')}</div>
+          <div className="text-[13px] text-[#17201a]">{voice?.name || t('heygen_pick_a_voice', 'Pick a voice')}</div>
+          <div className="text-[11px] text-[#17201a]/60">{t('heygen_voice_label', 'Voice')}</div>
         </div>
-        <span className="text-newTextColor/60">🎙️</span>
+        <span className="text-[#17201a]/60">🎙️</span>
       </button>
 
       <textarea
@@ -89,14 +89,14 @@ export const Voiceover: FC<VoiceoverProps> = ({ voices, onGenerated }) => {
         onChange={(e) => setText(e.target.value)}
         placeholder={t('heygen_type_script_to_read_aloud', 'Type the script to read aloud…')}
         rows={7}
-        className="w-full px-[12px] py-[10px] rounded-[10px] bg-newBgColorInner border border-studioBorder text-[13px] text-textColor outline-hidden focus:border-[#2B5CD3] resize-none"
+        className="w-full px-[12px] py-[10px] rounded-[10px] bg-white border border-[#e3e8e3] text-[13px] text-[#17201a] outline-hidden focus:border-[#3d9a50] resize-none"
       />
 
       <button
         type="button"
         onClick={generate}
         disabled={!valid || generating}
-        className="px-[20px] h-[42px] rounded-[10px] bg-[#2B5CD3] text-white text-[14px] font-[600] hover:bg-[#2B5CD3]/80 disabled:opacity-40 disabled:cursor-not-allowed transition-all w-fit"
+        className="px-[20px] h-[42px] rounded-[10px] bg-[#3d9a50] text-white text-[14px] font-[600] hover:bg-[#3d9a50]/80 disabled:opacity-40 disabled:cursor-not-allowed transition-all w-fit"
       >
         {generating ? t('heygen_starting', 'Starting…') : t('heygen_generate_voiceover_to_files', 'Generate voiceover → Files')}
       </button>

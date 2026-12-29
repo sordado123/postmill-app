@@ -3,7 +3,7 @@
 import React from 'react';
 
 const inputClass =
-  'bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px] disabled:opacity-60';
+  'bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px] disabled:opacity-60';
 
 export interface BudgetLimitsValue {
   enabled: boolean;
@@ -60,14 +60,14 @@ export const BudgetLimitsFields: React.FC<{
             });
           }}
         />
-        <div className="relative w-[44px] h-[24px] bg-newTableBorder rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:inset-s-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-[20px] after:w-[20px] after:transition-all peer-checked:bg-btnPrimary peer-focus-visible:ring-2 peer-focus-visible:ring-btnPrimary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-newBgColorInner peer-disabled:opacity-60" />
-        <span className="text-[13px] text-textColor">{labels.enabled}</span>
+        <div className="relative w-[44px] h-[24px] bg-newTableBorder rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:inset-s-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-[20px] after:w-[20px] after:transition-all peer-checked:bg-[#3d9a50] peer-focus-visible:ring-2 peer-focus-visible:ring-btnPrimary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-newBgColorInner peer-disabled:opacity-60" />
+        <span className="text-[13px] text-[#17201a]">{labels.enabled}</span>
       </label>
 
       {value.enabled && (
         <>
           <div className="flex flex-col gap-[4px]">
-            <label className="text-[13px] text-newTableText">{labels.monthlyCap}</label>
+            <label className="text-[13px] text-[#5c6a60]">{labels.monthlyCap}</label>
             <input
               className={inputClass}
               type="number"
@@ -82,7 +82,7 @@ export const BudgetLimitsFields: React.FC<{
           </div>
 
           <div className="flex flex-col gap-[4px]">
-            <label className="text-[13px] text-newTableText">{labels.dailyCap}</label>
+            <label className="text-[13px] text-[#5c6a60]">{labels.dailyCap}</label>
             <input
               className={inputClass}
               type="number"
@@ -97,10 +97,10 @@ export const BudgetLimitsFields: React.FC<{
           </div>
 
           <div className="flex flex-col gap-[4px]">
-            <label className="text-[13px] text-newTableText">{labels.threshold}</label>
+            <label className="text-[13px] text-[#5c6a60]">{labels.threshold}</label>
             <div className="flex items-center gap-[12px]">
               <input
-                className="flex-1 accent-btnPrimary"
+                className="flex-1 accent-[#3d9a50]"
                 type="range"
                 min="0"
                 max="100"
@@ -109,9 +109,9 @@ export const BudgetLimitsFields: React.FC<{
                 value={threshold}
                 onChange={(e) => onChange({ thresholdPct: e.target.value })}
               />
-              <span className="text-[13px] text-textColor min-w-[40px] text-end">{threshold}%</span>
+              <span className="text-[13px] text-[#17201a] min-w-[40px] text-end">{threshold}%</span>
             </div>
-            <div className="text-[11px] text-newTableText">{labels.thresholdHelp}</div>
+            <div className="text-[11px] text-[#5c6a60]">{labels.thresholdHelp}</div>
           </div>
         </>
       )}

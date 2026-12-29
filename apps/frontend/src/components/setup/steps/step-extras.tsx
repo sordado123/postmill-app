@@ -68,13 +68,13 @@ function CollapsibleSection({
   const contentId = `setup-extra-${id}`;
   const buttonId = `${contentId}-button`;
   return (
-    <section className="bg-newBgColorInner border border-newTableBorder rounded-[12px]">
+    <section className="bg-newBgColorInner border border-newTableBorder rounded-[16px]">
       <Button
         id={buttonId}
         aria-expanded={open}
         aria-controls={open ? contentId : undefined}
         onClick={onToggle}
-        className="w-full h-auto! min-h-[40px] bg-transparent! text-textColor! hover:bg-boxHover border-0 rounded-[12px] px-[16px]! py-[14px]"
+        className="w-full h-auto! min-h-[40px] bg-transparent! text-textColor! hover:bg-boxHover border-0 rounded-[16px] px-[16px]! py-[14px]"
         innerClassName="w-full justify-between! gap-[16px]"
       >
         <span className="flex flex-col items-start gap-[3px] text-start">

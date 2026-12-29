@@ -218,12 +218,12 @@ export function ProductionWorkspace({ initialSlot }: { initialSlot?: string }) {
       ),
     });
   return (
-    <div className="max-w-[1300px] grid gap-[20px]">
+    <div className="max-w-[1300px] grid gap-[20px] text-[#17201a]">
       <header>
-        <h1 className="text-[26px]">{tr('ps_title')}</h1>
-        <p className="text-newTableText">{tr('ps_intro')}</p>
+        <h1 className="text-[26px] font-[700] tracking-[-0.02em] text-[#17201a]">{tr('ps_title')}</h1>
+        <p className="text-[#5c6a60]">{tr('ps_intro')}</p>
       </header>
-      <p className="text-[13px] text-newTableText">{tr('ps_key_hint')}</p>
+      <p className="text-[13px] text-[#5c6a60]">{tr('ps_key_hint')}</p>
       <p className="text-[13px]">
         {tr('ps_total')}: {money(data.costs.knownCents)} /{' '}
         {data.costs.unknownItems}
@@ -248,12 +248,12 @@ export function ProductionWorkspace({ initialSlot }: { initialSlot?: string }) {
       {notice && (
         <p
           role="status"
-          className="border border-newTableBorder rounded-[8px] p-[12px]"
+          className="border border-[#e3e8e3] rounded-[8px] p-[12px]"
         >
           {notice}
         </p>
       )}
-      <p className="text-[13px] text-newTableText">{tr('ps_read_only')}</p>
+      <p className="text-[13px] text-[#5c6a60]">{tr('ps_read_only')}</p>
       <div className="flex flex-wrap gap-[12px]">
         <Button secondary disabled={busy || batch} onClick={() => mutate()}>
           {tr('ps_refresh')}
@@ -288,7 +288,7 @@ export function ProductionWorkspace({ initialSlot }: { initialSlot?: string }) {
               visible.map((recipe) => (
                 <article
                   key={recipe.id}
-                  className="border border-newTableBorder rounded-[12px] p-[20px] grid gap-[8px]"
+                  className="bg-white border border-[#e3e8e3] rounded-[16px] shadow-[0_1px_2px_rgba(23,32,26,.05),0_8px_24px_rgba(23,32,26,.05)] p-[20px] grid gap-[8px]"
                 >
                   <h2 className="font-semibold">
                     {recipe.data.name} · {recipe.revision}
@@ -347,12 +347,12 @@ export function ProductionWorkspace({ initialSlot }: { initialSlot?: string }) {
                 {visible.map((asset) => (
                   <article
                     key={asset.id}
-                    className="p-[20px] border border-newTableBorder rounded-[12px] grid gap-[12px]"
+                    className="p-[20px] bg-white border border-[#e3e8e3] rounded-[16px] shadow-[0_1px_2px_rgba(23,32,26,.05),0_8px_24px_rgba(23,32,26,.05)] grid gap-[12px]"
                   >
                     <h2>{asset.file?.name || tr('ps_blocked')}</h2>
                     <p
                       className={
-                        asset.usable ? 'text-textColor' : 'text-dangerText'
+                        asset.usable ? 'text-[#17201a]' : 'text-dangerText'
                       }
                     >
                       {asset.usable ? tr('ps_available') : tr('ps_blocked')}
@@ -487,7 +487,7 @@ export function ProductionWorkspace({ initialSlot }: { initialSlot?: string }) {
               <span role="status">
                 {progress && tr('ps_batch_progress') + ': ' + progress}
               </span>
-              <p className="text-[13px] text-newTableText">
+              <p className="text-[13px] text-[#5c6a60]">
                 {tr('ps_batch_run')}
               </p>
             </div>
@@ -497,7 +497,7 @@ export function ProductionWorkspace({ initialSlot }: { initialSlot?: string }) {
             {boardWindow.visible.map((piece) => (
               <article
                 key={piece.id}
-                className="p-[20px] border border-newTableBorder bg-newBgColorInner rounded-[12px] grid gap-[12px]"
+                className="p-[20px] bg-white border border-[#e3e8e3] rounded-[16px] shadow-[0_1px_2px_rgba(23,32,26,.05),0_8px_24px_rgba(23,32,26,.05)] grid gap-[12px]"
               >
                 <h2 className="text-[18px] font-semibold">
                   {piece.data.title}
@@ -507,7 +507,7 @@ export function ProductionWorkspace({ initialSlot }: { initialSlot?: string }) {
                   · {tr('ps_current')} {piece.revision} ·{' '}
                   {piece.data.scenes.length} {tr('ps_scene')}
                 </p>
-                <p className="text-newTableText">{piece.data.goal}</p>
+                <p className="text-[#5c6a60]">{piece.data.goal}</p>
                 <p>
                   {piece.data.recipe.estimatedCostCents === null
                     ? tr('ps_unknown')
@@ -571,7 +571,7 @@ export function ProductionWorkspace({ initialSlot }: { initialSlot?: string }) {
                     visibleOutputs.map((output) => (
                       <div
                         key={output.id}
-                        className="border-t border-newTableBorder pt-[8px] grid gap-[8px]"
+                        className="border-t border-[#e3e8e3] pt-[8px] grid gap-[8px]"
                       >
                         <p>
                           {output.format} ·{' '}
@@ -855,7 +855,7 @@ function OutputReview({
           {output.designId ? (
             <TeamDesignPreview designId={output.designId} />
           ) : (
-            <div className="whitespace-pre-wrap border border-newTableBorder rounded-[8px] p-[16px]">
+            <div className="whitespace-pre-wrap border border-[#e3e8e3] rounded-[8px] p-[16px]">
               {piece.data.scenes.map((s) => s.text || s.narration).join('\n\n')}
             </div>
           )}
@@ -946,7 +946,7 @@ function OutputReview({
               {tr('ps_calendar')}
             </Button>
           )}
-          <p className="text-newTableText">{tr('ps_calendar_hint')}</p>
+          <p className="text-[#5c6a60]">{tr('ps_calendar_hint')}</p>
           <Link href="/files" className="underline">
             {tr('ps_download')}
           </Link>

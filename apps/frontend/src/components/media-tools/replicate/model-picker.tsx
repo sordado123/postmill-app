@@ -79,7 +79,7 @@ export function ModelPicker({ categoryKey, disabled = false }: ModelPickerProps)
 
   return (
     <div>
-      <label htmlFor="replicate-model" className="block text-xs uppercase tracking-wider text-newTextColor/70 mb-1.5">
+      <label htmlFor="replicate-model" className="block text-xs uppercase tracking-wider text-[#17201a]/70 mb-1.5">
         {t('model', 'Model')}
       </label>
       <select
@@ -87,7 +87,7 @@ export function ModelPicker({ categoryKey, disabled = false }: ModelPickerProps)
         value={selectedModel?.id || ''}
         onChange={(e) => loadModel(e.target.value)}
         disabled={disabled}
-        className="w-full px-3 py-2.5 rounded-lg border border-studioBorder bg-newBgColorInner text-textColor text-sm focus:outline-hidden focus:border-designerAccent disabled:opacity-60"
+        className="w-full px-3 py-2.5 rounded-lg border border-[#e3e8e3] bg-white text-[#17201a] text-sm focus:outline-hidden focus:border-designerAccent disabled:opacity-60"
       >
         <option value="">{t('select_a_model', 'Select a model…')}</option>
         {warm.length > 0 && (
@@ -110,7 +110,7 @@ export function ModelPicker({ categoryKey, disabled = false }: ModelPickerProps)
         )}
       </select>
       {selectedNotes && selectedNotes.length > 0 && (
-        <ul className="mt-1.5 space-y-0.5 text-xs text-newTextColor/70 list-disc pl-4">
+        <ul className="mt-1.5 space-y-0.5 text-xs text-[#17201a]/70 list-disc pl-4">
           {selectedNotes.map((note) => (
             <li key={note}>{note}</li>
           ))}

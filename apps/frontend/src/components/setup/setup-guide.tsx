@@ -155,7 +155,7 @@ export function SetupGuidePanel() {
     <aside
       id="setup-guide-panel"
       aria-labelledby="setup-guide-title"
-      className="w-[340px] shrink-0 min-h-0 overflow-y-auto border-s border-newBorder bg-newBgColorInner mobile:w-full mobile:border-s-0"
+      className="w-[340px] shrink-0 min-h-0 overflow-y-auto m-[16px] ms-0 mobile:m-[12px] rounded-[16px] border border-[#e3e8e3] bg-white shadow-[0_1px_2px_rgba(23,32,26,.05),0_8px_24px_rgba(23,32,26,.05)] mobile:w-auto"
     >
       <div className="flex items-start justify-between gap-[12px] px-[20px] pt-[20px]">
         <div>
@@ -211,7 +211,7 @@ export function SetupGuidePanel() {
         <div className="flex flex-col items-start gap-[10px] mt-[10px] text-[13px]">
           <a
             href="mailto:support@postmill.ai"
-            className="text-btnPrimaryAccent hover:underline rounded-[4px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-btnPrimary/40"
+            className="text-btnPrimaryAccent hover:underline rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-btnPrimary/40"
           >
             {t('setup_help_support', 'Contact support')}
           </a>
@@ -219,7 +219,7 @@ export function SetupGuidePanel() {
             href="https://docs.postmill.ai/user-guide/first-run-setup"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-btnPrimaryAccent hover:underline rounded-[4px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-btnPrimary/40"
+            className="text-btnPrimaryAccent hover:underline rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-btnPrimary/40"
           >
             {t('setup_guide_full_guide', 'Read the full guide')}
           </a>

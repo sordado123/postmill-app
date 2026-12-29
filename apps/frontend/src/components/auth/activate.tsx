@@ -69,7 +69,7 @@ export function Activate() {
   return (
     <div className="flex flex-col flex-1">
       <div>
-        <h1 className="text-3xl font-bold text-start mb-4 cursor-pointer">
+        <h1 className="text-[28px] font-[700] tracking-[-0.3px] text-[#17201a] text-start mb-4 cursor-pointer">
           {t('activate_your_account', 'Activate your account')}
         </h1>
       </div>
@@ -101,7 +101,7 @@ export function Activate() {
             ) : (
               <Button
                 onClick={resetToForm}
-                className="rounded-[10px] h-[52px]!"
+                className="rounded-full! h-[52px]!"
               >
                 {t('send_again', 'Send Again')}
               </Button>
@@ -116,7 +116,7 @@ export function Activate() {
               )}
             </div>
             <Link href="/auth/login">
-              <Button className="rounded-[10px] h-[52px]! w-full">
+              <Button className="rounded-full! h-[52px]! w-full">
                 {t('go_to_login', 'Go to Login')}
               </Button>
             </Link>
@@ -133,7 +133,7 @@ export function Activate() {
               />
               <Button
                 type="submit"
-                className="rounded-[10px] h-[52px]!"
+                className="rounded-full! h-[52px]!"
                 loading={loading}
                 disabled={cooldown > 0}
               >
@@ -149,7 +149,7 @@ export function Activate() {
         {status !== 'already_activated' && (
           <p className="mt-4 text-sm text-textColor">
             {t('already_activated', 'Already activated?')}&nbsp;
-            <Link href="/auth/login" className="underline cursor-pointer">
+            <Link href="/auth/login" className="underline cursor-pointer text-[#2e7d40] font-[600]">
               {t('sign_in', 'Sign in')}
             </Link>
           </p>

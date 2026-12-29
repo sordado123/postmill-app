@@ -141,7 +141,7 @@ export function CommandPalette({ categories }: { categories: CategoryDefinition[
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-lg rounded-xl border border-studioBorder bg-newBgColor shadow-2xl overflow-hidden"
+        className="w-full max-w-lg rounded-xl border border-[#e3e8e3] bg-[#f3f5f3] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <input
@@ -164,11 +164,11 @@ export function CommandPalette({ categories }: { categories: CategoryDefinition[
             }
           }}
           placeholder={t('search_commands_placeholder', 'Search commands…')}
-          className="w-full px-4 py-3 bg-transparent text-textColor text-sm focus:outline-hidden border-b border-studioBorder"
+          className="w-full px-4 py-3 bg-transparent text-[#17201a] text-sm focus:outline-hidden border-b border-[#e3e8e3]"
         />
         <div className="max-h-80 overflow-y-auto py-1">
           {filtered.length === 0 && (
-            <div className="px-4 py-6 text-center text-xs text-newTextColor/65">{t('no_commands', 'No commands')}</div>
+            <div className="px-4 py-6 text-center text-xs text-[#17201a]/65">{t('no_commands', 'No commands')}</div>
           )}
           {filtered.map((a, i) => (
             <button
@@ -176,11 +176,11 @@ export function CommandPalette({ categories }: { categories: CategoryDefinition[
               onMouseEnter={() => setActive(i)}
               onClick={() => choose(a)}
               className={`w-full flex items-center justify-between px-4 py-2 text-left text-sm ${
-                i === active ? 'bg-designerAccent/20 text-textColor' : 'text-newTextColor/80'
+                i === active ? 'bg-designerAccent/20 text-[#17201a]' : 'text-[#17201a]/80'
               }`}
             >
               <span>{a.label}</span>
-              {a.hint && <span className="text-[10px] text-newTextColor/65">{a.hint}</span>}
+              {a.hint && <span className="text-[10px] text-[#17201a]/65">{a.hint}</span>}
             </button>
           ))}
         </div>

@@ -172,14 +172,14 @@ export const CampaignTemplatesSection: FC<{
   }, [campaignId, modal, onMutate, t, templates]);
 
   return (
-    <div className="p-[16px] border border-newTableBorder rounded-[12px] bg-newBgColor">
+    <div className="p-[16px] border border-[#e3e8e3] rounded-[12px] bg-[#f3f5f3]">
       <div className="flex items-center justify-between mb-[12px]">
         <div className="flex items-center gap-[8px]">
-          <h3 className="text-[16px] font-semibold text-textColor">
+          <h3 className="text-[16px] font-semibold text-[#17201a]">
             {t('post_templates', 'Post Templates')}
           </h3>
           {templates.length > 0 && (
-            <span className="text-[12px] text-newTableText">({templates.length})</span>
+            <span className="text-[12px] text-[#5c6a60]">({templates.length})</span>
           )}
         </div>
         {canUpdate && (
@@ -190,7 +190,7 @@ export const CampaignTemplatesSection: FC<{
       </div>
 
       {templates.length === 0 ? (
-        <div className="text-[13px] text-newTableText text-center py-[24px]">
+        <div className="text-[13px] text-[#5c6a60] text-center py-[24px]">
           {t(
             'no_tagged_templates',
             'No post templates yet. Click Add to tag a saved template to this campaign.'

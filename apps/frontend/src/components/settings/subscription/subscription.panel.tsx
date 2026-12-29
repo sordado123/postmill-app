@@ -186,13 +186,13 @@ const UsageBar: React.FC<UsageBarProps> = ({
   const isUnlimited = unlimited || limit >= 1000000;
   const pct = limit > 0 && !isUnlimited ? Math.min(100, (used / limit) * 100) : 0;
   const color =
-    pct >= 100 ? 'bg-red-500' : pct >= 80 ? 'bg-amber-500' : 'bg-btnPrimary';
+    pct >= 100 ? 'bg-red-500' : pct >= 80 ? 'bg-amber-500' : 'bg-[#3d9a50]';
 
   return (
     <div className="flex flex-col gap-[4px]">
       <div className="flex justify-between text-[13px]">
-        <span className="text-textColor">{label}</span>
-        <span className="text-newTableText">
+        <span className="text-[#17201a]">{label}</span>
+        <span className="text-[#5c6a60]">
           {isUnlimited ? (
             'Unlimited'
           ) : limit > 0 ? (
@@ -241,26 +241,26 @@ const PlanCard: React.FC<{
       onClick={onSelect}
       disabled={disabled || isCurrent}
       className={clsx(
-        'flex-1 text-start bg-newBgColorInner border rounded-[4px] p-[16px] flex flex-col gap-[8px] transition-all',
+        'flex-1 text-start bg-white border rounded-[4px] p-[16px] flex flex-col gap-[8px] transition-all',
         isSelected
-          ? 'border-btnPrimary ring-1 ring-btnPrimary'
-          : 'border-newTableBorder hover:border-newTableText',
+          ? 'border-[#3d9a50] ring-1 ring-btnPrimary'
+          : 'border-[#e3e8e3] hover:border-newTableText',
         (disabled || isCurrent) && 'opacity-60 cursor-not-allowed'
       )}
     >
       <div className="flex items-center justify-between">
-        <span className="text-[14px] font-semibold text-textColor">{tier}</span>
+        <span className="text-[14px] font-semibold text-[#17201a]">{tier}</span>
         {isCurrent && (
-          <span className="text-[11px] font-medium px-[6px] py-[2px] rounded-full bg-btnPrimary/10 text-btnPrimaryAccent">
+          <span className="text-[11px] font-medium px-[6px] py-[2px] rounded-full bg-[#3d9a50]/10 text-[#2e7d40]">
             {t('billing_current_plan', 'Current')}
           </span>
         )}
       </div>
       <div className="flex items-baseline gap-[4px]">
-        <span className="text-[28px] font-semibold text-textColor">{formatPlanPrice(price)}</span>
-        <span className="text-[13px] text-newTableText">{periodLabel}</span>
+        <span className="text-[28px] font-semibold text-[#17201a]">{formatPlanPrice(price)}</span>
+        <span className="text-[13px] text-[#5c6a60]">{periodLabel}</span>
       </div>
-      <div className="text-[12px] text-newTableText">
+      <div className="text-[12px] text-[#5c6a60]">
         {plan.channel} {t('channels', 'channels')} · {plan.video_exports}{' '}
         {t('video_exports_label', 'exports')} · {plan.storage_gb}{' '}
         {t('storage_gb_label', 'GB storage')}
@@ -282,16 +282,16 @@ const Stepper: React.FC<{
         type="button"
         disabled={disabled || value <= min}
         onClick={() => onChange(Math.max(min, value - 1))}
-        className="w-[32px] h-[32px] flex items-center justify-center rounded-[6px] bg-newBgColor border border-newTableBorder text-textColor disabled:opacity-40"
+        className="w-[32px] h-[32px] flex items-center justify-center rounded-[6px] bg-[#f3f5f3] border border-[#e3e8e3] text-[#17201a] disabled:opacity-40"
       >
         −
       </button>
-      <span className="w-[40px] text-center text-[14px] text-textColor">{value}</span>
+      <span className="w-[40px] text-center text-[14px] text-[#17201a]">{value}</span>
       <button
         type="button"
         disabled={disabled || value >= max}
         onClick={() => onChange(Math.min(max, value + 1))}
-        className="w-[32px] h-[32px] flex items-center justify-center rounded-[6px] bg-newBgColor border border-newTableBorder text-textColor disabled:opacity-40"
+        className="w-[32px] h-[32px] flex items-center justify-center rounded-[6px] bg-[#f3f5f3] border border-[#e3e8e3] text-[#17201a] disabled:opacity-40"
       >
         +
       </button>
@@ -696,7 +696,7 @@ export const SubscriptionPanel: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="bg-newBgColorInner border border-newTableBorder rounded-[4px] p-[24px] animate-pulse h-[200px]" />
+      <div className="bg-white border border-[#e3e8e3] rounded-[4px] p-[24px] animate-pulse h-[200px]" />
     );
   }
 
@@ -705,12 +705,12 @@ export const SubscriptionPanel: React.FC = () => {
     // until /billing/config resolves so a store-billed org never flashes "View plans".
     if (!configReady) {
       return (
-        <div className="bg-newBgColorInner border border-newTableBorder rounded-[4px] p-[24px] animate-pulse h-[120px]" />
+        <div className="bg-white border border-[#e3e8e3] rounded-[4px] p-[24px] animate-pulse h-[120px]" />
       );
     }
     return (
-      <div className="bg-newBgColorInner border border-newTableBorder rounded-[4px] p-[24px] flex flex-col items-center gap-[12px]">
-        <span className="text-[14px] text-newTableText">
+      <div className="bg-white border border-[#e3e8e3] rounded-[4px] p-[24px] flex flex-col items-center gap-[12px]">
+        <span className="text-[14px] text-[#5c6a60]">
           {managedByStore
             ? t('billing_subscribe_in_app', 'Plans on this deployment are purchased in the mobile app. Open the app to subscribe.')
             : t('no_subscription_yet', 'This workspace has no subscription yet.')}
@@ -726,7 +726,7 @@ export const SubscriptionPanel: React.FC = () => {
 
   if (error || !subscription || usage?.billingEnabled === false) {
     return (
-      <div className="bg-newBgColorInner border border-newTableBorder rounded-[4px] p-[24px] flex flex-col items-center gap-[12px]">
+      <div className="bg-white border border-[#e3e8e3] rounded-[4px] p-[24px] flex flex-col items-center gap-[12px]">
         <span className="text-[14px] text-red-500">
           {usage?.billingEnabled === false
             ? t('billing_not_enabled', 'Billing is not enabled for this workspace.')
@@ -831,22 +831,22 @@ export const SubscriptionPanel: React.FC = () => {
       ) : (
       <>
       {/* Current plan */}
-      <div className="bg-newBgColorInner border border-newTableBorder rounded-[4px] p-[20px] flex flex-col gap-[16px]">
+      <div className="bg-white border border-[#e3e8e3] rounded-[4px] p-[20px] flex flex-col gap-[16px]">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-[12px]">
           <div className="flex flex-col gap-[4px]">
             <div className="flex items-center gap-[8px]">
-              <h3 className="text-[16px] font-semibold text-textColor">
+              <h3 className="text-[16px] font-semibold text-[#17201a]">
                 {t('current_plan', 'Current plan')}
               </h3>
               {user?.isTrailing && (
-                <span className="text-[11px] font-medium px-[6px] py-[2px] rounded-full bg-btnPrimary/10 text-btnPrimaryAccent">
+                <span className="text-[11px] font-medium px-[6px] py-[2px] rounded-full bg-[#3d9a50]/10 text-[#2e7d40]">
                   {t('trial', 'Trial')}
                 </span>
               )}
             </div>
-            <div className="text-[24px] font-semibold text-textColor">
+            <div className="text-[24px] font-semibold text-[#17201a]">
               {PLAN_DISPLAY_NAMES[currentTier]} · {formatPlanPrice(price)}
-              <span className="text-[14px] text-newTableText font-normal">
+              <span className="text-[14px] text-[#5c6a60] font-normal">
                 {period === 'YEARLY'
                   ? t('billing_slash_year', '/year')
                   : t('billing_slash_month', '/month')}
@@ -854,20 +854,20 @@ export const SubscriptionPanel: React.FC = () => {
             </div>
             {((cancelScheduled && cancellationDate) ||
               (lifecycle === 'active' && renewalDate)) && (
-              <div className="text-[13px] text-newTableText">
+              <div className="text-[13px] text-[#5c6a60]">
                 {cancelScheduled
                   ? t('active_until_date', 'Active until {{date}}', { date: cancellationDate })
                   : t('renews_on_date', 'Renews on {{date}}', { date: renewalDate })}
               </div>
             )}
             {subscription?.isLifetime && (
-              <div className="text-[13px] text-btnPrimaryAccent">
+              <div className="text-[13px] text-[#2e7d40]">
                 {t('lifetime_plan', 'Lifetime plan')}
               </div>
             )}
           </div>
           {manualOrLifetime ? (
-            <span className="text-[13px] text-newTableText">
+            <span className="text-[13px] text-[#5c6a60]">
               {subscription?.trialEndsAt && !subscription.isLifetime
                 ? (ORGANICAT ? t('billing_card_free_trial', 'Teste gratuito de 14 dias sem cartão') : t('billing_card_free_trial_generic', 'Free trial, no card required'))
                 : t('billing_managed_by_admin', 'Managed by your administrator')}
@@ -882,7 +882,7 @@ export const SubscriptionPanel: React.FC = () => {
               </a>
             ) : null
           ) : !configReady ? null : cancelScheduled && !can('periodEndCancel') && !can('resumeAfterCancel') ? (
-            <span className="text-[13px] text-newTableText">
+            <span className="text-[13px] text-[#5c6a60]">
               {t('billing_resubscribe_after_end', 'You can subscribe again once the current period ends.')}
             </span>
           ) : (
@@ -899,14 +899,14 @@ export const SubscriptionPanel: React.FC = () => {
           )}
         </div>
         {managedByStore && !manualOrLifetime && (
-          <div className="text-[13px] text-newTableText">
+          <div className="text-[13px] text-[#5c6a60]">
             {t('billing_managed_by_store', 'Your subscription is managed through the app store on your phone.')}
           </div>
         )}
 
         {subscription?.pendingTier && (
           <div className="rounded-[4px] bg-amber-500/10 border border-amber-500/20 p-[12px] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-[12px]">
-            <span className="text-[13px] text-textColor">
+            <span className="text-[13px] text-[#17201a]">
               {cancelScheduled
                 ? t(
                     'pending_tier_ends',
@@ -938,8 +938,8 @@ export const SubscriptionPanel: React.FC = () => {
       )}
 
       {/* Usage */}
-      <div className="bg-newBgColorInner border border-newTableBorder rounded-[4px] p-[20px] flex flex-col gap-[16px]">
-        <h3 className="text-[16px] font-semibold text-textColor">
+      <div className="bg-white border border-[#e3e8e3] rounded-[4px] p-[20px] flex flex-col gap-[16px]">
+        <h3 className="text-[16px] font-semibold text-[#17201a]">
           {t('usage', 'Usage')}
         </h3>
         {usageData && limits ? (
@@ -994,7 +994,7 @@ export const SubscriptionPanel: React.FC = () => {
             />
           </div>
         ) : (
-          <div className="text-[13px] text-newTableText">
+          <div className="text-[13px] text-[#5c6a60]">
             {t('usage_unavailable', 'Usage data unavailable')}
           </div>
         )}
@@ -1002,8 +1002,8 @@ export const SubscriptionPanel: React.FC = () => {
 
       {/* Change plan (the store owns plan changes for native providers; PayPal revises through its own approval flow; hidden while a cancellation is scheduled — plans change only after an explicit resume) */}
       {canManageBilling && can('planChange') && !managedByStore && !cancelScheduled && !lapsed && (
-      <div className="bg-newBgColorInner border border-newTableBorder rounded-[4px] p-[20px] flex flex-col gap-[16px]">
-        <h3 className="text-[16px] font-semibold text-textColor">
+      <div className="bg-white border border-[#e3e8e3] rounded-[4px] p-[20px] flex flex-col gap-[16px]">
+        <h3 className="text-[16px] font-semibold text-[#17201a]">
           {t('change_plan', 'Change plan')}
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[12px]">
@@ -1024,7 +1024,7 @@ export const SubscriptionPanel: React.FC = () => {
             <Button loading={changeLoading} onClick={handleChangePlan}>
               {changeActionLabel}
             </Button>
-            <span className="text-[13px] text-newTableText">{changeHint}</span>
+            <span className="text-[13px] text-[#5c6a60]">{changeHint}</span>
           </div>
         )}
       </div>
@@ -1033,8 +1033,8 @@ export const SubscriptionPanel: React.FC = () => {
 
       {/* Add-ons (hidden for lifetime and manual grants — no base vendor subscription to ride on — for providers without them, and while a cancellation is scheduled: the base and its add-ons end at the period end) */}
       {canManageBilling && !subscription?.isLifetime && subscription?.provider !== 'manual' && !cancelScheduled && !lapsed && can('addons') && (
-        <div className="bg-newBgColorInner border border-newTableBorder rounded-[4px] p-[20px] flex flex-col gap-[16px]">
-          <h3 className="text-[16px] font-semibold text-textColor">
+        <div className="bg-white border border-[#e3e8e3] rounded-[4px] p-[20px] flex flex-col gap-[16px]">
+          <h3 className="text-[16px] font-semibold text-[#17201a]">
             {t('addons', 'Add-ons')}
           </h3>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-[16px]">
@@ -1057,7 +1057,7 @@ export const SubscriptionPanel: React.FC = () => {
                         )}{' '}
                         <Link
                           href="/settings/storage/providers"
-                          className="underline hover:text-textColor"
+                          className="underline hover:text-[#17201a]"
                         >
                           {t('connect_storage', 'Connect storage')}
                         </Link>
@@ -1089,10 +1089,10 @@ const AddonControl: React.FC<{
   const [packs, setPacks] = useState(1);
 
   return (
-    <div className="border border-newTableBorder rounded-[4px] p-[16px] flex flex-col gap-[12px]">
+    <div className="border border-[#e3e8e3] rounded-[4px] p-[16px] flex flex-col gap-[12px]">
       <div>
-        <div className="text-[14px] font-semibold text-textColor">{title}</div>
-        <div className="text-[13px] text-newTableText">{description}</div>
+        <div className="text-[14px] font-semibold text-[#17201a]">{title}</div>
+        <div className="text-[13px] text-[#5c6a60]">{description}</div>
       </div>
       {nudge}
       <div className="flex items-center gap-[12px] pt-[4px]">

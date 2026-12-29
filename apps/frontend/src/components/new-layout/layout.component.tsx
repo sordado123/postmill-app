@@ -55,6 +55,9 @@ import {
 import { usePreferredLanguageSync } from '@postmill-ai/frontend/components/layout/use-preferred-language-sync';
 import { GuidedTourProvider } from '@postmill-ai/frontend/components/guided-tour/provider';
 import { clearNoWorkspaceMediaNotices } from '@postmill-ai/frontend/components/layout/no.workspace';
+import { ORGANICAT } from '@postmill-ai/helpers/branding';
+import { ModeloBAppNav } from '@postmill-ai/frontend/components/organicat/modelo-b/app-nav';
+import { modeloB } from '@postmill-ai/frontend/components/organicat/modelo-b/theme';
 
 // Routes that stay reachable while a billing-enabled workspace has no live
 // plan. Billing/checkout surfaces belong to getting a plan; `/user/me` is the
@@ -220,12 +223,33 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
             <ContinueProvider />
             <div
               className={clsx(
-                'flex flex-col min-h-screen min-w-full text-newTextColor p-[12px] mobile:pb-[72px]',
+                'flex flex-col min-h-screen min-w-full text-newTextColor p-[12px]',
+                // Organicat (modelo B) reserves room for its mobile bottom
+                // bar; the Postmill shell keeps its own tab-bar clearance.
+                ORGANICAT ? 'mobile:pb-[92px]' : 'mobile:pb-[72px]',
                 jakartaSans.className
               )}
+              style={
+                ORGANICAT
+                  ? { backgroundColor: modeloB.bg, color: modeloB.text }
+                  : undefined
+              }
             >
               {showFirstPurchaseGate ? (
                 <FirstBillingComponent />
+              ) : ORGANICAT ? (
+                // Modelo B: single B top navigation on every (site) route.
+                // The old Postmill chrome (left rail, header, bottom tab
+                // bar) is retired here; providers, billing/setup gates and
+                // the account components inside the nav are unchanged.
+                <>
+                  <AnnouncementBanner />
+                  <Support />
+                  <ModeloBAppNav className="blurMe" />
+                  <div className="flex flex-1 min-h-0 mt-[12px] blurMe">
+                    {children}
+                  </div>
+                </>
               ) : (
                 <>
                   <AnnouncementBanner />

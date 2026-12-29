@@ -203,14 +203,14 @@ export function Login({
         )}
         <div className="flex flex-col flex-1">
           <div>
-            <h1 className="text-[40px] font-[500] tracking-[-0.8px] text-start cursor-pointer">
+            <h1 className="text-[32px] font-[700] tracking-[-0.5px] text-[#17201a] text-start cursor-pointer">
               {t('sign_in', 'Sign in')}
             </h1>
           </div>
           {nativeError && (
             <div
               role="alert"
-              className="mt-[16px] rounded-[10px] border border-red-500/30 bg-red-500/10 p-3 text-[13px] text-red-400"
+              className="mt-[16px] rounded-[16px] border border-red-500/30 bg-red-500/10 p-3 text-[13px] text-red-700"
             >
               {t(nativeError.key, nativeError.fallback)}
             </div>
@@ -228,7 +228,7 @@ export function Login({
                 <div
                   className={`absolute z-1 justify-center items-center w-full start-0 top-[-4px] flex`}
                 >
-                  <div className="px-[16px]">{t('or', 'OR')}</div>
+                  <div className="px-[16px] bg-white text-[#8a978d] text-[12px] font-[600]">{t('or', 'OR')}</div>
                 </div>
               </div>
             )}
@@ -252,8 +252,8 @@ export function Login({
               </div>
               <InviteNotice inviteError={inviteError} />
               {notActivated && (
-                <div className="bg-amber-500/10 border border-amber-500/30 rounded-[10px] p-4 mb-4">
-                  <p className="text-amber-400 text-sm mb-2">
+                <div className="bg-amber-500/10 border border-amber-500/30 rounded-[16px] p-4 mb-4">
+                  <p className="text-amber-800 text-sm mb-2">
                     {t(
                       'account_not_activated',
                       'Your account is not activated yet. Please check your email for the activation link.'
@@ -261,7 +261,7 @@ export function Login({
                   </p>
                   <Link
                     href="/auth/activate"
-                    className="text-amber-400 underline hover:font-bold text-sm"
+                    className="text-amber-800 underline hover:font-bold text-sm"
                   >
                     {t('resend_activation_email', 'Resend Activation Email')}
                   </Link>
@@ -271,7 +271,7 @@ export function Login({
                 <div className="w-full flex">
                   <Button
                     type="submit"
-                    className="flex-1 rounded-[10px] h-[52px]!"
+                    className="flex-1 rounded-full! h-[52px]!"
                     loading={loading}
                   >
                     {t('sign_in_1', 'Sign in')}
@@ -279,14 +279,14 @@ export function Login({
                 </div>
                 <p className="mt-4 text-sm">
                   {t('don_t_have_an_account', "Don't have an account?")}&nbsp;
-                  <Link href="/auth" className="underline cursor-pointer">
+                  <Link href="/auth" className="underline cursor-pointer text-[#2e7d40] font-[600]">
                     {t('sign_up', 'Sign up')}
                   </Link>
                 </p>
                 <p className="mt-4 text-sm">
                   <Link
                     href="/auth/forgot"
-                    className="underline hover:font-bold cursor-pointer"
+                    className="underline cursor-pointer text-[#2e7d40] font-[600]"
                   >
                     {t('forgot_password', 'Forgot password')}
                   </Link>

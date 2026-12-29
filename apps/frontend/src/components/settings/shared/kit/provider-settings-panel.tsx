@@ -323,12 +323,12 @@ export function ProviderSettingsPanel<Meta = any>({
 
   if (error) {
     return (
-      <div className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[24px] flex flex-col items-center gap-[12px]">
+      <div className="bg-white border border-[#e3e8e3] rounded-[12px] p-[24px] flex flex-col items-center gap-[12px]">
         <span className="text-[14px] text-red-500">
           {t('failed_to_load_settings', 'Failed to load settings')}
         </span>
         <button
-          className="text-[13px] bg-newBgColorInner border border-newTableBorder rounded-[8px] px-[16px] py-[8px] hover:bg-boxHover transition-colors"
+          className="text-[13px] bg-white border border-[#e3e8e3] rounded-[8px] px-[16px] py-[8px] hover:bg-[#e6f3e8] transition-colors"
           onClick={() => window.location.reload()}
         >
           {t('try_again', 'Try again')}
@@ -345,7 +345,7 @@ export function ProviderSettingsPanel<Meta = any>({
     <div className="flex flex-col gap-[16px]">
       {children}
       {isSetup && (
-        <h3 className="text-[15px] font-semibold text-textColor">
+        <h3 className="text-[15px] font-semibold text-[#17201a]">
           {t('setup_ai_use_own_key', 'Use my own AI key')}
         </h3>
       )}
@@ -436,7 +436,7 @@ export function ProviderSettingsPanel<Meta = any>({
                         </span>
                       )}
                       {showStart && (
-                        <span className="text-[10px] rounded-[4px] px-[6px] py-[2px] bg-btnPrimary/15 text-btnPrimaryAccent">
+                        <span className="text-[10px] rounded-[4px] px-[6px] py-[2px] bg-[#3d9a50]/15 text-[#2e7d40]">
                           {t('badge_start_here', 'Not sure? Start here')}
                         </span>
                       )}
@@ -475,7 +475,7 @@ export function ProviderSettingsPanel<Meta = any>({
                     !row?.isPrimary &&
                     !row?.unsupported && (
                       <button
-                        className="text-[12px] text-btnPrimaryAccent hover:underline"
+                        className="text-[12px] text-[#2e7d40] hover:underline"
                         onClick={() =>
                           setPrimary(item.identifier, row?.version).then(
                             (ok) => ok && onChange?.(),
@@ -490,14 +490,14 @@ export function ProviderSettingsPanel<Meta = any>({
                   })}
                   {toggleEnabled && row?.isConfigured && (
                     <label className="flex items-center gap-[4px] cursor-pointer">
-                      <span className="text-[11px] text-newTableText">
+                      <span className="text-[11px] text-[#5c6a60]">
                         {row.enabled
                           ? toggleLabel?.on ?? t('on', 'On')
                           : toggleLabel?.off ?? t('off', 'Off')}
                       </span>
                       <input
                         type="checkbox"
-                        className="accent-btnPrimary w-[14px] h-[14px]"
+                        className="accent-[#3d9a50] w-[14px] h-[14px]"
                         checked={row.enabled}
                         onChange={(e) =>
                           toggle(item.identifier, e.target.checked).then(

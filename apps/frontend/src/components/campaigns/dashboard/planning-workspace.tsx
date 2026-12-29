@@ -230,7 +230,7 @@ export const PlanningWorkspace: FC<{
   const viewToggle = (visibility: string) => (
     <div
       className={clsx(
-        'rounded-[8px] border border-newTableBorder overflow-hidden shrink-0',
+        'rounded-[8px] border border-[#e3e8e3] overflow-hidden shrink-0',
         visibility
       )}
     >
@@ -241,7 +241,7 @@ export const PlanningWorkspace: FC<{
         aria-pressed={view === 'list'}
         className={clsx(
           'px-[10px] py-[8px] transition-colors',
-          view === 'list' ? 'bg-btnPrimary text-white' : 'text-newTableText hover:text-textColor'
+          view === 'list' ? 'bg-[#3d9a50] text-white' : 'text-[#5c6a60] hover:text-[#17201a]'
         )}
       >
         {ListIcon}
@@ -253,7 +253,7 @@ export const PlanningWorkspace: FC<{
         aria-pressed={view === 'card'}
         className={clsx(
           'px-[10px] py-[8px] transition-colors',
-          view === 'card' ? 'bg-btnPrimary text-white' : 'text-newTableText hover:text-textColor'
+          view === 'card' ? 'bg-[#3d9a50] text-white' : 'text-[#5c6a60] hover:text-[#17201a]'
         )}
       >
         {GridIcon}
@@ -308,8 +308,8 @@ export const PlanningWorkspace: FC<{
           <div
             key={post.id}
             className={clsx(
-              'p-[12px] border rounded-[10px] bg-newBgColorInner flex flex-col gap-[8px] transition-colors',
-              selected ? 'border-btnPrimary' : 'border-newTableBorder'
+              'p-[12px] border rounded-[10px] bg-white flex flex-col gap-[8px] transition-colors',
+              selected ? 'border-[#3d9a50]' : 'border-[#e3e8e3]'
             )}
           >
             <div className="flex items-center justify-between gap-[8px]">
@@ -319,7 +319,7 @@ export const PlanningWorkspace: FC<{
                     type="checkbox"
                     checked={selected}
                     onChange={() => toggleSelect(post.id)}
-                    className="shrink-0 accent-btnPrimary w-[15px] h-[15px]"
+                    className="shrink-0 accent-[#3d9a50] w-[15px] h-[15px]"
                   />
                 )}
                 {post.integration ? (
@@ -329,12 +329,12 @@ export const PlanningWorkspace: FC<{
                       identifier={post.integration.providerIdentifier}
                       size={22}
                     />
-                    <span className="text-[13px] text-textColor truncate">
+                    <span className="text-[13px] text-[#17201a] truncate">
                       {post.integration.name}
                     </span>
                   </>
                 ) : (
-                  <span className="text-[13px] text-newTableText">—</span>
+                  <span className="text-[13px] text-[#5c6a60]">—</span>
                 )}
               </label>
               <div className="flex items-center gap-[4px] shrink-0">
@@ -342,10 +342,10 @@ export const PlanningWorkspace: FC<{
                 {renderActions(post)}
               </div>
             </div>
-            <div className="text-[13px] text-textColor line-clamp-2 min-h-[36px]">
+            <div className="text-[13px] text-[#17201a] line-clamp-2 min-h-[36px]">
               {stripHtml(post.content) || t('no_content', 'no content')}
             </div>
-            <div className="text-[12px] text-newTableText">
+            <div className="text-[12px] text-[#5c6a60]">
               {post.publishDate
                 ? formatDateForLanguage(post.publishDate, t('campaign_draft_date_format', 'MMM D, YYYY h:mm A'))
                 : t('unscheduled', 'Unscheduled')}
@@ -375,7 +375,7 @@ export const PlanningWorkspace: FC<{
             key: 'content',
             header: t('content', 'Content'),
             render: (post) => (
-              <span className="text-[13px] text-textColor line-clamp-2">
+              <span className="text-[13px] text-[#17201a] line-clamp-2">
                 {stripHtml(post.content) || t('no_content', 'no content')}
               </span>
             ),
@@ -398,7 +398,7 @@ export const PlanningWorkspace: FC<{
             header: t('schedule', 'Schedule'),
             render: (post) =>
               post.publishDate ? (
-                <span className="text-[13px] text-newTableText">
+                <span className="text-[13px] text-[#5c6a60]">
                   {formatDateForLanguage(post.publishDate, t('campaign_draft_date_format', 'MMM D, YYYY h:mm A'))}
                 </span>
               ) : (
@@ -429,9 +429,9 @@ export const PlanningWorkspace: FC<{
   };
 
   return (
-    <div className="p-[16px] border border-newTableBorder rounded-[12px] bg-newBgColor flex flex-col gap-[16px]">
+    <div className="p-[16px] border border-[#e3e8e3] rounded-[12px] bg-[#f3f5f3] flex flex-col gap-[16px]">
       <div className="flex items-center justify-between gap-[12px]">
-        <h3 className="text-[16px] font-semibold text-textColor">
+        <h3 className="text-[16px] font-semibold text-[#17201a]">
           {embedded
             ? approvalFilter === 'pending'
               ? t('in_review', 'In review')
@@ -477,14 +477,14 @@ export const PlanningWorkspace: FC<{
       )}
 
       {!error && !data && (
-        <div className="text-[13px] text-newTableText">
+        <div className="text-[13px] text-[#5c6a60]">
           {t('loading', 'Loading')}
         </div>
       )}
 
       {!error && data && groups.length === 0 && (
         <div className="flex flex-col items-center gap-[12px] py-[32px]">
-          <p className="text-[13px] text-newTableText">
+          <p className="text-[13px] text-[#5c6a60]">
             {approvalFilter === 'pending'
               ? t('no_drafts_in_review', 'No drafts are waiting for review.')
               : t('no_drafts', 'No drafts yet')}

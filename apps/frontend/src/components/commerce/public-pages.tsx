@@ -4,7 +4,7 @@ import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
 import { Button } from '@postmill-ai/react/form/button';
 
 const input =
-  'border border-newTableBorder rounded-[8px] px-[10px] py-[8px] bg-transparent w-full';
+  'border border-[#e3e8e3] rounded-[8px] px-[10px] py-[8px] bg-transparent w-full';
 
 // Payload shapes from the public commerce API (frontend low: no `any`, so a
 // contract change fails at compile time instead of at runtime).
@@ -225,7 +225,7 @@ export function PublicSalesPage({
         {page.data.catalog.map((item) => (
           <li
             key={item.id}
-            className="border border-newTableBorder rounded-[12px] p-[16px] grid gap-[6px]"
+            className="border border-[#e3e8e3] rounded-[12px] p-[16px] grid gap-[6px]"
           >
             <strong>{item.name}</strong>
             {item.description && <span>{item.description}</span>}
@@ -376,7 +376,7 @@ export function PublicPortal({ token }: { token: string }) {
       </h1>
       {theme.portalWelcome && <p>{theme.portalWelcome}</p>}
       {panel && (
-        <section className="border border-newTableBorder rounded-[12px] p-[16px] grid gap-[6px]">
+        <section className="border border-[#e3e8e3] rounded-[12px] p-[16px] grid gap-[6px]">
           <strong>Resultados</strong>
           <span>
             Receita:{' '}

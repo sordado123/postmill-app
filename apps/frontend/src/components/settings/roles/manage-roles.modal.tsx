@@ -117,7 +117,7 @@ export const ManageRolesModal: React.FC = () => {
       </div>
 
       {rolesError && (
-        <div className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[24px] flex flex-col items-center gap-[12px]">
+        <div className="bg-white border border-[#e3e8e3] rounded-[12px] p-[24px] flex flex-col items-center gap-[12px]">
           <span className="text-[14px] text-red-500">
             {t('roles_load_failed', 'Failed to load roles')}
           </span>
@@ -125,7 +125,7 @@ export const ManageRolesModal: React.FC = () => {
       )}
 
       {rolesLoading && !rolesError && (
-        <div className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[24px] animate-pulse">
+        <div className="bg-white border border-[#e3e8e3] rounded-[12px] p-[24px] animate-pulse">
           {t('loading', 'Loading')}
         </div>
       )}
@@ -135,14 +135,14 @@ export const ManageRolesModal: React.FC = () => {
           {(roles || []).map((role) => (
             <div
               key={role.id}
-              className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[16px] flex items-center gap-[12px]"
+              className="bg-white border border-[#e3e8e3] rounded-[12px] p-[16px] flex items-center gap-[12px]"
             >
               <div className="flex flex-col gap-[4px] flex-1 min-w-0">
                 <div className="flex items-center gap-[8px] flex-wrap">
                   <span className="text-[14px] font-semibold truncate">
                     {role.name}
                   </span>
-                  <span className="text-[10px] bg-newTableText/20 text-newTableText rounded-[2px] px-[4px] py-px">
+                  <span className="text-[10px] bg-[#eef1ee] text-[#5c6a60] rounded-[2px] px-[4px] py-px">
                     {role.key}
                   </span>
                   {role.isSystem && (
@@ -152,11 +152,11 @@ export const ManageRolesModal: React.FC = () => {
                   )}
                 </div>
                 {role.description && (
-                  <span className="text-[12px] text-newTableText truncate">
+                  <span className="text-[12px] text-[#5c6a60] truncate">
                     {role.description}
                   </span>
                 )}
-                <span className="text-[11px] text-newTableText">
+                <span className="text-[11px] text-[#5c6a60]">
                   {role.permissions.length}{' '}
                   {t('permissions_count', 'permissions')}
                 </span>
@@ -164,7 +164,7 @@ export const ManageRolesModal: React.FC = () => {
               <div className="flex items-center gap-[8px] shrink-0">
                 <button
                   type="button"
-                  className="text-[12px] text-btnPrimaryAccent hover:underline"
+                  className="text-[12px] text-[#2e7d40] hover:underline"
                   onClick={() => openClone(role)}
                 >
                   {t('clone', 'Clone')}
@@ -173,7 +173,7 @@ export const ManageRolesModal: React.FC = () => {
                   <>
                     <button
                       type="button"
-                      className="text-[12px] text-btnPrimaryAccent hover:underline"
+                      className="text-[12px] text-[#2e7d40] hover:underline"
                       onClick={() => openEdit(role)}
                     >
                       {t('edit', 'Edit')}

@@ -24,16 +24,16 @@ export const AvatarPicker: FC<AvatarPickerProps> = ({ avatars, selectedId, onSel
 
   return (
     <div className="flex flex-col gap-[14px] w-[640px] max-w-full">
-      <div className="text-[16px] font-[600] text-textColor">{t('heygen_choose_an_avatar', 'Choose an avatar')}</div>
+      <div className="text-[16px] font-[600] text-[#17201a]">{t('heygen_choose_an_avatar', 'Choose an avatar')}</div>
       <input
         type="text"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={t('heygen_search_avatars', 'Search avatars...')}
-        className="w-full h-[40px] px-[12px] rounded-[8px] bg-newBgColorInner border border-studioBorder text-[14px] text-textColor outline-hidden focus:border-[#2B5CD3]"
+        className="w-full h-[40px] px-[12px] rounded-[8px] bg-white border border-[#e3e8e3] text-[14px] text-[#17201a] outline-hidden focus:border-[#3d9a50]"
       />
       {filtered.length === 0 ? (
-        <div className="h-[200px] flex items-center justify-center text-[13px] text-newTextColor/65">
+        <div className="h-[200px] flex items-center justify-center text-[13px] text-[#17201a]/65">
           {avatars.length === 0
             ? t('heygen_no_avatars_available', 'No avatars available on this account')
             : t('heygen_no_avatars_match_query', 'No avatars match "{{query}}"', { query })}
@@ -51,22 +51,22 @@ export const AvatarPicker: FC<AvatarPickerProps> = ({ avatars, selectedId, onSel
                 modal.closeCurrent();
               }}
               className={`group flex flex-col rounded-[10px] overflow-hidden border-2 transition-all text-left ${
-                selectedId === a.avatarId ? 'border-[#2B5CD3]' : 'border-transparent hover:border-[#2B5CD3]/40'
+                selectedId === a.avatarId ? 'border-[#3d9a50]' : 'border-transparent hover:border-[#3d9a50]/40'
               }`}
             >
-              <div className="aspect-3/4 bg-newBgColorInner overflow-hidden">
+              <div className="aspect-3/4 bg-white overflow-hidden">
                 {a.previewImageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element -- external provider asset
                   <img src={a.previewImageUrl} alt={a.name} className="w-full h-full object-cover" loading="lazy" />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-newTextColor/30 text-[24px]">
+                  <div className="w-full h-full flex items-center justify-center text-[#17201a]/30 text-[24px]">
                     {a.name.charAt(0)}
                   </div>
                 )}
               </div>
-              <div className="px-[8px] py-[6px] bg-newBgColorInner">
-                <div className="text-[12px] text-textColor truncate" title={a.name}>{a.name}</div>
-                {a.gender && <div className="text-[10px] text-newTextColor/65 capitalize">{a.gender}</div>}
+              <div className="px-[8px] py-[6px] bg-white">
+                <div className="text-[12px] text-[#17201a] truncate" title={a.name}>{a.name}</div>
+                {a.gender && <div className="text-[10px] text-[#17201a]/65 capitalize">{a.gender}</div>}
               </div>
             </button>
           ))}

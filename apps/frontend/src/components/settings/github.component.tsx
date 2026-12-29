@@ -31,7 +31,7 @@ const ConnectedComponent: FC<{
   }, [deleteRepository, fetch, id, t]);
 
   return (
-    <div className="my-[16px] mt-[16px] h-[90px] bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px]">
+    <div className="my-[16px] mt-[16px] h-[90px] bg-white border-[#e3e8e3] border rounded-[12px] p-[24px]">
       <div className={`flex items-center gap-[8px]`}>
         <div>
           <SafeImage src="/icons/github.svg" alt="GitHub" width={40} height={40} />
@@ -85,7 +85,7 @@ const ConnectComponent: FC<{
   }, [url, fetch, id, setConnected, toast, t]);
 
   return (
-    <div className="my-[16px] mt-[16px] h-[100px] bg-newBgColorInner border-newTableBorder border rounded-[12px] px-[24px] flex">
+    <div className="my-[16px] mt-[16px] h-[100px] bg-white border-[#e3e8e3] border rounded-[12px] px-[24px] flex">
       <div className={`flex items-center gap-[8px] flex-1`}>
         <div>
           <SafeImage src="/icons/github.svg" alt="GitHub" width={40} height={40} />
@@ -194,7 +194,7 @@ export const GithubComponent: FC<{
         </Fragment>
       ))}
       {githubState.filter((f) => !f.login).length === 0 && (
-        <div className="my-[16px] mt-[16px] h-[90px] bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px]">
+        <div className="my-[16px] mt-[16px] h-[90px] bg-white border-[#e3e8e3] border rounded-[12px] p-[24px]">
           <div className={`flex items-center gap-[8px]`}>
             <div>
               <SafeImage

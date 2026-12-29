@@ -449,13 +449,13 @@ export const CompactReplicate: FC<{
 
   if (!status.configured) {
     return (
-      <div className="rounded-[8px] border border-studioBorder bg-newBgColor/40 p-[12px] text-[12px] text-newTextColor/70">
+      <div className="rounded-[8px] border border-[#e3e8e3] bg-[#f3f5f3]/40 p-[12px] text-[12px] text-[#17201a]/70">
         {t(
           'compact_studio_not_configured',
           "{{title}} isn't configured — add your credentials to generate with it here.",
           { title: 'Replicate' }
         )}{' '}
-        <a href={MEDIA_SETUP_HREF} className="text-btnPrimaryAccent underline">
+        <a href={MEDIA_SETUP_HREF} className="text-[#2e7d40] underline">
           {t('studio_configure_provider', 'Configure {{title}}', { title: 'Replicate' })}
         </a>
       </div>
@@ -469,7 +469,7 @@ export const CompactReplicate: FC<{
       <div>
         <label
           htmlFor="compact-replicate-category"
-          className="block text-xs uppercase tracking-wider text-newTextColor/70 mb-1.5"
+          className="block text-xs uppercase tracking-wider text-[#17201a]/70 mb-1.5"
         >
           {t('category_label', 'Category')}
         </label>
@@ -478,7 +478,7 @@ export const CompactReplicate: FC<{
           value={categoryDef?.key ?? ''}
           onChange={(e) => setCategory(e.target.value || null)}
           disabled={busy}
-          className="w-full px-3 py-2.5 rounded-lg border border-studioBorder bg-newBgColorInner text-textColor text-sm focus:outline-hidden focus:border-designerAccent disabled:opacity-60"
+          className="w-full px-3 py-2.5 rounded-lg border border-[#e3e8e3] bg-white text-[#17201a] text-sm focus:outline-hidden focus:border-designerAccent disabled:opacity-60"
         >
           <option value="">{t('select_a_tool', 'Select a tool…')}</option>
           {eligible.map((c) => (
@@ -491,7 +491,7 @@ export const CompactReplicate: FC<{
 
       {categoryDef && <ModelPicker categoryKey={categoryDef.key} disabled={busy} />}
       {selectedModel && !!characterReferences?.length && !sharedReferences && (
-        <p className="text-[11px] text-newTextColor/60" role="note">
+        <p className="text-[11px] text-[#17201a]/60" role="note">
           {t('designer_character_references_model_not_used', 'This provider or model does not use saved character references. Use MiniMax Subject Reference, Replicate Veo 3.1, or ElevenLabs Veo 3.1 to use them.')}
         </p>
       )}
@@ -507,7 +507,7 @@ export const CompactReplicate: FC<{
       )}
 
       {selectedModel && missing.length > 0 && (
-        <p className="text-[11px] text-newTextColor/65">
+        <p className="text-[11px] text-[#17201a]/65">
           {t('required_fields_list', 'Required: {{fields}}', { fields: missing.join(', ') })}
         </p>
       )}
@@ -522,7 +522,7 @@ export const CompactReplicate: FC<{
           {busy ? t('generating_ellipsis', 'Generating…') : t('generate', 'Generate')}
         </Button>
         {jobId && (
-          <span className="text-[11px] text-newTextColor/65">
+          <span className="text-[11px] text-[#17201a]/65">
             {t('compact_studio_in_progress', 'Rendering — this can take a few minutes.')}
           </span>
         )}
@@ -530,13 +530,13 @@ export const CompactReplicate: FC<{
 
       {transcript !== null && (
         <div
-          className="rounded-lg border border-studioBorder bg-newBgColorInner p-3"
+          className="rounded-lg border border-[#e3e8e3] bg-white p-3"
           aria-live="polite"
         >
-          <div className="text-xs uppercase tracking-wider text-newTextColor/70 mb-1.5">
+          <div className="text-xs uppercase tracking-wider text-[#17201a]/70 mb-1.5">
             {t('transcript_label', 'Transcript')}
           </div>
-          <p className="text-sm text-textColor whitespace-pre-wrap max-h-[30vh] overflow-y-auto">
+          <p className="text-sm text-[#17201a] whitespace-pre-wrap max-h-[30vh] overflow-y-auto">
             {transcript || t('transcript_empty', 'No speech was detected.')}
           </p>
         </div>

@@ -369,14 +369,14 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
 
   if (statusLoading || (brandId && brandsLoading)) {
     return (
-      <div className="my-[16px] bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px]">
+      <div className="my-[16px] bg-white border-[#e3e8e3] border rounded-[12px] p-[24px]">
         <div className="animate-pulse">{t('loading', 'Loading')}</div>
       </div>
     );
   }
   if (statusError) {
     return (
-      <div className="my-[16px] bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px] text-dangerText">
+      <div className="my-[16px] bg-white border-[#e3e8e3] border rounded-[12px] p-[24px] text-dangerText">
         {t('knowledge_status_failed', 'Could not load Knowledge. Please try again.')}
       </div>
     );
@@ -393,11 +393,11 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
 
   return (
     <div className="flex flex-col gap-[16px]">
-      <div className="bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px] flex flex-col gap-[24px]">
+      <div className="bg-white border-[#e3e8e3] border rounded-[12px] p-[24px] flex flex-col gap-[24px]">
         <div className="flex items-center justify-between">
           <div className="flex flex-col">
             <div className="text-[14px]">{legacy ? t('legacy_knowledge', 'Unassigned knowledge') : t('knowledge_base', 'What the AI knows about you')}</div>
-            <div className="text-[12px] text-newTableText max-w-[560px] leading-relaxed">
+            <div className="text-[12px] text-[#5c6a60] max-w-[560px] leading-relaxed">
               {legacy
                 ? t('legacy_knowledge_description', 'Content not assigned to a Brand Kit, including legacy and org-wide auto-indexed content. Review or delete it here; re-add it to a Brand Kit for brand-scoped retrieval.')
                 : t('knowledge_base_description_v2', "Give the AI examples and facts about your business — your best posts, web pages, or notes. It'll use them to sound more like you and get the details right. Nothing here is required to start.")}
@@ -417,26 +417,26 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-[16px]">
-          <div className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[16px] flex flex-col gap-[4px]">
-            <span className="text-[11px] text-newTableText uppercase tracking-wider">
+          <div className="bg-white border border-[#e3e8e3] rounded-[8px] p-[16px] flex flex-col gap-[4px]">
+            <span className="text-[11px] text-[#5c6a60] uppercase tracking-wider">
               {t('status', 'Status:')}
             </span>
             <span className="text-[14px] font-semibold">
               {knowledgeEnabled ? (
                 <span className="text-(--positive)">{t('enabled', 'Enabled')}</span>
               ) : (
-                <span className="text-newTableText">{t('disabled', 'Disabled')}</span>
+                <span className="text-[#5c6a60]">{t('disabled', 'Disabled')}</span>
               )}
             </span>
           </div>
-          <div className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[16px] flex flex-col gap-[4px]">
-            <span className="text-[11px] text-newTableText uppercase tracking-wider">
+          <div className="bg-white border border-[#e3e8e3] rounded-[8px] p-[16px] flex flex-col gap-[4px]">
+            <span className="text-[11px] text-[#5c6a60] uppercase tracking-wider">
               {t('items_ai_learned', 'Items the AI learned')}
             </span>
             <span className="text-[14px] font-semibold">{status?.indexedItems || 0}</span>
           </div>
-          <div className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[16px] flex flex-col gap-[4px]">
-            <span className="text-[11px] text-newTableText uppercase tracking-wider">
+          <div className="bg-white border border-[#e3e8e3] rounded-[8px] p-[16px] flex flex-col gap-[4px]">
+            <span className="text-[11px] text-[#5c6a60] uppercase tracking-wider">
               {t('last_learned', 'Last learned')}
             </span>
             <span className="text-[14px] font-semibold">
@@ -462,8 +462,8 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
       </div>
 
       {!knowledgeEnabled && (
-        <div role="alert" className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[20px] flex flex-col sm:flex-row sm:items-center justify-between gap-[16px]">
-          <div className="text-[13px] text-newTableText leading-relaxed">
+        <div role="alert" className="bg-white border border-[#e3e8e3] rounded-[12px] p-[20px] flex flex-col sm:flex-row sm:items-center justify-between gap-[16px]">
+          <div className="text-[13px] text-[#5c6a60] leading-relaxed">
             {!status?.globalEnabled
               ? canPlatformConfigure
                 ? t('knowledge_operator_disabled_admin', 'Knowledge is turned off for this deployment. Open Advanced settings to allow it, then enable it for this organization.')
@@ -481,7 +481,7 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
               {t('open_advanced_settings', 'Open Advanced settings')}
             </Button>
           ) : status?.globalEnabled && selectedBrand?.enabled === false && canEdit && brandId ? (
-            <Link href={`/brands/${brandId}/voice`} className="bg-btnPrimary text-white rounded-[8px] px-[16px] py-[8px] text-[13px] text-center hover:opacity-90 shrink-0">
+            <Link href={`/brands/${brandId}/voice`} className="bg-[#3d9a50] text-white rounded-[8px] px-[16px] py-[8px] text-[13px] text-center hover:opacity-90 shrink-0">
               {t('open_voice_tone', 'Open Voice & Tone')}
             </Link>
           ) : status?.globalEnabled && selectedBrand?.enabled !== false && canConfigure ? (
@@ -496,7 +496,7 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
         <button
           type="button"
           onClick={() => setKbAdvancedOpen((v) => !v)}
-          className="text-[12px] text-newTableText hover:text-textColor self-start"
+          className="text-[12px] text-[#5c6a60] hover:text-[#17201a] self-start"
         >
           {kbAdvancedOpen
             ? t('hide_kb_advanced', '▾ Hide advanced settings')
@@ -506,26 +506,26 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
 
       {canPlatformConfigure && kbAdvancedOpen && (
         <>
-      <div className="bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px] flex flex-col gap-[16px]">
+      <div className="bg-white border-[#e3e8e3] border rounded-[12px] p-[24px] flex flex-col gap-[16px]">
         <label className="flex items-center gap-[8px] text-[13px]">
           <input type="checkbox" checked={globalEnabled} onChange={(event) => setGlobalEnabled(event.target.checked)} />
           {t('knowledge_platform_enabled', 'Allow Knowledge on this deployment')}
         </label>
         <div className="flex flex-wrap items-center justify-between gap-[8px] text-[12px]">
-          <span className="text-newTableText">{t('embedding_model', 'Embedding model')}</span>
-          <span className="text-textColor break-all">{status?.embeddingModel || '—'}</span>
+          <span className="text-[#5c6a60]">{t('embedding_model', 'Embedding model')}</span>
+          <span className="text-[#17201a] break-all">{status?.embeddingModel || '—'}</span>
         </div>
         <div className="text-[14px]">{t('vector_store', 'Vector Database')}</div>
-        <div className="text-[12px] text-newTableText">
+        <div className="text-[12px] text-[#5c6a60]">
           {t('vector_store_description_v2', "Where your knowledge is stored. The default (Postmill) works for everyone — only change this if your team runs its own database.")}
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[16px]">
           <div className="flex flex-col gap-[4px]">
-            <label className="text-[12px] text-newTableText">{t('adapter_type', 'Vector database')}</label>
+            <label className="text-[12px] text-[#5c6a60]">{t('adapter_type', 'Vector database')}</label>
             <select
               value={vectorStore}
               onChange={(e) => setVectorStore(e.target.value)}
-              className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+              className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
             >
               <option value="pgvector">{t('vs_postmill_default', 'Postmill (Default)')}</option>
               <option value="pgvector-remote">{t('vs_pgvector_remote', 'PG Vector (Remote)')}</option>
@@ -537,20 +537,20 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
           {vectorStore === 'pgvector-remote' && (
             <>
               <div className="flex flex-col gap-[4px] md:col-span-2">
-                <label className="text-[12px] text-newTableText">{t('pg_connection_string', 'Connection string')}</label>
+                <label className="text-[12px] text-[#5c6a60]">{t('pg_connection_string', 'Connection string')}</label>
                 <input
                   type="password"
                   autoComplete="off"
-                  className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+                  className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
                   value={pgUrl}
                   onChange={(e) => setPgUrl(e.target.value)}
                   placeholder={pgConfigured ? t('configured_leave_blank', '•••• configured — leave blank to keep') : t('pg_url_placeholder', 'postgres://user:pass@host:5432/db')}
                 />
               </div>
               <div className="flex flex-col gap-[4px]">
-                <label className="text-[12px] text-newTableText">{t('pg_table', 'Table')}</label>
+                <label className="text-[12px] text-[#5c6a60]">{t('pg_table', 'Table')}</label>
                 <input
-                  className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+                  className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
                   value={pgTable}
                   onChange={(e) => setPgTable(e.target.value)}
                   placeholder={t('rag_table_placeholder', 'postmill_rag')}
@@ -562,40 +562,40 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
           {vectorStore === 'qdrant' && (
             <>
               <div className="flex flex-col gap-[4px]">
-                <label className="text-[12px] text-newTableText">{t('qdrant_url', 'URL')}</label>
+                <label className="text-[12px] text-[#5c6a60]">{t('qdrant_url', 'URL')}</label>
                 <input
-                  className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+                  className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
                   value={qdrantUrl}
                   onChange={(e) => setQdrantUrl(e.target.value)}
                   placeholder={t('qdrant_url_placeholder', 'https://your-cluster.qdrant.io:6333')}
                 />
               </div>
               <div className="flex flex-col gap-[4px]">
-                <label className="text-[12px] text-newTableText">{t('qdrant_api_key', 'API Key')}</label>
+                <label className="text-[12px] text-[#5c6a60]">{t('qdrant_api_key', 'API Key')}</label>
                 <input
                   type="password"
                   autoComplete="off"
-                  className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+                  className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
                   value={qdrantApiKey}
                   onChange={(e) => setQdrantApiKey(e.target.value)}
                   placeholder={qdrantConfigured ? t('configured_leave_blank', '•••• configured — leave blank to keep') : t('optional', '(optional)')}
                 />
               </div>
               <div className="flex flex-col gap-[4px]">
-                <label className="text-[12px] text-newTableText">{t('qdrant_collection', 'Collection')}</label>
+                <label className="text-[12px] text-[#5c6a60]">{t('qdrant_collection', 'Collection')}</label>
                 <input
-                  className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+                  className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
                   value={qdrantCollection}
                   onChange={(e) => setQdrantCollection(e.target.value)}
                   placeholder={t('rag_table_placeholder', 'postmill_rag')}
                 />
               </div>
               <div className="flex flex-col gap-[4px]">
-                <label className="text-[12px] text-newTableText">{t('distance', 'Distance')}</label>
+                <label className="text-[12px] text-[#5c6a60]">{t('distance', 'Distance')}</label>
                 <select
                   value={distance}
                   onChange={(e) => setDistance(e.target.value)}
-                  className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+                  className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
                 >
                   <option value="Cosine">{t('distance_cosine', 'Cosine')}</option>
                   <option value="Euclid">{t('distance_euclidean', 'Euclidean')}</option>
@@ -608,29 +608,29 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
           {vectorStore === 'pinecone' && (
             <>
               <div className="flex flex-col gap-[4px]">
-                <label className="text-[12px] text-newTableText">{t('pinecone_api_key', 'API Key')}</label>
+                <label className="text-[12px] text-[#5c6a60]">{t('pinecone_api_key', 'API Key')}</label>
                 <input
                   type="password"
                   autoComplete="off"
-                  className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+                  className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
                   value={pineconeApiKey}
                   onChange={(e) => setPineconeApiKey(e.target.value)}
                   placeholder={pineconeConfigured ? t('configured_leave_blank', '•••• configured — leave blank to keep') : t('pinecone_api_key_placeholder', 'pcsk_...')}
                 />
               </div>
               <div className="flex flex-col gap-[4px]">
-                <label className="text-[12px] text-newTableText">{t('pinecone_index', 'Index')}</label>
+                <label className="text-[12px] text-[#5c6a60]">{t('pinecone_index', 'Index')}</label>
                 <input
-                  className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+                  className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
                   value={pineconeIndex}
                   onChange={(e) => setPineconeIndex(e.target.value)}
                   placeholder={t('pinecone_index_placeholder', 'postmill-rag')}
                 />
               </div>
               <div className="flex flex-col gap-[4px]">
-                <label className="text-[12px] text-newTableText">{t('pinecone_host', 'Host')} <span className="text-[10px]">{t('optional', '(optional)')}</span></label>
+                <label className="text-[12px] text-[#5c6a60]">{t('pinecone_host', 'Host')} <span className="text-[10px]">{t('optional', '(optional)')}</span></label>
                 <input
-                  className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+                  className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
                   value={pineconeHost}
                   onChange={(e) => setPineconeHost(e.target.value)}
                   placeholder={t('pinecone_host_placeholder', 'idx-xxxx.svc.region.pinecone.io')}
@@ -641,12 +641,12 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
 
           {vectorStore !== 'pgvector' && (
             <div className="flex flex-col gap-[4px]">
-              <label className="text-[12px] text-newTableText">{t('embedding_dimension', 'Embedding Dimension')}</label>
+              <label className="text-[12px] text-[#5c6a60]">{t('embedding_dimension', 'Embedding Dimension')}</label>
               <input
                 type="number"
                 min={128}
                 max={4096}
-                className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+                className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
                 value={embeddingDimension}
                 onChange={(e) => setEmbeddingDimension(parseInt(e.target.value, 10) || 1536)}
               />
@@ -656,7 +656,7 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
 
         {vectorStore !== 'pgvector' && (
           <button
-            className="text-[12px] text-textColor hover:underline self-start"
+            className="text-[12px] text-[#17201a] hover:underline self-start"
             onClick={() => setShowAdvanced(!showAdvanced)}
           >
             {showAdvanced ? t('hide_advanced', 'Hide advanced settings') : t('show_advanced', 'Show advanced settings')}
@@ -668,23 +668,23 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
             <div className="text-[13px] font-medium">{t('chunking', 'Chunking')}</div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-[16px]">
               <div className="flex flex-col gap-[4px]">
-                <label className="text-[12px] text-newTableText">{t('chunk_size', 'Chunk Size')}</label>
+                <label className="text-[12px] text-[#5c6a60]">{t('chunk_size', 'Chunk Size')}</label>
                 <input
                   type="number"
                   min={100}
                   max={2000}
-                  className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+                  className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
                   value={chunkSize}
                   onChange={(e) => setChunkSize(parseInt(e.target.value, 10) || 500)}
                 />
               </div>
               <div className="flex flex-col gap-[4px]">
-                <label className="text-[12px] text-newTableText">{t('chunk_overlap', 'Overlap')}</label>
+                <label className="text-[12px] text-[#5c6a60]">{t('chunk_overlap', 'Overlap')}</label>
                 <input
                   type="number"
                   min={0}
                   max={500}
-                  className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+                  className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
                   value={chunkOverlap}
                   onChange={(e) => setChunkOverlap(parseInt(e.target.value, 10) || 100)}
                 />
@@ -701,7 +701,7 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
         <div className="flex gap-[8px]">
           {vectorStore !== 'pgvector' && (
             <button
-              className="bg-newBgColorInner border border-newTableBorder text-textColor rounded-[8px] px-[16px] py-[8px] text-[13px] hover:opacity-90 disabled:opacity-50"
+              className="bg-white border border-[#e3e8e3] text-[#17201a] rounded-[8px] px-[16px] py-[8px] text-[13px] hover:opacity-90 disabled:opacity-50"
               onClick={handleTestConnection}
               disabled={vecTesting}
             >
@@ -709,7 +709,7 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
             </button>
           )}
           <button
-            className="bg-btnPrimary text-white rounded-[8px] px-[16px] py-[8px] text-[13px] hover:opacity-90 disabled:opacity-50"
+            className="bg-[#3d9a50] text-white rounded-[8px] px-[16px] py-[8px] text-[13px] hover:opacity-90 disabled:opacity-50"
             onClick={handleSaveVecSettings}
             disabled={vecSaving}
           >
@@ -722,7 +722,7 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
       )}
 
       {!legacy && (
-      <div className="bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px] flex flex-col gap-[16px]">
+      <div className="bg-white border-[#e3e8e3] border rounded-[12px] p-[24px] flex flex-col gap-[16px]">
         <div className="flex items-center justify-between">
           <div className="text-[14px]">{t('add_content', 'Teach the AI something')}</div>
           <Button
@@ -735,13 +735,13 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
         </div>
 
         {showAddContent && knowledgeEnabled && canEdit && (
-          <div className="flex flex-col gap-[12px] bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[16px]">
+          <div className="flex flex-col gap-[12px] bg-white border border-[#e3e8e3] rounded-[8px] p-[16px]">
             <div className="flex gap-[8px]">
               <button
                 className={`px-[12px] py-[6px] text-[13px] rounded-[8px] border ${
                   addSourceType === 'text'
-                    ? 'bg-btnPrimary text-white border-btnPrimary'
-                    : 'border-newTableBorder hover:bg-boxHover'
+                    ? 'bg-[#3d9a50] text-white border-[#3d9a50]'
+                    : 'border-[#e3e8e3] hover:bg-[#e6f3e8]'
                 }`}
                 onClick={() => setAddSourceType('text')}
               >
@@ -750,8 +750,8 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
               <button
                 className={`px-[12px] py-[6px] text-[13px] rounded-[8px] border ${
                   addSourceType === 'url'
-                    ? 'bg-btnPrimary text-white border-btnPrimary'
-                    : 'border-newTableBorder hover:bg-boxHover'
+                    ? 'bg-[#3d9a50] text-white border-[#3d9a50]'
+                    : 'border-[#e3e8e3] hover:bg-[#e6f3e8]'
                 }`}
                 onClick={() => setAddSourceType('url')}
               >
@@ -760,8 +760,8 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
               <button
                 className={`px-[12px] py-[6px] text-[13px] rounded-[8px] border ${
                   addSourceType === 'file'
-                    ? 'bg-btnPrimary text-white border-btnPrimary'
-                    : 'border-newTableBorder hover:bg-boxHover'
+                    ? 'bg-[#3d9a50] text-white border-[#3d9a50]'
+                    : 'border-[#e3e8e3] hover:bg-[#e6f3e8]'
                 }`}
                 onClick={() => setAddSourceType('file')}
               >
@@ -771,7 +771,7 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
 
             {addSourceType === 'url' && (
               <input
-                className="bg-newBgColor border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+                className="bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
                 placeholder={t('url_placeholder_plain', 'Enter a web page URL...')}
                 value={addContent}
                 onChange={(e) => setAddContent(e.target.value)}
@@ -780,7 +780,7 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
 
             {addSourceType === 'text' && (
               <textarea
-                className="bg-newBgColor border border-newTableBorder rounded-[8px] min-h-[100px] p-[8px] text-textColor text-[13px] resize-y"
+                className="bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] min-h-[100px] p-[8px] text-[#17201a] text-[13px] resize-y"
                 placeholder={t('text_placeholder_plain', 'Paste or type something for the AI to learn...')}
                 value={addContent}
                 onChange={(e) => setAddContent(e.target.value)}
@@ -792,7 +792,7 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
                 <input
                   type="file"
                   accept=".txt,.md,.csv"
-                  className="bg-newBgColor border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px] file:mr-[12px] file:bg-btnPrimary file:text-white file:border-0 file:rounded-[4px] file:px-[12px] file:py-[6px] file:text-[13px] file:cursor-pointer cursor-pointer"
+                  className="bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px] file:mr-[12px] file:bg-[#3d9a50] file:text-white file:border-0 file:rounded-[4px] file:px-[12px] file:py-[6px] file:text-[13px] file:cursor-pointer cursor-pointer"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
@@ -814,7 +814,7 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
                   }}
                 />
                 {addContent && (
-                  <div className="text-[12px] text-newTableText">
+                  <div className="text-[12px] text-[#5c6a60]">
                     {t('file_loaded', 'File loaded:')} {addContent.length} {t('characters', 'Characters')}
                   </div>
                 )}
@@ -844,14 +844,14 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
               <span className="max-w-[200px] truncate block">{item.sourceId}</span>
             )},
             { key: 'type', header: t('type', 'Type'), render: (item: RagItem) => (
-              <span className="bg-newTableHeader rounded-[4px] px-[6px] py-[2px] text-[11px]">
+              <span className="bg-[#eef1ee] rounded-[4px] px-[6px] py-[2px] text-[11px]">
                 {sourceTypeLabels[item.sourceType] || item.sourceType}
               </span>
             )},
             { key: 'chunks', header: t('sections', 'Sections'), render: (item: RagItem) => item.chunkCount },
             { key: 'chars', header: t('characters', 'Characters'), render: (item: RagItem) => item.charCount.toLocaleString() },
             { key: 'indexedDate', header: t('learned_on', 'Learned on'), render: (item: RagItem) => (
-              <span className="text-newTableText"><UtcToLocalDateRender date={item.indexedDate} format="L" /></span>
+              <span className="text-[#5c6a60]"><UtcToLocalDateRender date={item.indexedDate} format="L" /></span>
             )},
             { key: 'actions', header: t('actions', 'Actions'), align: 'right', render: (item: RagItem) => canEdit ? (
               <button className="text-[12px] text-dangerText hover:underline" onClick={() => handleDelete(item.sourceType, item.sourceId)}>
@@ -871,14 +871,14 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
       </div>
 
       {!legacy && (
-      <div className="bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px] flex flex-col gap-[16px]">
+      <div className="bg-white border-[#e3e8e3] border rounded-[12px] p-[24px] flex flex-col gap-[16px]">
         <div className="text-[14px]">{t('search_knowledge_base', 'Try a search')}</div>
-        <div className="text-[12px] text-newTableText">
+        <div className="text-[12px] text-[#5c6a60]">
           {t('search_knowledge_base_hint', 'See what the AI finds for a topic — a quick way to check it learned the right things.')}
         </div>
         <div className="flex gap-[8px]">
           <input
-            className="flex-1 bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px] disabled:opacity-50"
+            className="flex-1 bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px] disabled:opacity-50"
             placeholder={t('search_placeholder', 'Search what the AI knows…')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -897,24 +897,24 @@ export const KnowledgeBase = ({ brandId, legacy = false }: { brandId?: string; l
         {knowledgeEnabled && searchResults !== null && (
           <div className="flex flex-col gap-[8px]">
             {searchResults.length === 0 ? (
-              <div className="text-[13px] text-newTableText">
+              <div className="text-[13px] text-[#5c6a60]">
                 {t('no_results', 'No results found')}
               </div>
             ) : (
               searchResults.map((hit, i) => (
                 <div
                   key={`${hit.sourceType}:${hit.sourceId}:${hit.text?.slice(0, 40) ?? ''}`}
-                  className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[12px] flex flex-col gap-[4px]"
+                  className="bg-white border border-[#e3e8e3] rounded-[8px] p-[12px] flex flex-col gap-[4px]"
                 >
                   <div className="flex items-center gap-[8px]">
-                    <span className="bg-newTableHeader rounded-[4px] px-[6px] py-[2px] text-[11px]">
+                    <span className="bg-[#eef1ee] rounded-[4px] px-[6px] py-[2px] text-[11px]">
                       {sourceTypeLabels[hit.sourceType] || hit.sourceType}
                     </span>
-                    <span className="text-[11px] text-newTableText">
+                    <span className="text-[11px] text-[#5c6a60]">
                       {t('relevance', 'Relevance')}: {(hit.score * 100).toFixed(0)}%
                     </span>
                   </div>
-                  <p className="text-[12px] text-textColor line-clamp-3">{hit.text}</p>
+                  <p className="text-[12px] text-[#17201a] line-clamp-3">{hit.text}</p>
                 </div>
               ))
             )}

@@ -46,10 +46,10 @@ export const BrandTemplates: FC<{ brandId: string; canEdit: boolean }> = ({ bran
   const normalizedQuery = query.trim();
 
   return (
-    <section id="templates" className="scroll-mt-[80px] bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px] flex flex-col gap-[16px]">
+    <section id="templates" className="scroll-mt-[80px] bg-white border-[#e3e8e3] border rounded-[12px] p-[24px] flex flex-col gap-[16px]">
       <div>
         <div className="text-[13px]">{t('brand_templates', 'Brand templates')}</div>
-        <div className="text-[12px] text-newTableText">{t('brand_templates_hint', 'Templates assigned to this brand appear first in Brand Mode. Shared templates stay available in General Mode.')}</div>
+        <div className="text-[12px] text-[#5c6a60]">{t('brand_templates_hint', 'Templates assigned to this brand appear first in Brand Mode. Shared templates stay available in General Mode.')}</div>
       </div>
       <div className="max-w-[480px]">
         <Input
@@ -149,13 +149,13 @@ const BrandTemplateResults: FC<{ brandId: string; canEdit: boolean; query: strin
   }, [brandId, canEdit, fetch, mutate, pendingTemplateId, t, toaster]);
 
   if (isLoading) {
-    return <div className="text-[12px] text-newTableText" role="status">{t('loading', 'Loading...')}</div>;
+    return <div className="text-[12px] text-[#5c6a60]" role="status">{t('loading', 'Loading...')}</div>;
   }
 
   if (error && !data) {
     return (
-      <div className="flex flex-col items-start gap-[10px] rounded-[8px] border border-newTableBorder p-[16px]" role="alert">
-        <div className="text-[12px] text-newTableText">{t('brand_templates_load_failed', 'Failed to load brand templates.')}</div>
+      <div className="flex flex-col items-start gap-[10px] rounded-[8px] border border-[#e3e8e3] p-[16px]" role="alert">
+        <div className="text-[12px] text-[#5c6a60]">{t('brand_templates_load_failed', 'Failed to load brand templates.')}</div>
         <Button secondary onClick={() => mutate()}>{t('try_again', 'Try again')}</Button>
       </div>
     );
@@ -164,7 +164,7 @@ const BrandTemplateResults: FC<{ brandId: string; canEdit: boolean; query: strin
   return (
     <>
       {!templates.length && query ? (
-        <div className="rounded-[8px] border border-newTableBorder p-[16px] text-[12px] text-newTableText">
+        <div className="rounded-[8px] border border-[#e3e8e3] p-[16px] text-[12px] text-[#5c6a60]">
           {t('brand_templates_no_search_results', 'No templates match “{{query}}”.', { query, interpolation: { escapeValue: false } })}
         </div>
       ) : (
@@ -218,7 +218,7 @@ const TemplateSection: FC<{
   onAssignment: (template: BrandTemplate, assign: boolean) => void;
 }> = ({ title, empty, templates, brandId, canEdit, pendingTemplateId, onAssignment }) => (
   <div className="mb-[16px] flex flex-col gap-[10px] last:mb-0">
-    <div className="text-[12px] font-[500] text-newTableText">{title}</div>
+    <div className="text-[12px] font-[500] text-[#5c6a60]">{title}</div>
     {templates.length ? (
       <div role="list" aria-label={title} className="grid grid-cols-1 gap-[12px] sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {templates.map((template) => (
@@ -233,7 +233,7 @@ const TemplateSection: FC<{
         ))}
       </div>
     ) : (
-      <div className="rounded-[8px] border border-dashed border-newTableBorder p-[12px] text-[12px] text-newTableText">{empty}</div>
+      <div className="rounded-[8px] border border-dashed border-[#e3e8e3] p-[12px] text-[12px] text-[#5c6a60]">{empty}</div>
     )}
   </div>
 );
@@ -252,8 +252,8 @@ const TemplateCard: FC<{
     : t('assign_template', 'Assign {{name}}', { name: template.name, interpolation: { escapeValue: false } });
 
   return (
-    <article role="listitem" data-template-id={template.id} className="flex min-w-0 flex-col overflow-hidden rounded-[10px] border border-newTableBorder bg-newBgColor">
-      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-newBgColorInner text-newTableText">
+    <article role="listitem" data-template-id={template.id} className="flex min-w-0 flex-col overflow-hidden rounded-[10px] border border-[#e3e8e3] bg-[#f3f5f3]">
+      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-white text-[#5c6a60]">
         <DesignPreviewImage
           src={template.thumbnail}
           alt={t('brand_template_preview', '{{name}} preview', { name: template.name, interpolation: { escapeValue: false } })}
@@ -266,21 +266,21 @@ const TemplateCard: FC<{
             </div>
           )}
         />
-        <span className="absolute start-[8px] top-[8px] rounded-full bg-newBgColorInner/90 px-[7px] py-[3px] text-[9px] font-[500] uppercase leading-none text-btnPrimaryAccent">
+        <span className="absolute start-[8px] top-[8px] rounded-full bg-white/90 px-[7px] py-[3px] text-[9px] font-[500] uppercase leading-none text-[#2e7d40]">
           {mode === 'video' ? t('templates_panel_video_badge', 'VIDEO') : t('templates_panel_image_badge', 'IMAGE')}
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-[10px] p-[12px]">
         <div className="min-w-0">
           <div
-            className="truncate text-[13px] text-textColor"
+            className="truncate text-[13px] text-[#17201a]"
             title={template.name}
             data-tooltip-id="tooltip"
             data-tooltip-content={template.name}
           >
             {template.name}
           </div>
-          <div className="truncate text-[11px] text-newTableText" title={template.category || undefined}>
+          <div className="truncate text-[11px] text-[#5c6a60]" title={template.category || undefined}>
             {template.category?.trim() || t('other', 'Other')}
           </div>
         </div>

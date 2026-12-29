@@ -129,10 +129,10 @@ export const FolderTree: FC<{
           className={clsx(
             'flex items-center gap-[6px] px-[8px] py-[6px] rounded-[6px] cursor-pointer group transition-all text-[13px]',
             isSelected
-              ? 'bg-[#2B5CD3]/20 text-textColor'
+              ? 'bg-[#3d9a50]/20 text-[#17201a]'
               : isDragOver
-                ? 'bg-[#2B5CD3]/30 text-textColor'
-                : 'text-textColor hover:bg-newColColor/50'
+                ? 'bg-[#3d9a50]/30 text-[#17201a]'
+                : 'text-[#17201a] hover:bg-[#e6f3e8]'
           )}
           onClick={() => onSelectFolder(folder.id)}
           onKeyDown={(e) => {
@@ -166,7 +166,7 @@ export const FolderTree: FC<{
               onChange={(e) => setRenamingName(e.target.value)}
               onBlur={() => handleRename(folder.id)}
               onKeyDown={(e) => { if (e.key === 'Enter') handleRename(folder.id); if (e.key === 'Escape') setRenamingId(null); }}
-              className="flex-1 bg-transparent border-b border-[#2B5CD3] text-textColor text-[13px] outline-hidden"
+              className="flex-1 bg-transparent border-b border-[#3d9a50] text-[#17201a] text-[13px] outline-hidden"
               onClick={(e) => e.stopPropagation()}
             />
           ) : (
@@ -176,13 +176,13 @@ export const FolderTree: FC<{
           )}
 
           {providerInfo && (
-            <span className="inline-flex items-center gap-[4px] bg-[#2B5CD3]/15 rounded-[4px] px-[5px] py-[2px] text-[11px] text-newTextColor/70">
+            <span className="inline-flex items-center gap-[4px] bg-[#3d9a50]/15 rounded-[4px] px-[5px] py-[2px] text-[11px] text-[#17201a]/70">
               <ProviderIcon identifier={providerInfo.type} name={providerInfo.name} size={14} />
               {providerInfo.type}
             </span>
           )}
 
-          <span className="text-[11px] text-newTextColor/60 group-hover:text-newTextColor/60">{folder._count?.files || 0}</span>
+          <span className="text-[11px] text-[#17201a]/60 group-hover:text-[#17201a]/60">{folder._count?.files || 0}</span>
         </div>
 
         {hasChildren && !isCollapsed && (
@@ -200,7 +200,7 @@ export const FolderTree: FC<{
         // min-h-0 lets the inner overflow-y-auto actually shrink and scroll — a
         // flex item defaults to min-height:auto, which is what let the list grow
         // past the viewport and scroll the whole page instead.
-        'flex flex-col bg-newBgColorInner min-h-0',
+        'flex flex-col bg-white min-h-0',
         drawerMode
           ? // The drawer is already a bounded flex column, so h-full is enough.
             'h-full flex-1 w-full overflow-hidden'
@@ -212,18 +212,18 @@ export const FolderTree: FC<{
     >
       {(showHeader ?? !drawerMode) && (
         <div className="flex items-center justify-between px-[12px] py-[12px] border-b border-newBorder">
-          <div className="text-[13px] font-[600] text-textColor">{t('folders', 'Folders')}</div>
+          <div className="text-[13px] font-[600] text-[#17201a]">{t('folders', 'Folders')}</div>
           <button
             onClick={() => { setNewFolderParent(null); setNewFolderName(''); }}
             aria-label={t('new_folder', 'New folder')}
-            className="p-[4px] rounded-[4px] text-newTextColor/60 hover:text-textColor hover:bg-boxHover transition-all"
+            className="p-[4px] rounded-[4px] text-[#17201a]/60 hover:text-[#17201a] hover:bg-[#e6f3e8] transition-all"
           >
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1V13M1 7H13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
           </button>
         </div>
       )}
 
-      <div className="flex-1 overflow-y-auto scrollbar scrollbar-thumb-newColColor scrollbar-track-transparent py-[4px]">
+      <div className="flex-1 overflow-y-auto scrollbar scrollbar-thumb-[#c9d4cb] scrollbar-track-transparent py-[4px]">
         <div
           role="button"
           tabIndex={0}
@@ -239,10 +239,10 @@ export const FolderTree: FC<{
           className={clsx(
             'flex items-center gap-[8px] px-[12px] py-[8px] cursor-pointer text-[13px] transition-all',
             selectedFolderId === null
-              ? 'bg-[#2B5CD3]/20 text-textColor'
+              ? 'bg-[#3d9a50]/20 text-[#17201a]'
               : isOver(null)
-                ? 'bg-[#2B5CD3]/30 text-textColor'
-                : 'text-textColor hover:bg-newColColor/50'
+                ? 'bg-[#3d9a50]/30 text-[#17201a]'
+                : 'text-[#17201a] hover:bg-[#e6f3e8]'
           )}
         >
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -265,7 +265,7 @@ export const FolderTree: FC<{
                 if (e.key === 'Escape') { setNewFolderParent(undefined); setNewFolderName(''); }
               }}
               placeholder={t('folder_name_placeholder', 'Folder name...')}
-              className="flex-1 bg-transparent border-b border-[#2B5CD3] text-textColor text-[13px] outline-hidden placeholder:text-newTextColor/30"
+              className="flex-1 bg-transparent border-b border-[#3d9a50] text-[#17201a] text-[13px] outline-hidden placeholder:text-[#17201a]/30"
             />
           </div>
         )}

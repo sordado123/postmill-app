@@ -58,7 +58,7 @@ const ChangePasswordComponent: FC = () => {
   }, [currentPassword, newPassword, confirmPassword, fetch, toaster, t]);
 
   return (
-    <div className="bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px] mt-[16px] flex flex-col gap-[24px]">
+    <div className="bg-white border-[#e3e8e3] border rounded-[12px] p-[24px] mt-[16px] flex flex-col gap-[24px]">
       <h4 className="text-[16px] font-[600]">{t('change_password', 'Change Password')}</h4>
       <div className="flex flex-col gap-[8px]">
         <label className="text-[14px] font-[500]">{t('current_password', 'Current Password')}</label>
@@ -66,7 +66,7 @@ const ChangePasswordComponent: FC = () => {
           type="password"
           value={currentPassword}
           onChange={(e) => setCurrentPassword(e.target.value)}
-          className="bg-newBgColor border border-newTableBorder rounded-[6px] px-[12px] py-[8px] text-[13px] text-textColor outline-hidden"
+          className="bg-[#f3f5f3] border border-[#e3e8e3] rounded-[6px] px-[12px] py-[8px] text-[13px] text-[#17201a] outline-hidden"
         />
       </div>
       <div className="flex flex-col gap-[8px]">
@@ -75,7 +75,7 @@ const ChangePasswordComponent: FC = () => {
           type="password"
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
-          className="bg-newBgColor border border-newTableBorder rounded-[6px] px-[12px] py-[8px] text-[13px] text-textColor outline-hidden"
+          className="bg-[#f3f5f3] border border-[#e3e8e3] rounded-[6px] px-[12px] py-[8px] text-[13px] text-[#17201a] outline-hidden"
         />
       </div>
       <div className="flex flex-col gap-[8px]">
@@ -84,7 +84,7 @@ const ChangePasswordComponent: FC = () => {
           type="password"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
-          className="bg-newBgColor border border-newTableBorder rounded-[6px] px-[12px] py-[8px] text-[13px] text-textColor outline-hidden"
+          className="bg-[#f3f5f3] border border-[#e3e8e3] rounded-[6px] px-[12px] py-[8px] text-[13px] text-[#17201a] outline-hidden"
         />
       </div>
       {error && (

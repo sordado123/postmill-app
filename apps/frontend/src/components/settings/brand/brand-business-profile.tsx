@@ -96,22 +96,22 @@ function BusinessForm({ initial, zone, brandId, canEdit, onSaved, onReload }: {
   };
   return <FormProvider {...form}><form onSubmit={(event) => form.handleSubmit(save)(event)} className="flex flex-col gap-[20px] max-w-[980px]">
     <header><h2 className="text-[24px]">{t('brand_business_title', 'Products and brand brief')}</h2>
-      <p className="text-newTableText">{t('brand_business_intro', 'Save confirmed facts, audience and limits. References are not imported automatically.')}</p>
-      <p className="text-[13px] text-newTableText">{t('brand_business_revision', 'Revision {{revision}} · Timezone {{zone}}', { revision: initial.revision, zone })}</p>
+      <p className="text-[#5c6a60]">{t('brand_business_intro', 'Save confirmed facts, audience and limits. References are not imported automatically.')}</p>
+      <p className="text-[13px] text-[#5c6a60]">{t('brand_business_revision', 'Revision {{revision}} · Timezone {{zone}}', { revision: initial.revision, zone })}</p>
     </header>
     {notice && <p role="alert" className="text-dangerText">{notice}</p>}
     {conflict && !notice && <p role="alert">{t('brand_business_conflict', 'This brand changed in another session. Reload before saving.')}</p>}
     {conflict && <Button type="button" secondary onClick={() => onReload()}>{t("brand_business_reload", "Reload and discard local changes")}</Button>}
     <fieldset disabled={!canEdit || form.formState.isSubmitting} className="flex flex-col gap-[20px]">
-      <section className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[20px] grid gap-[16px]">
+      <section className="bg-white border border-[#e3e8e3] rounded-[12px] p-[20px] grid gap-[16px]">
         <Textarea name="audience" label={t('brand_business_audience', 'Audience and needs')} maxLength={4000} />
         <Textarea name="positioning" label={t('brand_business_positioning', 'Positioning and confirmed differences')} maxLength={4000} />
         <Textarea name="callToAction" label={t('brand_business_cta', 'Preferred call to action')} maxLength={2000} />
         <Textarea name="restrictions" label={t('brand_business_restrictions', 'Prohibited topics, claims and editorial limits')} maxLength={6000} />
       </section>
       <section className="grid gap-[16px]"><h3 className="text-[20px]">{t('brand_business_products', 'Products and services')}</h3>
-        <p className="text-newTableText">{t('brand_business_confirm_hint', 'Only active, confirmed and unexpired offers are used in AI copy. Empty price means unknown, never free.')}</p>
-        {products.fields.map((p, i) => <article key={p.id} className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[20px] grid gap-[12px]">
+        <p className="text-[#5c6a60]">{t('brand_business_confirm_hint', 'Only active, confirmed and unexpired offers are used in AI copy. Empty price means unknown, never free.')}</p>
+        {products.fields.map((p, i) => <article key={p.id} className="bg-white border border-[#e3e8e3] rounded-[12px] p-[20px] grid gap-[12px]">
           <Input name={`products.${i}.name`} label={t('name', 'Name')} maxLength={120} required />
           <Textarea name={`products.${i}.description`} label={t('brand_business_description', 'Description and verified benefits')} maxLength={2000} />
           <div className="grid grid-cols-2 mobile:grid-cols-1 gap-[16px]">
@@ -126,7 +126,7 @@ function BusinessForm({ initial, zone, brandId, canEdit, onSaved, onReload }: {
         <Button secondary disabled={products.fields.length >= 40} onClick={() => products.append({ name: '', description: '', price: '', url: '', validUntil: '', active: true, confirmed: false })}>{t('brand_business_add_product', 'Add product or service')}</Button>
       </section>
       <section className="grid gap-[16px]"><h3 className="text-[20px]">{t('brand_business_references', 'Authorized references')}</h3>
-        {references.fields.map((r, i) => <article key={r.id} className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[20px] grid gap-[12px]">
+        {references.fields.map((r, i) => <article key={r.id} className="bg-white border border-[#e3e8e3] rounded-[12px] p-[20px] grid gap-[12px]">
           <Input name={`references.${i}.title`} label={t('title', 'Title')} maxLength={160} required />
           <Input name={`references.${i}.url`} label={t('url', 'URL')} type="url" required maxLength={2048} />
           <Textarea name={`references.${i}.notes`} label={t('brand_business_reference_notes', 'Context, rights and what to learn from this reference')} maxLength={2000} />

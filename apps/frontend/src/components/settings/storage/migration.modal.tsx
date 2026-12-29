@@ -134,14 +134,14 @@ export const MigrationModal: React.FC<MigrationModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-      <div className="bg-newBgColorInner border border-newTableBorder rounded-[16px] p-[24px] w-full max-w-[500px]">
-        <h3 className="text-[18px] font-medium text-textColor mb-[20px]">
+      <div className="bg-white border border-[#e3e8e3] rounded-[16px] p-[24px] w-full max-w-[500px]">
+        <h3 className="text-[18px] font-medium text-[#17201a] mb-[20px]">
           {translate('migrate_files', 'Migrate Files')}
         </h3>
 
         {!result ? (
           <>
-            <p className="text-[14px] text-newTableText mb-[20px]">
+            <p className="text-[14px] text-[#5c6a60] mb-[20px]">
               {translate(
                 'migrate_files_description',
                 'Migrate all files from {{name}} to another storage provider. Files will be copied, verified, and then removed from the source.',
@@ -151,21 +151,21 @@ export const MigrationModal: React.FC<MigrationModalProps> = ({
 
             <div className="mb-[16px] p-[12px] rounded-[8px] bg-btnSimple">
               <div className="flex justify-between text-[13px]">
-                <span className="text-newTableText">{translate('files_to_migrate', 'Files to migrate')}</span>
-                <span className="text-textColor font-medium">
+                <span className="text-[#5c6a60]">{translate('files_to_migrate', 'Files to migrate')}</span>
+                <span className="text-[#17201a] font-medium">
                   {preview ? preview.count : '…'}
                 </span>
               </div>
               <div className="flex justify-between text-[13px] mt-[4px]">
-                <span className="text-newTableText">{translate('total_size', 'Total size')}</span>
-                <span className="text-textColor font-medium">
+                <span className="text-[#5c6a60]">{translate('total_size', 'Total size')}</span>
+                <span className="text-[#17201a] font-medium">
                   {preview ? formatBytes(preview.totalBytes) : '…'}
                 </span>
               </div>
             </div>
 
             <div className="mb-[20px]">
-              <label htmlFor="migration-target-provider" className="text-[12px] text-newTableText mb-[6px] block">
+              <label htmlFor="migration-target-provider" className="text-[12px] text-[#5c6a60] mb-[6px] block">
                 {translate('target_provider', 'Target Provider')}
               </label>
               <select
@@ -173,7 +173,7 @@ export const MigrationModal: React.FC<MigrationModalProps> = ({
                 value={targetId}
                 onChange={(e) => setTargetId(e.target.value)}
                 disabled={running}
-                className="w-full bg-newBgColorInner border border-newTableBorder rounded-[8px] px-[12px] py-[8px] text-[14px] text-textColor outline-hidden focus:border-btnPrimary disabled:opacity-50"
+                className="w-full bg-white border border-[#e3e8e3] rounded-[8px] px-[12px] py-[8px] text-[14px] text-[#17201a] outline-hidden focus:border-[#3d9a50] disabled:opacity-50"
               >
                 {targets.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -191,7 +191,7 @@ export const MigrationModal: React.FC<MigrationModalProps> = ({
 
             {running && (
               <div className="mb-[16px]">
-                <div className="flex justify-between text-[12px] text-newTableText mb-[4px]">
+                <div className="flex justify-between text-[12px] text-[#5c6a60] mb-[4px]">
                   <span>
                     {progress && progress.total > 0
                       ? translate('migrating_progress', 'Migrating… {{processed}} / {{total}}', {
@@ -202,9 +202,9 @@ export const MigrationModal: React.FC<MigrationModalProps> = ({
                   </span>
                   <span>{percent}%</span>
                 </div>
-                <div className="h-[6px] bg-newTableHeader rounded-full overflow-hidden">
+                <div className="h-[6px] bg-[#eef1ee] rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-btnPrimary rounded-full transition-all"
+                    className="h-full bg-[#3d9a50] rounded-full transition-all"
                     style={{ width: `${percent}%` }}
                   />
                 </div>
@@ -217,14 +217,14 @@ export const MigrationModal: React.FC<MigrationModalProps> = ({
                   abortRef.current = true;
                   onClose();
                 }}
-                className="px-[16px] py-[8px] rounded-[8px] bg-btnSimple text-newTableText text-[13px] hover:bg-boxHover transition-colors"
+                className="px-[16px] py-[8px] rounded-[8px] bg-btnSimple text-[#5c6a60] text-[13px] hover:bg-[#e6f3e8] transition-colors"
               >
                 {translate('cancel', 'Cancel')}
               </button>
               <button
                 onClick={handleMigrate}
                 disabled={running || !targetId || preview?.count === 0}
-                className="px-[16px] py-[8px] rounded-[8px] bg-[#f59e0b] text-textColor text-[13px] font-medium hover:bg-[#d97706] transition-colors disabled:opacity-50"
+                className="px-[16px] py-[8px] rounded-[8px] bg-[#f59e0b] text-[#17201a] text-[13px] font-medium hover:bg-[#d97706] transition-colors disabled:opacity-50"
               >
                 {running ? translate('migrating', 'Migrating...') : translate('start_migration', 'Start Migration')}
               </button>
@@ -235,16 +235,16 @@ export const MigrationModal: React.FC<MigrationModalProps> = ({
             <div className="flex flex-col gap-[12px] mb-[20px]">
               <div className="flex items-center gap-[12px] p-[16px] rounded-[12px] bg-btnSimple">
                 <div className="flex-1">
-                  <p className="text-[14px] text-textColor font-medium">{translate('migration_complete', 'Migration Complete')}</p>
+                  <p className="text-[14px] text-[#17201a] font-medium">{translate('migration_complete', 'Migration Complete')}</p>
                   <div className="flex gap-[16px] mt-[8px]">
                     <div>
-                      <span className="text-[11px] text-newTableText">{translate('migrated', 'Migrated')}</span>
-                      <p className="text-[16px] text-textColor font-medium">
+                      <span className="text-[11px] text-[#5c6a60]">{translate('migrated', 'Migrated')}</span>
+                      <p className="text-[16px] text-[#17201a] font-medium">
                         {result.migrated}
                       </p>
                     </div>
                     <div>
-                      <span className="text-[11px] text-newTableText">{translate('failed', 'Failed')}</span>
+                      <span className="text-[11px] text-[#5c6a60]">{translate('failed', 'Failed')}</span>
                       <p className="text-[16px] text-[#f87171] font-medium">
                         {result.failed}
                       </p>
@@ -273,7 +273,7 @@ export const MigrationModal: React.FC<MigrationModalProps> = ({
                   onComplete();
                   onClose();
                 }}
-                className="px-[16px] py-[8px] rounded-[8px] bg-btnPrimary text-white text-[13px] font-medium hover:bg-btnPrimary/80 transition-colors"
+                className="px-[16px] py-[8px] rounded-[8px] bg-[#3d9a50] text-white text-[13px] font-medium hover:bg-[#3d9a50]/80 transition-colors"
               >
                 {translate('done', 'Done')}
               </button>

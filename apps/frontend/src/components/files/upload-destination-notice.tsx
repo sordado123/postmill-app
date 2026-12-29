@@ -32,7 +32,7 @@ export const UploadDestinationNotice: FC<{
   return (
     <div role="status" aria-live="polite">
       {!!destinations.length && (
-        <div className="mb-[15px] flex items-start gap-[10px] rounded-[12px] border border-newTableBorder bg-newBgColorInner p-[12px]">
+        <div className="mb-[15px] flex items-start gap-[10px] rounded-[12px] border border-[#e3e8e3] bg-white p-[12px]">
           <span
             aria-hidden="true"
             className="mt-[2px] flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-full bg-(--positive)/15 text-(--positive)"
@@ -45,7 +45,7 @@ export const UploadDestinationNotice: FC<{
                 key={destination.folderId ?? 'root'}
                 className="flex flex-wrap items-baseline gap-x-[10px] gap-y-[2px] text-[13px]"
               >
-                <span className="text-textColor">
+                <span className="text-[#17201a]">
                   {destination.name
                     ? t(
                         'files_uploaded_to_folder',
@@ -66,7 +66,7 @@ export const UploadDestinationNotice: FC<{
                   <button
                     type="button"
                     onClick={() => onOpen(destination.folderId)}
-                    className="rounded-[4px] text-btnPrimaryAccent hover:underline"
+                    className="rounded-[4px] text-[#2e7d40] hover:underline"
                   >
                     {t('open_folder', 'Open folder')}
                   </button>
@@ -78,7 +78,7 @@ export const UploadDestinationNotice: FC<{
             type="button"
             aria-label={t('dismiss_upload_notice', 'Dismiss upload notice')}
             onClick={onDismiss}
-            className="-m-[2px] shrink-0 rounded-[6px] p-[4px] text-newTableText transition-colors hover:bg-boxHover hover:text-textColor"
+            className="-m-[2px] shrink-0 rounded-[6px] p-[4px] text-[#5c6a60] transition-colors hover:bg-[#e6f3e8] hover:text-[#17201a]"
           >
             <CloseIcon size={14} />
           </button>

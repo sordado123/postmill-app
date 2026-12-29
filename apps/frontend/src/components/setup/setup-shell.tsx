@@ -17,6 +17,10 @@ import { useVariables } from '@postmill-ai/react/helpers/variable.context';
 import { FirstBillingComponent } from '@postmill-ai/frontend/components/billing/first.billing.component';
 import dynamic from 'next/dynamic';
 import {
+  funnelBPage,
+  funnelBVars,
+} from '@postmill-ai/frontend/components/organicat/funnel-b';
+import {
   SetupGuideButton,
   SetupGuideProvider,
 } from '@postmill-ai/frontend/components/setup/setup-guide';
@@ -74,8 +78,10 @@ export function SetupShell({ children }: { children: ReactNode }) {
     if (userError) {
       return (
         <div
+          style={funnelBVars}
           className={clsx(
-            'min-h-screen flex flex-col gap-[12px] items-center justify-center text-newTextColor',
+            'min-h-screen flex flex-col gap-[12px] items-center justify-center',
+            funnelBPage,
             jakartaSans.className
           )}
         >
@@ -88,7 +94,7 @@ export function SetupShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => mutate()}
-            className="h-[36px] px-[16px] rounded-[8px] border border-newTableBorder hover:bg-boxHover text-[13px]"
+            className="h-[40px] px-[20px] border border-[#c9d4c9] bg-white hover:bg-[#e6f3e8] text-[13px] font-[600] text-[#17201a]"
           >
             {t('retry', 'Retry')}
           </button>
@@ -108,8 +114,10 @@ export function SetupShell({ children }: { children: ReactNode }) {
           <ToolTip />
           <Toaster />
           <div
+            style={funnelBVars}
             className={clsx(
-              'flex flex-col min-h-screen min-w-full text-newTextColor p-[12px]',
+              'flex flex-col min-h-screen min-w-full p-[12px]',
+              funnelBPage,
               jakartaSans.className
             )}
           >
@@ -126,11 +134,11 @@ export function SetupShell({ children }: { children: ReactNode }) {
         <SetupGuideProvider>
           <ToolTip />
           <Toaster />
-          <div className="flex flex-col h-screen min-w-full text-newTextColor bg-primary overflow-hidden">
-            <header className="flex items-center justify-between h-[60px] px-[20px] border-b border-newBorder shrink-0">
+          <div style={funnelBVars} className={`flex flex-col h-screen min-w-full overflow-hidden ${funnelBPage}`}>
+            <header className="flex items-center justify-between h-[60px] px-[20px] border-b border-[#e3e8e3] bg-white shrink-0">
               <div className="flex items-center gap-[10px]">
                 <Logo size={28} className="" />
-                <Wordmark height={26} className="text-newTextColor" />
+                <Wordmark height={26} className="text-[#17201a]" />
               </div>
               <div className="flex items-center gap-[12px]">
                 <SetupGuideButton />

@@ -20,13 +20,13 @@ const GenericExtraField: React.FC<ExtraFieldProps> = ({ spec, state, setExtra })
   const value = state.extra[spec.key] || '';
   return (
     <div className="flex flex-col gap-[4px]">
-      <label className="text-[13px] text-newTableText">
+      <label className="text-[13px] text-[#5c6a60]">
         {spec.label && t('provider_field_' + spec.key, spec.label)}
         {spec.required && <span className="text-red-500 ml-[2px]">*</span>}
       </label>
       {spec.type === 'select' && spec.options ? (
         <select
-          className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+          className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
           value={value}
           onChange={(e) => setExtra(spec.key, e.target.value)}
         >
@@ -43,7 +43,7 @@ const GenericExtraField: React.FC<ExtraFieldProps> = ({ spec, state, setExtra })
         </select>
       ) : (
         <input
-          className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+          className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
           type={spec.type === 'password' ? 'password' : 'text'}
           placeholder={
             spec.placeholder
@@ -54,7 +54,7 @@ const GenericExtraField: React.FC<ExtraFieldProps> = ({ spec, state, setExtra })
           onChange={(e) => setExtra(spec.key, e.target.value)}
         />
       )}
-      {spec.help && <div className="text-[11px] text-newTableText">{spec.help}</div>}
+      {spec.help && <div className="text-[11px] text-[#5c6a60]">{spec.help}</div>}
     </div>
   );
 };

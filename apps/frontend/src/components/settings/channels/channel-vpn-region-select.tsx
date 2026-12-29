@@ -51,10 +51,10 @@ export const ChannelVpnRegionSelect: FC<{
           blurTimer.current = setTimeout(() => setOpen(false), 120);
         }}
         onChange={(e) => setQuery(e.target.value)}
-        className="w-full h-[42px] px-[16px] rounded-[8px] bg-newBgColorInner border border-newTableBorder text-[14px] text-textColor placeholder-textColor outline-hidden disabled:opacity-50"
+        className="w-full h-[42px] px-[16px] rounded-[8px] bg-white border border-[#e3e8e3] text-[14px] text-[#17201a] placeholder-textColor outline-hidden disabled:opacity-50"
       />
       {open && filtered.length > 0 && (
-        <div className="absolute z-20 mt-[4px] w-full max-h-[220px] overflow-y-auto rounded-[8px] border border-newTableBorder bg-newBgColorInner shadow-lg">
+        <div className="absolute z-20 mt-[4px] w-full max-h-[220px] overflow-y-auto rounded-[8px] border border-[#e3e8e3] bg-white shadow-lg">
           {filtered.map((o) => (
             <button
               key={o.value}
@@ -63,8 +63,8 @@ export const ChannelVpnRegionSelect: FC<{
                 e.preventDefault();
                 pick(o.value);
               }}
-              className={`block w-full text-left px-[16px] py-[8px] text-[14px] hover:bg-boxHover transition-colors ${
-                o.value === value ? 'text-textColor bg-boxHover' : 'text-textColor/80'
+              className={`block w-full text-left px-[16px] py-[8px] text-[14px] hover:bg-[#e6f3e8] transition-colors ${
+                o.value === value ? 'text-[#17201a] bg-[#e6f3e8]' : 'text-[#17201a]/80'
               }`}
             >
               {o.label}

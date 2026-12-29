@@ -452,13 +452,13 @@ const MediaCategoryRow: React.FC<{
     providerInfo?.description?.[lang] || providerInfo?.description?.en;
 
   return (
-    <div className="flex flex-col gap-[10px] p-[16px] rounded-[8px] border border-newTableBorder bg-newBgColorInner">
+    <div className="flex flex-col gap-[10px] p-[16px] rounded-[8px] border border-[#e3e8e3] bg-white">
       <div className="flex justify-between items-start">
         <div>
-          <div className="text-[14px] font-[600] text-textColor">
+          <div className="text-[14px] font-[600] text-[#17201a]">
             {t(CATEGORY_LABELS[category][0], CATEGORY_LABELS[category][1])}
           </div>
-          <div className="text-[12px] text-newTextColor/60">
+          <div className="text-[12px] text-[#17201a]/60">
             {t(CATEGORY_HELP[category][0], CATEGORY_HELP[category][1])}
           </div>
         </div>
@@ -491,7 +491,7 @@ const MediaCategoryRow: React.FC<{
       />
 
       {description && (
-        <div className="text-[11px] text-newTextColor/70 leading-[1.4]">
+        <div className="text-[11px] text-[#17201a]/70 leading-[1.4]">
           {description}
           {providerInfo?.website && (
             <>
@@ -500,7 +500,7 @@ const MediaCategoryRow: React.FC<{
                 href={providerInfo.website}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline hover:text-textColor"
+                className="underline hover:text-[#17201a]"
               >
                 {t('learn_more', 'Learn more')}
               </a>
@@ -517,7 +517,7 @@ const MediaCategoryRow: React.FC<{
                 type="button"
                 onClick={() => setAdvancedOpen((o) => !o)}
                 aria-expanded={advancedOpen}
-                className="flex items-center gap-[6px] text-[12px] text-newTextColor/70 hover:text-textColor transition-colors self-start"
+                className="flex items-center gap-[6px] text-[12px] text-[#17201a]/70 hover:text-[#17201a] transition-colors self-start"
               >
                 <span
                   className={`transition-transform ${
@@ -562,7 +562,7 @@ const MediaCategoryRow: React.FC<{
               )}
             </>
           ) : (
-            <div className="px-[12px] py-[9px] rounded-[8px] border border-newTableBorder bg-newBgColorInner text-[12px] text-newTextColor/60 select-none">
+            <div className="px-[12px] py-[9px] rounded-[8px] border border-[#e3e8e3] bg-white text-[12px] text-[#17201a]/60 select-none">
               {t('no_settings_for_provider', 'No settings for this provider/model.')}
             </div>
           )}
@@ -570,7 +570,7 @@ const MediaCategoryRow: React.FC<{
       )}
 
       {empty ? (
-        <div className="text-[11px] text-newTextColor/60">
+        <div className="text-[11px] text-[#17201a]/60">
           {t(
             'no_media_providers_enabled',
             'No media providers enabled — enable one in Settings → Media.'
@@ -578,7 +578,7 @@ const MediaCategoryRow: React.FC<{
         </div>
       ) : (
         isAuto && (
-          <div className="text-[11px] text-newTextColor/60">
+          <div className="text-[11px] text-[#17201a]/60">
             {t(
               'auto_default_media',
               'Auto — picks a provider from your enabled media providers.'
@@ -661,7 +661,7 @@ export const MediaDefaultsTab: React.FC = () => {
     return (
       <div
         role="alert"
-        className="flex flex-col items-start gap-[10px] rounded-[8px] border border-newTableBorder p-[16px]"
+        className="flex flex-col items-start gap-[10px] rounded-[8px] border border-[#e3e8e3] p-[16px]"
       >
         <div className="text-[14px] text-dangerText">
           {t('failed_to_load_media_defaults', 'Failed to load media defaults')}
@@ -674,14 +674,14 @@ export const MediaDefaultsTab: React.FC = () => {
   }
 
   if (isLoading || !data) {
-    return <div className="text-newTextColor/60 text-[14px]">{t('loading', 'Loading')}</div>;
+    return <div className="text-[#17201a]/60 text-[14px]">{t('loading', 'Loading')}</div>;
   }
 
   return (
     <div className="flex flex-col gap-[24px]">
       {GROUPS.map((group) => (
         <div key={group.titleKey[0]}>
-          <div className="text-[16px] font-[600] text-textColor mb-[12px]">
+          <div className="text-[16px] font-[600] text-[#17201a] mb-[12px]">
             {t(group.titleKey[0], group.titleKey[1])}
           </div>
           <div className="flex flex-col gap-[12px]">

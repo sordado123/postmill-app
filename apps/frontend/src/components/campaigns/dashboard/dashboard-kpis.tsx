@@ -117,8 +117,8 @@ export const DashboardKpis: FC<DashboardKpisProps> = ({ dashboard, onSelectPosts
     label: string;
     color: string;
   }[] = [
-    { key: 'DRAFT', filter: 'draft', label: t('draft', 'Draft'), color: 'bg-newTableText/20 text-newTableText' },
-    { key: 'QUEUE', filter: 'scheduled', label: t('scheduled', 'Scheduled'), color: 'bg-designerAccent/10 text-btnPrimaryAccent' },
+    { key: 'DRAFT', filter: 'draft', label: t('draft', 'Draft'), color: 'bg-[#eef1ee] text-[#5c6a60]' },
+    { key: 'QUEUE', filter: 'scheduled', label: t('scheduled', 'Scheduled'), color: 'bg-designerAccent/10 text-[#2e7d40]' },
     { key: 'PUBLISHED', filter: 'published', label: t('published', 'Published'), color: 'bg-green-500/10 text-green-800 dark:text-green-400' },
   ];
   const coveredTiles = new Set(goals.map((goal) => GOAL_TILE_KEYS[goal.metric]).filter(Boolean));
@@ -133,7 +133,7 @@ export const DashboardKpis: FC<DashboardKpisProps> = ({ dashboard, onSelectPosts
           const rich = tileKey ? buildRichKpi(tileKey, label, goal.current, analytics) : null;
           const footer = (
             <div className="flex flex-col gap-[6px] pt-[8px]" data-goal-metric={goal.metric}>
-              <div className="flex items-center justify-between gap-[8px] text-[12px] text-newTableText">
+              <div className="flex items-center justify-between gap-[8px] text-[12px] text-[#5c6a60]">
                 <span>
                   {t('goal_current_of_target', '{{current}} of {{target}}', {
                     current: formatGoalValue(goal.metric, goal.current),
@@ -150,10 +150,10 @@ export const DashboardKpis: FC<DashboardKpisProps> = ({ dashboard, onSelectPosts
                 aria-valuenow={goal.pct}
                 className="h-[8px] bg-newTableBorder/30 rounded-full overflow-hidden"
               >
-                <div className="h-full bg-btnPrimary rounded-full" style={{ width: `${goal.pct}%` }} />
+                <div className="h-full bg-[#3d9a50] rounded-full" style={{ width: `${goal.pct}%` }} />
               </div>
               {asOfLabel && (
-                <span className="text-[11px] text-newTableText">
+                <span className="text-[11px] text-[#5c6a60]">
                   {t('as_of', 'as of')} {asOfLabel}
                 </span>
               )}

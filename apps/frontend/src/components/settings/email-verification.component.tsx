@@ -85,7 +85,7 @@ export const EmailVerificationComponent: FC = () => {
   const verifiable = !!email && !isPlaceholderLoginEmail(email);
 
   return (
-    <div className="bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px] mt-[16px] flex flex-col gap-[24px]">
+    <div className="bg-white border-[#e3e8e3] border rounded-[12px] p-[24px] mt-[16px] flex flex-col gap-[24px]">
       <div className="flex items-center justify-between gap-[12px]">
         <h4 className="text-[16px] font-[600]">
           {t('email_verification', 'Email verification')}
@@ -104,8 +104,8 @@ export const EmailVerificationComponent: FC = () => {
       </div>
 
       <div className="flex flex-col gap-[6px]">
-        <p className="text-[13px] text-textColor break-all">{email}</p>
-        <p className="text-[12px] text-newTableText">
+        <p className="text-[13px] text-[#17201a] break-all">{email}</p>
+        <p className="text-[12px] text-[#5c6a60]">
           {verified
             ? t(
                 'email_verified_description',

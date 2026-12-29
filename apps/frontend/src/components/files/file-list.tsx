@@ -137,7 +137,7 @@ export const FileList: FC<{
       render: (file: FileItem) => {
         const presentation = getFilePresentation(file);
         return (
-          <div className="w-[36px] h-[36px] rounded-[6px] overflow-hidden bg-newBgColorInner relative">
+          <div className="w-[36px] h-[36px] rounded-[6px] overflow-hidden bg-white relative">
             <FileThumbnail file={file} />
             {presentation.mediaKind === 'video' && (
               <div
@@ -174,14 +174,14 @@ export const FileList: FC<{
                 if (e.key === 'Enter') handleRename(file.id);
                 if (e.key === 'Escape') setRenamingId(null);
               }}
-              className="bg-transparent border-b border-[#2B5CD3] text-[13px] text-textColor outline-hidden"
+              className="bg-transparent border-b border-[#3d9a50] text-[13px] text-[#17201a] outline-hidden"
             />
           );
         }
         return (
           <button
             type="button"
-            className="text-[13px] text-textColor cursor-pointer hover:text-btnPrimaryAccent truncate max-w-[200px] text-left"
+            className="text-[13px] text-[#17201a] cursor-pointer hover:text-[#2e7d40] truncate max-w-[200px] text-left"
             onDoubleClick={() => startRename(file)}
           >
             {file.originalName || file.name}
@@ -194,19 +194,19 @@ export const FileList: FC<{
       const designLabel = getDesignLabel(file);
       const ext = file.name?.split('.').pop()?.toUpperCase() || file.type?.toUpperCase();
       return (
-        <span className="text-[12px] text-textColor/60 whitespace-nowrap">
+        <span className="text-[12px] text-[#17201a]/60 whitespace-nowrap">
           {presentation.isDesign ? t(designLabel.key, designLabel.fallback) : ext}
         </span>
       );
     }},
     { key: 'size', header: t('size', 'Size'), sortable: true, render: (file: FileItem) => (
-      <span className="text-[12px] text-textColor/60">{fileSize(file.fileSize, t)}</span>
+      <span className="text-[12px] text-[#17201a]/60">{fileSize(file.fileSize, t)}</span>
     )},
     { key: 'folder', header: t('folder', 'Folder'), render: (file: FileItem) => (
-      <span className="text-[12px] text-textColor/60">{file.folder?.name || '-'}</span>
+      <span className="text-[12px] text-[#17201a]/60">{file.folder?.name || '-'}</span>
     )},
     { key: 'createdAt', header: t('created', 'Created'), sortable: true, render: (file: FileItem) => (
-      <span className="text-[12px] text-textColor/60 whitespace-nowrap">{formatDate(file.createdAt)}</span>
+      <span className="text-[12px] text-[#17201a]/60 whitespace-nowrap">{formatDate(file.createdAt)}</span>
     )},
   ], [renamingId, renamingName, handleRename, startRename, t]);
 
@@ -234,9 +234,9 @@ export const FileList: FC<{
             : {})}
           onClick={() => onFolderOpen?.(folder.id)}
           className={clsx(
-            'border-b border-newTableBorder/60 hover:bg-boxHover transition-colors cursor-pointer',
-            'mobile:flex mobile:flex-col mobile:gap-[6px] mobile:p-[14px] mobile:rounded-[10px] mobile:border mobile:border-newTableBorder mobile:mb-[10px]',
-            isFolderOver?.(folder.id) && 'bg-btnPrimary/10'
+            'border-b border-[#e3e8e3]/60 hover:bg-[#e6f3e8] transition-colors cursor-pointer',
+            'mobile:flex mobile:flex-col mobile:gap-[6px] mobile:p-[14px] mobile:rounded-[10px] mobile:border mobile:border-[#e3e8e3] mobile:mb-[10px]',
+            isFolderOver?.(folder.id) && 'bg-[#3d9a50]/10'
           )}
         >
           {/* Empty cell keeps the folder row aligned with the selection column. */}
@@ -253,21 +253,21 @@ export const FileList: FC<{
             </svg>
           </td>
           <td className="py-[10px] px-[16px]" data-label={t('name', 'Name')}>
-            <span className="text-[13px] text-textColor truncate">{folder.name}</span>
+            <span className="text-[13px] text-[#17201a] truncate">{folder.name}</span>
           </td>
           <td className="py-[10px] px-[16px]" data-label={t('type', 'Type')}>
-            <span className="text-[12px] text-textColor/60">{t('folder', 'Folder')}</span>
+            <span className="text-[12px] text-[#17201a]/60">{t('folder', 'Folder')}</span>
           </td>
           <td className="py-[10px] px-[16px]" data-label={t('size', 'Size')}>
-            <span className="text-[12px] text-textColor/60">-</span>
+            <span className="text-[12px] text-[#17201a]/60">-</span>
           </td>
           <td className="py-[10px] px-[16px]" data-label={t('folder', 'Folder')}>
-            <span className="text-[12px] text-textColor/60">
+            <span className="text-[12px] text-[#17201a]/60">
               {t('items_count', '{{count}} items', { count: folder._count?.files || 0 })}
             </span>
           </td>
           <td className="py-[10px] px-[16px]" data-label={t('created', 'Created')}>
-            <span className="text-[12px] text-textColor/60">-</span>
+            <span className="text-[12px] text-[#17201a]/60">-</span>
           </td>
         </tr>
       ))

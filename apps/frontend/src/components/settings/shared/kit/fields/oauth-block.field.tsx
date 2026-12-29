@@ -98,12 +98,12 @@ export const OAuthBlockField: React.FC<ExtraFieldProps> = ({
   return (
     <>
       <div className="flex flex-col gap-[4px]">
-        <label className="text-[13px] text-newTableText">
+        <label className="text-[13px] text-[#5c6a60]">
           {t('client_id', 'Client ID')}
           <span className="text-red-500 ml-[2px]">*</span>
         </label>
         <input
-          className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+          className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
           type="text"
           placeholder={t('client_id_placeholder', 'OAuth Client ID')}
           value={clientId}
@@ -111,13 +111,13 @@ export const OAuthBlockField: React.FC<ExtraFieldProps> = ({
         />
       </div>
       <div className="flex flex-col gap-[4px]">
-        <label className="text-[13px] text-newTableText">
+        <label className="text-[13px] text-[#5c6a60]">
           {t('client_secret', 'Client Secret')}
           <span className="text-red-500 ml-[2px]">*</span>
         </label>
         <div className="relative">
           <input
-            className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px] w-full"
+            className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px] w-full"
             type={showClientSecret ? 'text' : 'password'}
             placeholder={meta?.oauthClientSecretConfigured ? t('secret_saved', '••••• saved — leave blank to keep') : ''}
             value={clientSecret}
@@ -125,7 +125,7 @@ export const OAuthBlockField: React.FC<ExtraFieldProps> = ({
           />
           <button
             type="button"
-            className="absolute right-[8px] top-1/2 -translate-y-1/2 text-[11px] text-newTableText hover:text-textColor"
+            className="absolute right-[8px] top-1/2 -translate-y-1/2 text-[11px] text-[#5c6a60] hover:text-[#17201a]"
             onClick={() => setShowClientSecret(!showClientSecret)}
           >
             {showClientSecret ? t('hide', 'Hide') : t('show', 'Show')}
@@ -134,7 +134,7 @@ export const OAuthBlockField: React.FC<ExtraFieldProps> = ({
       </div>
 
       <div className="flex items-center gap-[12px]">
-        <div className="text-[12px] text-newTableText flex-1">
+        <div className="text-[12px] text-[#5c6a60] flex-1">
           {hasUnsavedClientChanges
             ? t(
                 'oauth_save_changes_first',
@@ -145,7 +145,7 @@ export const OAuthBlockField: React.FC<ExtraFieldProps> = ({
               : t('oauth_save_first', 'Save Client ID and Client Secret above first, then connect.')}
         </div>
         <button
-          className="bg-btnPrimary text-white rounded-[8px] px-[16px] py-[8px] text-[13px] hover:opacity-90 whitespace-nowrap disabled:opacity-50"
+          className="bg-[#3d9a50] text-white rounded-[8px] px-[16px] py-[8px] text-[13px] hover:opacity-90 whitespace-nowrap disabled:opacity-50"
           onClick={handleConnect}
           disabled={connecting || !canConnect}
         >

@@ -120,10 +120,10 @@ export const InteractiveForm: React.FC<InteractiveFormProps> = ({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <p className="text-[14px] text-textColor">{prompt}</p>
+      <p className="text-[14px] text-[#17201a]">{prompt}</p>
       {fields.map((field) => (
         <div key={field.name} className="flex flex-col gap-1.5">
-          <label htmlFor={field.name} className="text-[13px] font-medium text-textColor">
+          <label htmlFor={field.name} className="text-[13px] font-medium text-[#17201a]">
             {field.label}
           </label>
 
@@ -134,7 +134,7 @@ export const InteractiveForm: React.FC<InteractiveFormProps> = ({
               value={(values[field.name] as string) || ''}
               placeholder={field.placeholder}
               onChange={(e) => setValue(field.name, e.target.value)}
-              className="h-[40px] rounded-lg border border-studioBorder bg-newBgColorInner px-3 text-[14px] text-textColor outline-hidden focus:border-designerAccent"
+              className="h-[40px] rounded-lg border border-[#e3e8e3] bg-white px-3 text-[14px] text-[#17201a] outline-hidden focus:border-designerAccent"
             />
           )}
 
@@ -154,7 +154,7 @@ export const InteractiveForm: React.FC<InteractiveFormProps> = ({
                   e.target.value === '' ? '' : Number(e.target.value)
                 )
               }
-              className="h-[40px] rounded-lg border border-studioBorder bg-newBgColorInner px-3 text-[14px] text-textColor outline-hidden focus:border-designerAccent"
+              className="h-[40px] rounded-lg border border-[#e3e8e3] bg-white px-3 text-[14px] text-[#17201a] outline-hidden focus:border-designerAccent"
             />
           )}
 
@@ -165,9 +165,9 @@ export const InteractiveForm: React.FC<InteractiveFormProps> = ({
                 type="color"
                 value={(values[field.name] as string) || '#000000'}
                 onChange={(e) => setValue(field.name, e.target.value)}
-                className="w-[48px] h-[40px] rounded-lg border border-studioBorder bg-transparent cursor-pointer"
+                className="w-[48px] h-[40px] rounded-lg border border-[#e3e8e3] bg-transparent cursor-pointer"
               />
-              <span className="text-[13px] text-textColor/70">
+              <span className="text-[13px] text-[#17201a]/70">
                 {(values[field.name] as string) || '#000000'}
               </span>
             </div>
@@ -178,7 +178,7 @@ export const InteractiveForm: React.FC<InteractiveFormProps> = ({
               id={field.name}
               value={(values[field.name] as string) || ''}
               onChange={(e) => setValue(field.name, e.target.value)}
-              className="h-[40px] rounded-lg border border-studioBorder bg-newBgColorInner px-3 text-[14px] text-textColor outline-hidden focus:border-designerAccent"
+              className="h-[40px] rounded-lg border border-[#e3e8e3] bg-white px-3 text-[14px] text-[#17201a] outline-hidden focus:border-designerAccent"
             >
               <option value="">{t('select_ellipsis', 'Select…')}</option>
               {field.options.map((opt) => (
@@ -202,7 +202,7 @@ export const InteractiveForm: React.FC<InteractiveFormProps> = ({
                   <label
                     key={opt.value}
                     htmlFor={optionId}
-                    className="flex items-center gap-2 text-[13px] text-textColor cursor-pointer"
+                    className="flex items-center gap-2 text-[13px] text-[#17201a] cursor-pointer"
                   >
                     <input
                       id={optionId}
@@ -233,7 +233,7 @@ export const InteractiveForm: React.FC<InteractiveFormProps> = ({
                   mediaPicker.openWith({ title: field.label });
                 }}
                 disabled={mediaImporting}
-                className="px-3 py-2 rounded-lg border border-studioBorder bg-newBgColorInner text-[13px] text-textColor hover:border-designerAccent transition-colors disabled:opacity-60"
+                className="px-3 py-2 rounded-lg border border-[#e3e8e3] bg-white text-[13px] text-[#17201a] hover:border-designerAccent transition-colors disabled:opacity-60"
               >
                 {mediaImporting
                   ? t('importing_ellipsis', 'Importing…')
@@ -242,7 +242,7 @@ export const InteractiveForm: React.FC<InteractiveFormProps> = ({
                     : t('pick_media', 'Pick media')}
               </button>
               {values[field.name] && (
-                <div className="mt-2 text-[12px] text-textColor/70">
+                <div className="mt-2 text-[12px] text-[#17201a]/70">
                   {t('selected_name', 'Selected: {{name}}', {
                     name:
                       (values[field.name] as MediaValue).name ||

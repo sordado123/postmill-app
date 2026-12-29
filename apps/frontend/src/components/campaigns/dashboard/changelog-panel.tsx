@@ -151,18 +151,18 @@ export const ChangelogPanel: FC<ChangelogPanelProps> = ({ logs }) => {
   }, [logs, t, language]);
 
   return (
-    <div className="p-[16px] border border-newTableBorder rounded-[12px] bg-newBgColor">
-      <h3 className="text-[16px] font-semibold text-textColor mb-[12px]">{t('changelog', 'Changelog')}</h3>
+    <div className="p-[16px] border border-[#e3e8e3] rounded-[12px] bg-[#f3f5f3]">
+      <h3 className="text-[16px] font-semibold text-[#17201a] mb-[12px]">{t('changelog', 'Changelog')}</h3>
       {items.length === 0 ? (
-        <p className="text-[13px] text-newTableText">{t('changelog_empty', 'No recent activity.')}</p>
+        <p className="text-[13px] text-[#5c6a60]">{t('changelog_empty', 'No recent activity.')}</p>
       ) : (
         <ul className="flex flex-col gap-[10px]">
           {items.map((item) => (
             <li key={item.id} className="flex items-start gap-[8px] text-[13px]">
-              <span className="mt-[6px] w-[6px] h-[6px] rounded-full bg-btnPrimary shrink-0" />
+              <span className="mt-[6px] w-[6px] h-[6px] rounded-full bg-[#3d9a50] shrink-0" />
               <div className="flex flex-col gap-[2px]">
-                <span className="text-textColor">{item.text}</span>
-                <span className="text-[11px] text-newTableText" title={item.fullDate}>
+                <span className="text-[#17201a]">{item.text}</span>
+                <span className="text-[11px] text-[#5c6a60]" title={item.fullDate}>
                   {item.date}
                 </span>
               </div>

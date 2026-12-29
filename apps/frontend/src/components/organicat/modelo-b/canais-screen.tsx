@@ -8,7 +8,6 @@ import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
 import { useToaster } from '@postmill-ai/react/toaster/toaster';
 import { useModals } from '@postmill-ai/frontend/components/layout/new-modal';
 import { usePermissions } from '@postmill-ai/frontend/components/layout/use-permissions';
-import { useUser } from '@postmill-ai/frontend/components/layout/user.context';
 import { PlatformIcon } from '@postmill-ai/frontend/components/shared/platform-icon';
 import {
   AddProviderComponent,
@@ -18,13 +17,12 @@ import { saasChannelState } from '@postmill-ai/frontend/components/launches/help
 import { resolveOAuthStart } from '@postmill-ai/frontend/components/launches/helpers/oauth-start';
 import { resolveReconnectAction } from '@postmill-ai/frontend/components/launches/helpers/reconnect-url';
 import { modeloB } from './theme';
-import { LeafLogo } from './calendar-top-nav';
 
 /**
  * Organicat modelo B — "Conectar canais" screen.
  *
  * Reference: frontend-direcoes/media-generation-organicat-b-canais-*.webp
- * (top nav with the dark "Conectar canais" pill, 1 Conectar / 2 Autorizar /
+ * (1 Conectar / 2 Autorizar /
  * 3 Escolher conta steps, connected-count banner, available-channels grid).
  *
  * Easy-SaaS rules, reusing the existing add.provider / settings-channels
@@ -119,23 +117,7 @@ const FEATURED: FeaturedChannel[] = [
   },
 ];
 
-const NAV_ITEMS = [
-  { key: 'overview', label: 'Visão Geral', href: '/dashboard', active: false },
-  { key: 'content', label: 'Conteúdo', href: '/files', active: false },
-  { key: 'calendar', label: 'Calendário', href: '/posts', active: false },
-  {
-    key: 'channels',
-    label: 'Conectar canais',
-    href: '/settings/channels',
-    active: true,
-  },
-  { key: 'analytics', label: 'Analytics', href: '/analytics', active: false },
-  { key: 'inbox', label: 'Caixa de entrada', href: '/replies', active: false },
-  { key: 'settings', label: 'Configurações', href: '/settings', active: false },
-] as const;
-
 const GREEN = '#2e9e4f';
-const DARK_PILL = '#2f353b';
 
 const handleOf = (account: ConnectedAccount): string => {
   const raw = (account.display || account.name || '').trim();
@@ -167,14 +149,14 @@ const ManageChannelModal: FC<{
   const [busyId, setBusyId] = useState<string | null>(null);
   return (
     <div
-      className="flex flex-col gap-[14px] w-[440px] max-w-full"
+      className="flex flex-col gap-[14px] w-full max-w-[440px] min-w-0"
       style={{ color: modeloB.text }}
     >
       <div className="flex flex-col gap-[8px]">
         {accounts.map((account) => (
           <div
             key={account.id}
-            className="flex items-center gap-[12px] rounded-[12px] border px-[14px] py-[12px]"
+            className="flex flex-wrap items-center gap-[12px] rounded-[12px] border px-[14px] py-[12px]"
             style={{ borderColor: modeloB.border, backgroundColor: '#fff' }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -214,7 +196,7 @@ const ManageChannelModal: FC<{
                 <button
                   type="button"
                   onClick={() => onReconnect(account)}
-                  className="h-[34px] px-[14px] rounded-[8px] text-[13px] font-[600] text-white"
+                  className="min-h-[44px] px-[14px] rounded-[8px] text-[13px] font-[600] text-white"
                   style={{ backgroundColor: GREEN }}
                 >
                   Reconectar
@@ -232,7 +214,7 @@ const ManageChannelModal: FC<{
                       setBusyId(null);
                     }
                   }}
-                  className="h-[34px] px-[14px] rounded-[8px] text-[13px] font-[500] border disabled:opacity-50"
+                  className="min-h-[44px] px-[14px] rounded-[8px] text-[13px] font-[500] border disabled:opacity-50"
                   style={{ borderColor: modeloB.border, color: modeloB.muted }}
                 >
                   {account.disabled ? 'Ativar' : 'Desativar'}
@@ -249,7 +231,7 @@ const ManageChannelModal: FC<{
             close();
             onConnect();
           }}
-          className="h-[42px] rounded-[8px] text-[14px] font-[600] text-white"
+          className="min-h-[44px] rounded-[8px] text-[14px] font-[600] text-white"
           style={{ backgroundColor: GREEN }}
         >
           + Conectar outra conta de {channel.name}
@@ -270,7 +252,6 @@ export const CanaisScreen: FC = () => {
   const toaster = useToaster();
   const modals = useModals();
   const permissions = usePermissions();
-  const user = useUser();
   const [search, setSearch] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [connecting, setConnecting] = useState<string | null>(null);
@@ -342,18 +323,6 @@ export const CanaisScreen: FC = () => {
       (connected || []).filter((a) => !a.disabled && !a.inBetweenSteps).length,
     [connected]
   );
-
-  const displayName =
-    [user?.profile?.name, user?.profile?.lastName].filter(Boolean).join(' ') ||
-    (user as any)?.name ||
-    '';
-  const initials =
-    displayName
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part: string) => part[0]!.toUpperCase())
-      .join('') || 'O';
 
   /** Provider that would start this card's connect flow, if any. */
   const providerFor = useCallback(
@@ -558,96 +527,40 @@ export const CanaisScreen: FC = () => {
         boxShadow: modeloB.shadowCard,
       }}
     >
-      {/* Top nav — dark pill on the active item, per the reference board. */}
-      <header
-        className="flex items-center gap-[18px] flex-wrap px-[28px] py-[14px] bg-white"
+      {/* Navigation is the single app nav in the (site) shell
+          (modelo-b/app-nav); this screen keeps only its channel search. */}
+      <div
+        className="flex items-center justify-end gap-[10px] px-[28px] mobile:px-[16px] py-[10px] bg-white"
         style={{ borderBottom: `1px solid ${modeloB.border}` }}
       >
-        <Link href="/dashboard" className="flex items-center gap-[10px] shrink-0">
-          <LeafLogo size={40} />
-          <span className="text-[28px] leading-none font-[700] tracking-[-0.5px]">
-            Organicat
-          </span>
-        </Link>
-        <nav
-          className="flex items-center gap-[4px] flex-wrap mx-auto"
-          aria-label="Navegação principal"
-        >
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.key}
-              href={item.href}
-              aria-current={item.active ? 'page' : undefined}
-              className={clsx(
-                'px-[16px] py-[8px] rounded-[8px] text-[15px] whitespace-nowrap transition-colors',
-                item.active
-                  ? 'font-[600] text-white shadow-[inset_0_-3px_0_#2e9e4f]'
-                  : 'font-[500] hover:bg-[#eef6ee]'
-              )}
-              style={
-                item.active
-                  ? { backgroundColor: DARK_PILL }
-                  : { color: '#4b5563' }
-              }
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="flex items-center gap-[10px] shrink-0 ms-auto">
-          {searchOpen && (
-            <input
-              autoFocus
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar canal…"
-              aria-label="Buscar canal"
-              className="h-[38px] w-[170px] rounded-full border px-[14px] text-[14px] outline-none focus:border-[#2e9e4f]"
-              style={{ borderColor: modeloB.border, color: modeloB.text }}
-            />
-          )}
-          <button
-            type="button"
+        {searchOpen && (
+          <input
+            autoFocus
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Buscar canal…"
             aria-label="Buscar canal"
-            aria-expanded={searchOpen}
-            onClick={() => {
-              setSearchOpen((open) => !open);
-              if (searchOpen) setSearch('');
-            }}
-            className="w-[38px] h-[38px] flex items-center justify-center rounded-full hover:bg-[#eef6ee] transition-colors"
-            style={{ color: '#4b5563' }}
-          >
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-          </button>
-          <Link
-            href="/notifications"
-            aria-label="Notificações"
-            className="relative w-[38px] h-[38px] flex items-center justify-center rounded-full hover:bg-[#eef6ee] transition-colors"
-            style={{ color: '#4b5563' }}
-          >
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" />
-              <path d="M13.7 20a2 2 0 0 1-3.4 0" />
-            </svg>
-            <span
-              className="absolute top-[6px] end-[7px] w-[8px] h-[8px] rounded-full border-2 border-white"
-              style={{ backgroundColor: '#e23b3b' }}
-              aria-hidden="true"
-            />
-          </Link>
-          <Link
-            href="/profile"
-            aria-label={displayName ? `Perfil de ${displayName}` : 'Perfil'}
-            className="w-[40px] h-[40px] rounded-full flex items-center justify-center text-[14px] font-[700] text-white shrink-0"
-            style={{ backgroundColor: GREEN }}
-          >
-            {initials}
-          </Link>
-        </div>
-      </header>
+            className="min-h-[44px] w-[170px] mobile:w-[130px] rounded-full border px-[14px] text-[16px] sm:text-[14px] outline-none focus:border-[#2e9e4f]"
+            style={{ borderColor: modeloB.border, color: modeloB.text }}
+          />
+        )}
+        <button
+          type="button"
+          aria-label="Buscar canal"
+          aria-expanded={searchOpen}
+          onClick={() => {
+            setSearchOpen((open) => !open);
+            if (searchOpen) setSearch('');
+          }}
+          className="w-[44px] h-[44px] flex items-center justify-center rounded-full hover:bg-[#eef6ee] transition-colors"
+          style={{ color: '#4b5563' }}
+        >
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </button>
+      </div>
 
       <main className="px-[28px] mobile:px-[16px] pt-[34px] pb-[22px] max-w-[1180px] mx-auto w-full">
         <h1 className="text-[40px] mobile:text-[30px] leading-[1.1] font-[700] tracking-[-0.5px]">
@@ -660,7 +573,7 @@ export const CanaisScreen: FC = () => {
 
         {/* Steps */}
         <ol
-          className="mt-[26px] flex items-center"
+          className="mt-[26px] flex items-center overflow-x-auto pb-[4px]"
           aria-label="Como conectar um canal"
         >
           <li
@@ -757,7 +670,7 @@ export const CanaisScreen: FC = () => {
                 void mutateCatalog();
                 void mutateConnected();
               }}
-              className="h-[38px] px-[18px] rounded-[8px] text-[14px] font-[600] text-white"
+              className="min-h-[44px] px-[18px] rounded-[8px] text-[14px] font-[600] text-white"
               style={{ backgroundColor: GREEN }}
             >
               Tentar novamente
@@ -777,7 +690,7 @@ export const CanaisScreen: FC = () => {
               return (
                 <article
                   key={channel.identifier}
-                  className="bg-white rounded-[12px] px-[22px] py-[20px] flex flex-col min-h-[196px]"
+                  className="bg-white rounded-[12px] px-[22px] mobile:px-[16px] py-[20px] flex flex-col min-h-[196px] min-w-0"
                   style={{
                     border: `1px solid ${modeloB.border}`,
                     boxShadow:
@@ -791,7 +704,7 @@ export const CanaisScreen: FC = () => {
                       size={46}
                       className="rounded-[10px] object-contain shrink-0"
                     />
-                    <h3 className="text-[24px] leading-none font-[700] tracking-[-0.3px] flex-1 min-w-0 truncate">
+                    <h3 className="text-[24px] mobile:text-[20px] leading-none font-[700] tracking-[-0.3px] flex-1 min-w-0 truncate">
                       {channel.name}
                     </h3>
                     {isConnected && (
@@ -815,7 +728,9 @@ export const CanaisScreen: FC = () => {
                     <div
                       className="mt-[20px] h-[44px] rounded-[8px] animate-pulse"
                       style={{ backgroundColor: modeloB.surfaceMuted }}
-                      aria-hidden="true"
+                      role="status"
+                      aria-label="Carregando canais"
+                      aria-busy="true"
                     />
                   ) : isConnected && first ? (
                     <>
@@ -824,7 +739,7 @@ export const CanaisScreen: FC = () => {
                         <img
                           src={first.picture || '/no-picture.jpg'}
                           alt=""
-                          className="w-[42px] h-[42px] rounded-full object-cover shrink-0"
+                          className="w-[42px] min-h-[44px] rounded-full object-cover shrink-0"
                           onError={(e) => {
                             (e.target as HTMLImageElement).src =
                               '/no-picture.jpg';
@@ -860,7 +775,7 @@ export const CanaisScreen: FC = () => {
                       <button
                         type="button"
                         onClick={() => manage(channel)}
-                        className="mt-[18px] h-[42px] w-full rounded-[7px] border text-[15px] font-[500] transition-colors hover:bg-[#f3f5f3]"
+                        className="mt-[18px] min-h-[44px] w-full rounded-[7px] border text-[15px] font-[500] transition-colors hover:bg-[#f3f5f3]"
                         style={{
                           borderColor: '#c9cdc9',
                           color: '#7a828c',
@@ -882,7 +797,7 @@ export const CanaisScreen: FC = () => {
                           type="button"
                           disabled
                           aria-label={`${channel.name} — Em breve`}
-                          className="mt-[18px] h-[42px] w-full rounded-[7px] text-[15px] font-[600] cursor-not-allowed"
+                          className="mt-[18px] min-h-[44px] w-full rounded-[7px] text-[15px] font-[600] cursor-not-allowed"
                           style={{
                             backgroundColor: modeloB.surfaceMuted,
                             color: modeloB.muted,
@@ -900,7 +815,7 @@ export const CanaisScreen: FC = () => {
                               : 'Seu papel não permite conectar canais'
                           }
                           onClick={() => connect(channel)}
-                          className="mt-[18px] h-[42px] w-full rounded-[7px] text-[15px] font-[600] text-white transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="mt-[18px] min-h-[44px] w-full rounded-[7px] text-[15px] font-[600] text-white transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
                           style={{ backgroundColor: GREEN }}
                         >
                           {isConnecting ? 'Conectando…' : '+ Conectar'}
@@ -929,7 +844,7 @@ export const CanaisScreen: FC = () => {
             <button
               type="button"
               onClick={addChannel}
-              className="h-[38px] px-[18px] rounded-[8px] border text-[14px] font-[600] bg-white transition-colors hover:bg-[#eef6ee]"
+              className="min-h-[44px] px-[18px] rounded-[8px] border text-[14px] font-[600] bg-white transition-colors hover:bg-[#eef6ee]"
               style={{ borderColor: modeloB.border, color: modeloB.greenDark }}
             >
               Ver todos os canais

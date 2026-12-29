@@ -74,7 +74,7 @@ const STATUS_STYLES: Record<string, string> = {
   active: 'bg-green-900/20 text-green-900 dark:text-green-400',
   configured: 'bg-blue-900/20 text-blue-800 dark:text-blue-400',
   enabled: 'bg-green-900/20 text-green-900 dark:text-green-400',
-  mounted: 'bg-[#1a3a1a] text-textColor',
+  mounted: 'bg-[#1a3a1a] text-[#17201a]',
   disabled: 'bg-[#3a1a1a] text-[#f87171]',
 };
 
@@ -99,7 +99,7 @@ function ProviderVersionBadge({ provider }: { provider: ProviderConfigItem }) {
     <span
       className={`text-[11px] rounded-[4px] px-[8px] py-[2px] ${
         VERSION_STYLES[provider.versionStatus || 'active'] ||
-        'bg-newTableHeader text-newTableText'
+        'bg-[#eef1ee] text-[#5c6a60]'
       }`}
       title={t('pinned_to_version', 'Pinned to version {{version}}', {
         version: provider.version,
@@ -145,10 +145,10 @@ const ProviderListShell: React.FC<ProviderListShellProps> = ({
         <div className="flex items-center justify-between">
           <div className="flex flex-col gap-[4px]">
             {title && (
-              <h3 className="text-[18px] font-semibold text-textColor">{title}</h3>
+              <h3 className="text-[18px] font-semibold text-[#17201a]">{title}</h3>
             )}
             {description && (
-              <p className="text-[13px] text-newTableText">{description}</p>
+              <p className="text-[13px] text-[#5c6a60]">{description}</p>
             )}
           </div>
           {addProviderButton}
@@ -159,8 +159,8 @@ const ProviderListShell: React.FC<ProviderListShellProps> = ({
 
       <div className="flex flex-col gap-[8px]">
         {providers.length === 0 ? (
-          <div className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[24px] text-center">
-            <span className="text-[13px] text-newTableText">
+          <div className="bg-white border border-[#e3e8e3] rounded-[12px] p-[24px] text-center">
+            <span className="text-[13px] text-[#5c6a60]">
               {t(
                 'no_providers_configured',
                 'No providers configured. Use the button above to add one.',
@@ -176,11 +176,11 @@ const ProviderListShell: React.FC<ProviderListShellProps> = ({
             return (
             <React.Fragment key={provider.id || provider.identifier}>
               {provider.separatorBefore && (
-                <hr className="my-[8px] border-0 border-t border-newTableBorder" />
+                <hr className="my-[8px] border-0 border-t border-[#e3e8e3]" />
               )}
               <div
-                className={`relative bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[16px] flex items-center gap-[12px]${
-                  rowClick ? ' cursor-pointer hover:bg-boxHover transition-colors' : ''
+                className={`relative bg-white border border-[#e3e8e3] rounded-[12px] p-[16px] flex items-center gap-[12px]${
+                  rowClick ? ' cursor-pointer hover:bg-[#e6f3e8] transition-colors' : ''
                 }${renderDetails ? ' mobile:flex-col mobile:items-start' : ''}`}
                 {...(rowClick
                   ? {
@@ -230,7 +230,7 @@ const ProviderListShell: React.FC<ProviderListShellProps> = ({
                         <button
                           type="button"
                           onClick={() => onProviderNameClick(provider)}
-                          className="text-[14px] font-semibold truncate hover:text-btnPrimaryAccent hover:underline transition-colors text-left"
+                          className="text-[14px] font-semibold truncate hover:text-[#2e7d40] hover:underline transition-colors text-left"
                           title={t('what_is_this', 'What is this?')}
                         >
                           {provider.name}
@@ -240,7 +240,7 @@ const ProviderListShell: React.FC<ProviderListShellProps> = ({
                     return href ? (
                       <Link
                         href={href}
-                        className="text-[14px] font-semibold truncate hover:text-btnPrimaryAccent hover:underline transition-colors"
+                        className="text-[14px] font-semibold truncate hover:text-[#2e7d40] hover:underline transition-colors"
                       >
                         {provider.name}
                       </Link>
@@ -282,7 +282,7 @@ const ProviderListShell: React.FC<ProviderListShellProps> = ({
                     <span
                       key={s}
                       className={`text-[11px] rounded-[4px] px-[8px] py-[2px] font-medium ${
-                        STATUS_STYLES[s] || 'bg-newTableHeader text-newTableText'
+                        STATUS_STYLES[s] || 'bg-[#eef1ee] text-[#5c6a60]'
                       }`}
                     >
                       {s.charAt(0).toUpperCase() + s.slice(1)}
@@ -294,7 +294,7 @@ const ProviderListShell: React.FC<ProviderListShellProps> = ({
                     </span>
                   )}
                   {provider.mounted && (
-                    <span className="text-[11px] bg-[#1a3a1a] text-textColor rounded-[4px] px-[8px] py-[2px]">
+                    <span className="text-[11px] bg-[#1a3a1a] text-[#17201a] rounded-[4px] px-[8px] py-[2px]">
                       {t('mounted', 'Mounted')}
                     </span>
                   )}
@@ -357,7 +357,7 @@ const ProviderListShell: React.FC<ProviderListShellProps> = ({
                       {provider.capabilities.map((cap) => (
                         <span
                           key={cap}
-                          className="text-[10px] bg-newTableText/20 text-newTableText rounded-[2px] px-[4px] py-px"
+                          className="text-[10px] bg-[#eef1ee] text-[#5c6a60] rounded-[2px] px-[4px] py-px"
                         >
                           {cap}
                         </span>
@@ -366,8 +366,8 @@ const ProviderListShell: React.FC<ProviderListShellProps> = ({
                   )
                 )}
                 {renderDetails && (
-                  <details className="mt-[6px] text-[12px] text-newTableText">
-                    <summary className="cursor-pointer rounded-[4px] text-btnPrimaryAccent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-btnPrimary/40">
+                  <details className="mt-[6px] text-[12px] text-[#5c6a60]">
+                    <summary className="cursor-pointer rounded-[4px] text-[#2e7d40] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-btnPrimary/40">
                       {t('more_details', 'More details')}
                     </summary>
                     <div className="mt-[8px] flex flex-col items-start gap-[6px]">
@@ -394,14 +394,14 @@ const ProviderListShell: React.FC<ProviderListShellProps> = ({
                 ) : (
                   <>
                     <button
-                      className="text-[12px] text-btnPrimaryAccent hover:underline"
+                      className="text-[12px] text-[#2e7d40] hover:underline"
                       onClick={() => onConfigure(provider.identifier, provider)}
                     >
                       {provider.isConfigured ? t('edit', 'Edit') : t('configure', 'Configure')}
                     </button>
                     {provider.isConfigured && onSetActive && !provider.isActive && (
                       <button
-                        className="text-[12px] text-btnPrimaryAccent hover:underline"
+                        className="text-[12px] text-[#2e7d40] hover:underline"
                         onClick={() => onSetActive(provider.identifier)}
                       >
                         {t('set_active', 'Set Active')}
@@ -409,12 +409,12 @@ const ProviderListShell: React.FC<ProviderListShellProps> = ({
                     )}
                     {onToggle && provider.isConfigured && (
                       <label className="flex items-center gap-[4px] cursor-pointer">
-                        <span className="text-[11px] text-newTableText">
+                        <span className="text-[11px] text-[#5c6a60]">
                           {provider.enabled ? t('on', 'On') : t('off', 'Off')}
                         </span>
                         <input
                           type="checkbox"
-                          className="accent-btnPrimary w-[14px] h-[14px]"
+                          className="accent-[#3d9a50] w-[14px] h-[14px]"
                           checked={provider.enabled}
                           onChange={(e) => onToggle(provider.identifier, e.target.checked)}
                         />

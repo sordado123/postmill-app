@@ -138,13 +138,13 @@ export const CompactHeyGen: FC<{
 
   if (!configured) {
     return (
-      <div className="rounded-[8px] border border-studioBorder bg-newBgColor/40 p-[12px] text-[12px] text-newTextColor/70">
+      <div className="rounded-[8px] border border-[#e3e8e3] bg-[#f3f5f3]/40 p-[12px] text-[12px] text-[#17201a]/70">
         {t(
           'compact_studio_not_configured',
           "{{title}} isn't configured — add your credentials to generate with it here.",
           { title: 'HeyGen' }
         )}{' '}
-        <a href={MEDIA_SETUP_HREF} className="text-btnPrimaryAccent underline">
+        <a href={MEDIA_SETUP_HREF} className="text-[#2e7d40] underline">
           {t('studio_configure_provider', 'Configure {{title}}', { title: 'HeyGen' })}
         </a>
       </div>
@@ -156,21 +156,21 @@ export const CompactHeyGen: FC<{
       <button
         type="button"
         onClick={photoPicker.open}
-        className="flex items-center gap-[12px] p-[10px] rounded-[10px] border border-studioBorder hover:border-designerAccent transition-all text-left"
+        className="flex items-center gap-[12px] p-[10px] rounded-[10px] border border-[#e3e8e3] hover:border-designerAccent transition-all text-left"
       >
-        <div className="w-[48px] h-[48px] rounded-[8px] bg-newBgColorInner overflow-hidden flex items-center justify-center shrink-0">
+        <div className="w-[48px] h-[48px] rounded-[8px] bg-white overflow-hidden flex items-center justify-center shrink-0">
           {photo ? (
             // eslint-disable-next-line @next/next/no-img-element -- external provider asset
             <img src={photo.previewUrl} alt={t('heygen_selected', 'Selected')} className="w-full h-full object-cover" />
           ) : (
-            <span className="text-newTextColor/60 text-[18px]">＋</span>
+            <span className="text-[#17201a]/60 text-[18px]">＋</span>
           )}
         </div>
         <div>
-          <div className="text-[13px] text-textColor">
+          <div className="text-[13px] text-[#17201a]">
             {photo ? t('heygen_change_photo', 'Change photo') : t('heygen_pick_photo_from_files', 'Pick a photo from Files')}
           </div>
-          <div className="text-[11px] text-newTextColor/60">
+          <div className="text-[11px] text-[#17201a]/60">
             {t('heygen_portrait_works_best', 'A clear, front-facing portrait works best')}
           </div>
         </div>
@@ -180,7 +180,7 @@ export const CompactHeyGen: FC<{
         type="button"
         onClick={() =>
           modal.openModal({
-            classNames: { modal: 'text-textColor' },
+            classNames: { modal: 'text-[#17201a]' },
             children: (
               <VoicePicker
                 voices={voices}
@@ -190,20 +190,20 @@ export const CompactHeyGen: FC<{
             ),
           })
         }
-        className="flex items-center justify-between gap-[8px] px-[12px] py-[10px] rounded-[10px] border border-studioBorder hover:border-designerAccent transition-all text-left"
+        className="flex items-center justify-between gap-[8px] px-[12px] py-[10px] rounded-[10px] border border-[#e3e8e3] hover:border-designerAccent transition-all text-left"
       >
         <div>
-          <div className="text-[13px] text-textColor">{voice?.name || t('heygen_pick_a_voice', 'Pick a voice')}</div>
-          <div className="text-[11px] text-newTextColor/60">{t('heygen_voice_label', 'Voice')}</div>
+          <div className="text-[13px] text-[#17201a]">{voice?.name || t('heygen_pick_a_voice', 'Pick a voice')}</div>
+          <div className="text-[11px] text-[#17201a]/60">{t('heygen_voice_label', 'Voice')}</div>
         </div>
-        <span className="text-newTextColor/60">🎙️</span>
+        <span className="text-[#17201a]/60">🎙️</span>
       </button>
 
       <select
         aria-label={t('heygen_dimension_label', 'Dimension')}
         value={dimensionKey}
         onChange={(e) => setDimensionKey(e.target.value)}
-        className="h-[36px] px-[10px] rounded-[8px] bg-newBgColorInner border border-studioBorder text-[13px] text-textColor outline-hidden focus:border-designerAccent w-fit"
+        className="h-[36px] px-[10px] rounded-[8px] bg-white border border-[#e3e8e3] text-[13px] text-[#17201a] outline-hidden focus:border-designerAccent w-fit"
       >
         <option value="16:9">{t('heygen_dimension_landscape_16_9', 'Landscape 16:9')}</option>
         <option value="9:16">{t('heygen_dimension_portrait_9_16', 'Portrait 9:16')}</option>
@@ -215,7 +215,7 @@ export const CompactHeyGen: FC<{
           {busy ? t('generating_ellipsis', 'Generating…') : t('generate', 'Generate')}
         </Button>
         {activeJobId && (
-          <span className="text-[11px] text-newTextColor/65">
+          <span className="text-[11px] text-[#17201a]/65">
             {t('compact_studio_in_progress', 'Rendering — this can take a few minutes.')}
           </span>
         )}

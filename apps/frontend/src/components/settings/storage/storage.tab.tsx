@@ -351,21 +351,21 @@ export const StorageTab: React.FC<{ activeSubTab?: SubTab }> = ({
         : null;
     return (
       <div className="flex flex-col gap-[4px] mt-[4px]">
-        <span className="text-[12px] text-newTableText">
+        <span className="text-[12px] text-[#5c6a60]">
           {usageBytes !== null ? formatBytes(usageBytes) : '—'}
           {quotaBytes ? ` / ${formatBytes(quotaBytes)}` : ''}
         </span>
         {percent !== null && (
           <div className="flex items-center gap-[6px]">
-            <div className="w-[80px] bg-newTableHeader rounded-[2px] h-[4px] overflow-hidden">
+            <div className="w-[80px] bg-[#eef1ee] rounded-[2px] h-[4px] overflow-hidden">
               <div
                 className={`h-full rounded-[2px] ${
-                  percent >= 90 ? 'bg-[#ef4444]' : percent >= 80 ? 'bg-[#f59e0b]' : 'bg-btnPrimary'
+                  percent >= 90 ? 'bg-[#ef4444]' : percent >= 80 ? 'bg-[#f59e0b]' : 'bg-[#3d9a50]'
                 }`}
                 style={{ width: `${Math.min(percent, 100)}%` }}
               />
             </div>
-            <span className="text-[10px] text-newTableText">{percent}%</span>
+            <span className="text-[10px] text-[#5c6a60]">{percent}%</span>
           </div>
         )}
       </div>
@@ -392,10 +392,10 @@ export const StorageTab: React.FC<{ activeSubTab?: SubTab }> = ({
       {subTab === 'providers' && (
         <div className="flex flex-col gap-[16px]">
           <div className="flex flex-col gap-[4px]">
-            <h3 className="text-[18px] font-semibold text-textColor">
+            <h3 className="text-[18px] font-semibold text-[#17201a]">
               {t('storage_providers', 'Storage Providers')}
             </h3>
-            <p className="text-[13px] text-newTableText max-w-[640px]">
+            <p className="text-[13px] text-[#5c6a60] max-w-[640px]">
               {t(
                 'storage_providers_description',
                 'See and manage where your files are stored. Mount a provider to make it active.'
@@ -433,7 +433,7 @@ export const StorageTab: React.FC<{ activeSubTab?: SubTab }> = ({
             if (p) {
               return (
                 <div className="flex flex-col gap-[2px]">
-                  <span className="text-[12px] text-newTableText">
+                  <span className="text-[12px] text-[#5c6a60]">
                     {t('storage_type_' + p.type, PROVIDER_TYPE_LABELS[p.type] || p.type)}
                     {p.bucket ? ` · ${p.bucket}` : ''}
                     {p.region ? ` · ${p.region}` : ''}
@@ -444,7 +444,7 @@ export const StorageTab: React.FC<{ activeSubTab?: SubTab }> = ({
             }
             // Template row
             return (
-              <span className="text-[12px] text-newTableText">
+              <span className="text-[12px] text-[#5c6a60]">
                 {t('not_configured_add_another', 'Not configured — add a bucket')}
               </span>
             );
@@ -459,23 +459,23 @@ export const StorageTab: React.FC<{ activeSubTab?: SubTab }> = ({
               return (
                 <>
                   {p.mounted ? (
-                    <button onClick={() => handleUnmount(p.id)} className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-newTableHeader text-[#f87171] hover:bg-[#3a2a2a] transition-colors">
+                    <button onClick={() => handleUnmount(p.id)} className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-[#eef1ee] text-[#f87171] hover:bg-[#3a2a2a] transition-colors">
                       {t('unmount', 'Unmount')}
                     </button>
                   ) : (
-                    <button onClick={() => handleMount(p.id)} className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-newTableHeader text-textColor hover:bg-[#1a3a1a] transition-colors">
+                    <button onClick={() => handleMount(p.id)} className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-[#eef1ee] text-[#17201a] hover:bg-[#1a3a1a] transition-colors">
                       {t('mount', 'Mount')}
                     </button>
                   )}
-                  <button onClick={() => handleTest(p.id)} className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-newTableHeader text-blue-700 dark:text-blue-400 hover:bg-[#1a2a3a] transition-colors">
+                  <button onClick={() => handleTest(p.id)} className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-[#eef1ee] text-blue-700 dark:text-blue-400 hover:bg-[#1a2a3a] transition-colors">
                     {t('test', 'Test')}
                   </button>
                   {configuredInstances.length > 1 && (
-                    <button onClick={() => setMigrateSource(p)} className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-newTableHeader text-[#f59e0b] hover:bg-[#3a2a1a] transition-colors">
+                    <button onClick={() => setMigrateSource(p)} className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-[#eef1ee] text-[#f59e0b] hover:bg-[#3a2a1a] transition-colors">
                       {t('migrate', 'Migrate')}
                     </button>
                   )}
-                  <button onClick={() => handleDelete(p.id)} className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-newTableHeader text-[#f87171] hover:bg-[#3a1a1a] transition-colors">
+                  <button onClick={() => handleDelete(p.id)} className="text-[11px] px-[8px] py-[4px] rounded-[6px] bg-[#eef1ee] text-[#f87171] hover:bg-[#3a1a1a] transition-colors">
                     {t('delete', 'Delete')}
                   </button>
                 </>
@@ -490,7 +490,7 @@ export const StorageTab: React.FC<{ activeSubTab?: SubTab }> = ({
 
       {subTab === 'audit' && (
         <div className="flex flex-col gap-[16px]">
-          <p className="text-[13px] text-newTableText max-w-[640px]">
+          <p className="text-[13px] text-[#5c6a60] max-w-[640px]">
             {t(
               'storage_audit_description',
               'Review recent changes to your storage, like mounts and migrations.'
@@ -503,8 +503,8 @@ export const StorageTab: React.FC<{ activeSubTab?: SubTab }> = ({
       {subTab === 'breakdown' && (
         <div className="flex flex-col gap-[20px]">
           <div className="flex flex-col gap-[4px]">
-            <h3 className="text-[18px] font-semibold text-textColor">{t('usage_breakdown', 'Usage Breakdown')}</h3>
-            <p className="text-[13px] text-newTableText max-w-[640px]">
+            <h3 className="text-[18px] font-semibold text-[#17201a]">{t('usage_breakdown', 'Usage Breakdown')}</h3>
+            <p className="text-[13px] text-[#5c6a60] max-w-[640px]">
               {t(
                 'storage_usage_description',
                 'Check how much storage you are using and which folders use the most space.'
@@ -513,39 +513,39 @@ export const StorageTab: React.FC<{ activeSubTab?: SubTab }> = ({
           </div>
           {usageBreakdown ? (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-[20px]">
-              <div className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[20px] flex flex-col gap-[12px]">
-                <h4 className="text-[14px] text-textColor font-medium">{t('by_folder', 'By Folder')}</h4>
+              <div className="bg-white border border-[#e3e8e3] rounded-[12px] p-[20px] flex flex-col gap-[12px]">
+                <h4 className="text-[14px] text-[#17201a] font-medium">{t('by_folder', 'By Folder')}</h4>
                 {usageBreakdown.byFolder?.length > 0 ? (
                   <div className="space-y-[6px]">
                     {usageBreakdown.byFolder.map((folder: any) => (
                       <div key={folder.folderId} className="flex items-center justify-between text-[13px]">
-                        <span className="text-textColor">{folder.folderName}</span>
-                        <span className="text-newTableText">{formatBytes(folder.totalBytes)}</span>
+                        <span className="text-[#17201a]">{folder.folderName}</span>
+                        <span className="text-[#5c6a60]">{formatBytes(folder.totalBytes)}</span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="text-[13px] text-newTableText">{t('no_data', 'No data')}</div>
+                  <div className="text-[13px] text-[#5c6a60]">{t('no_data', 'No data')}</div>
                 )}
               </div>
-              <div className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[20px] flex flex-col gap-[12px]">
-                <h4 className="text-[14px] text-textColor font-medium">{t('by_provider', 'By Provider')}</h4>
+              <div className="bg-white border border-[#e3e8e3] rounded-[12px] p-[20px] flex flex-col gap-[12px]">
+                <h4 className="text-[14px] text-[#17201a] font-medium">{t('by_provider', 'By Provider')}</h4>
                 {usageBreakdown.byProvider?.length > 0 ? (
                   <div className="space-y-[6px]">
                     {usageBreakdown.byProvider.map((provider: any) => (
                       <div key={provider.providerId} className="flex items-center justify-between text-[13px]">
-                        <span className="text-textColor">{provider.providerName}</span>
-                        <span className="text-newTableText">{formatBytes(provider.totalBytes)}</span>
+                        <span className="text-[#17201a]">{provider.providerName}</span>
+                        <span className="text-[#5c6a60]">{formatBytes(provider.totalBytes)}</span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="text-[13px] text-newTableText">{t('no_data', 'No data')}</div>
+                  <div className="text-[13px] text-[#5c6a60]">{t('no_data', 'No data')}</div>
                 )}
               </div>
             </div>
           ) : (
-            <div className="text-[13px] text-newTableText animate-pulse">{t('loading', 'Loading')}</div>
+            <div className="text-[13px] text-[#5c6a60] animate-pulse">{t('loading', 'Loading')}</div>
           )}
         </div>
       )}

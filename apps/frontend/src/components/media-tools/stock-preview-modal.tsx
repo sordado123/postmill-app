@@ -189,7 +189,7 @@ export const StockPreviewModal: FC<StockPreviewModalProps> = ({
       closeOnClickOutside: true,
       closeOnEscape: true,
       withCloseButton: true,
-      classNames: { modal: 'w-[100%] max-w-[min(600px,calc(100vw-24px))] text-textColor' },
+      classNames: { modal: 'w-[100%] max-w-[min(600px,calc(100vw-24px))] text-[#17201a]' },
       children: (
         <SaveToFilesModal
           url={item.url}
@@ -279,7 +279,7 @@ export const StockPreviewModal: FC<StockPreviewModalProps> = ({
       // Monochrome currentColor SVG — paint it as a theme-coloured mask so it's
       // visible in dark mode (an <img> would render it black).
       return (
-        <div className="w-full rounded-[8px] flex items-center justify-center p-[48px] bg-newBgColorInner">
+        <div className="w-full rounded-[8px] flex items-center justify-center p-[48px] bg-white">
           <span
             role="img"
             aria-label={item.description || ''}
@@ -323,7 +323,7 @@ export const StockPreviewModal: FC<StockPreviewModalProps> = ({
       const icon = item as StockIconItem;
       const requiresAttribution = /cc-by/i.test(icon.license);
       return (
-        <div className="text-[12px] text-newTextColor/60">
+        <div className="text-[12px] text-[#17201a]/60">
           {icon.prefix} · {t('license_label', 'License:')} {icon.license}
           {requiresAttribution && (
             <>
@@ -337,13 +337,13 @@ export const StockPreviewModal: FC<StockPreviewModalProps> = ({
 
     if (item.source === 'pixabay') {
       return (
-        <div className="text-[12px] text-newTextColor/60">
+        <div className="text-[12px] text-[#17201a]/60">
           {t('powered_by', 'Powered by')}{' '}
           <a
             href="https://pixabay.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-btnPrimaryAccent hover:underline"
+            className="text-[#2e7d40] hover:underline"
           >
             Pixabay
           </a>
@@ -352,12 +352,12 @@ export const StockPreviewModal: FC<StockPreviewModalProps> = ({
     }
 
     if (item.source === 'giphy') {
-      return <div className="text-[12px] text-newTextColor/60">{t('powered_by_giphy', 'Powered by GIPHY')}</div>;
+      return <div className="text-[12px] text-[#17201a]/60">{t('powered_by_giphy', 'Powered by GIPHY')}</div>;
     }
 
     if (CONTENT_PACK_SOURCES.has(item.source)) {
       return (
-        <div className="text-[12px] text-newTextColor/60">
+        <div className="text-[12px] text-[#17201a]/60">
           {CONTENT_PACK_LABELS[item.source] || item.source} (BYOK) ·{' '}
           {item.license || t('premium_content_pack', 'Premium content pack')}
         </div>
@@ -372,7 +372,7 @@ export const StockPreviewModal: FC<StockPreviewModalProps> = ({
       <div className="flex gap-[20px]">
         <div className="flex-1 min-w-0">{renderPreview()}</div>
         <div className="w-[240px] shrink-0 flex flex-col gap-[12px]">
-          <div className="text-[12px] text-newTextColor/60 uppercase tracking-wider font-[600]">
+          <div className="text-[12px] text-[#17201a]/60 uppercase tracking-wider font-[600]">
             {type === 'photo'
               ? t('photo', 'Photo')
               : type === 'video'
@@ -383,27 +383,27 @@ export const StockPreviewModal: FC<StockPreviewModalProps> = ({
               ? t('sticker', 'Sticker')
               : t('icon', 'Icon')}
           </div>
-          <div className="text-[13px] text-textColor">
+          <div className="text-[13px] text-[#17201a]">
             {item.width} × {item.height}
           </div>
-          <div className="text-[13px] text-textColor">
+          <div className="text-[13px] text-[#17201a]">
             {t('by', 'by')}{' '}
             <a
               href={item.authorUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-btnPrimaryAccent hover:underline"
+              className="text-[#2e7d40] hover:underline"
             >
               {item.author}
             </a>
           </div>
           <div className="flex gap-[8px] items-center">
-            <span className="px-[8px] py-[2px] rounded-[4px] bg-[#2B5CD3]/20 text-[11px] text-btnPrimaryAccent font-[500]">
+            <span className="px-[8px] py-[2px] rounded-[4px] bg-[#3d9a50]/20 text-[11px] text-[#2e7d40] font-[500]">
               {sourceBadgeLabel}
             </span>
           </div>
           {renderAttributionLine()}
-          <div className="text-[12px] text-newTextColor/60">{item.description}</div>
+          <div className="text-[12px] text-[#17201a]/60">{item.description}</div>
           {type === 'sticker' && canImport && (
             <button
               onClick={handleSaveAndPost}
@@ -433,7 +433,7 @@ export const StockPreviewModal: FC<StockPreviewModalProps> = ({
           {canImport && (
             <button
               onClick={handleSaveToFiles}
-              className="px-[16px] py-[10px] rounded-[8px] bg-[#2B5CD3] text-white text-[13px] font-[500] hover:bg-[#2B5CD3]/80 transition-all flex items-center gap-[6px]"
+              className="px-[16px] py-[10px] rounded-[8px] bg-[#3d9a50] text-white text-[13px] font-[500] hover:bg-[#3d9a50]/80 transition-all flex items-center gap-[6px]"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
@@ -446,14 +446,14 @@ export const StockPreviewModal: FC<StockPreviewModalProps> = ({
 
       {related && related.length > 0 && (
         <div>
-          <div className="text-[14px] font-[600] text-textColor mb-[12px]">{t('related', 'Related')}</div>
+          <div className="text-[14px] font-[600] text-[#17201a] mb-[12px]">{t('related', 'Related')}</div>
           <div className="flex gap-[10px] overflow-x-auto pb-[8px]">
             {related.slice(0, 8).map((rel: any) => (
               <button
                 key={rel.id}
                 type="button"
                 onClick={() => setItem(rel)}
-                className="w-[120px] shrink-0 cursor-pointer rounded-[6px] overflow-hidden border border-newBorder hover:border-[#2B5CD3] transition-all"
+                className="w-[120px] shrink-0 cursor-pointer rounded-[6px] overflow-hidden border border-newBorder hover:border-[#3d9a50] transition-all"
               >
                 <div className="aspect-square">
                   {/* eslint-disable-next-line @next/next/no-img-element -- external stock thumbnail */}

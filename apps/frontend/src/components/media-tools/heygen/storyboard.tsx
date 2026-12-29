@@ -94,7 +94,7 @@ export const Storyboard: FC<StoryboardProps> = ({ avatars, voices, onGenerated }
 
   const openAvatarPicker = (scene: SceneState) =>
     modal.openModal({
-      classNames: { modal: 'text-textColor' },
+      classNames: { modal: 'text-[#17201a]' },
       children: (
         <AvatarPicker
           avatars={avatars}
@@ -108,7 +108,7 @@ export const Storyboard: FC<StoryboardProps> = ({ avatars, voices, onGenerated }
 
   const openVoicePicker = (scene: SceneState) =>
     modal.openModal({
-      classNames: { modal: 'text-textColor' },
+      classNames: { modal: 'text-[#17201a]' },
       children: (
         <VoicePicker
           voices={voices}
@@ -186,12 +186,12 @@ export const Storyboard: FC<StoryboardProps> = ({ avatars, voices, onGenerated }
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder={t('heygen_video_title_optional', 'Video title (optional)')}
-          className="flex-1 min-w-[180px] h-[38px] px-[12px] rounded-[8px] bg-newBgColorInner border border-studioBorder text-[13px] text-textColor outline-hidden focus:border-[#2B5CD3]"
+          className="flex-1 min-w-[180px] h-[38px] px-[12px] rounded-[8px] bg-white border border-[#e3e8e3] text-[13px] text-[#17201a] outline-hidden focus:border-[#3d9a50]"
         />
         <select
           value={dimensionKey}
           onChange={(e) => setDimensionKey(e.target.value)}
-          className="h-[38px] px-[10px] rounded-[8px] bg-newBgColorInner border border-studioBorder text-[13px] text-textColor outline-hidden focus:border-[#2B5CD3]"
+          className="h-[38px] px-[10px] rounded-[8px] bg-white border border-[#e3e8e3] text-[13px] text-[#17201a] outline-hidden focus:border-[#3d9a50]"
         >
           {DIMENSIONS.map((d) => (
             <option key={d.key} value={d.key}>{d.label}</option>
@@ -204,14 +204,14 @@ export const Storyboard: FC<StoryboardProps> = ({ avatars, voices, onGenerated }
         {scenes.map((scene, index) => (
           <div
             key={scene.key}
-            className="shrink-0 w-[260px] rounded-[12px] border border-studioBorder bg-newBgColorInner flex flex-col"
+            className="shrink-0 w-[260px] rounded-[12px] border border-[#e3e8e3] bg-white flex flex-col"
           >
-            <div className="flex items-center justify-between px-[10px] py-[8px] border-b border-studioBorder">
-              <span className="text-[12px] font-[600] text-textColor">{t('heygen_scene_number', 'Scene {{number}}', { number: index + 1 })}</span>
+            <div className="flex items-center justify-between px-[10px] py-[8px] border-b border-[#e3e8e3]">
+              <span className="text-[12px] font-[600] text-[#17201a]">{t('heygen_scene_number', 'Scene {{number}}', { number: index + 1 })}</span>
               <div className="flex items-center gap-[2px]">
-                <button type="button" aria-label={t('heygen_move_left', 'Move left')} disabled={index === 0} onClick={() => moveScene(index, -1)} className="w-[24px] h-[24px] flex items-center justify-center rounded-[5px] text-newTextColor/60 hover:text-textColor hover:bg-boxHover disabled:opacity-30">‹</button>
-                <button type="button" aria-label={t('heygen_move_right', 'Move right')} disabled={index === scenes.length - 1} onClick={() => moveScene(index, 1)} className="w-[24px] h-[24px] flex items-center justify-center rounded-[5px] text-newTextColor/60 hover:text-textColor hover:bg-boxHover disabled:opacity-30">›</button>
-                <button type="button" aria-label={t('heygen_remove_scene', 'Remove scene')} disabled={scenes.length === 1} onClick={() => removeScene(scene.key)} className="w-[24px] h-[24px] flex items-center justify-center rounded-[5px] text-newTextColor/60 hover:text-dangerText hover:bg-boxHover disabled:opacity-30">✕</button>
+                <button type="button" aria-label={t('heygen_move_left', 'Move left')} disabled={index === 0} onClick={() => moveScene(index, -1)} className="w-[24px] h-[24px] flex items-center justify-center rounded-[5px] text-[#17201a]/60 hover:text-[#17201a] hover:bg-[#e6f3e8] disabled:opacity-30">‹</button>
+                <button type="button" aria-label={t('heygen_move_right', 'Move right')} disabled={index === scenes.length - 1} onClick={() => moveScene(index, 1)} className="w-[24px] h-[24px] flex items-center justify-center rounded-[5px] text-[#17201a]/60 hover:text-[#17201a] hover:bg-[#e6f3e8] disabled:opacity-30">›</button>
+                <button type="button" aria-label={t('heygen_remove_scene', 'Remove scene')} disabled={scenes.length === 1} onClick={() => removeScene(scene.key)} className="w-[24px] h-[24px] flex items-center justify-center rounded-[5px] text-[#17201a]/60 hover:text-dangerText hover:bg-[#e6f3e8] disabled:opacity-30">✕</button>
               </div>
             </div>
 
@@ -219,32 +219,32 @@ export const Storyboard: FC<StoryboardProps> = ({ avatars, voices, onGenerated }
               <button
                 type="button"
                 onClick={() => openAvatarPicker(scene)}
-                className="flex items-center gap-[10px] p-[8px] rounded-[8px] border border-studioBorder hover:border-[#2B5CD3] transition-all text-left"
+                className="flex items-center gap-[10px] p-[8px] rounded-[8px] border border-[#e3e8e3] hover:border-[#3d9a50] transition-all text-left"
               >
-                <div className="w-[40px] h-[40px] rounded-[6px] bg-newBgColor overflow-hidden flex items-center justify-center shrink-0">
+                <div className="w-[40px] h-[40px] rounded-[6px] bg-[#f3f5f3] overflow-hidden flex items-center justify-center shrink-0">
                   {scene.avatar?.previewImageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element -- external provider asset
                     <img src={scene.avatar.previewImageUrl} alt={scene.avatar.name} className="w-full h-full object-cover" />
                   ) : (
-                    <span className="text-newTextColor/60 text-[18px]">＋</span>
+                    <span className="text-[#17201a]/60 text-[18px]">＋</span>
                   )}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[12px] text-textColor truncate">{scene.avatar?.name || t('heygen_pick_avatar', 'Pick avatar')}</div>
-                  <div className="text-[10px] text-newTextColor/60">{t('heygen_avatar_label', 'Avatar')}</div>
+                  <div className="text-[12px] text-[#17201a] truncate">{scene.avatar?.name || t('heygen_pick_avatar', 'Pick avatar')}</div>
+                  <div className="text-[10px] text-[#17201a]/60">{t('heygen_avatar_label', 'Avatar')}</div>
                 </div>
               </button>
 
               <button
                 type="button"
                 onClick={() => openVoicePicker(scene)}
-                className="flex items-center justify-between gap-[8px] px-[10px] py-[8px] rounded-[8px] border border-studioBorder hover:border-[#2B5CD3] transition-all text-left"
+                className="flex items-center justify-between gap-[8px] px-[10px] py-[8px] rounded-[8px] border border-[#e3e8e3] hover:border-[#3d9a50] transition-all text-left"
               >
                 <div className="min-w-0">
-                  <div className="text-[12px] text-textColor truncate">{scene.voice?.name || t('heygen_pick_voice', 'Pick voice')}</div>
-                  <div className="text-[10px] text-newTextColor/60">{t('heygen_voice_label', 'Voice')}</div>
+                  <div className="text-[12px] text-[#17201a] truncate">{scene.voice?.name || t('heygen_pick_voice', 'Pick voice')}</div>
+                  <div className="text-[10px] text-[#17201a]/60">{t('heygen_voice_label', 'Voice')}</div>
                 </div>
-                <span className="text-newTextColor/60">🎙️</span>
+                <span className="text-[#17201a]/60">🎙️</span>
               </button>
 
               <textarea
@@ -252,7 +252,7 @@ export const Storyboard: FC<StoryboardProps> = ({ avatars, voices, onGenerated }
                 onChange={(e) => patchScene(scene.key, { inputText: e.target.value })}
                 placeholder={t('heygen_what_should_avatar_say', 'What should the avatar say?')}
                 rows={4}
-                className="w-full px-[10px] py-[8px] rounded-[8px] bg-newBgColor border border-studioBorder text-[12px] text-textColor outline-hidden focus:border-[#2B5CD3] resize-none"
+                className="w-full px-[10px] py-[8px] rounded-[8px] bg-[#f3f5f3] border border-[#e3e8e3] text-[12px] text-[#17201a] outline-hidden focus:border-[#3d9a50] resize-none"
               />
 
               {/* Background */}
@@ -262,12 +262,12 @@ export const Storyboard: FC<StoryboardProps> = ({ avatars, voices, onGenerated }
                   aria-label={t('heygen_background_color', 'Background color')}
                   value={scene.background?.type === 'color' ? scene.background.color || '#000000' : '#000000'}
                   onChange={(e) => patchScene(scene.key, { background: { type: 'color', color: e.target.value } })}
-                  className="w-[32px] h-[32px] rounded-[6px] border border-studioBorder bg-transparent cursor-pointer"
+                  className="w-[32px] h-[32px] rounded-[6px] border border-[#e3e8e3] bg-transparent cursor-pointer"
                 />
                 <button
                   type="button"
                   onClick={() => { setBgPickerScene(scene.key); backgroundPicker.open(); }}
-                  className="flex-1 px-[10px] h-[32px] rounded-[8px] border border-studioBorder text-[11px] text-newTextColor/70 hover:border-[#2B5CD3] hover:text-textColor transition-all truncate"
+                  className="flex-1 px-[10px] h-[32px] rounded-[8px] border border-[#e3e8e3] text-[11px] text-[#17201a]/70 hover:border-[#3d9a50] hover:text-[#17201a] transition-all truncate"
                 >
                   {scene.background && scene.background.type !== 'color'
                     ? t('heygen_image_video_bg_set', 'Image/Video bg ✓')
@@ -278,14 +278,14 @@ export const Storyboard: FC<StoryboardProps> = ({ avatars, voices, onGenerated }
                     type="button"
                     aria-label={t('heygen_clear_background', 'Clear background')}
                     onClick={() => patchScene(scene.key, { background: undefined })}
-                    className="w-[28px] h-[32px] flex items-center justify-center rounded-[6px] text-newTextColor/65 hover:text-dangerText"
+                    className="w-[28px] h-[32px] flex items-center justify-center rounded-[6px] text-[#17201a]/65 hover:text-dangerText"
                   >
                     ✕
                   </button>
                 )}
               </div>
               {scene.background?.previewUrl && scene.background.type !== 'color' && (
-                <div className="text-[10px] text-newTextColor/60 truncate">{t('heygen_bg_url', 'bg: {{url}}', { url: scene.background.previewUrl })}</div>
+                <div className="text-[10px] text-[#17201a]/60 truncate">{t('heygen_bg_url', 'bg: {{url}}', { url: scene.background.previewUrl })}</div>
               )}
             </div>
           </div>
@@ -295,7 +295,7 @@ export const Storyboard: FC<StoryboardProps> = ({ avatars, voices, onGenerated }
         <button
           type="button"
           onClick={() => setScenes((prev) => [...prev, newScene()])}
-          className="shrink-0 w-[88px] rounded-[12px] border-2 border-dashed border-studioBorder hover:border-[#2B5CD3] text-newTextColor/65 hover:text-btnPrimaryAccent flex flex-col items-center justify-center gap-[6px] transition-all"
+          className="shrink-0 w-[88px] rounded-[12px] border-2 border-dashed border-[#e3e8e3] hover:border-[#3d9a50] text-[#17201a]/65 hover:text-[#2e7d40] flex flex-col items-center justify-center gap-[6px] transition-all"
         >
           <span className="text-[26px] leading-none">＋</span>
           <span className="text-[11px]">{t('heygen_scene_label', 'Scene')}</span>
@@ -307,7 +307,7 @@ export const Storyboard: FC<StoryboardProps> = ({ avatars, voices, onGenerated }
           type="button"
           onClick={generate}
           disabled={generating || !!validation}
-          className="px-[20px] h-[42px] rounded-[10px] bg-[#2B5CD3] text-white text-[14px] font-[600] hover:bg-[#2B5CD3]/80 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+          className="px-[20px] h-[42px] rounded-[10px] bg-[#3d9a50] text-white text-[14px] font-[600] hover:bg-[#3d9a50]/80 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
         >
           {generating ? t('heygen_starting', 'Starting…') : t('heygen_generate_video_to_files', 'Generate video → Files')}
         </button>

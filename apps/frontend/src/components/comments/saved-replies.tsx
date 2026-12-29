@@ -101,26 +101,26 @@ const SavedReplyEditor: FC<SavedReplyEditorProps> = ({
   }, [canDelete, fetch, onDone, reply, saving, t]);
 
   return (
-    <div className="flex flex-col gap-[12px] text-textColor">
+    <div className="flex flex-col gap-[12px] text-[#17201a]">
       <label className="flex flex-col gap-[6px] text-[13px]">
-        <span className="text-newTableText">{t('saved_replies.name', 'Name')}</span>
+        <span className="text-[#5c6a60]">{t('saved_replies.name', 'Name')}</span>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={120}
           placeholder={t('saved_replies.name_placeholder', 'e.g. Shipping times')}
-          className="h-[38px] px-[10px] rounded-[8px] bg-newBgColorInner border border-newTableBorder text-[13px] text-textColor outline-hidden focus:border-btnPrimary"
+          className="h-[38px] px-[10px] rounded-[8px] bg-white border border-[#e3e8e3] text-[13px] text-[#17201a] outline-hidden focus:border-[#3d9a50]"
         />
       </label>
       <label className="flex flex-col gap-[6px] text-[13px]">
-        <span className="text-newTableText">{t('saved_replies.content', 'Reply')}</span>
+        <span className="text-[#5c6a60]">{t('saved_replies.content', 'Reply')}</span>
         <textarea
           value={content}
           onChange={(e) => setContent(e.target.value)}
           rows={5}
           maxLength={10000}
           placeholder={t('saved_replies.content_placeholder', 'The reply the team can send')}
-          className="px-[10px] py-[8px] rounded-[8px] bg-newBgColorInner border border-newTableBorder text-[13px] text-textColor outline-hidden resize-y focus:border-btnPrimary"
+          className="px-[10px] py-[8px] rounded-[8px] bg-white border border-[#e3e8e3] text-[13px] text-[#17201a] outline-hidden resize-y focus:border-[#3d9a50]"
         />
       </label>
       {error && (
@@ -146,7 +146,7 @@ const SavedReplyEditor: FC<SavedReplyEditorProps> = ({
             type="button"
             onClick={onDone}
             disabled={saving}
-            className="h-[36px] px-[12px] rounded-[8px] text-[13px] text-newTableText hover:text-textColor disabled:opacity-50"
+            className="h-[36px] px-[12px] rounded-[8px] text-[13px] text-[#5c6a60] hover:text-[#17201a] disabled:opacity-50"
           >
             {t('cancel', 'Cancel')}
           </button>
@@ -154,7 +154,7 @@ const SavedReplyEditor: FC<SavedReplyEditorProps> = ({
             type="button"
             onClick={save}
             disabled={saving || !name.trim() || !content.trim()}
-            className="h-[36px] px-[14px] rounded-[8px] bg-btnPrimary text-white text-[13px] font-medium disabled:opacity-50"
+            className="h-[36px] px-[14px] rounded-[8px] bg-[#3d9a50] text-white text-[13px] font-medium disabled:opacity-50"
           >
             {saving ? t('saving', 'Saving...') : t('save', 'Save')}
           </button>
@@ -230,24 +230,24 @@ export const SavedRepliesMenu: FC<SavedRepliesMenuProps> = ({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="text-[12px] text-btnPrimaryAccent hover:underline"
+        className="text-[12px] text-[#2e7d40] hover:underline"
       >
         {t('saved_replies.title', 'Saved replies')}
       </button>
       {open && (
         <div
           role="menu"
-          className="absolute z-50 inset-s-0 bottom-[26px] w-[280px] max-h-[260px] overflow-auto rounded-[10px] border border-newTableBorder bg-newBgColorInner shadow-menu p-[6px]"
+          className="absolute z-50 inset-s-0 bottom-[26px] w-[280px] max-h-[260px] overflow-auto rounded-[10px] border border-[#e3e8e3] bg-white shadow-menu p-[6px]"
         >
           {replies.length === 0 ? (
-            <div className="p-[10px] text-[12px] text-newTableText">
+            <div className="p-[10px] text-[12px] text-[#5c6a60]">
               {t('saved_replies.empty', 'No saved replies yet.')}
             </div>
           ) : (
             replies.map((reply) => (
               <div
                 key={reply.id}
-                className="group flex items-start gap-[6px] rounded-[6px] p-[8px] hover:bg-boxHover"
+                className="group flex items-start gap-[6px] rounded-[6px] p-[8px] hover:bg-[#e6f3e8]"
               >
                 <button
                   type="button"
@@ -255,10 +255,10 @@ export const SavedRepliesMenu: FC<SavedRepliesMenuProps> = ({
                   onClick={() => insert(reply)}
                   className="flex-1 min-w-0 text-start"
                 >
-                  <div className="text-[12px] font-medium text-textColor truncate">
+                  <div className="text-[12px] font-medium text-[#17201a] truncate">
                     {reply.name}
                   </div>
-                  <div className="text-[11px] text-newTableText line-clamp-2">
+                  <div className="text-[11px] text-[#5c6a60] line-clamp-2">
                     {reply.content}
                   </div>
                 </button>
@@ -267,7 +267,7 @@ export const SavedRepliesMenu: FC<SavedRepliesMenuProps> = ({
                     type="button"
                     aria-label={t('saved_replies.edit', 'Edit saved reply')}
                     onClick={() => openEditor(reply)}
-                    className="shrink-0 w-[22px] h-[22px] flex items-center justify-center rounded-[6px] text-newTableText hover:text-textColor hover:bg-boxFocused"
+                    className="shrink-0 w-[22px] h-[22px] flex items-center justify-center rounded-[6px] text-[#5c6a60] hover:text-[#17201a] hover:bg-[#e6f3e8]"
                   >
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M12 20h9" />
@@ -279,12 +279,12 @@ export const SavedRepliesMenu: FC<SavedRepliesMenuProps> = ({
             ))
           )}
           {canCreate && (
-            <div className="border-t border-newTableBorder mt-[4px] pt-[4px]">
+            <div className="border-t border-[#e3e8e3] mt-[4px] pt-[4px]">
               <button
                 type="button"
                 role="menuitem"
                 onClick={() => openEditor()}
-                className="w-full text-start px-[8px] py-[6px] rounded-[6px] text-[12px] text-btnPrimaryAccent hover:bg-boxHover"
+                className="w-full text-start px-[8px] py-[6px] rounded-[6px] text-[12px] text-[#2e7d40] hover:bg-[#e6f3e8]"
               >
                 {t('saved_replies.new', '+ New saved reply')}
               </button>

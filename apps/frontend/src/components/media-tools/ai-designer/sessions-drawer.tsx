@@ -93,15 +93,15 @@ export const AiDesignerSessionsDrawer: React.FC<{
       panelClassName="w-[380px] max-w-[92vw]"
     >
       <div className="flex flex-col h-full">
-        <div className="flex items-center justify-between px-[16px] h-[52px] shrink-0 border-b border-studioBorder">
-          <h2 className="text-[14px] font-[600] text-textColor">
+        <div className="flex items-center justify-between px-[16px] h-[52px] shrink-0 border-b border-[#e3e8e3]">
+          <h2 className="text-[14px] font-[600] text-[#17201a]">
             {t('previous_sessions', 'Previous sessions')}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label={t('close', 'Close')}
-            className="w-[28px] h-[28px] flex items-center justify-center rounded-[6px] text-newTableText hover:text-textColor hover:bg-boxHover transition-colors"
+            className="w-[28px] h-[28px] flex items-center justify-center rounded-[6px] text-[#5c6a60] hover:text-[#17201a] hover:bg-[#e6f3e8] transition-colors"
           >
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
               <path d="M1 1L13 13M13 1L1 13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -134,7 +134,7 @@ export const AiDesignerSessionsDrawer: React.FC<{
                         'group relative rounded-[10px] border transition-colors',
                         isActive
                           ? 'border-designerAccent bg-designerAccent/10'
-                          : 'border-transparent hover:border-studioBorder hover:bg-boxHover'
+                          : 'border-transparent hover:border-[#e3e8e3] hover:bg-[#e6f3e8]'
                       )}
                     >
                       <button
@@ -146,15 +146,15 @@ export const AiDesignerSessionsDrawer: React.FC<{
                         aria-current={isActive ? 'true' : undefined}
                         className="w-full text-start ps-[12px] pe-[34px] py-[10px] flex flex-col gap-[3px]"
                       >
-                        <span className="text-[13px] leading-[1.35] font-[500] text-textColor line-clamp-2">
+                        <span className="text-[13px] leading-[1.35] font-[500] text-[#17201a] line-clamp-2">
                           {sessionLabel(session, t)}
                         </span>
                         {confirming ? (
-                          <span className="text-[11px] text-newTableText">
+                          <span className="text-[11px] text-[#5c6a60]">
                             {t('delete_session_confirm', 'Delete this session?')}
                           </span>
                         ) : (
-                          <span className="text-[11px] text-newTableText flex items-center gap-[5px]">
+                          <span className="text-[11px] text-[#5c6a60] flex items-center gap-[5px]">
                             <span
                               aria-hidden="true"
                               className={clsx('w-[5px] h-[5px] rounded-full shrink-0', stateDot(session.state))}
@@ -183,7 +183,7 @@ export const AiDesignerSessionsDrawer: React.FC<{
                           <button
                             type="button"
                             onClick={() => setConfirmId(null)}
-                            className="text-newTableText hover:text-textColor"
+                            className="text-[#5c6a60] hover:text-[#17201a]"
                           >
                             {t('cancel', 'Cancel')}
                           </button>
@@ -195,7 +195,7 @@ export const AiDesignerSessionsDrawer: React.FC<{
                           type="button"
                           onClick={() => setConfirmId(session.id)}
                           aria-label={t('delete_session', 'Delete session')}
-                          className="absolute top-[8px] inset-e-[8px] w-[24px] h-[24px] rounded-[6px] flex items-center justify-center text-newTableText opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-dangerText hover:bg-studioBorder/60 transition-all"
+                          className="absolute top-[8px] inset-e-[8px] w-[24px] h-[24px] rounded-[6px] flex items-center justify-center text-[#5c6a60] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-dangerText hover:bg-studioBorder/60 transition-all"
                         >
                           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />

@@ -95,11 +95,11 @@ export const TrashComponent: React.FC<{ onClose?: () => void }> = ({ onClose }) 
   return (
     <div className="flex flex-col gap-[20px]">
       <div className="flex items-center justify-between">
-        <h3 className="text-[18px] text-textColor font-semibold">{t('trash', 'Trash')}</h3>
+        <h3 className="text-[18px] text-[#17201a] font-semibold">{t('trash', 'Trash')}</h3>
         {onClose && (
           <button
             onClick={onClose}
-            className="text-newTableText hover:text-textColor transition-colors"
+            className="text-[#5c6a60] hover:text-[#17201a] transition-colors"
           >
             ✕
           </button>
@@ -107,9 +107,9 @@ export const TrashComponent: React.FC<{ onClose?: () => void }> = ({ onClose }) 
       </div>
 
       {loading ? (
-        <div className="text-[14px] text-newTableText">{t('loading_trash', 'Loading trash...')}</div>
+        <div className="text-[14px] text-[#5c6a60]">{t('loading_trash', 'Loading trash...')}</div>
       ) : trashedMedia.length === 0 ? (
-        <div className="text-[14px] text-newTableText text-center py-[40px]">
+        <div className="text-[14px] text-[#5c6a60] text-center py-[40px]">
           {t('your_trash_is_empty', 'Your trash is empty.')}
         </div>
       ) : (
@@ -117,10 +117,10 @@ export const TrashComponent: React.FC<{ onClose?: () => void }> = ({ onClose }) 
           {trashedMedia.map((media) => (
             <div
               key={media.id}
-              className="rounded-[8px] bg-btnSimple overflow-hidden border border-newTableBorder"
+              className="rounded-[8px] bg-btnSimple overflow-hidden border border-[#e3e8e3]"
             >
               {media.path && (
-                <div className="aspect-square bg-newTableHeader flex items-center justify-center">
+                <div className="aspect-square bg-[#eef1ee] flex items-center justify-center">
                   <TrashThumb
                     src={mediaDirectory.set(media.path)}
                     alt={media.name}
@@ -128,16 +128,16 @@ export const TrashComponent: React.FC<{ onClose?: () => void }> = ({ onClose }) 
                 </div>
               )}
               <div className="p-[12px]">
-                <div className="text-[13px] text-textColor font-medium truncate mb-[4px]">
+                <div className="text-[13px] text-[#17201a] font-medium truncate mb-[4px]">
                   {media.name}
                 </div>
-                <div className="text-[11px] text-newTableText mb-[8px]">
+                <div className="text-[11px] text-[#5c6a60] mb-[8px]">
                   {t('deleted_date', 'Deleted: {{date}}', { date: formatDate(media.deletedAt) })}
                 </div>
                 <div className="flex gap-[8px]">
                   <button
                     onClick={() => handleRestore(media.id)}
-                    className="flex-1 px-[8px] py-[6px] rounded-[8px] bg-btnPrimary text-white text-[12px] font-medium hover:bg-btnPrimary/80 transition-colors"
+                    className="flex-1 px-[8px] py-[6px] rounded-[8px] bg-[#3d9a50] text-white text-[12px] font-medium hover:bg-[#3d9a50]/80 transition-colors"
                   >
                     {t('restore', 'Restore')}
                   </button>

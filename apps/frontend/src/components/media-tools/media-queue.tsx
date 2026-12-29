@@ -49,18 +49,18 @@ const CountPill: React.FC<{ label: string; value: number; tone: 'active' | 'fail
   value,
   tone,
 }) => (
-  <div className="flex items-baseline gap-[8px] rounded-[10px] border border-newTableBorder bg-newBgColorInner px-[14px] py-[10px]">
+  <div className="flex items-baseline gap-[8px] rounded-[10px] border border-[#e3e8e3] bg-white px-[14px] py-[10px]">
     <span
       className={clsx(
         'text-[20px] font-[700] tabular-nums leading-none',
         tone === 'failed' && 'text-red-600 dark:text-red-400',
-        tone === 'active' && 'text-btnPrimaryAccent',
-        tone === 'muted' && 'text-textColor'
+        tone === 'active' && 'text-[#2e7d40]',
+        tone === 'muted' && 'text-[#17201a]'
       )}
     >
       {value}
     </span>
-    <span className="text-[12px] text-newTableText">{label}</span>
+    <span className="text-[12px] text-[#5c6a60]">{label}</span>
   </div>
 );
 
@@ -105,10 +105,10 @@ export const MediaQueue: React.FC = () => {
   return (
     <div className="p-[20px] mobile:p-[16px] flex flex-col gap-[20px] max-w-[1180px]">
       <div className="flex flex-col gap-[6px]">
-        <h1 className="text-[26px] mobile:text-[22px] font-[700] tracking-[-0.02em] text-textColor">
+        <h1 className="text-[26px] mobile:text-[22px] font-[700] tracking-[-0.02em] text-[#17201a]">
           {t('media_queue_title', 'Render queue')}
         </h1>
-        <p className="text-[13px] text-newTableText">
+        <p className="text-[13px] text-[#5c6a60]">
           {t(
             'media_queue_description',
             'Every image, video and audio render, from any studio. Finished renders are saved to your File Library.'
@@ -150,8 +150,8 @@ export const MediaQueue: React.FC = () => {
             className={clsx(
               'px-[11px] py-[5px] rounded-full text-[12px] font-[500] border transition-colors',
               status === filter.value
-                ? 'bg-[#2B5CD3] border-[#2B5CD3] text-white'
-                : 'bg-newBgColorInner border-newTableBorder text-newTableText hover:text-textColor'
+                ? 'bg-[#3d9a50] border-[#3d9a50] text-white'
+                : 'bg-white border-[#e3e8e3] text-[#5c6a60] hover:text-[#17201a]'
             )}
           >
             {t(filter.labelKey, filter.label)}
@@ -208,7 +208,7 @@ export const MediaQueue: React.FC = () => {
               type="button"
               onClick={loadMore}
               disabled={isLoadingMore}
-              className="self-center px-[18px] py-[9px] rounded-[8px] border border-newTableBorder bg-newBgColorInner text-[13px] text-textColor hover:bg-boxHover transition-colors disabled:opacity-60"
+              className="self-center px-[18px] py-[9px] rounded-[8px] border border-[#e3e8e3] bg-white text-[13px] text-[#17201a] hover:bg-[#e6f3e8] transition-colors disabled:opacity-60"
             >
               {isLoadingMore
                 ? t('loading', 'Loading...')
@@ -252,7 +252,7 @@ export const MediaQueuePanel: React.FC = () => {
         </h2>
         <Link
           href={MEDIA_QUEUE_HREF}
-          className="text-[12px] text-btnPrimaryAccent hover:underline"
+          className="text-[12px] text-[#2e7d40] hover:underline"
         >
           {t('view_all', 'View all')}
         </Link>

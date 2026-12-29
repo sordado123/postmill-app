@@ -57,7 +57,7 @@ describe('MediaIndex hero', () => {
     renderIndex();
 
     for (const label of ['Start from a canvas', 'Start from a sentence']) {
-      expect(screen.getByText(label).className).toContain('text-newTableText');
+      expect(screen.getByText(label).className).toContain('text-[#5c6a60]');
       expect(screen.getByText(label).className).toContain('dark:text-headingAccent');
     }
   });

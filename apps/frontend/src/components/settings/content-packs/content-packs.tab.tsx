@@ -53,10 +53,10 @@ export const ContentPacksTab: React.FC = () => {
   const freeDefaultCard = (
     <div className="flex flex-col gap-[16px]">
       <div className="flex flex-col gap-[4px]">
-        <h3 className="text-[18px] font-semibold text-textColor">
+        <h3 className="text-[18px] font-semibold text-[#17201a]">
           {t('content_packs', 'Content Packs')}
         </h3>
-        <p className="text-[13px] text-newTableText max-w-[640px]">
+        <p className="text-[13px] text-[#5c6a60] max-w-[640px]">
           {t(
             'content_packs_description',
             'A content pack is the stock media library that powers searches for photos, videos, vectors, stickers, icons and audio across the app. Postmill ships with a free default pack; connect a premium provider for higher-quality, licensed content. You can configure several, but only one pack is enabled at a time — anything it doesn’t cover falls back to the free default.',
@@ -68,14 +68,14 @@ export const ContentPacksTab: React.FC = () => {
         className={`rounded-[12px] border p-[16px] flex items-center justify-between gap-[12px] ${
           isFreeActive
             ? 'border-green-500/40 bg-green-900/10'
-            : 'border-newTableBorder bg-newBgColorInner'
+            : 'border-[#e3e8e3] bg-white'
         }`}
       >
         <div className="flex items-center gap-[12px]">
           <ProviderIcon identifier="postmill" name="Postmill" size={32} />
           <div className="flex flex-col gap-[2px]">
             <div className="flex items-center gap-[8px]">
-              <span className="text-[14px] font-medium text-textColor">
+              <span className="text-[14px] font-medium text-[#17201a]">
                 {t('postmill_default', 'Postmill (Default)')}
               </span>
               {isFreeActive && (
@@ -84,7 +84,7 @@ export const ContentPacksTab: React.FC = () => {
                 </span>
               )}
             </div>
-            <span className="text-[12px] text-newTableText">
+            <span className="text-[12px] text-[#5c6a60]">
               {t(
                 'content_pack_free_note',
                 'Free stock media for every capability. Used whenever no premium pack is Primary.',
@@ -94,7 +94,7 @@ export const ContentPacksTab: React.FC = () => {
         </div>
         {!isFreeActive && (
           <button
-            className="text-[12px] text-btnPrimaryAccent hover:underline"
+            className="text-[12px] text-[#2e7d40] hover:underline"
             onClick={handleUseFreeDefault}
           >
             {t('use_free_default', 'Use free default')}

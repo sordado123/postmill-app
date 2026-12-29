@@ -31,18 +31,18 @@ export const RegionChecklistField: React.FC<ExtraFieldProps> = ({
 
   return (
     <div className="flex flex-col gap-[8px]">
-      <label className="text-[13px] text-newTableText">
+      <label className="text-[13px] text-[#5c6a60]">
         {spec.label || t('regions', 'Regions')}
       </label>
       <div className="flex flex-col gap-[6px]">
         {regions.map((region) => (
           <label
             key={region.id}
-            className="flex items-center gap-[8px] text-[13px] text-textColor cursor-pointer"
+            className="flex items-center gap-[8px] text-[13px] text-[#17201a] cursor-pointer"
           >
             <input
               type="checkbox"
-              className="accent-btnPrimary w-[14px] h-[14px]"
+              className="accent-[#3d9a50] w-[14px] h-[14px]"
               checked={selected.includes(region.id)}
               onChange={() => toggle(region.id)}
             />

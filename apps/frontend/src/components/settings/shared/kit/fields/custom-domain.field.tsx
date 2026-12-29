@@ -18,11 +18,11 @@ export const CustomDomainField: React.FC<ExtraFieldProps> = ({
   if (meta?.capabilities && meta.capabilities.customDomain === false) return null;
   return (
     <div className="flex flex-col gap-[4px]">
-      <label className="text-[13px] text-newTableText">
+      <label className="text-[13px] text-[#5c6a60]">
         {spec.label || t('custom_domain', 'Custom Domain')}
       </label>
       <input
-        className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+        className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
         type="text"
         placeholder={meta?.defaultDomain || spec.placeholder || 'custom.domain.com'}
         value={state.extra[spec.key] || ''}

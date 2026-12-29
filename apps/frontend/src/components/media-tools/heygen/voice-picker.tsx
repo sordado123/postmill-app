@@ -34,7 +34,7 @@ export const VoicePicker: FC<VoicePickerProps> = ({ voices, selectedId, onSelect
 
   return (
     <div className="flex flex-col gap-[14px] w-[560px] max-w-full">
-      <div className="text-[16px] font-[600] text-textColor">{t('heygen_choose_a_voice', 'Choose a voice')}</div>
+      <div className="text-[16px] font-[600] text-[#17201a]">{t('heygen_choose_a_voice', 'Choose a voice')}</div>
       <input
         type="text"
         value={query}
@@ -43,10 +43,10 @@ export const VoicePicker: FC<VoicePickerProps> = ({ voices, selectedId, onSelect
           setVisibleCount(VOICE_BATCH_SIZE);
         }}
         placeholder={t('heygen_search_by_name_or_language', 'Search by name or language...')}
-        className="w-full h-[40px] px-[12px] rounded-[8px] bg-newBgColorInner border border-studioBorder text-[14px] text-textColor outline-hidden focus:border-[#2B5CD3]"
+        className="w-full h-[40px] px-[12px] rounded-[8px] bg-white border border-[#e3e8e3] text-[14px] text-[#17201a] outline-hidden focus:border-[#3d9a50]"
       />
       {filtered.length === 0 ? (
-        <div className="h-[200px] flex items-center justify-center text-[13px] text-newTextColor/65">
+        <div className="h-[200px] flex items-center justify-center text-[13px] text-[#17201a]/65">
           {voices.length === 0
             ? t('heygen_no_voices_available', 'No voices available on this account')
             : t('heygen_no_voices_match_query', 'No voices match "{{query}}"', { query })}
@@ -58,12 +58,12 @@ export const VoicePicker: FC<VoicePickerProps> = ({ voices, selectedId, onSelect
               <div
                 key={v.voiceId}
                 className={`flex items-center gap-[12px] p-[10px] rounded-[8px] border transition-all ${
-                  selectedId === v.voiceId ? 'border-[#2B5CD3] bg-[#2B5CD3]/10' : 'border-studioBorder bg-newBgColorInner'
+                  selectedId === v.voiceId ? 'border-[#3d9a50] bg-[#3d9a50]/10' : 'border-[#e3e8e3] bg-white'
                 }`}
               >
                 <div className="flex-1 min-w-0">
-                  <div className="text-[13px] text-textColor truncate">{v.name}</div>
-                  <div className="text-[11px] text-newTextColor/65 truncate">
+                  <div className="text-[13px] text-[#17201a] truncate">{v.name}</div>
+                  <div className="text-[11px] text-[#17201a]/65 truncate">
                     {[v.language, v.gender].filter(Boolean).join(' · ')}
                     {v.emotionSupport ? t('heygen_emotions_suffix', ' · emotions') : ''}
                   </div>
@@ -82,7 +82,7 @@ export const VoicePicker: FC<VoicePickerProps> = ({ voices, selectedId, onSelect
                     // its script/portrait state.
                     modal.closeCurrent();
                   }}
-                  className="shrink-0 px-[14px] py-[8px] rounded-[8px] bg-[#2B5CD3] text-white text-[12px] font-[500] hover:bg-[#2B5CD3]/80 transition-all"
+                  className="shrink-0 px-[14px] py-[8px] rounded-[8px] bg-[#3d9a50] text-white text-[12px] font-[500] hover:bg-[#3d9a50]/80 transition-all"
                 >
                   {selectedId === v.voiceId ? t('heygen_selected', 'Selected') : t('heygen_use', 'Use')}
                 </button>

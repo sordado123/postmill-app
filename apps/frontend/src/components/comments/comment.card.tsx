@@ -154,7 +154,7 @@ export const CommentCard: FC<CommentCardProps> = ({
       withCloseButton: false,
       flush: true,
       classNames: {
-        modal: 'w-[100%] max-w-[1100px] text-textColor',
+        modal: 'w-[100%] max-w-[1100px] text-[#17201a]',
       },
       children: <PostDetailModal postId={postId} timezone={brandTimezone} />,
       size: '80%',
@@ -286,8 +286,8 @@ export const CommentCard: FC<CommentCardProps> = ({
   return (
     <div
       ref={highlighted ? scrollIntoViewRef : undefined}
-      className={`bg-newBgColorInner rounded-[8px] border p-[16px] flex items-start gap-[12px] transition-colors ${
-        highlighted ? 'border-btnPrimary ring-2 ring-btnPrimary/40' : 'border-newTableBorder'
+      className={`bg-white rounded-[16px] border border-[#e3e8e3] shadow-[0_1px_2px_rgba(23,32,26,.05),0_8px_24px_rgba(23,32,26,.05)] p-[16px] flex items-start gap-[12px] transition-colors ${
+        highlighted ? 'border-[#3d9a50] ring-2 ring-btnPrimary/40' : 'border-[#e3e8e3]'
       }`}
     >
       {comment.authorPicture ? (
@@ -298,18 +298,18 @@ export const CommentCard: FC<CommentCardProps> = ({
           className="w-[36px] h-[36px] rounded-full object-cover shrink-0"
         />
       ) : (
-        <div className="w-[36px] h-[36px] rounded-full bg-btnPrimary flex items-center justify-center text-white text-[14px] font-bold shrink-0">
+        <div className="w-[36px] h-[36px] rounded-full bg-[#3d9a50] flex items-center justify-center text-white text-[14px] font-bold shrink-0">
           {comment.authorName?.[0]?.toUpperCase() || '?'}
         </div>
       )}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-[8px] mb-[4px] flex-wrap">
-          <span className="text-[13px] font-semibold text-textColor">{comment.authorName}</span>
+          <span className="text-[13px] font-semibold text-[#17201a]">{comment.authorName}</span>
           {comment.authorUsername && (
-            <span className="text-[11px] text-newTableText">@{comment.authorUsername}</span>
+            <span className="text-[11px] text-[#5c6a60]">@{comment.authorUsername}</span>
           )}
           {integration && (
-            <span className="flex items-center gap-[4px] text-[11px] text-newTableText">
+            <span className="flex items-center gap-[4px] text-[11px] text-[#5c6a60]">
               {/* The social platform's own logo; ProviderIcon only knows AI and
                   media providers, so every channel fell back to cramped initials. */}
               <SafeImage
@@ -326,7 +326,7 @@ export const CommentCard: FC<CommentCardProps> = ({
               {integration.name}
             </span>
           )}
-          <span className="text-[11px] text-newTableText ml-auto flex items-center gap-[6px]">
+          <span className="text-[11px] text-[#5c6a60] ml-auto flex items-center gap-[6px]">
             {comment.sentiment && (
               <span
                 className={`text-[10px] px-[6px] py-px rounded-full border ${SENTIMENT_COLORS[comment.sentiment] || SENTIMENT_COLORS.neutral}`}
@@ -357,10 +357,10 @@ export const CommentCard: FC<CommentCardProps> = ({
           </span>
         </div>
 
-        <p className="text-[13px] text-textColor wrap-break-word whitespace-pre-wrap mb-[8px]">{comment.content}</p>
+        <p className="text-[13px] text-[#17201a] wrap-break-word whitespace-pre-wrap mb-[8px]">{comment.content}</p>
 
         {currentStatus === 'handled' && comment.handledAt && (
-          <p className="text-[11px] text-newTableText mb-[8px]">
+          <p className="text-[11px] text-[#5c6a60] mb-[8px]">
             {t('comment_inbox.handled_by', 'Handled by')}{' '}
             {comment.handledBy?.profile?.name || t('comment_inbox.a_teammate', 'a teammate')}{' '}
             · {dayjsForLanguage(comment.handledAt, i18next.resolvedLanguage).fromNow()}
@@ -371,7 +371,7 @@ export const CommentCard: FC<CommentCardProps> = ({
           <button
             type="button"
             onClick={openPost}
-            className="inline-flex items-center gap-[3px] text-[11px] text-btnPrimaryAccent hover:underline mb-[8px]"
+            className="inline-flex items-center gap-[3px] text-[11px] text-[#2e7d40] hover:underline mb-[8px]"
           >
             {t('view_post', 'View Post')}
             <svg
@@ -399,7 +399,7 @@ export const CommentCard: FC<CommentCardProps> = ({
               aria-pressed={liked}
               aria-label={liked ? t('unlike', 'Unlike') : t('like', 'Like')}
               className={`flex items-center gap-[3px] text-[11px] ${
-                liked ? 'text-red-600 dark:text-red-500' : 'text-newTableText'
+                liked ? 'text-red-600 dark:text-red-500' : 'text-[#5c6a60]'
               } hover:text-dangerText transition-colors`}
             >
               <HeartIcon filled={liked} />
@@ -410,7 +410,7 @@ export const CommentCard: FC<CommentCardProps> = ({
             <button
               type="button"
               onClick={() => setReplying((v) => !v)}
-              className="text-[11px] text-newTableText hover:text-textColor transition-colors"
+              className="text-[11px] text-[#5c6a60] hover:text-[#17201a] transition-colors"
             >
               {t('reply', 'Reply')}
             </button>
@@ -419,7 +419,7 @@ export const CommentCard: FC<CommentCardProps> = ({
             <button
               type="button"
               onClick={() => setAssigning((v) => !v)}
-              className="text-[11px] text-newTableText hover:text-textColor transition-colors"
+              className="text-[11px] text-[#5c6a60] hover:text-[#17201a] transition-colors"
             >
               {t('assign', 'Assign')}
             </button>
@@ -429,12 +429,12 @@ export const CommentCard: FC<CommentCardProps> = ({
               type="button"
               onClick={markHandled}
               disabled={busy}
-              className="text-[12px] text-textColor hover:underline disabled:opacity-50"
+              className="text-[12px] text-[#17201a] hover:underline disabled:opacity-50"
             >
               {t('comment_inbox.mark_handled', 'Mark handled')}
             </button>
           )}
-          <span className="text-[11px] text-newTableText capitalize">
+          <span className="text-[11px] text-[#5c6a60] capitalize">
             {t(`comment_status_${currentStatus}`, currentStatus.replace(/_/g, ' '))}
           </span>
         </div>
@@ -454,7 +454,7 @@ export const CommentCard: FC<CommentCardProps> = ({
               value={comment.assigneeId || ''}
               onChange={(e) => assign(e.target.value || null)}
               disabled={busy}
-              className="bg-newBgColor border border-newTableBorder rounded-[6px] px-[8px] py-[4px] text-[12px] text-textColor outline-hidden"
+              className="bg-[#f3f5f3] border border-[#e3e8e3] rounded-[6px] px-[8px] py-[4px] text-[12px] text-[#17201a] outline-hidden"
             >
               <option value="">{t('unassigned', 'Unassigned')}</option>
               {teamMembers.map((m) => (

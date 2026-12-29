@@ -46,7 +46,7 @@ interface BrandTemplate {
 
 type PaletteEntry = { hex: string; role?: BrandColorRole };
 
-const SECTION_CLASS = 'scroll-mt-[80px] bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px] flex flex-col gap-[16px]';
+const SECTION_CLASS = 'scroll-mt-[80px] bg-white border-[#e3e8e3] border rounded-[12px] p-[24px] flex flex-col gap-[16px]';
 const COLOR_ROLES: Array<{ value: BrandColorRole; label: string }> = [
   { value: 'primary', label: 'Primary' },
   { value: 'accent', label: 'Accent' },
@@ -70,7 +70,7 @@ const BrandKitSection = ({ id, title, description, children }: {
   <section id={id} className={SECTION_CLASS}>
     <div>
       <div className="text-[14px]">{title}</div>
-      {description && <div className="text-[12px] text-newTableText mt-[4px]">{description}</div>}
+      {description && <div className="text-[12px] text-[#5c6a60] mt-[4px]">{description}</div>}
     </div>
     {children}
   </section>
@@ -334,19 +334,19 @@ export const BrandAssets = ({
   const renderLogoCard = (fileId: string, label: string, role?: BrandLogoRole) => {
     const file = fileById.get(fileId);
     return (
-      <div key={fileId} className="border border-newTableBorder rounded-[10px] bg-newBgColor p-[8px] flex flex-col gap-[6px]">
+      <div key={fileId} className="border border-[#e3e8e3] rounded-[10px] bg-[#f3f5f3] p-[8px] flex flex-col gap-[6px]">
         <div className="aspect-square flex items-center justify-center overflow-hidden">
           {file ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={file.path} alt={file.name} className="w-full h-full object-contain p-[4px]" />
-          ) : <span className="text-[11px] text-newTableText break-all">{fileId}</span>}
+          ) : <span className="text-[11px] text-[#5c6a60] break-all">{fileId}</span>}
         </div>
         <div className="text-[12px] font-[500]">{role ? label : file?.name || t('brand_logo_unassigned', 'Unassigned logo')}</div>
         {canEdit && (
           <div className="flex flex-wrap items-center gap-[6px] text-[11px]">
-            {role && <button onClick={() => openLogoRole(role)} className="text-btnPrimaryAccent hover:underline">{t('replace', 'Replace')}</button>}
+            {role && <button onClick={() => openLogoRole(role)} className="text-[#2e7d40] hover:underline">{t('replace', 'Replace')}</button>}
             {role
-              ? <button onClick={() => assignLogoRole(fileId)} className="text-newTableText hover:underline">{t('brand_logo_clear_role', 'Clear role')}</button>
+              ? <button onClick={() => assignLogoRole(fileId)} className="text-[#5c6a60] hover:underline">{t('brand_logo_clear_role', 'Clear role')}</button>
               : (
                 <select
                   value=""
@@ -355,7 +355,7 @@ export const BrandAssets = ({
                     interpolation: { escapeValue: false },
                   })}
                   onChange={(event) => assignLogoRole(fileId, (event.target.value || undefined) as BrandLogoRole | undefined)}
-                  className="max-w-full bg-newBgColorInner border border-newTableBorder rounded-[6px] px-[4px] py-[3px] text-textColor"
+                  className="max-w-full bg-white border border-[#e3e8e3] rounded-[6px] px-[4px] py-[3px] text-[#17201a]"
                 >
                   <option value="">{t('brand_logo_assign_role', 'Assign role')}</option>
                   {LOGO_ROLES.map((option) => <option key={option.value} value={option.value}>{t(`brand_logo_role_${option.value}`, option.label)}</option>)}
@@ -370,14 +370,14 @@ export const BrandAssets = ({
 
   return (
     <div className="my-[16px] flex flex-col gap-[16px]">
-      <section className="bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px]">
+      <section className="bg-white border-[#e3e8e3] border rounded-[12px] p-[24px]">
         <div className="text-[14px]">{t('brand_assets', 'Brand Kit')}</div>
-        <div className="text-[12px] text-newTableText mt-[4px]">
+        <div className="text-[12px] text-[#5c6a60] mt-[4px]">
           {t('brand_assets_description_v3', 'The visual source of truth for this brand. Designer and AI Designer use these colors, fonts, logos, images, formats, and templates.')}
         </div>
       </section>
 
-      <div className="sticky top-0 z-20 bg-newBgColor py-[4px]">
+      <div className="sticky top-0 z-20 bg-[#f3f5f3] py-[4px]">
         <OverflowTabs
           items={sections.map((section) => ({
             ...section,
@@ -399,8 +399,8 @@ export const BrandAssets = ({
         <div className="flex flex-wrap items-start gap-[10px]">
           {palette.map((entry, index) => (
             <div key={`${entry.hex}-${index}`} className="group/sw relative flex flex-col items-center gap-[5px] w-[104px]">
-              <div className="w-[36px] h-[36px] rounded-[8px] border border-newTableBorder" style={{ backgroundColor: entry.hex }} title={entry.hex} />
-              <div className="text-[11px] text-newTableText">{entry.hex}</div>
+              <div className="w-[36px] h-[36px] rounded-[8px] border border-[#e3e8e3]" style={{ backgroundColor: entry.hex }} title={entry.hex} />
+              <div className="text-[11px] text-[#5c6a60]">{entry.hex}</div>
               <select
                 value={entry.role || ''}
                 disabled={!canEdit}
@@ -408,7 +408,7 @@ export const BrandAssets = ({
                 onChange={(event) => setPalette((current) => current.map((color, colorIndex) => colorIndex === index
                   ? { ...color, role: (event.target.value || undefined) as BrandColorRole | undefined }
                   : color))}
-                className="w-full bg-newBgColor border border-newTableBorder rounded-[6px] px-[5px] py-[4px] text-[11px] text-textColor disabled:opacity-60"
+                className="w-full bg-[#f3f5f3] border border-[#e3e8e3] rounded-[6px] px-[5px] py-[4px] text-[11px] text-[#17201a] disabled:opacity-60"
               >
                 <option value="">{t('brand_role_unassigned', 'No role')}</option>
                 {COLOR_ROLES.map((role) => <option key={role.value} value={role.value}>{t(`brand_color_role_${role.value}`, role.label)}</option>)}
@@ -417,20 +417,20 @@ export const BrandAssets = ({
                 <button
                   onClick={() => setPalette((current) => current.filter((_, colorIndex) => colorIndex !== index))}
                   aria-label={`Remove ${entry.hex}`}
-                  className="absolute top-[-6px] end-[-2px] w-[16px] h-[16px] rounded-full bg-newBgColorInner border border-newTableBorder text-[10px] text-dangerText opacity-0 group-hover/sw:opacity-100 focus:opacity-100 transition-opacity flex items-center justify-center"
+                  className="absolute top-[-6px] end-[-2px] w-[16px] h-[16px] rounded-full bg-white border border-[#e3e8e3] text-[10px] text-dangerText opacity-0 group-hover/sw:opacity-100 focus:opacity-100 transition-opacity flex items-center justify-center"
                 >
                   ×
                 </button>
               )}
             </div>
           ))}
-          {palette.length === 0 && <span className="text-[12px] text-newTableText">{t('no_colors_yet', 'No colors yet')}</span>}
+          {palette.length === 0 && <span className="text-[12px] text-[#5c6a60]">{t('no_colors_yet', 'No colors yet')}</span>}
         </div>
         {canEdit && (
           <div className="flex items-center gap-[8px]">
-            <input type="color" value={newColor} onChange={(event) => setNewColor(event.target.value)} aria-label="Brand color" className="w-[36px] h-[32px] rounded-[6px] border border-newTableBorder bg-transparent cursor-pointer p-0" />
-            <input type="text" value={newColor} onChange={(event) => setNewColor(event.target.value)} aria-label="Hex color value" className="w-[110px] bg-newBgColor border border-newTableBorder rounded-[8px] px-[10px] py-[6px] text-[13px] text-textColor outline-hidden" />
-            <button onClick={addColor} className="text-[12px] text-btnPrimaryAccent hover:underline">{t('add_color', 'Add color')}</button>
+            <input type="color" value={newColor} onChange={(event) => setNewColor(event.target.value)} aria-label="Brand color" className="w-[36px] h-[32px] rounded-[6px] border border-[#e3e8e3] bg-transparent cursor-pointer p-0" />
+            <input type="text" value={newColor} onChange={(event) => setNewColor(event.target.value)} aria-label="Hex color value" className="w-[110px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] px-[10px] py-[6px] text-[13px] text-[#17201a] outline-hidden" />
+            <button onClick={addColor} className="text-[12px] text-[#2e7d40] hover:underline">{t('add_color', 'Add color')}</button>
           </div>
         )}
       </BrandKitSection>
@@ -438,7 +438,7 @@ export const BrandAssets = ({
       <BrandKitSection id="fonts" title={t('brand_fonts', 'Brand fonts')}>
         <div className="flex flex-wrap gap-[8px]">
           {fontFamilies.map((family) => (
-            <span key={family} className="inline-flex items-center gap-[6px] border border-newTableBorder rounded-[6px] px-[8px] py-[5px] text-[12px]" style={{ fontFamily: `"${family}"` }}>
+            <span key={family} className="inline-flex items-center gap-[6px] border border-[#e3e8e3] rounded-[6px] px-[8px] py-[5px] text-[12px]" style={{ fontFamily: `"${family}"` }}>
               {family}
               {canEdit && <button onClick={() => setFontFamilies((current) => current.filter((entry) => entry !== family))} aria-label={t('remove_font_family', 'Remove {{family}}', { family })}>×</button>}
             </span>
@@ -457,10 +457,10 @@ export const BrandAssets = ({
         )}
         <div className="flex flex-col gap-[8px]">
           {customFonts.map((font) => (
-            <div key={font.fileId} className="flex items-center justify-between border border-newTableBorder rounded-[8px] px-[12px] py-[8px]">
+            <div key={font.fileId} className="flex items-center justify-between border border-[#e3e8e3] rounded-[8px] px-[12px] py-[8px]">
               <div>
                 <div className="text-[13px]" style={{ fontFamily: `"${font.family}"` }}>{font.family}</div>
-                <div className="text-[11px] text-newTableText">
+                <div className="text-[11px] text-[#5c6a60]">
                   {font.weights.join(', ')}{font.italic ? ` · ${t('italic', 'italic')}` : ''}
                   {!fontServerRenderable(font) ? ` · ${t('designer_font_no_server_render', 'Not used in server-rendered exports (WOFF2)')}` : ''}
                 </div>
@@ -483,7 +483,7 @@ export const BrandAssets = ({
                 onSaved?.();
               }}
             />
-            <button disabled={uploading} onClick={() => fontInputRef.current?.click()} className="self-start border border-dashed border-newTableBorder rounded-[8px] px-[12px] py-[8px] text-[12px] text-newTableText disabled:opacity-50">
+            <button disabled={uploading} onClick={() => fontInputRef.current?.click()} className="self-start border border-dashed border-[#e3e8e3] rounded-[8px] px-[12px] py-[8px] text-[12px] text-[#5c6a60] disabled:opacity-50">
               {uploading ? t('designer_uploading_ellipsis', 'Uploading...') : t('designer_upload_font_cta', '+ Upload font (.ttf, .otf, .woff2)')}
             </button>
           </>
@@ -500,7 +500,7 @@ export const BrandAssets = ({
             const fileId = logoFileIds.find((id) => logoRoles[id] === role);
             if (fileId) return renderLogoCard(fileId, t(`brand_logo_role_${role}`, label), role);
             return canEdit ? (
-              <button key={role} onClick={() => openLogoRole(role)} className="border border-dashed border-newTableBorder rounded-[10px] min-h-[132px] flex flex-col items-center justify-center gap-[6px] text-[12px] text-newTableText hover:bg-boxHover">
+              <button key={role} onClick={() => openLogoRole(role)} className="border border-dashed border-[#e3e8e3] rounded-[10px] min-h-[132px] flex flex-col items-center justify-center gap-[6px] text-[12px] text-[#5c6a60] hover:bg-[#e6f3e8]">
                 <span className="text-[18px]">+</span>
                 <span>{t('brand_logo_add_role', 'Add {{label}} logo', { label: t(`brand_logo_role_${role}`, label) })}</span>
               </button>
@@ -508,11 +508,11 @@ export const BrandAssets = ({
           })}
         </div>
         <div className="flex flex-col gap-[8px]">
-          <div className="text-[12px] text-newTableText">{t('brand_logos_additional', 'Additional logos')}</div>
+          <div className="text-[12px] text-[#5c6a60]">{t('brand_logos_additional', 'Additional logos')}</div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-[12px]">
             {logoFileIds.filter((fileId) => !logoRoles[fileId]).map((fileId) => renderLogoCard(fileId, t('brand_logo_unassigned', 'Unassigned logo')))}
             {canEdit && (
-              <button onClick={() => { setLogoTargetRole(null); logoPicker.open(); }} className="border border-dashed border-newTableBorder rounded-[10px] min-h-[112px] flex items-center justify-center text-[12px] text-newTableText hover:bg-boxHover">
+              <button onClick={() => { setLogoTargetRole(null); logoPicker.open(); }} className="border border-dashed border-[#e3e8e3] rounded-[10px] min-h-[112px] flex items-center justify-center text-[12px] text-[#5c6a60] hover:bg-[#e6f3e8]">
                 {t('add_logo', 'Add logo')}
               </button>
             )}
@@ -527,7 +527,7 @@ export const BrandAssets = ({
       >
         <div className="grid grid-cols-2 md:grid-cols-3 gap-[12px]">
           {referenceAssets.map((asset, index) => (
-            <div key={asset.fileId || asset.url || index} className="border border-newTableBorder rounded-[10px] overflow-hidden bg-newBgColor flex flex-col">
+            <div key={asset.fileId || asset.url || index} className="border border-[#e3e8e3] rounded-[10px] overflow-hidden bg-[#f3f5f3] flex flex-col">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={asset.url} alt={asset.caption || ''} className="w-full h-[100px] object-cover" />
               <div className="p-[8px] flex flex-col gap-[6px]">
@@ -537,7 +537,7 @@ export const BrandAssets = ({
                   disabled={!canEdit}
                   onChange={(event) => updateAssetCaption(asset, event.target.value)}
                   placeholder={t('caption_optional', 'Caption (optional)')}
-                  className="w-full bg-newBgColorInner border border-newTableBorder rounded-[6px] px-[8px] py-[5px] text-[12px] text-textColor outline-hidden"
+                  className="w-full bg-white border border-[#e3e8e3] rounded-[6px] px-[8px] py-[5px] text-[12px] text-[#17201a] outline-hidden"
                 />
                 {canEdit && (
                   <button onClick={() => removeAsset(asset)} className="text-[11px] text-dangerText hover:underline self-start">
@@ -548,7 +548,7 @@ export const BrandAssets = ({
             </div>
           ))}
           {canEdit && (
-            <button onClick={assetPicker.open} className="border border-dashed border-newTableBorder rounded-[10px] min-h-[100px] flex items-center justify-center text-[12px] text-newTableText hover:bg-boxHover">
+            <button onClick={assetPicker.open} className="border border-dashed border-[#e3e8e3] rounded-[10px] min-h-[100px] flex items-center justify-center text-[12px] text-[#5c6a60] hover:bg-[#e6f3e8]">
               {t('add_asset', 'Add asset')}
             </button>
           )}
@@ -562,7 +562,7 @@ export const BrandAssets = ({
       >
         <div className="grid grid-cols-2 md:grid-cols-3 gap-[12px]">
           {stickers.map((asset, index) => (
-            <div key={asset.fileId || asset.url || index} className="border border-newTableBorder rounded-[10px] overflow-hidden bg-newBgColor flex flex-col">
+            <div key={asset.fileId || asset.url || index} className="border border-[#e3e8e3] rounded-[10px] overflow-hidden bg-[#f3f5f3] flex flex-col">
               <div
                 className="h-[120px] flex items-center justify-center p-[8px]"
                 style={{
@@ -581,7 +581,7 @@ export const BrandAssets = ({
                   onChange={(event) => updateAssetCaption(asset, event.target.value)}
                   placeholder={t('caption_optional', 'Caption (optional)')}
                   aria-label={t('brand_sticker_caption', 'Sticker caption')}
-                  className="w-full bg-newBgColorInner border border-newTableBorder rounded-[6px] px-[8px] py-[5px] text-[12px] text-textColor outline-hidden"
+                  className="w-full bg-white border border-[#e3e8e3] rounded-[6px] px-[8px] py-[5px] text-[12px] text-[#17201a] outline-hidden"
                 />
                 {canEdit && (
                   <button onClick={() => removeAsset(asset)} className="text-[11px] text-dangerText hover:underline self-start">
@@ -593,7 +593,7 @@ export const BrandAssets = ({
           ))}
         </div>
         {stickers.length === 0 && (
-          <div className="text-[12px] text-newTableText">
+          <div className="text-[12px] text-[#5c6a60]">
             {t('brand_stickers_empty', 'No stickers yet. Remove a background in Designer, then choose Save as sticker.')}
           </div>
         )}
@@ -624,8 +624,8 @@ export const BrandAssets = ({
           className="flex flex-col gap-[16px]"
         >
           {FORMAT_GROUPS[activeFormatMedia].map((group) => (
-            <fieldset key={group.key} className="border-t border-newTableBorder pt-[12px] first:border-t-0 first:pt-0">
-              <legend className="flex items-center gap-[6px] pe-[8px] text-[12px] font-[600] text-textColor">
+            <fieldset key={group.key} className="border-t border-[#e3e8e3] pt-[12px] first:border-t-0 first:pt-0">
+              <legend className="flex items-center gap-[6px] pe-[8px] text-[12px] font-[600] text-[#17201a]">
                 {group.provider && <PlatformIcon identifier={group.provider} name={group.label} size={18} />}
                 <span>{t(`preferred_format_platform_${group.key}`, group.label)}</span>
               </legend>
@@ -633,7 +633,7 @@ export const BrandAssets = ({
                 {group.presets.map((preset) => (
                   <label
                     key={preset.id}
-                    className="flex items-center gap-[10px] rounded-[8px] border border-newTableBorder px-[10px] py-[8px] text-[12px] text-textColor hover:bg-boxHover"
+                    className="flex items-center gap-[10px] rounded-[8px] border border-[#e3e8e3] px-[10px] py-[8px] text-[12px] text-[#17201a] hover:bg-[#e6f3e8]"
                   >
                     <input
                       type="checkbox"
@@ -647,12 +647,12 @@ export const BrandAssets = ({
                         width: preset.width,
                         height: preset.height,
                       })}
-                      className="h-[16px] w-[16px] shrink-0 accent-btnPrimary"
+                      className="h-[16px] w-[16px] shrink-0 accent-[#3d9a50]"
                     />
                     <FormatPresetIcon preset={preset} />
                     <span className="min-w-0 flex-1">
                       <span className="block font-[500] leading-[1.35]">{preset.name}</span>
-                      <span className="block text-[11px] text-newTableText tabular-nums">{preset.width}×{preset.height}</span>
+                      <span className="block text-[11px] text-[#5c6a60] tabular-nums">{preset.width}×{preset.height}</span>
                     </span>
                   </label>
                 ))}
@@ -661,15 +661,15 @@ export const BrandAssets = ({
           ))}
         </div>
         {unknownFormats.length > 0 && (
-          <fieldset className="border-t border-newTableBorder pt-[16px]">
-            <legend className="pe-[8px] text-[12px] font-[600] text-textColor">
+          <fieldset className="border-t border-[#e3e8e3] pt-[16px]">
+            <legend className="pe-[8px] text-[12px] font-[600] text-[#17201a]">
               {t('preferred_format_other_saved', 'Other saved formats')}
             </legend>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-[8px] mt-[8px]">
               {unknownFormats.map((formatId) => (
                 <label
                   key={formatId}
-                  className="flex items-start gap-[10px] rounded-[8px] border border-newTableBorder px-[10px] py-[8px] text-[12px] text-textColor"
+                  className="flex items-start gap-[10px] rounded-[8px] border border-[#e3e8e3] px-[10px] py-[8px] text-[12px] text-[#17201a]"
                 >
                   <input
                     type="checkbox"
@@ -677,11 +677,11 @@ export const BrandAssets = ({
                     disabled={!canEdit}
                     onChange={() => toggleFormat(formatId)}
                     aria-label={t('preferred_format_legacy_option', 'Saved legacy format {{id}}', { id: formatId })}
-                    className="mt-[2px] h-[16px] w-[16px] shrink-0 accent-btnPrimary"
+                    className="mt-[2px] h-[16px] w-[16px] shrink-0 accent-[#3d9a50]"
                   />
                   <span className="min-w-0">
                     <span className="block break-all font-[500]">{formatId}</span>
-                    <span className="block text-[11px] text-newTableText">
+                    <span className="block text-[11px] text-[#5c6a60]">
                       {t('preferred_format_legacy_hint', 'Saved legacy ID; no current preset matches it.')}
                     </span>
                   </span>
@@ -690,13 +690,13 @@ export const BrandAssets = ({
             </div>
           </fieldset>
         )}
-        <div className="border-t border-newTableBorder pt-[16px] text-[13px]">{t('designer_intro_outro', 'Intro / Outro')}</div>
+        <div className="border-t border-[#e3e8e3] pt-[16px] text-[13px]">{t('designer_intro_outro', 'Intro / Outro')}</div>
         {([
           { key: 'intro', value: introFileId, setValue: setIntroFileId, picker: introPicker },
           { key: 'outro', value: outroFileId, setValue: setOutroFileId, picker: outroPicker },
         ] as const).map(({ key, value, setValue, picker }) => (
           <div key={key} className="flex items-center gap-[8px]">
-            <button disabled={!canEdit} onClick={picker.open} className="flex-1 text-start border border-newTableBorder rounded-[8px] px-[12px] py-[8px] text-[13px] disabled:opacity-60">
+            <button disabled={!canEdit} onClick={picker.open} className="flex-1 text-start border border-[#e3e8e3] rounded-[8px] px-[12px] py-[8px] text-[13px] disabled:opacity-60">
               {fileById.get(value || '')?.name || (value ? t('brand_video_selected', '{{slot}} selected', { slot: key }) : t('choose_brand_video', 'Choose {{slot}} video…', { slot: key }))}
             </button>
             {canEdit && value && <button onClick={() => setValue(null)} className="text-dangerText">×</button>}
@@ -706,10 +706,10 @@ export const BrandAssets = ({
 
       <BrandTemplates brandId={brandId} canEdit={canEdit} />
 
-      <section className="bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px] flex items-center justify-between">
+      <section className="bg-white border-[#e3e8e3] border rounded-[12px] p-[24px] flex items-center justify-between">
         <div className="flex flex-col">
           <div className="text-[14px]">{t('brand_enforcement', 'Keep me on-brand')}</div>
-          <div className="text-[12px] text-newTableText">{t('brand_enforcement_description_v2', "When on, you'll get a gentle heads-up before saving a design that uses colors or fonts outside your brand.")}</div>
+          <div className="text-[12px] text-[#5c6a60]">{t('brand_enforcement_description_v2', "When on, you'll get a gentle heads-up before saving a design that uses colors or fonts outside your brand.")}</div>
         </div>
         <Slider
           value={enforcementEnabled ? 'on' : 'off'}
@@ -722,10 +722,10 @@ export const BrandAssets = ({
 
       {canEdit && (
         <div className="flex items-center justify-end gap-[12px]">
-          <span role="status" aria-label={t('brand_kit_save_status', 'Brand Kit save status')} className="text-[12px] text-newTableText">
+          <span role="status" aria-label={t('brand_kit_save_status', 'Brand Kit save status')} className="text-[12px] text-[#5c6a60]">
             {isDirty ? t('brand_kit_unsaved_changes', 'Unsaved changes') : t('brand_kit_all_changes_saved', 'All changes saved')}
           </span>
-          <button disabled={saving} className="bg-btnPrimary text-white rounded-[8px] px-[16px] py-[8px] text-[14px] hover:opacity-90 disabled:opacity-50" onClick={save}>
+          <button disabled={saving} className="bg-[#3d9a50] text-white rounded-[8px] px-[16px] py-[8px] text-[14px] hover:opacity-90 disabled:opacity-50" onClick={save}>
             {saving ? t('saving', 'Saving...') : t('save', 'Save')}
           </button>
         </div>

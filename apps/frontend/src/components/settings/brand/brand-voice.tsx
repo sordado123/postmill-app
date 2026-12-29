@@ -249,11 +249,11 @@ const BrandVoiceForm = ({ initial, brandId, onMutate }: { initial?: BrandProfile
   }, [canEdit, enabled, language, languageProfiles, fetch, toaster, t, onMutate, brandId]);
 
   return (
-    <div className="my-[16px] mt-[16px] bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px] flex flex-col gap-[24px]">
+    <div className="my-[16px] mt-[16px] bg-white border-[#e3e8e3] border rounded-[12px] p-[24px] flex flex-col gap-[24px]">
       <div className="flex items-center justify-between">
         <div className="flex flex-col">
           <div className="text-[14px]">{t('brand_voice', 'Voice & Tone')}</div>
-          <div className="text-[12px] text-newTableText">
+          <div className="text-[12px] text-[#5c6a60]">
             {t('brand_voice_description_v2', "Tell the AI how to write for you — like briefing a new team member. It'll follow this every time it creates a post.")}
           </div>
         </div>
@@ -262,7 +262,7 @@ const BrandVoiceForm = ({ initial, brandId, onMutate }: { initial?: BrandProfile
       <div className="flex items-center justify-between">
         <div className="flex flex-col">
           <div className="text-[14px]">{t('enable_brand_profile', 'Use this brand voice')}</div>
-          <div className="text-[12px] text-newTableText">
+          <div className="text-[12px] text-[#5c6a60]">
             {t('enable_brand_profile_description_v2', 'When this is on, the AI follows the instructions below every time it writes for you. Turn it off to pause it.')}
           </div>
         </div>
@@ -278,7 +278,7 @@ const BrandVoiceForm = ({ initial, brandId, onMutate }: { initial?: BrandProfile
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-[12px] md:gap-[24px]">
         <div className="flex flex-col flex-1">
           <div className="text-[14px]">{t('brand_language', 'Language')}</div>
-          <div className="text-[12px] text-newTableText">
+          <div className="text-[12px] text-[#5c6a60]">
             {t('brand_language_description_v3', "The language the AI writes in. Everything below is for this language — switch it to set up a different language, and your other languages are kept.")}
           </div>
         </div>
@@ -313,11 +313,11 @@ const BrandVoiceForm = ({ initial, brandId, onMutate }: { initial?: BrandProfile
 
       <div className="flex flex-col gap-[8px]">
         <div className="text-[14px]">{t('brand_instructions', 'How should it write?')}</div>
-        <div className="text-[12px] text-newTableText">
+        <div className="text-[12px] text-[#5c6a60]">
           {t('brand_instructions_description_v2', "Describe your style in plain words: the tone to use, words to avoid, whether to use emojis, and how to end a post. There's no wrong answer — write it like you'd explain it to a person.")}
         </div>
         <textarea
-          className="bg-newBgColorInner border border-newTableBorder rounded-[8px] min-h-[100px] p-[12px] text-textColor resize-y bg-newBgColor"
+          className="bg-white border border-[#e3e8e3] rounded-[8px] min-h-[100px] p-[12px] text-[#17201a] resize-y bg-[#f3f5f3]"
           value={current.instructions}
           readOnly={!canEdit}
           onChange={(e) => setInstructions(e.target.value)}
@@ -327,7 +327,7 @@ const BrandVoiceForm = ({ initial, brandId, onMutate }: { initial?: BrandProfile
 
       <div className="flex flex-col gap-[12px]">
         <div className="text-[14px]">{t('channel_overrides', 'Different style for one channel? (optional)')}</div>
-        <div className="text-[12px] text-newTableText">
+        <div className="text-[12px] text-[#5c6a60]">
           {t('channel_overrides_description_v2', "Most people can skip this. If you want a different style on one channel — say, more formal on LinkedIn or more playful on TikTok — pick the channel and add special instructions just for it.")}
         </div>
 
@@ -393,9 +393,9 @@ const BrandVoiceForm = ({ initial, brandId, onMutate }: { initial?: BrandProfile
                 }}
                 classNames={{
                   input:
-                    'w-full h-[40px] px-[12px] rounded-[8px] bg-newBgColorInner border border-newTableBorder text-[14px] text-textColor outline-hidden focus:border-btnPrimary',
-                  dropdown: 'bg-newBgColorInner border-newTableBorder shadow-menu',
-                  option: 'text-textColor',
+                    'w-full h-[40px] px-[12px] rounded-[8px] bg-white border border-[#e3e8e3] text-[14px] text-[#17201a] outline-hidden focus:border-[#3d9a50]',
+                  dropdown: 'bg-white border-[#e3e8e3] shadow-menu',
+                  option: 'text-[#17201a]',
                 }}
               />
             </MantineProvider>
@@ -404,12 +404,12 @@ const BrandVoiceForm = ({ initial, brandId, onMutate }: { initial?: BrandProfile
 
         {selectedIntegration && (
           <div className="flex flex-col gap-[4px]">
-            <label htmlFor="channel-override-instructions" className="text-[13px] text-newTableText">
+            <label htmlFor="channel-override-instructions" className="text-[13px] text-[#5c6a60]">
               {selectedInstructionsLabel}
             </label>
             <textarea
               id="channel-override-instructions"
-              className="bg-newBgColorInner border border-newTableBorder rounded-[8px] min-h-[80px] p-[12px] text-textColor resize-y bg-newBgColor text-[13px]"
+              className="bg-white border border-[#e3e8e3] rounded-[8px] min-h-[80px] p-[12px] text-[#17201a] resize-y bg-[#f3f5f3] text-[13px]"
               value={current.overrides[selectedChannel] || ''}
               readOnly={!canEdit}
               onChange={(e) => setOverride(selectedChannel, e.target.value)}
@@ -419,7 +419,7 @@ const BrandVoiceForm = ({ initial, brandId, onMutate }: { initial?: BrandProfile
         )}
 
         {channelsLoading && Object.keys(current.overrides).length > 0 && (
-          <div className="text-[12px] text-newTableText">
+          <div className="text-[12px] text-[#5c6a60]">
             {t('loading_channels', 'Loading channels…')}
           </div>
         )}
@@ -432,7 +432,7 @@ const BrandVoiceForm = ({ initial, brandId, onMutate }: { initial?: BrandProfile
               return (
                 <div
                   key={channelId}
-                  className="bg-newTableHeader border border-newTableBorder rounded-[4px] px-[8px] py-[4px] text-[12px] flex items-center gap-[6px]"
+                  className="bg-[#eef1ee] border border-[#e3e8e3] rounded-[4px] px-[8px] py-[4px] text-[12px] flex items-center gap-[6px]"
                 >
                   {channel ? (
                     <>
@@ -443,7 +443,7 @@ const BrandVoiceForm = ({ initial, brandId, onMutate }: { initial?: BrandProfile
                         accountName={accountName(channel)}
                       />
                       {channel.disabled && (
-                        <span className="text-newTableText">
+                        <span className="text-[#5c6a60]">
                           ({t('disabled', 'Disabled')})
                         </span>
                       )}

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 // the folder tree can map folder names to ids.
 export default async function Page() {
   return (
-    <div className="bg-newBgColorInner p-[20px] flex flex-1 flex-col gap-[15px] transition-all min-h-0">
+    <div className="bg-[#f3f5f3] text-[#17201a] p-[20px] flex flex-1 flex-col gap-[15px] transition-all min-h-0">
       <FileManager standalone urlSync />
     </div>
   );

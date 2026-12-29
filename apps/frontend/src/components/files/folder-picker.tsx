@@ -45,10 +45,10 @@ export const FolderPickerDialog: FC<{
 
   return (
     <div className="flex flex-col gap-[14px] w-[min(520px,80vw)]">
-      <p className="text-[13px] text-newTableText">
+      <p className="text-[13px] text-[#5c6a60]">
         {t('folder_picker_hint', 'Pick where finished designs are saved.')}
       </p>
-      <div className="h-[320px] rounded-[10px] border border-newTableBorder overflow-hidden flex">
+      <div className="h-[320px] rounded-[10px] border border-[#e3e8e3] overflow-hidden flex">
         <FolderTree
           folders={folders || []}
           selectedFolderId={selected}

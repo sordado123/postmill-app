@@ -156,7 +156,7 @@ export const RoleEditor: React.FC<RoleEditorProps> = ({
   }, [name, description, selected, mode, roleId, fetch, toaster, t, onSaved]);
 
   return (
-    <div className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[24px] flex flex-col gap-[16px]">
+    <div className="bg-white border border-[#e3e8e3] rounded-[12px] p-[24px] flex flex-col gap-[16px]">
       <div className="flex items-center justify-between">
         <h4 className="text-[16px] font-semibold">
           {mode === 'create'
@@ -165,7 +165,7 @@ export const RoleEditor: React.FC<RoleEditorProps> = ({
         </h4>
         <button
           type="button"
-          className="text-[12px] text-newTableText hover:underline"
+          className="text-[12px] text-[#5c6a60] hover:underline"
           onClick={onClose}
         >
           {t('cancel', 'Cancel')}
@@ -173,7 +173,7 @@ export const RoleEditor: React.FC<RoleEditorProps> = ({
       </div>
 
       <div className="flex flex-col gap-[8px]">
-        <label className="text-[13px] text-newTableText" htmlFor="role-name">
+        <label className="text-[13px] text-[#5c6a60]" htmlFor="role-name">
           {t('role_name', 'Role name')}
         </label>
         <input
@@ -182,13 +182,13 @@ export const RoleEditor: React.FC<RoleEditorProps> = ({
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={t('role_name_placeholder', 'e.g. Content Manager')}
-          className="w-full px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[14px] outline-hidden"
+          className="w-full px-[12px] py-[8px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] text-[14px] outline-hidden"
         />
       </div>
 
       <div className="flex flex-col gap-[8px]">
         <label
-          className="text-[13px] text-newTableText"
+          className="text-[13px] text-[#5c6a60]"
           htmlFor="role-description"
         >
           {t('role_description', 'Description (optional)')}
@@ -202,12 +202,12 @@ export const RoleEditor: React.FC<RoleEditorProps> = ({
             'role_description_placeholder',
             'What can this role do?'
           )}
-          className="w-full px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[14px] outline-hidden"
+          className="w-full px-[12px] py-[8px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] text-[14px] outline-hidden"
         />
       </div>
 
       <div className="flex flex-col gap-[12px]">
-        <div className="text-[13px] text-newTableText">
+        <div className="text-[13px] text-[#5c6a60]">
           {t('role_permissions', 'Permissions')}
         </div>
         {grouped.map(([resource, permissions]) => {
@@ -215,12 +215,12 @@ export const RoleEditor: React.FC<RoleEditorProps> = ({
           return (
             <div
               key={resource}
-              className="border border-newTableBorder rounded-[8px] p-[12px] flex flex-col gap-[8px]"
+              className="border border-[#e3e8e3] rounded-[8px] p-[12px] flex flex-col gap-[8px]"
             >
               <label className="flex items-center gap-[8px] cursor-pointer">
                 <input
                   type="checkbox"
-                  className="accent-btnPrimary w-[14px] h-[14px]"
+                  className="accent-[#3d9a50] w-[14px] h-[14px]"
                   checked={allChecked}
                   onChange={(e) => toggleResource(permissions, e.target.checked)}
                   aria-label={`${resource} all`}
@@ -237,7 +237,7 @@ export const RoleEditor: React.FC<RoleEditorProps> = ({
                   >
                     <input
                       type="checkbox"
-                      className="accent-btnPrimary w-[14px] h-[14px]"
+                      className="accent-[#3d9a50] w-[14px] h-[14px]"
                       checked={selected.has(permission.id)}
                       onChange={() => togglePermission(permission.id)}
                       aria-label={`${permission.resource}:${permission.action}`}

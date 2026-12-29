@@ -126,7 +126,7 @@ export const CampaignPostsSection: FC<{
         header: t('date', 'Date'),
         width: '140px',
         render: (post: CampaignPost) => (
-          <span className="text-[13px] text-textColor">
+          <span className="text-[13px] text-[#17201a]">
             {post.publishDate ? formatDateForLanguage(post.publishDate, withClockPreference(t('campaign_post_date_format', 'MMM D, YYYY HH:mm'))) : '—'}
           </span>
         ),
@@ -137,7 +137,7 @@ export const CampaignPostsSection: FC<{
         render: (post: CampaignPost) => (
           <div className="flex items-center gap-[8px]">
             <PlatformAvatar picture={post.integration?.picture} identifier={post.integration?.providerIdentifier} size={24} />
-            <span className="text-[13px] text-textColor">{post.integration?.name || '—'}</span>
+            <span className="text-[13px] text-[#17201a]">{post.integration?.name || '—'}</span>
           </div>
         ),
       },
@@ -145,7 +145,7 @@ export const CampaignPostsSection: FC<{
         key: 'content',
         header: t('content', 'Content'),
         render: (post: CampaignPost) => (
-          <span className="text-[13px] text-textColor line-clamp-1">
+          <span className="text-[13px] text-[#17201a] line-clamp-1">
             {post.title || post.content?.replace(/<[^>]+>/g, ' ') || '—'}
           </span>
         ),
@@ -168,7 +168,7 @@ export const CampaignPostsSection: FC<{
         header: t('engagement', 'Engagement'),
         width: '180px',
         render: (post: CampaignPost) => (
-          <div className="flex items-center gap-[12px] text-[12px] text-newTableText">
+          <div className="flex items-center gap-[12px] text-[12px] text-[#5c6a60]">
             <span>{Math.round(post.lastViews || 0).toLocaleString()} {t('views', 'Views')}</span>
             <span>{Math.round(post.lastLikes || 0).toLocaleString()} {t('likes', 'Likes')}</span>
             <span>{Math.round(post.lastComments || 0).toLocaleString()} {t('replies', 'Replies')}</span>
@@ -180,13 +180,13 @@ export const CampaignPostsSection: FC<{
   );
 
   const viewToggle = (visibility: string) => (
-    <div className={clsx('rounded-[8px] border border-newTableBorder overflow-hidden shrink-0', visibility)}>
+    <div className={clsx('rounded-[8px] border border-[#e3e8e3] overflow-hidden shrink-0', visibility)}>
       <button
         type="button"
         onClick={() => setViewOverride('list')}
         aria-label={t('list_view', 'List view')}
         aria-pressed={view === 'list'}
-        className={clsx('px-[10px] py-[8px] transition-colors', view === 'list' ? 'bg-btnPrimary text-white' : 'text-newTableText hover:text-textColor')}
+        className={clsx('px-[10px] py-[8px] transition-colors', view === 'list' ? 'bg-[#3d9a50] text-white' : 'text-[#5c6a60] hover:text-[#17201a]')}
       >
         {ListIcon}
       </button>
@@ -195,7 +195,7 @@ export const CampaignPostsSection: FC<{
         onClick={() => setViewOverride('card')}
         aria-label={t('card_view', 'Card view')}
         aria-pressed={view === 'card'}
-        className={clsx('px-[10px] py-[8px] transition-colors', view === 'card' ? 'bg-btnPrimary text-white' : 'text-newTableText hover:text-textColor')}
+        className={clsx('px-[10px] py-[8px] transition-colors', view === 'card' ? 'bg-[#3d9a50] text-white' : 'text-[#5c6a60] hover:text-[#17201a]')}
       >
         {GridIcon}
       </button>
@@ -239,10 +239,10 @@ export const CampaignPostsSection: FC<{
   }
 
   return (
-    <div className="p-[16px] border border-newTableBorder rounded-[12px] bg-newBgColor flex flex-col gap-[12px]">
+    <div className="p-[16px] border border-[#e3e8e3] rounded-[12px] bg-[#f3f5f3] flex flex-col gap-[12px]">
       {filterTabs}
       <div className="flex items-center justify-between gap-[8px]">
-        <h3 className="text-[16px] font-semibold text-textColor">{t('posts', 'Posts')}</h3>
+        <h3 className="text-[16px] font-semibold text-[#17201a]">{t('posts', 'Posts')}</h3>
         {viewToggle('flex lg:hidden')}
       </div>
 
@@ -253,14 +253,14 @@ export const CampaignPostsSection: FC<{
             value={search}
             onChange={(e) => update(setSearch)(e.target.value)}
             placeholder={t('search_posts', 'Search content or channel...')}
-            className="flex-1 min-w-[160px] px-[12px] py-[8px] bg-newBgColorInner border border-newTableBorder rounded-[8px] text-[14px] outline-hidden"
+            className="flex-1 min-w-[160px] px-[12px] py-[8px] bg-white border border-[#e3e8e3] rounded-[8px] text-[14px] outline-hidden"
           />
           {channels.length > 1 && (
             <select
               value={channel}
               onChange={(e) => update(setChannel)(e.target.value)}
               aria-label={t('channel', 'Channel')}
-              className="px-[12px] py-[8px] bg-newBgColorInner border border-newTableBorder rounded-[8px] text-[14px] outline-hidden max-w-[180px]"
+              className="px-[12px] py-[8px] bg-white border border-[#e3e8e3] rounded-[8px] text-[14px] outline-hidden max-w-[180px]"
             >
               <option value="">{t('all_channels', 'All channels')}</option>
               {channels.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
@@ -270,7 +270,7 @@ export const CampaignPostsSection: FC<{
             value={sort}
             onChange={(e) => update(setSort)(e.target.value as typeof sort)}
             aria-label={t('sort_by', 'Sort by')}
-            className="px-[12px] py-[8px] bg-newBgColorInner border border-newTableBorder rounded-[8px] text-[14px] outline-hidden"
+            className="px-[12px] py-[8px] bg-white border border-[#e3e8e3] rounded-[8px] text-[14px] outline-hidden"
           >
             <option value="newest">{t('sort_newest', 'Newest')}</option>
             <option value="oldest">{t('sort_oldest', 'Oldest')}</option>
@@ -284,7 +284,7 @@ export const CampaignPostsSection: FC<{
 
       {(posts?.length || 0) > 0 && results.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-[32px] gap-[8px]">
-          <span className="text-[14px] text-newTableText">{t('no_posts_match', 'No posts match your filters')}</span>
+          <span className="text-[14px] text-[#5c6a60]">{t('no_posts_match', 'No posts match your filters')}</span>
           <button
             type="button"
             onClick={() => {
@@ -293,7 +293,7 @@ export const CampaignPostsSection: FC<{
               setSort('newest');
               setPage(0);
             }}
-            className="text-[13px] text-btnPrimaryAccent hover:underline"
+            className="text-[13px] text-[#2e7d40] hover:underline"
           >
             {t('clear_filters', 'Clear filters')}
           </button>
@@ -307,16 +307,16 @@ export const CampaignPostsSection: FC<{
               label: post.state || '—',
             };
             return (
-              <div key={post.id} className="p-[12px] border border-newTableBorder rounded-[10px] bg-newBgColorInner flex flex-col gap-[8px]">
+              <div key={post.id} className="p-[12px] border border-[#e3e8e3] rounded-[10px] bg-white flex flex-col gap-[8px]">
                 <div className="flex items-center justify-between gap-[8px]">
                   <div className="flex items-center gap-[8px] min-w-0">
                     <PlatformAvatar picture={post.integration?.picture} identifier={post.integration?.providerIdentifier} size={24} />
-                    <span className="text-[13px] text-textColor truncate">{post.integration?.name || '—'}</span>
+                    <span className="text-[13px] text-[#17201a] truncate">{post.integration?.name || '—'}</span>
                   </div>
                   <StatusPill status={pill.status} label={t(pill.labelKey, pill.label)} />
                 </div>
-                <div className="text-[13px] text-textColor line-clamp-2">{post.title || post.content?.replace(/<[^>]+>/g, ' ') || '—'}</div>
-                <div className="flex items-center justify-between gap-[8px] flex-wrap text-[12px] text-newTableText">
+                <div className="text-[13px] text-[#17201a] line-clamp-2">{post.title || post.content?.replace(/<[^>]+>/g, ' ') || '—'}</div>
+                <div className="flex items-center justify-between gap-[8px] flex-wrap text-[12px] text-[#5c6a60]">
                   <span>{post.publishDate ? formatDateForLanguage(post.publishDate, withClockPreference(t('campaign_post_date_format', 'MMM D, YYYY HH:mm'))) : '—'}</span>
                   <div className="flex items-center gap-[10px]">
                     <span>{Math.round(post.lastViews || 0).toLocaleString()} {t('views', 'Views')}</span>
@@ -342,7 +342,7 @@ export const CampaignPostsSection: FC<{
 
       {totalPages > 1 && (
         <div className="flex items-center justify-between pt-[4px]">
-          <span className="text-[12px] text-newTableText">{page + 1} / {totalPages}</span>
+          <span className="text-[12px] text-[#5c6a60]">{page + 1} / {totalPages}</span>
           <div className="flex gap-[8px]">
             <Button secondary disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>
               {t('previous', 'Previous')}

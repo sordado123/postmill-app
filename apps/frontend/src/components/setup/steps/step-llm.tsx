@@ -65,7 +65,7 @@ export function StepLlm({
       titleAccessory={
         <a
           href="#setup-ai-key-guide"
-          className="text-[13px] text-btnPrimaryAccent hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-btnPrimary/40 rounded-[4px]"
+          className="text-[13px] text-btnPrimaryAccent hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-btnPrimary/40 rounded-full"
         >
           {t('setup_ai_key_help_link', 'How do I get a key? (2 min)')}
         </a>
@@ -84,7 +84,7 @@ export function StepLlm({
       >
         <div
           role="note"
-          className="rounded-[8px] border border-amber-500/30 bg-amber-500/10 px-[12px] py-[10px] text-[13px] leading-[1.5] text-amber-800 dark:text-amber-400"
+          className="rounded-[12px] border border-amber-500/30 bg-amber-500/10 px-[12px] py-[10px] text-[13px] leading-[1.5] text-amber-800 dark:text-amber-400"
         >
           {t(
             'setup_ai_chat_subscription_warning',

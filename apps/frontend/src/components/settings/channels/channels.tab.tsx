@@ -200,11 +200,11 @@ const CapabilityFilter: FC<{
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="true"
-        className="flex items-center gap-[8px] text-[13px] px-[12px] py-[8px] rounded-[8px] border border-newTableBorder bg-newBgColor text-newTableText hover:bg-boxHover transition-colors whitespace-nowrap"
+        className="flex items-center gap-[8px] text-[13px] px-[12px] py-[8px] rounded-[8px] border border-[#e3e8e3] bg-[#f3f5f3] text-[#5c6a60] hover:bg-[#e6f3e8] transition-colors whitespace-nowrap"
       >
         {t('capabilities', 'Capabilities')}
         {selected.length > 0 && (
-          <span className="text-[11px] bg-btnPrimary text-white rounded-full px-[6px] py-px">
+          <span className="text-[11px] bg-[#3d9a50] text-white rounded-full px-[6px] py-px">
             {selected.length}
           </span>
         )}
@@ -213,30 +213,30 @@ const CapabilityFilter: FC<{
         </svg>
       </button>
       {open && (
-        <div className="absolute right-0 mobile:right-auto mobile:left-0 top-[42px] z-300 w-[220px] bg-newBgColorInner border border-newTableBorder rounded-[8px] shadow-lg py-[6px]">
+        <div className="absolute right-0 mobile:right-auto mobile:left-0 top-[42px] z-300 w-[220px] bg-white border border-[#e3e8e3] rounded-[8px] shadow-lg py-[6px]">
           {CAPABILITY_FILTERS.map((f) => {
             const checked = selected.includes(f.key);
             return (
               <label
                 key={f.key}
-                className="flex items-center gap-[8px] px-[12px] py-[6px] text-[13px] text-textColor hover:bg-boxHover cursor-pointer"
+                className="flex items-center gap-[8px] px-[12px] py-[6px] text-[13px] text-[#17201a] hover:bg-[#e6f3e8] cursor-pointer"
               >
                 <input
                   type="checkbox"
                   checked={checked}
                   onChange={() => onToggle(f.key)}
-                  className="accent-btnPrimary w-[14px] h-[14px]"
+                  className="accent-[#3d9a50] w-[14px] h-[14px]"
                 />
                 {f.label}
               </label>
             );
           })}
           {selected.length > 0 && (
-            <div className="border-t border-newTableBorder mt-[4px] pt-[4px] px-[12px]">
+            <div className="border-t border-[#e3e8e3] mt-[4px] pt-[4px] px-[12px]">
               <button
                 type="button"
                 onClick={onClear}
-                className="text-[12px] text-textColor hover:underline"
+                className="text-[12px] text-[#17201a] hover:underline"
               >
                 {t('clear_all', 'Clear all')}
               </button>
@@ -317,7 +317,7 @@ const ProviderPicker: FC<{
       />
       <div className="flex flex-col gap-[6px] max-h-[440px] overflow-y-auto">
         {filtered.length === 0 ? (
-          <div className="text-[13px] text-newTableText text-center py-[24px]">
+          <div className="text-[13px] text-[#5c6a60] text-center py-[24px]">
             {t('no_providers_match', 'No providers match your filters.')}
           </div>
         ) : (
@@ -339,12 +339,12 @@ const ProviderPicker: FC<{
                 type="button"
                 disabled={retired || comingSoon}
                 onClick={() => !retired && !comingSoon && onPick(p)}
-                className="flex items-start gap-[12px] p-[10px] rounded-[8px] border border-newTableBorder hover:bg-boxHover text-start disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-start gap-[12px] p-[10px] rounded-[8px] border border-[#e3e8e3] hover:bg-[#e6f3e8] text-start disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <ChannelProviderIcon identifier={p.identifier} name={p.providerName} size={32} />
                 <div className="flex flex-col min-w-0">
                   <span className="flex items-center gap-[6px] flex-wrap">
-                    <span className="text-[14px] font-[500] text-textColor">{p.providerName}</span>
+                    <span className="text-[14px] font-[500] text-[#17201a]">{p.providerName}</span>
                     {isInstanceAdmin && vi && (
                       // Pinned-version pill, same status colors as the list rows.
                       <span
@@ -370,7 +370,7 @@ const ProviderPicker: FC<{
                   {isInstanceAdmin ? (
                     <CapabilityBadges capabilities={p.capabilities} />
                   ) : (
-                    <span className="text-[12px] text-newTableText">
+                    <span className="text-[12px] text-[#5c6a60]">
                       {comingSoon
                         ? t('coming_soon', 'Em breve')
                         : t('connect_provider_simple', 'Conectar {{provider}}', {
@@ -546,7 +546,7 @@ export const ChannelsTab: FC = () => {
 
   if (isLoading) {
     return (
-      <div className="text-textColor text-[14px] py-[40px] text-center">
+      <div className="text-[#17201a] text-[14px] py-[40px] text-center">
         {t('loading_channels', 'Loading channels...')}
       </div>
     );
@@ -572,7 +572,7 @@ export const ChannelsTab: FC = () => {
               <button
                 type="button"
                 onClick={openPicker}
-                className="text-[13px] px-[16px] py-[8px] rounded-[8px] bg-btnPrimary text-white hover:opacity-90 transition-opacity whitespace-nowrap"
+                className="text-[13px] px-[16px] py-[8px] rounded-[8px] bg-[#3d9a50] text-white hover:opacity-90 transition-opacity whitespace-nowrap"
               >
                 + {t('add_channel', 'Add channel')}
               </button>
@@ -585,11 +585,11 @@ export const ChannelsTab: FC = () => {
         const connected = connectedByIdentifier[provider.identifier] || [];
         return (
           <div className="flex gap-[6px] mt-[4px] items-center flex-wrap">
-            <span className="text-[11px] text-newTableText">
+            <span className="text-[11px] text-[#5c6a60]">
               {providerName(provider.identifier)}
             </span>
             {connected.length > 0 && (
-              <span className="text-[11px] text-newTableText">
+              <span className="text-[11px] text-[#5c6a60]">
                 · {t('connected_as', 'Connected as {{name}}', { name: connected.join(', ') })}
               </span>
             )}
@@ -598,7 +598,7 @@ export const ChannelsTab: FC = () => {
               className={`text-[11px] rounded-[4px] px-[6px] py-px ${
                 config?.enabled
                   ? 'bg-green-900/20 text-green-900 dark:text-green-400'
-                  : 'bg-newTableHeader text-newTableText'
+                  : 'bg-[#eef1ee] text-[#5c6a60]'
               }`}
             >
               {config?.enabled ? t('enabled', 'Enabled') : t('disabled', 'Disabled')}

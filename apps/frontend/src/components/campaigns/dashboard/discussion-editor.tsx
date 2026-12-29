@@ -79,8 +79,8 @@ const ToolbarButton: FC<{
     onMouseDown={(e) => e.preventDefault()}
     onClick={onClick}
     className={clsx(
-      'w-[28px] h-[28px] flex items-center justify-center rounded-[6px] text-[13px] text-textColor hover:bg-boxHover transition-colors',
-      active && 'bg-boxHover'
+      'w-[28px] h-[28px] flex items-center justify-center rounded-[6px] text-[13px] text-[#17201a] hover:bg-[#e6f3e8] transition-colors',
+      active && 'bg-[#e6f3e8]'
     )}
   >
     {children}
@@ -132,7 +132,7 @@ export const DiscussionEditor: FC<DiscussionEditorProps> = ({
     editorProps: {
       attributes: {
         class:
-          'prose-sm max-w-none min-h-[64px] px-[12px] py-[10px] text-[14px] text-textColor focus:outline-hidden',
+          'prose-sm max-w-none min-h-[64px] px-[12px] py-[10px] text-[14px] text-[#17201a] focus:outline-hidden',
       },
     },
   });
@@ -203,9 +203,9 @@ export const DiscussionEditor: FC<DiscussionEditorProps> = ({
   if (!editor) return null;
 
   return (
-    <div className="border border-newTableBorder rounded-[10px] bg-newBgColorInner overflow-visible">
+    <div className="border border-[#e3e8e3] rounded-[10px] bg-white overflow-visible">
       {/* Toolbar */}
-      <div className="flex items-center gap-[2px] flex-wrap px-[8px] py-[6px] border-b border-newTableBorder relative">
+      <div className="flex items-center gap-[2px] flex-wrap px-[8px] py-[6px] border-b border-[#e3e8e3] relative">
         <ToolbarButton title={t('bold', 'Bold')} active={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()}>
           <span className="font-bold">B</span>
         </ToolbarButton>
@@ -259,12 +259,12 @@ export const DiscussionEditor: FC<DiscussionEditorProps> = ({
       <EditorContent editor={editor} />
 
       {/* Footer actions */}
-      <div className="flex items-center justify-end gap-[8px] px-[8px] py-[6px] border-t border-newTableBorder">
+      <div className="flex items-center justify-end gap-[8px] px-[8px] py-[6px] border-t border-[#e3e8e3]">
         {onCancel && (
           <button
             type="button"
             onClick={onCancel}
-            className="h-[32px] px-[12px] rounded-[8px] text-[13px] text-newTableText hover:text-textColor"
+            className="h-[32px] px-[12px] rounded-[8px] text-[13px] text-[#5c6a60] hover:text-[#17201a]"
           >
             {t('cancel', 'Cancel')}
           </button>
@@ -273,7 +273,7 @@ export const DiscussionEditor: FC<DiscussionEditorProps> = ({
           type="button"
           onClick={submit}
           disabled={submitting}
-          className="h-[32px] px-[16px] rounded-[8px] text-[13px] font-[500] bg-btnPrimary text-white disabled:opacity-50"
+          className="h-[32px] px-[16px] rounded-[8px] text-[13px] font-[500] bg-[#3d9a50] text-white disabled:opacity-50"
         >
           {submitting ? '…' : resolvedSubmitLabel}
         </button>

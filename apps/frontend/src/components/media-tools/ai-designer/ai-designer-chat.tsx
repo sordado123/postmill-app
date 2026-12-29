@@ -503,16 +503,16 @@ export const AiDesignerChat: React.FC<AiDesignerChatProps> = ({
 
   return (
     <div
-      className={`flex flex-col h-full bg-studioBg ${surface}`}
+      className={`flex flex-col h-full bg-white ${surface}`}
     >
-      <div className="flex items-center justify-between gap-[10px] px-[16px] h-[52px] border-b border-studioBorder shrink-0">
+      <div className="flex items-center justify-between gap-[10px] px-[16px] h-[52px] border-b border-[#e3e8e3] shrink-0">
         <div className="flex items-center gap-[10px] min-w-0">
           <Logo size={22} className="" />
-          <h1 className="text-[15px] font-[600] text-textColor whitespace-nowrap">
+          <h1 className="text-[15px] font-[600] text-[#17201a] whitespace-nowrap">
             {t('ai_designer', 'AI Designer')}
           </h1>
           {effectiveState && (
-            <span className="text-[12px] text-newTableText capitalize truncate">
+            <span className="text-[12px] text-[#5c6a60] capitalize truncate">
               {effectiveState.replace(/_/g, ' ')}
             </span>
           )}
@@ -556,10 +556,10 @@ export const AiDesignerChat: React.FC<AiDesignerChatProps> = ({
           // Fresh session: the backend dispatches intake on start, so show the
           // typing indicator right away instead of a dead empty state.
           <div className="flex flex-col items-start gap-2">
-            <div className="max-w-[80%] rounded-2xl px-4 py-3 border bg-newBgColorInner border-studioBorder rounded-bl-md">
+            <div className="max-w-[80%] rounded-2xl px-4 py-3 border bg-white border-[#e3e8e3] rounded-bl-md">
               <TypingIndicator />
             </div>
-            <div className="text-[12px] text-newTableText ps-1">
+            <div className="text-[12px] text-[#5c6a60] ps-1">
               {(displaySession?.mode ?? mode) === 'prompt'
                 ? t(
                     'prompt_sent_agent_will_respond',
@@ -618,13 +618,13 @@ export const AiDesignerChat: React.FC<AiDesignerChatProps> = ({
         )}
       </div>
 
-      <div className="border-t border-studioBorder p-[12px] shrink-0 space-y-2">
+      <div className="border-t border-[#e3e8e3] p-[12px] shrink-0 space-y-2">
         {!!referenceItems.length && (
           <div className="flex flex-wrap gap-2">
             {referenceItems.map((item) => (
               <span
                 key={item.fileId || item.url}
-                className="inline-flex items-center gap-2 px-2 py-1 rounded-lg border border-studioBorder bg-newBgColorInner text-[12px] text-textColor"
+                className="inline-flex items-center gap-2 px-2 py-1 rounded-lg border border-[#e3e8e3] bg-white text-[12px] text-[#17201a]"
               >
                 {item.name || t('image_attachment', 'Image attachment')}
                 <button
@@ -643,7 +643,7 @@ export const AiDesignerChat: React.FC<AiDesignerChatProps> = ({
             {documentItems.map((item) => (
               <span
                 key={item.fileId}
-                className="inline-flex items-center gap-2 px-2 py-1 rounded-lg border border-studioBorder bg-newBgColorInner text-[12px] text-textColor"
+                className="inline-flex items-center gap-2 px-2 py-1 rounded-lg border border-[#e3e8e3] bg-white text-[12px] text-[#17201a]"
               >
                 {item.name}
                 <button
@@ -690,7 +690,7 @@ export const AiDesignerChat: React.FC<AiDesignerChatProps> = ({
             onKeyDown={handleKeyDown}
             placeholder={t('type_a_message_ellipsis', 'Type a message…')}
             rows={2}
-            className="flex-1 min-h-[48px] max-h-[160px] rounded-lg border border-studioBorder bg-newBgColorInner p-3 text-[14px] text-textColor outline-hidden focus:border-designerAccent resize-none"
+            className="flex-1 min-h-[48px] max-h-[160px] rounded-lg border border-[#e3e8e3] bg-white p-3 text-[14px] text-[#17201a] outline-hidden focus:border-designerAccent resize-none"
           />
           <Button
             type="button"
@@ -719,11 +719,11 @@ const MessageBubble: React.FC<{
         className={`max-w-[80%] rounded-2xl px-4 py-3 border ${
           isUser
             ? 'bg-designerAccent/20 border-designerAccent/30 rounded-br-md'
-            : 'bg-newBgColorInner border-studioBorder rounded-bl-md'
+            : 'bg-white border-[#e3e8e3] rounded-bl-md'
         }`}
       >
         {message.agent && !isUser && (
-          <div className="text-[11px] font-medium text-textColor/60 mb-1">
+          <div className="text-[11px] font-medium text-[#17201a]/60 mb-1">
             {message.agent}
           </div>
         )}

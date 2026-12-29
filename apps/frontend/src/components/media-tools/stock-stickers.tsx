@@ -65,7 +65,7 @@ export const StockStickers: FC<StockStickersProps> = ({ mode = 'browse', onSelec
         closeOnClickOutside: true,
         closeOnEscape: true,
         withCloseButton: true,
-        classNames: { modal: 'w-[100%] max-w-[min(1100px,calc(100vw-24px))] text-textColor' },
+        classNames: { modal: 'w-[100%] max-w-[min(1100px,calc(100vw-24px))] text-[#17201a]' },
         children: <StockPreviewModal item={sticker} type="sticker" canImport={canImport} />,
         size: '80%',
       }),
@@ -81,7 +81,7 @@ export const StockStickers: FC<StockStickersProps> = ({ mode = 'browse', onSelec
 
   if (lastPage && !lastPage.configured) {
     return (
-      <div className="flex items-center justify-center h-full text-newTextColor/60">
+      <div className="flex items-center justify-center h-full text-[#17201a]/60">
         {t('stock_browsing_not_configured', "Stock browsing isn't configured")}
       </div>
     );
@@ -91,7 +91,7 @@ export const StockStickers: FC<StockStickersProps> = ({ mode = 'browse', onSelec
     <div className="flex flex-col gap-[15px]">
       <div className={compact ? 'flex flex-col gap-[12px]' : 'flex flex-col sm:flex-row sm:items-center gap-[12px]'}>
         <div className="relative flex-1">
-          <svg className="absolute left-[14px] top-1/2 -translate-y-1/2 w-[16px] h-[16px] text-newTextColor/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className="absolute left-[14px] top-1/2 -translate-y-1/2 w-[16px] h-[16px] text-[#17201a]/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
           </svg>
           <input
@@ -99,14 +99,14 @@ export const StockStickers: FC<StockStickersProps> = ({ mode = 'browse', onSelec
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('search_stickers_placeholder', 'Search stickers...')}
-            className="w-full h-[44px] pl-[38px] pr-[34px] rounded-[8px] bg-newBgColorInner border border-newColColor text-[14px] outline-hidden focus:border-[#2B5CD3] text-textColor"
+            className="w-full h-[44px] pl-[38px] pr-[34px] rounded-[8px] bg-white border border-newColColor text-[14px] outline-hidden focus:border-[#3d9a50] text-[#17201a]"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label={t('clear_search', 'Clear search')}
-              className="absolute right-[10px] top-1/2 -translate-y-1/2 w-[20px] h-[20px] flex items-center justify-center text-newTextColor/60 hover:text-newTextColor rounded-full focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2B5CD3]"
+              className="absolute right-[10px] top-1/2 -translate-y-1/2 w-[20px] h-[20px] flex items-center justify-center text-[#17201a]/60 hover:text-[#17201a] rounded-full focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#3d9a50]"
             >
               ✕
             </button>
@@ -116,13 +116,13 @@ export const StockStickers: FC<StockStickersProps> = ({ mode = 'browse', onSelec
 
       {error && items.length === 0 ? (
         <div className="flex flex-col items-center justify-center h-[320px] gap-[10px] text-center px-[20px]">
-          <svg className="w-[44px] h-[44px] text-newTextColor/30" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+          <svg className="w-[44px] h-[44px] text-[#17201a]/30" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m0 3.75h.008M10.34 3.94l-7.5 12.99A1.5 1.5 0 004.14 19.5h15.72a1.5 1.5 0 001.3-2.25l-7.5-12.99a1.5 1.5 0 00-2.6 0z" />
           </svg>
-          <div className="text-[15px] font-[600] text-textColor">
+          <div className="text-[15px] font-[600] text-[#17201a]">
             {t('something_went_wrong', 'Something went wrong')}{error.status ? ` (HTTP ${error.status})` : ''}
           </div>
-          <div className="text-[13px] text-newTextColor/65 max-w-[320px]">
+          <div className="text-[13px] text-[#17201a]/65 max-w-[320px]">
             {error.status === 401 || error.status === 403
               ? t('session_may_have_expired', 'Your session may have expired — try signing in again.')
               : t('could_not_reach_sticker_library', "We couldn't reach the sticker library. Give it another go in a moment.")}
@@ -130,7 +130,7 @@ export const StockStickers: FC<StockStickersProps> = ({ mode = 'browse', onSelec
           <button
             type="button"
             onClick={() => mutate()}
-            className="mt-[6px] px-[16px] h-[36px] rounded-[8px] bg-[#2B5CD3] text-white text-[13px] hover:bg-[#1e4ab5] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2B5CD3]"
+            className="mt-[6px] px-[16px] h-[36px] rounded-[8px] bg-[#3d9a50] text-white text-[13px] hover:bg-[#1e4ab5] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#3d9a50]"
           >
             {t('try_again', 'Try again')}
           </button>
@@ -138,10 +138,10 @@ export const StockStickers: FC<StockStickersProps> = ({ mode = 'browse', onSelec
       ) : initialLoading ? (
         <div className={compact ? 'grid grid-cols-2 gap-[10px]' : 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-[12px]'}>
           {Array.from({ length: 10 }).map((_, i) => (
-            <div key={i} className="rounded-[8px] overflow-hidden border border-newBorder bg-newBgColorInner">
-              <div className="aspect-square bg-newColColor/20 animate-pulse rounded-[8px]" />
+            <div key={i} className="rounded-[8px] overflow-hidden border border-newBorder bg-white">
+              <div className="aspect-square bg-[#eef1ee]/20 animate-pulse rounded-[8px]" />
               <div className="p-[8px]">
-                <div className="h-[11px] bg-newColColor/20 animate-pulse rounded-[4px] w-[60%]" />
+                <div className="h-[11px] bg-[#eef1ee]/20 animate-pulse rounded-[4px] w-[60%]" />
               </div>
             </div>
           ))}
@@ -154,28 +154,28 @@ export const StockStickers: FC<StockStickersProps> = ({ mode = 'browse', onSelec
           <div className="text-[15px] font-[600] text-dangerText">
             {t('stock_provider_unreachable', "Couldn't reach {{provider}}", { provider: stockSourceLabel(lastPage?.source || '') })}
           </div>
-          <div className="text-[13px] text-newTextColor/65 max-w-[340px]">
+          <div className="text-[13px] text-[#17201a]/65 max-w-[340px]">
             {t('stock_provider_check_key', 'Check the API key/configuration.')} ({providerError})
           </div>
           <button
             type="button"
             onClick={() => mutate()}
-            className="mt-[6px] px-[16px] h-[36px] rounded-[8px] bg-[#2B5CD3] text-white text-[13px] hover:bg-[#1e4ab5] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2B5CD3]"
+            className="mt-[6px] px-[16px] h-[36px] rounded-[8px] bg-[#3d9a50] text-white text-[13px] hover:bg-[#1e4ab5] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#3d9a50]"
           >
             {t('try_again', 'Try again')}
           </button>
         </div>
       ) : showEmpty ? (
         <div className="flex flex-col items-center justify-center h-[320px] gap-[10px] text-center px-[20px]">
-          <svg className="w-[44px] h-[44px] text-newTextColor/30" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+          <svg className="w-[44px] h-[44px] text-[#17201a]/30" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15.182 15.182a4.5 4.5 0 01-6.364 0M21 12a9 9 0 11-18 0 9 9 0 0118 0zM7.5 9.75c0 .414.168.75.375.75S8.25 10.164 8.25 9.75 8.082 9 7.875 9s-.375.336-.375.75zm7.5 0c0 .414.168.75.375.75s.375-.336.375-.75-.168-.75-.375-.75-.375.336-.375.75z" />
           </svg>
-          <div className="text-[15px] font-[600] text-textColor">
+          <div className="text-[15px] font-[600] text-[#17201a]">
             {debouncedQuery
               ? t('no_stickers_for_query', 'No stickers for "{{query}}"', { query: debouncedQuery, interpolation: { escapeValue: false } })
               : t('find_perfect_sticker', 'Find the perfect sticker')}
           </div>
-          <div className="text-[13px] text-newTextColor/65 max-w-[340px]">
+          <div className="text-[13px] text-[#17201a]/65 max-w-[340px]">
             {debouncedQuery
               ? t('try_different_keyword', 'Try a different keyword or one of these popular searches.')
               : t('search_free_stickers_giphy', 'Search thousands of free stickers from GIPHY to get started.')}
@@ -186,7 +186,7 @@ export const StockStickers: FC<StockStickersProps> = ({ mode = 'browse', onSelec
                 key={s}
                 type="button"
                 onClick={() => setQuery(s)}
-                className="h-[30px] px-[14px] rounded-full border border-newColColor text-[12px] text-newTextColor/70 hover:text-btnPrimaryAccent hover:border-[#2B5CD3] transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2B5CD3]"
+                className="h-[30px] px-[14px] rounded-full border border-newColColor text-[12px] text-[#17201a]/70 hover:text-[#2e7d40] hover:border-[#3d9a50] transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#3d9a50]"
               >
                 {s}
               </button>
@@ -225,7 +225,7 @@ export const StockStickers: FC<StockStickersProps> = ({ mode = 'browse', onSelec
               return (
               <div
                 key={sticker.id}
-                className="group text-left rounded-[8px] overflow-hidden border border-newBorder bg-newBgColorInner"
+                className="group text-left rounded-[8px] overflow-hidden border border-newBorder bg-white"
               >
                 <button
                   type="button"
@@ -233,7 +233,7 @@ export const StockStickers: FC<StockStickersProps> = ({ mode = 'browse', onSelec
                   draggable={canImport && !!onDragStart}
                   onDragStart={canImport ? (event) => onDragStart?.(payload, event) : undefined}
                   aria-label={sticker.description || t('open_preview', 'Open preview')}
-                  className="block w-full aspect-square relative overflow-hidden bg-transparent cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2B5CD3]"
+                  className="block w-full aspect-square relative overflow-hidden bg-transparent cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3d9a50]"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- external stock thumbnail */}
                   <img
@@ -257,18 +257,18 @@ export const StockStickers: FC<StockStickersProps> = ({ mode = 'browse', onSelec
                   </div>
                 </button>
                 <div className="p-[8px]">
-                  <div className="text-[11px] text-newTextColor/60 truncate">
+                  <div className="text-[11px] text-[#17201a]/60 truncate">
                     {t('by', 'by')}{' '}
                     <a
                       href={sticker.authorUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="text-btnPrimaryAccent underline"
+                      className="text-[#2e7d40] underline"
                     >
                       {sticker.author}
                     </a>
-                    <span className="text-newTextColor/60 ml-[4px]">· {stockSourceLabel(sticker.source)}</span>
+                    <span className="text-[#17201a]/60 ml-[4px]">· {stockSourceLabel(sticker.source)}</span>
                   </div>
                 </div>
               </div>
@@ -281,8 +281,8 @@ export const StockStickers: FC<StockStickersProps> = ({ mode = 'browse', onSelec
               {!isFirstFetch && isValidating && (
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-[12px] mt-[12px]">
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <div key={i} className="rounded-[8px] overflow-hidden border border-newBorder bg-newBgColorInner">
-                      <div className="aspect-square bg-newColColor/20 animate-pulse rounded-[8px]" />
+                    <div key={i} className="rounded-[8px] overflow-hidden border border-newBorder bg-white">
+                      <div className="aspect-square bg-[#eef1ee]/20 animate-pulse rounded-[8px]" />
                     </div>
                   ))}
                 </div>
@@ -295,7 +295,7 @@ export const StockStickers: FC<StockStickersProps> = ({ mode = 'browse', onSelec
             href="https://giphy.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-[4px] self-center text-[11px] text-newTextColor/60 hover:text-newTextColor/70 transition-colors"
+            className="mt-[4px] self-center text-[11px] text-[#17201a]/60 hover:text-[#17201a]/70 transition-colors"
           >
             {t('powered_by_giphy_attribution', 'Powered By GIPHY')}
           </a>

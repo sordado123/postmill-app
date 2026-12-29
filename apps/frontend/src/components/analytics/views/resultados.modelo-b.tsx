@@ -92,7 +92,7 @@ const KpiCard: FC<KpiCardProps> = ({ label, icon, value, delta, emptyText, onCli
           },
         }
       : {})}
-    className={`${modeloBCard} p-[18px] ${onClick && value ? 'cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#3d9a50]/60' : ''}`}
+    className={`${modeloBCard} p-[18px] mobile:p-[14px] min-w-0 ${onClick && value ? 'cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#3d9a50]/60' : ''}`}
   >
     <div className="flex items-center gap-[10px]">
       {icon}
@@ -100,7 +100,7 @@ const KpiCard: FC<KpiCardProps> = ({ label, icon, value, delta, emptyText, onCli
     </div>
     {value ? (
       <>
-        <div className="mt-[10px] truncate text-[34px] font-bold leading-[40px] tracking-tight tabular-nums">
+        <div className="mt-[10px] truncate text-[34px] mobile:text-[28px] font-bold leading-[40px] tracking-tight tabular-nums">
           {value}
         </div>
         {delta != null ? (
@@ -151,7 +151,8 @@ const ReachChart: FC<{ points: { date: string; value: number }[] }> = ({ points 
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => max * f);
   const labelIdx = [...new Set([0, Math.floor(clean.length / 3), Math.floor((2 * clean.length) / 3), clean.length - 1])];
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Gráfico de alcance ao longo do tempo">
+    <div className="overflow-x-auto">
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full min-w-[520px] sm:min-w-0" role="img" aria-label="Gráfico de alcance ao longo do tempo">
       {ticks.map((t) => (
         <g key={t}>
           <line x1={padL} x2={W - padR} y1={y(t)} y2={y(t)} stroke="#e3e8e3" strokeWidth="1" />
@@ -175,6 +176,7 @@ const ReachChart: FC<{ points: { date: string; value: number }[] }> = ({ points 
         </text>
       ))}
     </svg>
+    </div>
   );
 };
 
@@ -215,6 +217,9 @@ interface Props {
   loading: boolean;
   posts?: Post[];
   postsLoading: boolean;
+  /** Optional: caller may wire the overview fetch error + refetch. */
+  error?: unknown;
+  onRetry?: () => void;
   onSelectMetric?: (metric: string) => void;
   onSelectPost?: (postId: string) => void;
   onSeeAllPosts?: () => void;
@@ -225,6 +230,8 @@ export const ResultadosModeloB: FC<Props> = ({
   loading,
   posts,
   postsLoading,
+  error,
+  onRetry,
   onSelectMetric,
   onSelectPost,
   onSeeAllPosts,
@@ -300,9 +307,32 @@ export const ResultadosModeloB: FC<Props> = ({
         ? nfCompact.format(followers.total)
         : undefined;
 
+  if (error && !data)
+    return (
+      <div className={`${modeloBCard} p-[22px] mobile:p-[16px]`} role="alert">
+        <p className="text-[15px] text-[#2b362e]">
+          Não foi possível carregar os resultados agora.
+        </p>
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="mt-[12px] min-h-[44px] rounded-[10px] bg-[#3d9a50] px-[18px] text-[14px] font-semibold text-white hover:bg-[#2e7d40]"
+          >
+            Tentar novamente
+          </button>
+        )}
+      </div>
+    );
+
   if (loading && !data)
     return (
-      <div className="grid grid-cols-1 gap-[16px] sm:grid-cols-2 xl:grid-cols-4" aria-busy="true">
+      <div
+        className="grid grid-cols-1 gap-[16px] sm:grid-cols-2 xl:grid-cols-4"
+        role="status"
+        aria-label="Carregando resultados"
+        aria-busy="true"
+      >
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className={`${modeloBCard} h-[150px] animate-pulse p-[18px]`}>
             <div className="h-[34px] w-[120px] rounded-[9px] bg-[#eef1ee]" />
@@ -357,12 +387,12 @@ export const ResultadosModeloB: FC<Props> = ({
       </section>
 
       <section className="grid grid-cols-1 gap-[16px] xl:grid-cols-[1.35fr_1fr]">
-        <div className={`${modeloBCard} p-[22px]`}>
+        <div className={`${modeloBCard} p-[22px] mobile:p-[16px] min-w-0`}>
           <h2 className="text-[21px] font-bold tracking-tight">Alcance ao longo do tempo</h2>
           <p className="mb-[14px] mt-[2px] text-[14px] text-[#5c6a60]">Total de contas alcançadas no período</p>
           <ReachChart points={reachSeries} />
         </div>
-        <div className={`${modeloBCard} p-[22px]`}>
+        <div className={`${modeloBCard} p-[22px] mobile:p-[16px] min-w-0`}>
           <h2 className="text-[21px] font-bold tracking-tight">Engajamento por canal</h2>
           <p className="mb-[18px] mt-[2px] text-[14px] text-[#5c6a60]">Taxa de engajamento média</p>
           {channelRates.length ? (
@@ -370,8 +400,8 @@ export const ResultadosModeloB: FC<Props> = ({
               {channelRates.map(({ key, rate }) => (
                 <li key={key} className="flex items-center gap-[12px]">
                   <PlatformBadge identifier={key} />
-                  <span className="w-[92px] shrink-0 truncate text-[15px] font-medium">{platformLabel(key)}</span>
-                  <span className="h-[22px] flex-1 overflow-hidden rounded-[7px] bg-[#eef1ee]">
+                  <span className="w-[92px] mobile:w-[72px] shrink-0 truncate text-[15px] font-medium">{platformLabel(key)}</span>
+                  <span className="h-[22px] min-w-[40px] flex-1 overflow-hidden rounded-[7px] bg-[#eef1ee]">
                     <span
                       className="block h-full rounded-[7px]"
                       style={{ width: `${Math.max(4, (rate / maxRate) * 100)}%`, background: modeloB.platform[key] || modeloB.green }}
@@ -396,14 +426,19 @@ export const ResultadosModeloB: FC<Props> = ({
             <button
               type="button"
               onClick={onSeeAllPosts}
-              className="shrink-0 text-[15px] font-semibold text-[#2e7d40] hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#3d9a50]/60 rounded-[6px]"
+              className="inline-flex min-h-[44px] shrink-0 items-center text-[15px] font-semibold text-[#2e7d40] hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#3d9a50]/60 rounded-[6px]"
             >
               Ver todos →
             </button>
           )}
         </div>
         {postsLoading && !topPosts.length ? (
-          <div className="grid grid-cols-1 gap-[16px] sm:grid-cols-2 xl:grid-cols-4" aria-busy="true">
+          <div
+            className="grid grid-cols-1 gap-[16px] sm:grid-cols-2 xl:grid-cols-4"
+            role="status"
+            aria-label="Carregando melhores posts"
+            aria-busy="true"
+          >
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className={`${modeloBCard} h-[260px] animate-pulse`} />
             ))}
@@ -466,7 +501,7 @@ export const ResultadosModeloB: FC<Props> = ({
             })}
           </div>
         ) : (
-          <div className={`${modeloBCard} p-[22px]`}>
+          <div className={`${modeloBCard} p-[22px] mobile:p-[16px] min-w-0`}>
             <EmptyNote>Nenhum post com métricas neste período ainda. Publique ou conecte um canal para ver os melhores posts aqui.</EmptyNote>
           </div>
         )}

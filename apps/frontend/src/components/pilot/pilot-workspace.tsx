@@ -10,7 +10,6 @@ import { usePermissions } from '@postmill-ai/frontend/components/layout/use-perm
 import { useModals } from '@postmill-ai/frontend/components/layout/new-modal';
 import { LoadingRows } from '@postmill-ai/frontend/components/ui/loading-rows';
 import { Windowed } from '@postmill-ai/frontend/components/ui/render-window';
-import { useUser } from '@postmill-ai/frontend/components/layout/user.context';
 import { useMediaDirectory } from '@postmill-ai/react/helpers/use.media.directory';
 import {
   modeloB,
@@ -56,8 +55,8 @@ type Simulation = {
   excludedCosts?: string[];
 };
 
-const card = modeloBCard + ' p-[20px] grid gap-[12px]';
-const row = 'flex flex-wrap items-center gap-[8px]';
+const card = modeloBCard + ' p-[20px] mobile:p-[16px] grid gap-[12px] min-w-0';
+const row = 'flex flex-wrap items-center gap-[8px] min-w-0 [overflow-wrap:anywhere]';
 
 // Modelo B inline icons (stroke style matching the reference board).
 const iconProps = {
@@ -91,18 +90,6 @@ const LeafMark = () => (
       />
     </svg>
   </span>
-);
-const SearchIcon = () => (
-  <svg width="21" height="21" viewBox="0 0 24 24" {...iconProps}>
-    <circle cx="11" cy="11" r="7" />
-    <path d="m20 20-3.5-3.5" />
-  </svg>
-);
-const BellIcon = () => (
-  <svg width="21" height="21" viewBox="0 0 24 24" {...iconProps}>
-    <path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9" />
-    <path d="M10 20a2.2 2.2 0 0 0 4 0" />
-  </svg>
 );
 const ChevronIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" {...iconProps}>
@@ -169,7 +156,6 @@ export function PilotWorkspace() {
     fetch = useFetch(),
     permissions = usePermissions(),
     modals = useModals(),
-    user = useUser(),
     directory = useMediaDirectory();
   const { id } = useParams<{ id: string }>();
   const base = '/pilot/brands/' + id;
@@ -210,11 +196,10 @@ export function PilotWorkspace() {
           : 0,
     },
   );
-  const { data: studio, error: studioError } = useSWR<StudioData>(
-    canRead ? '/production/brands/' + id : null,
-    load,
-    { revalidateOnFocus: false },
-  );
+  const { data: studio, error: studioError, mutate: mutateStudio } =
+    useSWR<StudioData>(canRead ? '/production/brands/' + id : null, load, {
+      revalidateOnFocus: false,
+    });
 
   const windowLabels = {
     showing: (shown: number, total: number) =>
@@ -256,13 +241,32 @@ export function PilotWorkspace() {
       })
       .catch(() => undefined);
 
-  if (!permissions.isResolved || isLoading) return <LoadingRows />;
+  if (!permissions.isResolved || isLoading)
+    return (
+      <div
+        role="status"
+        aria-label={tr('pl_loading')}
+        aria-busy="true"
+        className="grid gap-[16px] p-[20px] mobile:p-[12px]"
+      >
+        <span className="sr-only">{tr('pl_loading')}</span>
+        <LoadingRows rows={2} columns={3} />
+        <div className="grid grid-cols-3 gap-[20px] mobile:grid-cols-1" aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className={modeloBCard + ' h-[220px] animate-pulse'} />
+          ))}
+        </div>
+      </div>
+    );
   if (!canRead) return <p role="alert">{tr('pl_denied')}</p>;
   if (error || !data)
     return (
-      <div role="alert">
-        <p>{tr('pl_error')}</p>
-        <Button onClick={() => mutate()}>{tr('pl_refresh')}</Button>
+      <div
+        role="alert"
+        className={modeloBCard + ' m-[20px] mobile:m-[12px] grid justify-items-start gap-[12px] p-[20px]'}
+      >
+        <p>{tr('pl_load_failed')}</p>
+        <Button onClick={() => void mutate()}>{tr('pl_retry')}</Button>
       </div>
     );
 
@@ -318,6 +322,32 @@ export function PilotWorkspace() {
             ? 'pl_editorial'
             : 'pl_commercial',
     );
+  const triggerLabel = (trigger: string) =>
+    trigger === 'DAILY'
+      ? tr('pl_trigger_daily')
+      : trigger === 'VISUAL'
+        ? tr('pl_visual_check')
+        : tr('pl_manual');
+  const sourceLabel = (source: string) =>
+    source === 'POOL'
+      ? tr('pl_source_pool')
+      : source === 'STRATEGY'
+        ? tr('pl_source_strategy')
+        : source === 'APPROVED'
+          ? tr('pl_source_approved')
+          : source;
+  const spendStatusLabel = (status: string) =>
+    status === 'RESERVED'
+      ? tr('pl_spend_reserved')
+      : status === 'SENT'
+        ? tr('pl_spend_sent')
+        : status === 'UNKNOWN'
+          ? tr('pl_spend_unknown')
+          : status === 'CONFIRMED'
+            ? tr('pl_spend_confirmed')
+            : status === 'FAILED'
+              ? tr('pl_spend_failed')
+              : status;
   const scopeLabel = (scope: string) =>
     scope === 'ORG'
       ? tr('pl_org')
@@ -377,7 +407,8 @@ export function PilotWorkspace() {
     return (
       <li key={spend.id} className={row}>
         <span>
-          {new Date(spend.createdAt).toLocaleString('pt-BR')} · {spend.status} ·{' '}
+          {new Date(spend.createdAt).toLocaleString('pt-BR')} ·{' '}
+          {spendStatusLabel(spend.status)} ·{' '}
           {tr('pl_reserved')}: {brl(spend.reservedCents)}
           {spend.actualCents !== null && (
             <>
@@ -415,7 +446,7 @@ export function PilotWorkspace() {
         <strong>{stageLabel(execution.stage)}</strong>
         <span>{statusLabel(execution.status)}</span>
         <span>{new Date(execution.scheduledAt).toLocaleString('pt-BR')}</span>
-        <span>{execution.origin}</span>
+        <span>{triggerLabel(execution.origin)}</span>
         {execution.postIds.length > 0 && (
           <span>
             {tr('pl_schedule')}: {execution.postIds.length}
@@ -604,15 +635,6 @@ export function PilotWorkspace() {
   ];
 
   // ---- Modelo B board derivations (existing data only, no new API) ----
-  const userName =
-    [user?.profile?.name, user?.profile?.lastName].filter(Boolean).join(' ') ||
-    user?.email ||
-    'Organicat';
-  const initials = userName
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('');
   const selectedOperation =
     data.operations.find((operation) => operation.id === themeId) ||
     data.operations.find((operation) => operation.enabled) ||
@@ -737,102 +759,17 @@ export function PilotWorkspace() {
       })
     );
   };
-  const navItems = [
-    { label: tr('pl_nav_overview'), href: '/dashboard' },
-    { label: tr('pl_nav_calendar'), href: '/posts' },
-  ];
-  const navItemsAfter = [
-    { label: tr('pl_nav_content'), href: '/brands/' + id + '/production' },
-    { label: tr('pl_nav_analytics'), href: '/analytics' },
-    { label: tr('pl_nav_settings'), href: '/settings' },
-  ];
-
   return (
     <div
       className="rounded-[16px] p-[20px] mobile:p-[12px] text-[#17201a]"
       style={{ backgroundColor: modeloB.bg }}
     >
-      {/* Modelo B top navigation */}
-      <header
-        className={
-          modeloBCard +
-          ' flex items-center gap-[24px] px-[24px] py-[14px] mobile:px-[16px]'
-        }
-      >
-        <Link
-          href="/dashboard"
-          className="flex items-center gap-[10px] shrink-0"
-        >
-          <LeafMark />
-          <span className="text-[27px] font-[800] tracking-[-0.02em] text-[#0b5d2a]">
-            Organicat
-          </span>
-        </Link>
-        <nav
-          aria-label={tr('pl_title')}
-          className="flex items-center gap-[4px] flex-1 justify-center mobile:hidden"
-        >
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="px-[14px] py-[8px] rounded-full text-[15px] text-[#3d4741] hover:bg-[#eef1ee] whitespace-nowrap"
-            >
-              {item.label}
-            </Link>
-          ))}
-          <span
-            aria-current="page"
-            className="px-[16px] py-[8px] rounded-full text-[15px] font-[600] bg-[#3d9a50] text-white whitespace-nowrap"
-          >
-            {tr('pl_title')}
-          </span>
-          {navItemsAfter.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="px-[14px] py-[8px] rounded-full text-[15px] text-[#3d4741] hover:bg-[#eef1ee] whitespace-nowrap"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="flex items-center gap-[18px] ms-auto shrink-0">
-          <Link
-            href="/posts"
-            aria-label={tr('pl_search')}
-            className="text-[#3d4741] hover:text-[#17201a] mobile:hidden"
-          >
-            <SearchIcon />
-          </Link>
-          <Link
-            href="/notifications"
-            aria-label={tr('pl_notifications')}
-            className="text-[#3d4741] hover:text-[#17201a]"
-          >
-            <BellIcon />
-          </Link>
-          <Link
-            href="/profile"
-            aria-label={tr('pl_profile')}
-            className="flex items-center gap-[9px]"
-          >
-            <span className="inline-flex items-center justify-center w-[38px] h-[38px] rounded-full bg-[#2e7d40] text-white text-[14px] font-[700]">
-              {initials}
-            </span>
-            <span className="text-[15px] font-[600] mobile:hidden">
-              {userName}
-            </span>
-            <span className="text-[#5c6a60] mobile:hidden">
-              <ChevronIcon />
-            </span>
-          </Link>
-        </div>
-      </header>
+      {/* Navigation is the single app nav in the (site) shell
+          (modelo-b/app-nav); this screen renders none of its own. */}
 
-      <div className="grid grid-cols-[300px_minmax(0,1fr)] gap-[24px] mt-[24px] items-start mobile:grid-cols-1">
+      <div className="grid grid-cols-[300px_minmax(0,1fr)] gap-[24px] items-start mobile:grid-cols-1">
         {/* Connected channels rail */}
-        <aside className={modeloBCard + ' p-[24px] mobile:p-[16px]'}>
+        <aside className={modeloBCard + ' p-[24px] mobile:p-[16px] mobile:order-2 min-w-0'}>
           <h2 className="text-[20px] font-[700] tracking-[-0.01em]">
             {tr('pl_channels')}
           </h2>
@@ -886,9 +823,9 @@ export function PilotWorkspace() {
         </aside>
 
         {/* Week board */}
-        <main className="min-w-0">
+        <main className="min-w-0 mobile:order-1">
           <div className="flex flex-wrap items-start gap-[16px]">
-            <div className="flex-1 min-w-[260px]">
+            <div className="flex-1 min-w-[260px] mobile:min-w-0">
               <h1 className="text-[40px] leading-[1.1] font-[800] tracking-[-0.02em] mobile:text-[30px]">
                 {tr('pl_title')}
               </h1>
@@ -908,17 +845,17 @@ export function PilotWorkspace() {
                   : tr('pl_intro')}
               </p>
             </div>
-            <div className="flex items-center gap-[12px] pt-[6px]">
+            <div className="flex flex-wrap items-center gap-[12px] pt-[6px] mobile:w-full">
               <label htmlFor="pilot-theme" className="text-[15px] font-[500]">
                 {tr('pl_theme')}
               </label>
-              <span className="relative inline-flex">
+              <span className="relative inline-flex mobile:flex-1 mobile:min-w-0">
                 <select
                   id="pilot-theme"
                   value={selectedOperation?.id || ''}
                   disabled={!data.operations.length}
                   onChange={(event) => setThemeId(event.target.value)}
-                  className="h-[44px] min-w-[180px] rounded-[10px] border border-[#cfd6cc] bg-white ps-[14px] pe-[54px] text-[15px] appearance-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+                  className="h-[44px] min-w-[180px] mobile:w-full mobile:min-w-0 rounded-[10px] border border-[#cfd6cc] bg-white ps-[14px] pe-[54px] text-[15px] appearance-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {!data.operations.length && (
                     <option value="">{tr('pl_theme_none')}</option>
@@ -961,13 +898,20 @@ export function PilotWorkspace() {
           )}
           {studioError && (
             <p className="text-[#b3261e] text-[14px] mt-[12px]" role="alert">
-              {tr('pl_studio_error')}
+              {tr('pl_studio_error')}{' '}
+              <button
+                type="button"
+                className="inline-flex min-h-[44px] items-center underline font-[600]"
+                onClick={() => void mutateStudio()}
+              >
+                {tr('pl_retry')}
+              </button>
             </p>
           )}
           <p className="text-[13px] text-[#5c6a60] mt-[8px]">
             {tr('pl_readonly')}{' '}
             <Link
-              className="underline text-[#2e7d40]"
+              className="inline-flex min-h-[44px] items-center underline text-[#2e7d40]"
               href={'/brands/' + id + '/production'}
             >
               {tr('pl_studio')}
@@ -975,7 +919,7 @@ export function PilotWorkspace() {
             ·{' '}
             <button
               type="button"
-              className="underline text-[#2e7d40]"
+              className="inline-flex min-h-[44px] items-center underline text-[#2e7d40]"
               disabled={busy}
               onClick={() => mutate()}
             >
@@ -1095,7 +1039,7 @@ export function PilotWorkspace() {
                             ),
                           })
                         }
-                        className="inline-flex items-center justify-center gap-[6px] h-[40px] px-[12px] rounded-[10px] border border-[#3d9a50] text-[#2e7d40] bg-white hover:bg-[#e6f3e8] text-[14px] font-[600] disabled:opacity-45 disabled:cursor-not-allowed"
+                        className="inline-flex items-center justify-center gap-[6px] min-h-[44px] px-[12px] rounded-[10px] border border-[#3d9a50] text-[#2e7d40] bg-white hover:bg-[#e6f3e8] text-[14px] font-[600] disabled:opacity-45 disabled:cursor-not-allowed"
                       >
                         <CheckCircleIcon />
                         {approved ? tr('pl_approved') : tr('pl_approve_short')}
@@ -1108,7 +1052,7 @@ export function PilotWorkspace() {
                         onClick={() =>
                           selectedOperation && operationForm(selectedOperation)
                         }
-                        className="inline-flex items-center justify-center gap-[6px] h-[40px] px-[12px] rounded-[10px] border border-[#cfd6cc] text-[#17201a] bg-white hover:bg-[#eef1ee] text-[14px] font-[500] disabled:opacity-45 disabled:cursor-not-allowed"
+                        className="inline-flex items-center justify-center gap-[6px] min-h-[44px] px-[12px] rounded-[10px] border border-[#cfd6cc] text-[#17201a] bg-white hover:bg-[#eef1ee] text-[14px] font-[500] disabled:opacity-45 disabled:cursor-not-allowed"
                       >
                         <WandIcon />
                         {tr('pl_adjust')}
@@ -1233,7 +1177,7 @@ export function PilotWorkspace() {
                               ? tr('pl_running')
                               : tr('pl_paused')}
                           </span>
-                          <span>{operation.data.triggers.join(' · ')}</span>
+                          <span>{operation.data.triggers.map(triggerLabel).join(' · ')}</span>
                           {operation.nextAt && (
                             <span>
                               {tr('pl_next')}:{' '}
@@ -1370,7 +1314,7 @@ export function PilotWorkspace() {
                               {simulation.paused
                                 ? ' · ' + tr('pl_paused')
                                 : ''}{' '}
-                              · {simulation.sourceMode}
+                              · {sourceLabel(simulation.sourceMode)}
                             </span>
                             <span>
                               {tr('pl_sample')}:{' '}
@@ -1418,7 +1362,7 @@ export function PilotWorkspace() {
                           )}
                         </Windowed>
                         <details>
-                          <summary className="cursor-pointer">
+                          <summary className="flex min-h-[44px] cursor-pointer items-center">
                             {tr('pl_history')}
                           </summary>
                           <Windowed

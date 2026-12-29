@@ -22,6 +22,24 @@ const AVATAR_COLORS = [
 
 const firstLetter = (word: string) => (Array.from(word)[0] || '').toUpperCase();
 
+/**
+ * Gravatar URLs are generated server-side for every local signup with
+ * `d=404` (auth.service handleProviderPicture), so an email without a
+ * Gravatar 404s — and with external resources blocked it fails outright.
+ * The browser logs that failed load as a console error on every route
+ * rendering the shell avatar, and `onError` cannot suppress it. Treat a
+ * Gravatar URL as "no picture" and render the initials placeholder
+ * instead; a picture chosen on the Profile page (a local upload) still
+ * wins because it replaces the Gravatar URL before it reaches here.
+ */
+export const isGravatarUrl = (src: string) => {
+  try {
+    return /(^|\.)gravatar\.com$/i.test(new URL(src).hostname);
+  } catch {
+    return false;
+  }
+};
+
 /** First and last initial of a name, or of an email's local part ("rick.smith@" → "RS"). */
 export const avatarInitials = (name?: string | null, email?: string | null) => {
   const source = name?.trim() || email?.split('@')[0] || '';
@@ -49,18 +67,19 @@ export const UserAvatar: FC<{
   /** Accessible name; omit when the avatar sits inside an already-labelled control. */
   alt?: string;
 }> = ({ src, name, email, size = 28, className, alt }) => {
-  // Gravatar URLs are stored with d=404, so an email without a Gravatar
-  // returns an error instead of an image: fall back to the initials.
+  // A stored picture URL can still be dead (deleted upload, provider CDN):
+  // fall back to the initials instead of a broken image.
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const style = { width: size, height: size };
+  const imageSrc = src && !isGravatarUrl(src) ? src : null;
 
-  if (src && failedSrc !== src) {
+  if (imageSrc && failedSrc !== imageSrc) {
     return (
       // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/no-noninteractive-element-interactions -- arbitrary avatar URLs; onError is a load event, not a user interaction
       <img
-        src={src}
+        src={imageSrc}
         alt={alt || ''}
-        onError={() => setFailedSrc(src)}
+        onError={() => setFailedSrc(imageSrc)}
         className={clsx('rounded-full object-cover shrink-0', className)}
         style={style}
       />

@@ -21,13 +21,13 @@ import { modeloB } from './theme';
  * Instagram profile grid. Profile identity comes from the connected
  * Instagram integration when there is one; nothing is fabricated.
  */
-const STATUS_META: Record<string, { color: string; label: string }> = {
-  SCHEDULED: { color: modeloB.green, label: 'Agendado' },
-  PUBLISHING: { color: modeloB.green, label: 'Publicando' },
-  PUBLISHED: { color: modeloB.blue, label: 'Publicado' },
-  DRAFT: { color: modeloB.orange, label: 'Rascunho' },
-  IN_REVIEW: { color: modeloB.orange, label: 'Em revisão' },
-  FAILED: { color: '#d64545', label: 'Falhou' },
+const STATUS_META: Record<string, { color: string; labelKey: string; label: string }> = {
+  SCHEDULED: { color: modeloB.green, labelKey: 'scheduled', label: 'Agendado' },
+  PUBLISHING: { color: modeloB.green, labelKey: 'publishing', label: 'Publicando' },
+  PUBLISHED: { color: modeloB.blue, labelKey: 'published', label: 'Publicado' },
+  DRAFT: { color: modeloB.orange, labelKey: 'draft', label: 'Rascunho' },
+  IN_REVIEW: { color: modeloB.orange, labelKey: 'in_review', label: 'Em revisão' },
+  FAILED: { color: '#d64545', labelKey: 'failed', label: 'Falhou' },
 };
 
 const InstagramGlyph: FC = () => (
@@ -49,7 +49,8 @@ const InstagramGlyph: FC = () => (
 export const InstagramPreview: FC = () => {
   const t = useT();
   const mediaDir = useMediaDirectory();
-  const { posts, integrations, timezone } = useCalendar();
+  const { posts, integrations, timezone, loading, error, reloadCalendarView } =
+    useCalendar();
 
   const instagram = integrations.find((integration) =>
     integration.identifier?.toLowerCase().includes('instagram')
@@ -82,7 +83,7 @@ export const InstagramPreview: FC = () => {
 
   return (
     <section
-      className="flex flex-col min-h-0 border p-[20px]"
+      className="flex flex-col min-h-0 min-w-0 border p-[20px] mobile:p-[14px]"
       style={{
         backgroundColor: '#f4f4f2',
         borderColor: modeloB.border,
@@ -139,7 +140,39 @@ export const InstagramPreview: FC = () => {
         </div>
 
         <div className="mt-[14px] flex-1 min-h-0 overflow-y-auto">
-          {cards.length === 0 ? (
+          {error ? (
+            <div className="px-[16px] py-[32px] text-center" role="alert">
+              <p className="text-[13px]" style={{ color: modeloB.muted }}>
+                {t(
+                  'modelo_b_preview_load_failed',
+                  'Não foi possível carregar a prévia agora.'
+                )}
+              </p>
+              <button
+                type="button"
+                onClick={() => void reloadCalendarView()}
+                className="mt-[12px] min-h-[44px] rounded-[10px] px-[18px] text-[14px] font-[600] text-white"
+                style={{ backgroundColor: modeloB.greenDark }}
+              >
+                {t('retry', 'Tentar novamente')}
+              </button>
+            </div>
+          ) : loading && cards.length === 0 ? (
+            <div
+              className="grid grid-cols-3 gap-[2px]"
+              role="status"
+              aria-label={t('loading', 'Carregando')}
+              aria-busy="true"
+            >
+              {Array.from({ length: 9 }).map((_, i) => (
+                <span
+                  key={i}
+                  className="aspect-square animate-pulse bg-[#eef1ee]"
+                  aria-hidden="true"
+                />
+              ))}
+            </div>
+          ) : cards.length === 0 ? (
             <p className="px-[16px] py-[32px] text-center text-[13px]" style={{ color: modeloB.muted }}>
               {t(
                 'modelo_b_preview_no_media',
@@ -155,8 +188,8 @@ export const InstagramPreview: FC = () => {
                   <Link
                     key={card.key}
                     href={`/posts?post=${encodeURIComponent(card.post.id)}`}
-                    className="block group"
-                    title={`${when.format('DD/MM HH:mm')} • ${meta.label}`}
+                    className="block group min-h-[44px]"
+                    title={`${when.format('DD/MM HH:mm')} • ${t(meta.labelKey, meta.label)}`}
                   >
                     <span className="relative block aspect-square overflow-hidden bg-[#eef6ee]">
                       <VideoOrImage
@@ -175,7 +208,7 @@ export const InstagramPreview: FC = () => {
                       className="block px-[4px] py-[3px] text-[10px] font-[600] truncate"
                       style={{ color: meta.color }}
                     >
-                      {when.format('HH:mm')} • {meta.label}
+                      {when.format('HH:mm')} • {t(meta.labelKey, meta.label)}
                     </span>
                   </Link>
                 );

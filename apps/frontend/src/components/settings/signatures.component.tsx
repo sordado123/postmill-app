@@ -71,7 +71,7 @@ const ChannelAvatar: FC<{ channel?: Channel; size?: number }> = ({
   if (!channel?.picture) {
     return (
       <div
-        className="rounded-full bg-newTableHeader shrink-0"
+        className="rounded-full bg-[#eef1ee] shrink-0"
         style={{ width: size, height: size }}
         title={channel?.name}
       />
@@ -165,7 +165,7 @@ const AddOrEditSignature: FC<{
   return (
     <div className="relative flex gap-[20px] flex-col flex-1 pt-0">
       <div>
-        <label className="text-[12px] text-newTableText mb-[6px] block">
+        <label className="text-[12px] text-[#5c6a60] mb-[6px] block">
           {t('name_optional', 'Name (optional)')}
         </label>
         <input
@@ -173,21 +173,21 @@ const AddOrEditSignature: FC<{
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={t('signature_name_placeholder', 'e.g. Brand sign-off')}
-          className="w-full bg-newBgColor border border-newTableBorder rounded-[8px] px-[12px] py-[8px] text-[14px] text-textColor outline-hidden focus:border-btnPrimary"
+          className="w-full bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] px-[12px] py-[8px] text-[14px] text-[#17201a] outline-hidden focus:border-[#3d9a50]"
         />
       </div>
 
       <div>
-        <label className="text-[12px] text-newTableText mb-[6px] block">
+        <label className="text-[12px] text-[#5c6a60] mb-[6px] block">
           {t('content', 'Content')}
         </label>
         <textarea
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          className="min-h-[120px] max-h-[240px] w-full p-[12px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[14px] text-textColor outline-hidden resize-y scrollbar scrollbar-thumb-tableBorder"
+          className="min-h-[120px] max-h-[240px] w-full p-[12px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] text-[14px] text-[#17201a] outline-hidden resize-y scrollbar scrollbar-thumb-tableBorder"
           placeholder={t('write_signature', 'Write your signature...')}
         />
-        <div className="text-[11px] text-newTableText text-end mt-[4px]">
+        <div className="text-[11px] text-[#5c6a60] text-end mt-[4px]">
           {content.length} {t('characters', 'characters')}
         </div>
       </div>
@@ -198,7 +198,7 @@ const AddOrEditSignature: FC<{
 
       {/* Logo / sticker */}
       <div>
-        <label className="text-[12px] text-newTableText mb-[6px] block">
+        <label className="text-[12px] text-[#5c6a60] mb-[6px] block">
           {t('logo_sticker', 'Logo / sticker (optional)')}
         </label>
         {picture ? (
@@ -207,12 +207,12 @@ const AddOrEditSignature: FC<{
             <img
               src={picture.path}
               alt="logo"
-              className="w-[48px] h-[48px] rounded-[8px] object-cover border border-newTableBorder"
+              className="w-[48px] h-[48px] rounded-[8px] object-cover border border-[#e3e8e3]"
             />
             <button
               type="button"
               onClick={logoPicker.open}
-              className="text-[12px] text-btnPrimaryAccent hover:underline"
+              className="text-[12px] text-[#2e7d40] hover:underline"
             >
               {t('replace', 'Replace')}
             </button>
@@ -228,7 +228,7 @@ const AddOrEditSignature: FC<{
           <button
             type="button"
             onClick={logoPicker.open}
-            className="flex items-center gap-[8px] px-[12px] py-[8px] rounded-[8px] border border-dashed border-newTableBorder text-[13px] text-newTableText hover:bg-boxHover transition-colors"
+            className="flex items-center gap-[8px] px-[12px] py-[8px] rounded-[8px] border border-dashed border-[#e3e8e3] text-[13px] text-[#5c6a60] hover:bg-[#e6f3e8] transition-colors"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <rect x="3" y="3" width="18" height="18" rx="2" />
@@ -242,17 +242,17 @@ const AddOrEditSignature: FC<{
 
       {/* Channel scope */}
       <div>
-        <label className="text-[12px] text-newTableText mb-[6px] block">
+        <label className="text-[12px] text-[#5c6a60] mb-[6px] block">
           {t('channel_scope', 'Channel scope')}
         </label>
-        <div className="text-[11px] text-newTableText mb-[8px]">
+        <div className="text-[11px] text-[#5c6a60] mb-[8px]">
           {selected.size === 0
             ? t('applies_all_channels', 'Applies to all channels')
             : t('applies_selected_channels', 'Applies only to the selected channels')}
         </div>
         <div className="flex flex-wrap gap-[8px]">
           {channels.length === 0 && (
-            <span className="text-[12px] text-newTableText">
+            <span className="text-[12px] text-[#5c6a60]">
               {t('no_channels_connected', 'No channels connected yet')}
             </span>
           )}
@@ -266,8 +266,8 @@ const AddOrEditSignature: FC<{
                 className={clsx(
                   'flex items-center gap-[6px] px-[8px] py-[5px] rounded-full border text-[12px] transition-colors',
                   on
-                    ? 'border-btnPrimary bg-btnPrimary/15 text-textColor'
-                    : 'border-newTableBorder text-newTableText hover:bg-boxHover'
+                    ? 'border-[#3d9a50] bg-[#3d9a50]/15 text-[#17201a]'
+                    : 'border-[#e3e8e3] text-[#5c6a60] hover:bg-[#e6f3e8]'
                 )}
               >
                 <ChannelAvatar channel={c} size={18} />
@@ -288,7 +288,7 @@ const AddOrEditSignature: FC<{
           onClick={() => setAutoAdd((v) => !v)}
           className={clsx(
             'relative w-[40px] h-[22px] rounded-full transition-colors shrink-0',
-            autoAdd ? 'bg-btnPrimary' : 'bg-newTableHeader'
+            autoAdd ? 'bg-[#3d9a50]' : 'bg-[#eef1ee]'
           )}
         >
           <span
@@ -299,10 +299,10 @@ const AddOrEditSignature: FC<{
           />
         </button>
         <span className="flex flex-col">
-          <span className="text-[13px] text-textColor">
+          <span className="text-[13px] text-[#17201a]">
             {t('auto_add_signature', 'Auto-add to new posts')}
           </span>
-          <span className="text-[11px] text-newTableText">
+          <span className="text-[11px] text-[#5c6a60]">
             {t('auto_add_hint', 'Automatically appended (with its logo) to posts on matching channels')}
           </span>
         </span>
@@ -401,8 +401,8 @@ export const SignaturesComponent: FC<{
   return (
     <div className="flex flex-col">
       <div className="mb-[16px]">
-        <h3 className="text-[18px] font-semibold text-textColor">{t('signatures', 'Signatures')}</h3>
-        <p className="text-[13px] text-newTableText mt-[4px] max-w-[640px]">
+        <h3 className="text-[18px] font-semibold text-[#17201a]">{t('signatures', 'Signatures')}</h3>
+        <p className="text-[13px] text-[#5c6a60] mt-[4px] max-w-[640px]">
           {t(
             'signatures_description',
             'Create reusable closings or disclaimers that are added automatically to your posts.'
@@ -420,7 +420,7 @@ export const SignaturesComponent: FC<{
               setPage(0);
             }}
             placeholder={t('search_signatures', 'Search signatures...')}
-            className="w-full px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[14px] text-textColor outline-hidden"
+            className="w-full px-[12px] py-[8px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] text-[14px] text-[#17201a] outline-hidden"
           />
         </div>
         <Button onClick={openModal()}>{t('add_signature', 'Add Signature')}</Button>
@@ -431,20 +431,20 @@ export const SignaturesComponent: FC<{
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="h-[72px] bg-newBgColorInner border border-newTableBorder rounded-[12px] animate-pulse"
+              className="h-[72px] bg-white border border-[#e3e8e3] rounded-[12px] animate-pulse"
             />
           ))}
         </div>
       )}
 
       {!isLoading && error && (
-        <div className="bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[24px] flex flex-col items-center gap-[12px]">
+        <div className="bg-white border border-[#e3e8e3] rounded-[12px] p-[24px] flex flex-col items-center gap-[12px]">
           <span className="text-[14px] text-dangerText">
             {t('failed_loading_signatures', 'Failed to load signatures')}
           </span>
           <button
             onClick={() => mutate()}
-            className="text-[13px] bg-newBgColor border border-newTableBorder rounded-[8px] px-[16px] py-[8px] hover:bg-boxHover transition-colors"
+            className="text-[13px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] px-[16px] py-[8px] hover:bg-[#e6f3e8] transition-colors"
           >
             {t('try_again', 'Try again')}
           </button>
@@ -452,11 +452,11 @@ export const SignaturesComponent: FC<{
       )}
 
       {!isLoading && !error && (!data || data.length === 0) && (
-        <div className="bg-newBgColorInner border border-newTableBorder rounded-[12px] flex flex-col items-center py-[40px] gap-[16px]">
-          <div className="text-newTableText text-[14px]">
+        <div className="bg-white border border-[#e3e8e3] rounded-[12px] flex flex-col items-center py-[40px] gap-[16px]">
+          <div className="text-[#5c6a60] text-[14px]">
             {t('no_signatures', 'No signatures yet')}
           </div>
-          <p className="text-[12px] text-newTableText max-w-[400px] text-center">
+          <p className="text-[12px] text-[#5c6a60] max-w-[400px] text-center">
             {t(
               'signatures_empty_hint',
               'Signatures let you add consistent branding, disclaimers, or calls-to-action to the end of your posts.'
@@ -477,7 +477,7 @@ export const SignaturesComponent: FC<{
             return (
               <div
                 key={sig.id}
-                className="flex items-center gap-[14px] bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[14px]"
+                className="flex items-center gap-[14px] bg-white border border-[#e3e8e3] rounded-[12px] p-[14px]"
               >
                 {/* Logo */}
                 {sig.picture?.path ? (
@@ -485,10 +485,10 @@ export const SignaturesComponent: FC<{
                   <img
                     src={sig.picture.path}
                     alt=""
-                    className="w-[44px] h-[44px] rounded-[8px] object-cover border border-newTableBorder shrink-0"
+                    className="w-[44px] h-[44px] rounded-[8px] object-cover border border-[#e3e8e3] shrink-0"
                   />
                 ) : (
-                  <div className="w-[44px] h-[44px] rounded-[8px] bg-newTableHeader flex items-center justify-center shrink-0 text-newTableText">
+                  <div className="w-[44px] h-[44px] rounded-[8px] bg-[#eef1ee] flex items-center justify-center shrink-0 text-[#5c6a60]">
                     <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
                       <path
                         d="M1.62 13.46C4.99 11.17 6.13 2.73 2.43 2.54c-2.7-.13-.9 4.45 1.62 8.9.39.69 1.04.58 1.3.45.89-.45 1.14-2.59 1.6-3 .46-.4 1.04-.43 1.55.34.63.89 1.16.75 1.55.54.56-.31 1.27-1.48 2.15-.54.58.62.31 1.3 2.72 1.03"
@@ -503,24 +503,24 @@ export const SignaturesComponent: FC<{
                 {/* Name + preview */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-[8px]">
-                    <span className="text-[14px] text-textColor truncate">
+                    <span className="text-[14px] text-[#17201a] truncate">
                       {sig.name || sig.content.slice(0, 40) + (sig.content.length > 40 ? '…' : '')}
                     </span>
                     {sig.autoAdd && (
-                      <span className="text-[10px] px-[6px] py-[2px] rounded-full bg-btnPrimary/15 text-btnPrimaryAccent shrink-0">
+                      <span className="text-[10px] px-[6px] py-[2px] rounded-full bg-[#3d9a50]/15 text-[#2e7d40] shrink-0">
                         {t('auto', 'Auto')}
                       </span>
                     )}
                   </div>
                   {sig.name && (
-                    <div className="text-[12px] text-newTableText truncate" title={sig.content}>
+                    <div className="text-[12px] text-[#5c6a60] truncate" title={sig.content}>
                       {sig.content.slice(0, 70)}
                       {sig.content.length > 70 ? '…' : ''}
                     </div>
                   )}
                   <div className="flex items-center gap-[8px] mt-[6px]">
                     {scoped.length === 0 ? (
-                      <span className="text-[11px] text-newTableText">
+                      <span className="text-[11px] text-[#5c6a60]">
                         {t('all_channels', 'All channels')}
                       </span>
                     ) : (
@@ -529,13 +529,13 @@ export const SignaturesComponent: FC<{
                           <ChannelAvatar key={c.id} channel={c} size={20} />
                         ))}
                         {scoped.length > 5 && (
-                          <span className="text-[11px] text-newTableText ps-[10px]">
+                          <span className="text-[11px] text-[#5c6a60] ps-[10px]">
                             +{scoped.length - 5}
                           </span>
                         )}
                       </div>
                     )}
-                    <span className="text-[11px] text-newTableText">
+                    <span className="text-[11px] text-[#5c6a60]">
                       · {sig.usageCount || 0} {t('uses', 'uses')}
                     </span>
                   </div>
@@ -546,14 +546,14 @@ export const SignaturesComponent: FC<{
                   {!!appendSignature && (
                     <button
                       onClick={applySignature(sig)}
-                      className="text-[12px] text-btnPrimaryAccent hover:underline"
+                      className="text-[12px] text-[#2e7d40] hover:underline"
                     >
                       {t('use', 'Use')}
                     </button>
                   )}
                   <button
                     onClick={openModal(sig)}
-                    className="text-[12px] text-textColor hover:underline"
+                    className="text-[12px] text-[#17201a] hover:underline"
                   >
                     {t('edit', 'Edit')}
                   </button>
@@ -569,8 +569,8 @@ export const SignaturesComponent: FC<{
           })}
 
           {totalPages > 1 && (
-            <div className="flex items-center justify-between mt-[8px] pt-[12px] border-t border-newTableBorder">
-              <div className="text-[12px] text-newTableText">
+            <div className="flex items-center justify-between mt-[8px] pt-[12px] border-t border-[#e3e8e3]">
+              <div className="text-[12px] text-[#5c6a60]">
                 {t('page_of', 'Page {{page}} of {{total}}', {
                   page: String(page + 1),
                   total: String(totalPages),
@@ -580,14 +580,14 @@ export const SignaturesComponent: FC<{
                 <button
                   onClick={() => setPage((p) => Math.max(0, p - 1))}
                   disabled={page === 0}
-                  className="px-[12px] py-[6px] text-[13px] bg-newBgColor border border-newTableBorder rounded-[8px] disabled:opacity-40"
+                  className="px-[12px] py-[6px] text-[13px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] disabled:opacity-40"
                 >
                   {t('previous', 'Previous')}
                 </button>
                 <button
                   onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
                   disabled={page >= totalPages - 1}
-                  className="px-[12px] py-[6px] text-[13px] bg-newBgColor border border-newTableBorder rounded-[8px] disabled:opacity-40"
+                  className="px-[12px] py-[6px] text-[13px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] disabled:opacity-40"
                 >
                   {t('next', 'Next')}
                 </button>

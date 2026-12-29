@@ -307,7 +307,7 @@ export const CommentInbox: FC = () => {
   const syncAction = (
     <div className="flex items-center gap-[8px] shrink-0">
       {lastSynced && (
-        <span className="text-[11px] text-newTableText">
+        <span className="text-[11px] text-[#5c6a60]">
           {t('comment_inbox.last_synced', 'Last synced')}: {dayjs(lastSynced).format('HH:mm')}
         </span>
       )}
@@ -315,7 +315,7 @@ export const CommentInbox: FC = () => {
         <button
           onClick={handleSyncNow}
           disabled={syncing}
-          className="h-[36px] px-[14px] bg-btnPrimary text-white text-[13px] font-medium rounded-[8px] transition-colors hover:bg-btnPrimary/90 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="h-[36px] px-[14px] bg-[#3d9a50] text-white text-[13px] font-[600] rounded-full hover:bg-[#2e7d40] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {syncing
             ? t('comment_inbox.syncing', 'Syncing...')
@@ -338,7 +338,7 @@ export const CommentInbox: FC = () => {
           fill="none"
           stroke="currentColor"
           strokeWidth={2}
-          className="absolute inset-s-[10px] top-1/2 -translate-y-1/2 pointer-events-none text-newTableText"
+          className="absolute inset-s-[10px] top-1/2 -translate-y-1/2 pointer-events-none text-[#5c6a60]"
           aria-hidden="true"
         >
           <path
@@ -353,14 +353,14 @@ export const CommentInbox: FC = () => {
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t('comment_inbox.search', 'Search the inbox…')}
           aria-label={t('comment_inbox.search', 'Search the inbox…')}
-          className="w-[190px] h-[42px] ps-[32px] pe-[26px] rounded-[8px] bg-newBgColorInner border border-newTableBorder text-[14px] text-textColor outline-hidden focus:border-btnPrimary placeholder:text-newTableText"
+          className="w-[190px] h-[42px] ps-[32px] pe-[26px] rounded-[8px] bg-white border border-[#e3e8e3] text-[14px] text-[#17201a] outline-hidden focus:border-[#3d9a50] placeholder:text-[#5c6a60]"
         />
         {!!search && (
           <button
             type="button"
             aria-label={t('clear_search', 'Clear search')}
             onClick={() => setSearch('')}
-            className="absolute inset-e-[7px] top-1/2 -translate-y-1/2 w-[18px] h-[18px] flex items-center justify-center rounded-full text-newTableText hover:bg-boxFocused hover:text-textColor transition-all"
+            className="absolute inset-e-[7px] top-1/2 -translate-y-1/2 w-[18px] h-[18px] flex items-center justify-center rounded-full text-[#5c6a60] hover:bg-[#e6f3e8] hover:text-[#17201a] transition-all"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -407,14 +407,14 @@ export const CommentInbox: FC = () => {
             updateFilters({ priority: priority as ReplyFilters['priority'] })
           }
           actions={
-            <label className="flex items-center gap-[8px] text-[13px] text-newTableText cursor-pointer select-none shrink-0">
+            <label className="flex items-center gap-[8px] text-[13px] text-[#5c6a60] cursor-pointer select-none shrink-0">
               <input
                 type="checkbox"
                 className="sr-only peer"
                 checked={prioritySort}
                 onChange={(e) => setPrioritySort(e.target.checked)}
               />
-              <div className="relative w-[36px] h-[20px] shrink-0 bg-newTableBorder rounded-full peer-checked:bg-btnPrimary after:content-[''] after:absolute after:top-[2px] after:inset-s-[2px] after:bg-white after:rounded-full after:h-[16px] after:w-[16px] after:transition-all peer-checked:after:translate-x-full peer-focus-visible:ring-2 peer-focus-visible:ring-btnPrimary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-newBgColorInner" />
+              <div className="relative w-[36px] h-[20px] shrink-0 bg-newTableBorder rounded-full peer-checked:bg-[#3d9a50] after:content-[''] after:absolute after:top-[2px] after:inset-s-[2px] after:bg-white after:rounded-full after:h-[16px] after:w-[16px] after:transition-all peer-checked:after:translate-x-full peer-focus-visible:ring-2 peer-focus-visible:ring-btnPrimary peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-newBgColorInner" />
               {t('comment_inbox.sort_priority_first', 'High priority first')}
             </label>
           }
@@ -432,15 +432,15 @@ export const CommentInbox: FC = () => {
             <path d="M7 11V7a5 5 0 0 1 10 0v4" />
           </svg>
         </div>
-        <p className="text-textColor text-[14px] font-medium mb-[8px]">
+        <p className="text-[#17201a] text-[14px] font-medium mb-[8px]">
           {t('comment_inbox.upgrade_required', 'The inbox is a Pro, Team, and Agency feature')}
         </p>
-        <p className="text-newTableText text-[12px] mb-[16px] max-w-[360px]">
+        <p className="text-[#5c6a60] text-[12px] mb-[16px] max-w-[360px]">
           {t('comment_inbox.upgrade_description', 'Upgrade your plan to manage and reply to comments across all your social channels in one place.')}
         </p>
         <a
           href="/billing"
-          className="px-[20px] py-[8px] bg-btnPrimary text-white text-[13px] font-medium rounded-[8px] transition-colors hover:opacity-80"
+          className="px-[20px] py-[8px] bg-[#3d9a50] text-white text-[13px] font-[600] rounded-full hover:bg-[#2e7d40] transition-colors hover:opacity-80"
         >
           {t('comment_inbox.upgrade_cta', 'Upgrade Plan')}
         </a>
@@ -457,10 +457,10 @@ export const CommentInbox: FC = () => {
             <path d="M12 8v4m0 4h.01" />
           </svg>
         </div>
-        <p className="text-newTableText text-[14px] mb-[12px]">
+        <p className="text-[#5c6a60] text-[14px] mb-[12px]">
           {t('comment_inbox.failed_to_load', 'Failed to load inbox')}
         </p>
-        <p className="text-[12px] text-newTableText/60">{error.message}</p>
+        <p className="text-[12px] text-[#5c6a60]/60">{error.message}</p>
       </div>
     );
   }
@@ -471,12 +471,12 @@ export const CommentInbox: FC = () => {
         {filterBar}
         <div className="space-y-[8px] animate-pulse">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="bg-newBgColorInner rounded-[8px] border border-newTableBorder p-[16px] flex items-start gap-[12px]">
-              <div className="w-[36px] h-[36px] rounded-full bg-newTableHeader shrink-0" />
+            <div key={i} className="bg-white rounded-[8px] border border-[#e3e8e3] p-[16px] flex items-start gap-[12px]">
+              <div className="w-[36px] h-[36px] rounded-full bg-[#eef1ee] shrink-0" />
               <div className="flex-1 space-y-[8px]">
-                <div className="h-[14px] w-[180px] bg-newTableHeader rounded-[4px]" />
-                <div className="h-[12px] w-full bg-newTableHeader rounded-[4px]" />
-                <div className="h-[12px] w-3/4 bg-newTableHeader rounded-[4px]" />
+                <div className="h-[14px] w-[180px] bg-[#eef1ee] rounded-[4px]" />
+                <div className="h-[12px] w-full bg-[#eef1ee] rounded-[4px]" />
+                <div className="h-[12px] w-3/4 bg-[#eef1ee] rounded-[4px]" />
               </div>
             </div>
           ))}
@@ -499,7 +499,7 @@ export const CommentInbox: FC = () => {
       {channelsPausedForComments.length > 0 && (
         <div className="flex flex-wrap items-center gap-[12px] rounded-[8px] border border-priorityMedium/40 bg-priorityMedium/10 px-[14px] py-[12px]">
           <div className="min-w-[220px] flex-1">
-            <p className="text-[13px] font-medium text-textColor">
+            <p className="text-[13px] font-medium text-[#17201a]">
               {t(
                 'comment_inbox.reconnect_required_title',
                 'Comment sync and replies are paused for {{channels}}',
@@ -510,7 +510,7 @@ export const CommentInbox: FC = () => {
                 }
               )}
             </p>
-            <p className="mt-[2px] text-[12px] text-newTableText">
+            <p className="mt-[2px] text-[12px] text-[#5c6a60]">
               {t(
                 'comment_inbox.reconnect_required_description',
                 'Reconnect to grant the permissions comment sync needs. Scheduled publishing keeps working meanwhile.'
@@ -564,29 +564,29 @@ export const CommentInbox: FC = () => {
         {groups.map((group) => (
           <section key={group.key} className="flex flex-col gap-[8px]">
             {group.post && (
-              <div className="flex items-start gap-[10px] rounded-[8px] border border-newTableBorder bg-newBgColor px-[12px] py-[10px]">
+              <div className="flex items-start gap-[10px] rounded-[8px] border border-[#e3e8e3] bg-[#f3f5f3] px-[12px] py-[10px]">
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-[8px] flex-wrap text-[11px] text-newTableText">
-                    <span className="font-medium text-textColor">
+                  <div className="flex items-center gap-[8px] flex-wrap text-[11px] text-[#5c6a60]">
+                    <span className="font-medium text-[#17201a]">
                       {t('comment_inbox.on_this_post', 'On this post')}
                     </span>
                     {group.post.integration?.name && (
                       <span>{group.post.integration.name}</span>
                     )}
                     {group.post.brand?.name && (
-                      <span className="px-[6px] py-px rounded-full border border-newTableBorder">
+                      <span className="px-[6px] py-px rounded-full border border-[#e3e8e3]">
                         {group.post.brand.name}
                       </span>
                     )}
                   </div>
-                  <p className="mt-[2px] text-[13px] text-textColor line-clamp-2">
+                  <p className="mt-[2px] text-[13px] text-[#17201a] line-clamp-2">
                     {/* Post content is stored as HTML; show it as text. */}
                     {(group.post.content &&
                       stripHtmlValidation('none', group.post.content, false, true, false)) ||
                       t('comment_inbox.untitled_post', 'Untitled post')}
                   </p>
                 </div>
-                <span className="shrink-0 text-[11px] text-newTableText">
+                <span className="shrink-0 text-[11px] text-[#5c6a60]">
                   {group.comments.length}{' '}
                   {group.comments.length === 1
                     ? t('comment_inbox.reply_one', 'reply')
@@ -624,7 +624,7 @@ export const CommentInbox: FC = () => {
           <button
             onClick={loadMore}
             disabled={loadingMore}
-            className="self-center px-[20px] py-[8px] bg-btnPrimary text-white text-[13px] font-medium rounded-[8px] transition-colors hover:bg-btnPrimary/90 disabled:opacity-50"
+            className="self-center px-[20px] py-[8px] bg-[#3d9a50] text-white text-[13px] font-[600] rounded-full hover:bg-[#2e7d40] transition-colors disabled:opacity-50"
           >
             {loadingMore
               ? t('loading', 'Loading')

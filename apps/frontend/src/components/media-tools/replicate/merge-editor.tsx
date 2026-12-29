@@ -34,9 +34,9 @@ const TRANSITION_OPTIONS = [
   { value: 'fadegrayscale', label: 'Fade Grayscale', labelKey: 'transition_fade_grayscale' },
 ];
 
-const fieldLabel = 'text-[10px] uppercase tracking-wider text-newTextColor/65';
+const fieldLabel = 'text-[10px] uppercase tracking-wider text-[#17201a]/65';
 const fieldInput =
-  'w-full px-2 py-1 rounded-sm border border-studioBorder bg-newBgColor text-textColor text-xs focus:outline-hidden focus:border-designerAccent';
+  'w-full px-2 py-1 rounded-sm border border-[#e3e8e3] bg-[#f3f5f3] text-[#17201a] text-xs focus:outline-hidden focus:border-designerAccent';
 
 type MergeJobData = { status: string; result: { kind: string; urls: string[] } | null };
 
@@ -256,7 +256,7 @@ export function MergeEditor() {
       {selectedClip ? (
         <div className="space-y-3">
           <div className={fieldLabel}>{t('clip_number', 'Clip {{number}}', { number: selected! + 1 })}</div>
-          <p className="text-[11px] text-newTextColor/60 truncate">{selectedClip.url || selectedClip.fileId}</p>
+          <p className="text-[11px] text-[#17201a]/60 truncate">{selectedClip.url || selectedClip.fileId}</p>
           <div className="grid grid-cols-2 gap-2">
             <div>
               <div className={fieldLabel}>{t('trim_start_s', 'Trim start (s)')}</div>
@@ -284,7 +284,7 @@ export function MergeEditor() {
             </div>
           </div>
           {selected! < clips.length - 1 && transitions[selected!] && (
-            <div className="border-t border-studioBorder pt-3 space-y-2">
+            <div className="border-t border-[#e3e8e3] pt-3 space-y-2">
               <div className={fieldLabel}>{t('transition_to_next_clip', 'Transition → next clip')}</div>
               <select
                 value={transitions[selected!].type}
@@ -316,7 +316,7 @@ export function MergeEditor() {
           </button>
         </div>
       ) : (
-        <p className="text-xs text-newTextColor/65">
+        <p className="text-xs text-[#17201a]/65">
           {t('select_clip_to_trim', 'Select a clip in the strip to trim it or set its transition.')}
         </p>
       )}
@@ -332,7 +332,7 @@ export function MergeEditor() {
       stageClassName="items-stretch! justify-start! flex-col"
     >
       {clips.length === 0 ? (
-        <div className="flex-1 flex items-center justify-center text-newTextColor/65 text-sm">
+        <div className="flex-1 flex items-center justify-center text-[#17201a]/65 text-sm">
           {t('add_up_to_6_clips', 'Add up to 6 video clips to merge them with transitions.')}
         </div>
       ) : (
@@ -345,22 +345,22 @@ export function MergeEditor() {
                   onClick={() => setSelected(idx)}
                   className={`shrink-0 w-40 h-24 rounded-lg border flex flex-col items-center justify-center gap-1 transition-colors ${
                     selected === idx
-                      ? 'border-designerAccent bg-designerAccent/15 text-textColor'
-                      : 'border-studioBorder bg-newBgColorInner text-newTextColor/70 hover:bg-boxHover'
+                      ? 'border-designerAccent bg-designerAccent/15 text-[#17201a]'
+                      : 'border-[#e3e8e3] bg-white text-[#17201a]/70 hover:bg-[#e6f3e8]'
                   }`}
                 >
                   <span className="text-2xl">🎬</span>
                   <span className="text-xs">{t('clip_number', 'Clip {{number}}', { number: idx + 1 })}</span>
                   {(clip.trimStart != null || clip.trimEnd != null) && (
-                    <span className="text-[10px] text-newTextColor/65">
+                    <span className="text-[10px] text-[#17201a]/65">
                       {clip.trimStart ?? 0}s–{clip.trimEnd ?? '∞'}s
                     </span>
                   )}
                 </button>
                 {idx < clips.length - 1 && (
                   <div className="shrink-0 flex flex-col items-center justify-center w-16 text-center">
-                    <span className="text-newTextColor/65 text-lg">⟶</span>
-                    <span className="text-[9px] text-newTextColor/65">{transitions[idx]?.type || 'fade'}</span>
+                    <span className="text-[#17201a]/65 text-lg">⟶</span>
+                    <span className="text-[9px] text-[#17201a]/65">{transitions[idx]?.type || 'fade'}</span>
                   </div>
                 )}
               </React.Fragment>
@@ -371,7 +371,7 @@ export function MergeEditor() {
           {running && !isComplete && (
             <div className="flex items-center gap-2 mt-2">
               <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-designerAccent" />
-              <span className="text-sm text-newTextColor/70">{t('processing_merge', 'Processing merge…')}</span>
+              <span className="text-sm text-[#17201a]/70">{t('processing_merge', 'Processing merge…')}</span>
             </div>
           )}
           {isComplete && jobData?.result?.urls && (

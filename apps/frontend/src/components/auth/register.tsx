@@ -234,13 +234,13 @@ export function Register({ initialError }: { initialError?: string } = {}) {
         <h1 className="text-[28px] font-[500] tracking-[-0.5px]">
           {t('sso_sign_in_failed', 'Sign-in failed')}
         </h1>
-        <p className="text-[14px] text-red-400 break-words">{error.message}</p>
+        <p className="text-[14px] text-red-700 break-words">{error.message}</p>
         <p className="text-[14px]">
           {error.popup
             ? t('sso_close_window', 'You can close this window and try again.')
             : null}
           {!error.popup && (
-            <Link href="/auth/login" className="underline cursor-pointer">
+            <Link href="/auth/login" className="underline cursor-pointer text-[#2e7d40] font-[600]">
               {t('back_to_login', 'Back to login')}
             </Link>
           )}
@@ -384,14 +384,14 @@ export function RegisterAfter({
       >
         <div className="flex flex-col flex-1">
           <div>
-            <h1 className="text-[40px] font-[500] tracking-[-0.8px] text-start cursor-pointer">
+            <h1 className="text-[32px] font-[700] tracking-[-0.5px] text-[#17201a] text-start cursor-pointer">
               {t('sign_up', 'Sign up')}
             </h1>
           </div>
           {nativeError && (
             <div
               role="alert"
-              className="mt-[16px] rounded-[10px] border border-red-500/30 bg-red-500/10 p-3 text-[13px] text-red-400"
+              className="mt-[16px] rounded-[16px] border border-red-500/30 bg-red-500/10 p-3 text-[13px] text-red-700"
             >
               {t(nativeError.key, nativeError.fallback)}
             </div>
@@ -409,7 +409,7 @@ export function RegisterAfter({
                 <div
                   className={`absolute z-1 justify-center items-center w-full start-0 top-[-4px] flex`}
                 >
-                  <div className="px-[16px]">{t('or', 'OR')}</div>
+                  <div className="px-[16px] bg-white text-[#8a978d] text-[12px] font-[600]">{t('or', 'OR')}</div>
                 </div>
               </div>
             )}
@@ -461,7 +461,7 @@ export function RegisterAfter({
                 &nbsp;
                 <a
                   href={ORGANICAT ? "/termos" : "https://postmill.ai/terms"}
-                  className="underline hover:font-bold"
+                  className="underline text-[#2e7d40] font-[600]"
                   rel="nofollow"
                 >
                   {t('terms_of_service', 'Terms of Service')}
@@ -471,7 +471,7 @@ export function RegisterAfter({
                 <a
                   href={ORGANICAT ? "/privacidade" : "https://postmill.ai/privacy"}
                   rel="nofollow"
-                  className="underline hover:font-bold"
+                  className="underline text-[#2e7d40] font-[600]"
                 >
                   {t('privacy_policy', 'Privacy Policy')}
                 </a>
@@ -481,7 +481,7 @@ export function RegisterAfter({
                 <div className="w-full flex">
                   <Button
                     type="submit"
-                    className="flex-1 rounded-[10px] h-[52px]!"
+                    className="flex-1 rounded-full! h-[52px]!"
                     loading={loading}
                   >
                     {t('create_account', 'Create account')}
@@ -492,7 +492,7 @@ export function RegisterAfter({
                   &nbsp;
                   <Link
                     href="/auth/login"
-                    className="underline  cursor-pointer"
+                    className="underline cursor-pointer text-[#2e7d40] font-[600]"
                   >
                     {t('sign_in', 'Sign in')}
                   </Link>

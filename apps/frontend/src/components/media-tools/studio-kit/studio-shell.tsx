@@ -117,7 +117,7 @@ export function StudioShell({ descriptor }: { descriptor: StudioDescriptor }) {
   if (!status) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#2B5CD3]" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#3d9a50]" />
       </div>
     );
   }
@@ -129,10 +129,10 @@ export function StudioShell({ descriptor }: { descriptor: StudioDescriptor }) {
     return (
       <div className="flex flex-col items-center justify-center h-full gap-[14px] text-center px-[20px]">
         <div className="text-[42px]">🎬</div>
-        <h2 className="text-[18px] font-[600] text-textColor">
+        <h2 className="text-[18px] font-[600] text-[#17201a]">
           {translate('studio_not_configured_title', "{{title}} isn't configured", { title })}
         </h2>
-        <p className="text-[13px] text-newTextColor/65 max-w-[360px]">
+        <p className="text-[13px] text-[#17201a]/65 max-w-[360px]">
           {translate(
             'studio_not_configured_body',
             'Add your {{title}} credentials to start generating, then come back here.',
@@ -141,7 +141,7 @@ export function StudioShell({ descriptor }: { descriptor: StudioDescriptor }) {
         </p>
         <a
           href="/settings/content/ai-media"
-          className="mt-[4px] px-[16px] py-[9px] rounded-[8px] bg-[#2B5CD3] text-white text-[13px] font-[500] hover:bg-[#2B5CD3]/80 transition-all"
+          className="mt-[4px] px-[16px] py-[9px] rounded-[8px] bg-[#3d9a50] text-white text-[13px] font-[500] hover:bg-[#3d9a50]/80 transition-all"
         >
           {translate('studio_configure_provider', 'Configure {{title}}', { title })}
         </a>
@@ -152,11 +152,11 @@ export function StudioShell({ descriptor }: { descriptor: StudioDescriptor }) {
   const Custom = tab.custom;
 
   return (
-    <div className={`flex flex-col h-full bg-studioBg ${surface}`}>
-      <div className="flex items-center justify-between gap-[10px] px-[16px] h-[52px] border-b border-studioBorder shrink-0">
+    <div className={`flex flex-col h-full bg-white ${surface}`}>
+      <div className="flex items-center justify-between gap-[10px] px-[16px] h-[52px] border-b border-[#e3e8e3] shrink-0">
         <div className="flex items-center gap-[10px] shrink-0">
           <Logo size={22} className="" />
-          <h1 className="text-[15px] font-[600] text-textColor whitespace-nowrap">{title}</h1>
+          <h1 className="text-[15px] font-[600] text-[#17201a] whitespace-nowrap">{title}</h1>
         </div>
         <div className="flex items-center gap-[8px] min-w-0">
           {/* The 52px header also carries the logo, title and fullscreen button,
@@ -184,7 +184,7 @@ export function StudioShell({ descriptor }: { descriptor: StudioDescriptor }) {
           ) : (
             <div className="max-w-[640px] mx-auto flex flex-col gap-[18px]">
               {tab.description && (
-                <p className="text-[13px] text-newTextColor/70">
+                <p className="text-[13px] text-[#17201a]/70">
                   {translate(studioTabDescKey(keyNs, tab.key), tab.description)}
                 </p>
               )}
@@ -206,7 +206,7 @@ export function StudioShell({ descriptor }: { descriptor: StudioDescriptor }) {
                 type="button"
                 onClick={onGenerate}
                 disabled={!canGenerate || generating}
-                className="self-start px-[20px] py-[10px] rounded-[8px] bg-[#2B5CD3] text-white text-[13px] font-[600] hover:bg-[#2B5CD3]/80 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                className="self-start px-[20px] py-[10px] rounded-[8px] bg-[#3d9a50] text-white text-[13px] font-[600] hover:bg-[#3d9a50]/80 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {generating ? translate('starting_ellipsis', 'Starting…') : translate('generate', 'Generate')}
               </button>
@@ -214,16 +214,16 @@ export function StudioShell({ descriptor }: { descriptor: StudioDescriptor }) {
           )}
         </div>
 
-        <div className="w-[320px] mobile:w-full shrink-0 border-l mobile:border-l-0 mobile:border-t border-studioBorder flex flex-col min-h-0">
-          <div className="flex items-center justify-between px-[14px] h-[44px] border-b border-studioBorder shrink-0">
-            <span className="text-[12px] font-[600] uppercase tracking-wider text-newTableText">
+        <div className="w-[320px] mobile:w-full shrink-0 border-l mobile:border-l-0 mobile:border-t border-[#e3e8e3] flex flex-col min-h-0">
+          <div className="flex items-center justify-between px-[14px] h-[44px] border-b border-[#e3e8e3] shrink-0">
+            <span className="text-[12px] font-[600] uppercase tracking-wider text-[#5c6a60]">
               {translate('studio_render_queue', 'Render queue')}
             </span>
             <button
               type="button"
               onClick={() => mutateJobs()}
               aria-label={translate('studio_refresh_queue', 'Refresh queue')}
-              className="w-[26px] h-[26px] flex items-center justify-center rounded-[6px] text-newTextColor/65 hover:text-textColor hover:bg-boxHover transition-all"
+              className="w-[26px] h-[26px] flex items-center justify-center rounded-[6px] text-[#17201a]/65 hover:text-[#17201a] hover:bg-[#e6f3e8] transition-all"
             >
               ⟳
             </button>

@@ -38,11 +38,11 @@ export const SettingsSubnav: React.FC<{ items: SettingsSubnavItem[] }> = ({ item
           aria-current={active ? 'page' : undefined}
           data-overflow-slot={slotProps['data-overflow-slot']}
           className={clsx(
-            'text-[13px] px-[16px] py-[8px] rounded-t-[4px] whitespace-nowrap transition-colors',
+            'text-[13px] px-[16px] py-[8px] rounded-full whitespace-nowrap transition-colors',
             slotProps.className,
             active
-              ? 'bg-newBgColorInner border border-newTableBorder border-b-transparent text-textColor'
-              : 'text-newTableText hover:text-textColor'
+              ? 'bg-[#3d9a50] border border-[#3d9a50] text-white font-[600]'
+              : 'border border-[#e3e8e3] bg-white text-[#5c6a60] hover:bg-[#e6f3e8] hover:text-[#2e7d40]'
           )}
         >
           {item.label}

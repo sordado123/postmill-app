@@ -653,10 +653,10 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
         <label className="text-[14px] font-[500]">
           {field.label}
           {field.optional && (
-            <span className="text-[12px] text-newTableText font-[400]"> ({t('optional', 'optional')})</span>
+            <span className="text-[12px] text-[#5c6a60] font-[400]"> ({t('optional', 'optional')})</span>
           )}
         </label>
-        <div className="bg-newBgColorInner h-[42px] border-newTableBorder border rounded-[8px] text-textColor flex items-center justify-center">
+        <div className="bg-white h-[42px] border-[#e3e8e3] border rounded-[8px] text-[#17201a] flex items-center justify-center">
           <input
             type={field.secret ? 'password' : 'text'}
             // Keep browser password managers out of credential fields —
@@ -665,14 +665,14 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
             // (observed live: test@test.com sitting in the App ID box).
             autoComplete="off"
             name={`cred_${field.key}_${identifier}`}
-            className="h-full bg-transparent outline-hidden flex-1 text-[14px] text-textColor placeholder-textColor px-[16px]"
+            className="h-full bg-transparent outline-hidden flex-1 text-[14px] text-[#17201a] placeholder-textColor px-[16px]"
             placeholder={(isExtra ? '' : credentialPlaceholder) || field.placeholder || ''}
             value={value}
             onChange={(e) => setValue(e.target.value)}
           />
         </div>
         {field.help && (
-          <div className="text-[12px] text-newTableText">{field.help}</div>
+          <div className="text-[12px] text-[#5c6a60]">{field.help}</div>
         )}
       </div>
     );
@@ -686,7 +686,7 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
         href={appLink.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-[12px] text-textColor underline hover:opacity-80"
+        className="text-[12px] text-[#17201a] underline hover:opacity-80"
       >
         {appLink.label}
       </a>
@@ -694,11 +694,11 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
   );
 
   const setupStepsBlock = !!setup?.setupSteps?.length && (
-    <div className="flex flex-col gap-[6px] bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[12px]">
+    <div className="flex flex-col gap-[6px] bg-white border border-[#e3e8e3] rounded-[8px] p-[12px]">
       <label className="text-[13px] font-[500]">{t('setup_steps', 'How to set this up')}</label>
       <ol className="flex flex-col gap-[4px] list-decimal ps-[18px]">
         {setup.setupSteps!.map((step, idx) => (
-          <li key={idx} className="text-[13px] text-newTableText">
+          <li key={idx} className="text-[13px] text-[#5c6a60]">
             {step}
           </li>
         ))}
@@ -755,7 +755,7 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
       >
         <span
           className={`relative w-[40px] h-[22px] rounded-full transition-colors ${
-            enabled ? 'bg-btnPrimary' : 'bg-newTableBorder'
+            enabled ? 'bg-[#3d9a50]' : 'bg-newTableBorder'
           }`}
         >
           <span
@@ -778,12 +778,12 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
   const directFieldsBlock = directFields?.map((field) => (
     <div key={field.key} className="flex flex-col gap-[6px]">
       <label className="text-[14px] font-[500]">{field.label}</label>
-      <div className="bg-newBgColorInner h-[42px] border-newTableBorder border rounded-[8px] text-textColor flex items-center justify-center">
+      <div className="bg-white h-[42px] border-[#e3e8e3] border rounded-[8px] text-[#17201a] flex items-center justify-center">
         <input
           type={field.type === 'password' ? 'password' : 'text'}
           autoComplete="off"
           name={`direct_${field.key}_${identifier}`}
-          className="h-full bg-transparent outline-hidden flex-1 text-[14px] text-textColor placeholder-textColor px-[16px]"
+          className="h-full bg-transparent outline-hidden flex-1 text-[14px] text-[#17201a] placeholder-textColor px-[16px]"
           value={directValues[field.key] || ''}
           onChange={(e) =>
             setDirectValues((prev) => ({ ...prev, [field.key]: e.target.value }))
@@ -798,7 +798,7 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
       type="button"
       onClick={handleDirectConnect}
       disabled={saving || connecting}
-      className="w-full h-[44px] rounded-[8px] bg-btnPrimary text-white text-[14px] font-[500] whitespace-nowrap truncate hover:opacity-90 transition-opacity disabled:opacity-50"
+      className="w-full h-[44px] rounded-[8px] bg-[#3d9a50] text-white text-[14px] font-[500] whitespace-nowrap truncate hover:opacity-90 transition-opacity disabled:opacity-50"
     >
       {connecting
         ? t('connecting', 'Connecting...')
@@ -808,7 +808,7 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
   const connectBlock = showConnect && (
     <div className="flex flex-col gap-[6px]">
       {connectedChannels.length > 0 && (
-        <div className="flex items-center gap-[8px] rounded-[8px] border border-newTableBorder bg-newBgColorInner px-[12px] py-[10px]">
+        <div className="flex items-center gap-[8px] rounded-[8px] border border-[#e3e8e3] bg-white px-[12px] py-[10px]">
           <svg
             width="16"
             height="16"
@@ -822,7 +822,7 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
               clipRule="evenodd"
             />
           </svg>
-          <span className="text-[13px] text-textColor">
+          <span className="text-[13px] text-[#17201a]">
             {t('connected_as', 'Connected as {{name}}', {
               name: connectedChannels.map((ch) => ch.name).join(', '),
             })}
@@ -833,7 +833,7 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
         type="button"
         onClick={handleConnect}
         disabled={saving || connecting}
-        className="w-full h-[44px] rounded-[8px] bg-btnPrimary text-white text-[14px] font-[500] whitespace-nowrap truncate hover:opacity-90 transition-opacity disabled:opacity-50"
+        className="w-full h-[44px] rounded-[8px] bg-[#3d9a50] text-white text-[14px] font-[500] whitespace-nowrap truncate hover:opacity-90 transition-opacity disabled:opacity-50"
       >
         {connecting
           ? t('connecting', 'Conectando...')
@@ -846,7 +846,7 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
               : t('connect_with_provider', 'Connect with {{provider}}', { provider: providerName })}
       </button>
       {isInstanceAdmin && platformConfigured && (
-        <div className="text-[12px] text-newTableText text-center">
+        <div className="text-[12px] text-[#5c6a60] text-center">
           {t('uses_postmill_app_no_setup', 'Uses the Postmill app — no setup needed')}
         </div>
       )}
@@ -859,23 +859,23 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
     <div className="flex flex-col gap-[6px]">
       <label className="text-[13px] font-[500]">{t('callback_url', 'Callback URL')}</label>
       <div className="flex gap-[8px] items-center">
-        <div className="bg-newBgColorInner h-[42px] border-newTableBorder border rounded-[8px] text-textColor flex items-center justify-center flex-1 min-w-0">
+        <div className="bg-white h-[42px] border-[#e3e8e3] border rounded-[8px] text-[#17201a] flex items-center justify-center flex-1 min-w-0">
           <input
             readOnly
-            className="h-full bg-transparent outline-hidden flex-1 min-w-0 text-[14px] text-textColor placeholder-textColor px-[16px]"
+            className="h-full bg-transparent outline-hidden flex-1 min-w-0 text-[14px] text-[#17201a] placeholder-textColor px-[16px]"
             value={callbackUrl}
           />
         </div>
         <Button
           type="button"
-          className="bg-transparent! border border-newTableBorder text-textColor text-[12px] whitespace-nowrap"
+          className="bg-transparent! border border-[#e3e8e3] text-[#17201a] text-[12px] whitespace-nowrap"
           onClick={handleCopyCallback}
         >
           {callbackCopied ? t('copied', 'Copied') : t('copy', 'Copy')}
         </Button>
       </div>
       {setup?.callbackInstructions && (
-        <div className="text-[12px] text-newTableText">{setup.callbackInstructions}</div>
+        <div className="text-[12px] text-[#5c6a60]">{setup.callbackInstructions}</div>
       )}
     </div>
   );
@@ -883,7 +883,7 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
   const scopesBlock = !!defaultScopes && (
     <div className="flex flex-col gap-[4px]">
       <label className="text-[13px] font-[500]">{t('default_scopes', "Permissions we'll request")}</label>
-      <div className="text-[12px] text-newTableText break-words">{defaultScopes}</div>
+      <div className="text-[12px] text-[#5c6a60] break-words">{defaultScopes}</div>
     </div>
   );
 
@@ -896,7 +896,7 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
       <textarea
         value={editSetupNotes}
         onChange={(e) => setEditSetupNotes(e.target.value)}
-        className="p-[8px] rounded-[8px] border border-newTableBorder bg-bgInput text-textColor min-h-[80px] text-[14px]"
+        className="p-[8px] rounded-[8px] border border-[#e3e8e3] bg-bgInput text-[#17201a] min-h-[80px] text-[14px]"
         rows={3}
       />
     </div>
@@ -920,7 +920,7 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
         >
           <span
             className={`relative w-[40px] h-[22px] rounded-full transition-colors ${
-              vpnEnabled ? 'bg-btnPrimary' : 'bg-newTableBorder'
+              vpnEnabled ? 'bg-[#3d9a50]' : 'bg-newTableBorder'
             }`}
           >
             <span
@@ -929,7 +929,7 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
               }`}
             />
           </span>
-          <span className="text-[14px] text-textColor">
+          <span className="text-[14px] text-[#17201a]">
             {vpnEnabled ? t('enabled', 'Enabled') : t('disabled', 'Disabled')}
           </span>
         </button>
@@ -952,7 +952,7 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
       <div className="flex gap-[8px]">
         <Button
           type="button"
-          className="bg-transparent! border border-newTableBorder text-textColor"
+          className="bg-transparent! border border-[#e3e8e3] text-[#17201a]"
           onClick={onClose}
         >
           {t('cancel', 'Cancel')}
@@ -972,7 +972,7 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
             {isConfigured && (
               <Button
                 type="button"
-                className="bg-transparent! border border-newTableBorder text-textColor text-[12px]"
+                className="bg-transparent! border border-[#e3e8e3] text-[#17201a] text-[12px]"
                 onClick={handleTest}
               >
                 {t('test', 'Test')}
@@ -1003,7 +1003,7 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
         <div className="flex gap-[8px]">
           <Button
             type="button"
-            className="bg-transparent! border border-newTableBorder text-textColor"
+            className="bg-transparent! border border-[#e3e8e3] text-[#17201a]"
             onClick={() => setTokenNonce(null)}
           >
             {t('back', 'Back')}
@@ -1019,7 +1019,7 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
     if (hasPlatformApp || directFields) {
       return (
         <div className="flex flex-col gap-[16px] min-w-[460px] mobile:min-w-0">
-          <div className="text-center text-[13px] text-newTableText">
+          <div className="text-center text-[13px] text-[#5c6a60]">
             {t('connect_steps_simple', '1 Conectar · 2 Autorizar · 3 Escolher a conta')}
           </div>
           {directFieldsBlock}
@@ -1027,7 +1027,7 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
           {connectBlock}
           <Button
             type="button"
-            className="bg-transparent! border border-newTableBorder text-textColor"
+            className="bg-transparent! border border-[#e3e8e3] text-[#17201a]"
             onClick={onClose}
           >
             {t('cancel', 'Cancelar')}
@@ -1037,15 +1037,15 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
     }
     return (
       <div className="flex flex-col gap-[16px] min-w-[460px] mobile:min-w-0 text-center">
-        <div className="text-[15px] font-[500] text-textColor">
+        <div className="text-[15px] font-[500] text-[#17201a]">
           {providerName} — {t('coming_soon', 'Em breve')}
         </div>
-        <p className="text-[13px] text-newTableText">
+        <p className="text-[13px] text-[#5c6a60]">
           {t('coming_soon_desc', 'Este canal ainda não está disponível. Avisaremos quando abrir.')}
         </p>
         <Button
           type="button"
-          className="bg-transparent! border border-newTableBorder text-textColor"
+          className="bg-transparent! border border-[#e3e8e3] text-[#17201a]"
           onClick={onClose}
         >
           {t('close', 'Fechar')}
@@ -1063,12 +1063,12 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
         {nameBlock}
         {connectBlock}
         {enabledBlock}
-        <div className="rounded-[8px] border border-newTableBorder">
+        <div className="rounded-[8px] border border-[#e3e8e3]">
           <button
             type="button"
             aria-expanded={showAdvanced}
             onClick={() => setShowAdvanced((v) => !v)}
-            className="flex w-full items-center justify-between px-[12px] py-[10px] text-[13px] font-[500] text-textColor"
+            className="flex w-full items-center justify-between px-[12px] py-[10px] text-[13px] font-[500] text-[#17201a]"
           >
             {t('advanced', 'Advanced')}
             <svg
@@ -1086,7 +1086,7 @@ export const ChannelConfigForm: FC<ChannelConfigFormProps> = ({
             </svg>
           </button>
           {showAdvanced && (
-            <div className="flex flex-col gap-[12px] border-t border-newTableBorder p-[12px]">
+            <div className="flex flex-col gap-[12px] border-t border-[#e3e8e3] p-[12px]">
               {setupStepsBlock}
               {versionBlock}
               {credentialFieldsBlock}

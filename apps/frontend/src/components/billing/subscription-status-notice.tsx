@@ -37,7 +37,7 @@ export const SubscriptionStatusNotice: React.FC<{
       role="status"
       data-subscription-state={state}
       className={clsx(
-        'rounded-[4px] border p-[16px] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-[12px]',
+        'rounded-[16px] border p-[16px] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-[12px]',
         isGrace
           ? 'bg-amber-500/10 border-amber-500/20'
           : 'bg-red-500/10 border-red-500/20',

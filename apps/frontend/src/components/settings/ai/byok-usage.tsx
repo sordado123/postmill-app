@@ -40,11 +40,11 @@ export function ByokUsage() {
   if (!allowed) return null;
 
   return (
-    <section className="flex flex-col gap-[12px] rounded-[12px] border border-newTableBorder bg-newBgColorInner p-[20px]">
-      <h3 className="text-[16px] font-semibold text-textColor">
+    <section className="flex flex-col gap-[12px] rounded-[12px] border border-[#e3e8e3] bg-white p-[20px]">
+      <h3 className="text-[16px] font-semibold text-[#17201a]">
         {t('byok_usage_title', 'Recent AI usage')}
       </h3>
-      <p className="text-[13px] text-newTableText">
+      <p className="text-[13px] text-[#5c6a60]">
         {t('byok_usage_help', 'Last 100 records. USD estimates are charged by your provider. Unknown cost does not mean free. No AI credits are sold here.')}
       </p>
       <DataTable<Entry>

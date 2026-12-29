@@ -56,41 +56,41 @@ export const TemplateStoreCallback = () => {
 
   return (
     <div className="min-h-[55vh] flex items-center justify-center p-[20px]">
-      <section className="w-full max-w-[520px] rounded-[12px] border border-newTableBorder bg-newBgColorInner p-[28px] text-center" aria-live="polite">
+      <section className="w-full max-w-[520px] rounded-[12px] border border-[#e3e8e3] bg-white p-[28px] text-center" aria-live="polite">
         {!result && !failed && (
           <>
-            <div className="mx-auto w-[32px] h-[32px] rounded-full border-[3px] border-newTableBorder border-t-btnPrimary animate-spin" aria-hidden="true" />
-            <h1 className="mt-[20px] text-[21px] font-[650] text-textColor">{t('template_store_callback_loading', 'Finishing your store connection…')}</h1>
-            <p className="mt-[8px] text-[13px] leading-[1.6] text-newTableText">{t('template_store_callback_loading_description', 'Keep this window open while Postmill verifies the organization and publishing grant.')}</p>
+            <div className="mx-auto w-[32px] h-[32px] rounded-full border-[3px] border-[#e3e8e3] border-t-btnPrimary animate-spin" aria-hidden="true" />
+            <h1 className="mt-[20px] text-[21px] font-[650] text-[#17201a]">{t('template_store_callback_loading', 'Finishing your store connection…')}</h1>
+            <p className="mt-[8px] text-[13px] leading-[1.6] text-[#5c6a60]">{t('template_store_callback_loading_description', 'Keep this window open while Postmill verifies the organization and publishing grant.')}</p>
           </>
         )}
         {result?.paired && (
           <>
             <div className="mx-auto w-[42px] h-[42px] rounded-full bg-(--positive)/10 text-(--positive) flex items-center justify-center text-[22px]" aria-hidden="true">✓</div>
-            <h1 className="mt-[18px] text-[22px] font-[650] text-textColor">{t('template_store_callback_success', 'Store connected')}</h1>
-            <p className="mt-[8px] text-[13px] text-newTableText">{t('template_store_callback_success_description', '{{account}} can now receive design submissions from this workspace.', { account: result.accountName })}</p>
+            <h1 className="mt-[18px] text-[22px] font-[650] text-[#17201a]">{t('template_store_callback_success', 'Store connected')}</h1>
+            <p className="mt-[8px] text-[13px] text-[#5c6a60]">{t('template_store_callback_success_description', '{{account}} can now receive design submissions from this workspace.', { account: result.accountName })}</p>
           </>
         )}
         {denied && (
           <>
-            <h1 className="text-[22px] font-[650] text-textColor">
+            <h1 className="text-[22px] font-[650] text-[#17201a]">
               {wrongOrganization ? t('template_store_wrong_org_title', 'The store is signed in for another workspace') : t('template_store_denied_title', 'Connection not approved')}
             </h1>
-            <p className="mt-[10px] text-[13px] leading-[1.65] text-newTableText">
+            <p className="mt-[10px] text-[13px] leading-[1.65] text-[#5c6a60]">
               {wrongOrganization
                 ? t('template_store_callback_wrong_org', 'Sign out of the store, return to this Postmill workspace, and start Connect again. The store has no organization switcher; the workspace used at Postmill ID sign-in decides the store organization.')
                 : t('template_store_denied_description', 'Nothing was connected. You can try again, or sign out of the store first if you used another workspace.')}
             </p>
             <div className="mt-[20px] flex flex-wrap justify-center gap-[10px]">
-              <a href={`${result.storeOrigin}/auth/logout`} target="_blank" rel="noreferrer" className="inline-flex h-[40px] items-center rounded-[8px] border border-newTableBorder bg-btnSimple px-[16px] text-[13px] text-btnText hover:bg-boxHover">{t('template_store_open_signout', 'Open store sign-out')}</a>
+              <a href={`${result.storeOrigin}/auth/logout`} target="_blank" rel="noreferrer" className="inline-flex h-[40px] items-center rounded-[8px] border border-[#e3e8e3] bg-btnSimple px-[16px] text-[13px] text-btnText hover:bg-[#e6f3e8]">{t('template_store_open_signout', 'Open store sign-out')}</a>
               <Button onClick={() => router.replace('/settings/templates')}>{t('template_store_return_settings', 'Return to connection settings')}</Button>
             </div>
           </>
         )}
         {failed && (
           <>
-            <h1 className="text-[22px] font-[650] text-textColor">{t('template_store_callback_failed', 'Could not finish the connection')}</h1>
-            <p className="mt-[10px] text-[13px] leading-[1.65] text-newTableText">{t('template_store_callback_failed_description', 'The authorization code or one-time state may have expired. Return to settings and start Connect again.')}</p>
+            <h1 className="text-[22px] font-[650] text-[#17201a]">{t('template_store_callback_failed', 'Could not finish the connection')}</h1>
+            <p className="mt-[10px] text-[13px] leading-[1.65] text-[#5c6a60]">{t('template_store_callback_failed_description', 'The authorization code or one-time state may have expired. Return to settings and start Connect again.')}</p>
             <Button className="mt-[20px]" onClick={() => router.replace('/settings/templates')}>{t('template_store_return_settings', 'Return to connection settings')}</Button>
           </>
         )}

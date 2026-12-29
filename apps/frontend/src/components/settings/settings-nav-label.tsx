@@ -24,12 +24,12 @@ export const SettingsNavExternalLabel: React.FC<{
       <span className="truncate">{settingsNavLabel(item, t)}</span>
       <ArrowUpRightIcon
         size={12}
-        className="shrink-0 text-newTableText"
+        className="shrink-0 text-[#5c6a60]"
         aria-hidden="true"
         data-slot="settings-nav-external-icon"
       />
     </span>
-    <span className="text-[10px] font-[400] leading-[1.25] text-newTableText">
+    <span className="text-[10px] font-[400] leading-[1.25] text-[#5c6a60]">
       {t('settings_nav_external_hint', 'Opens {{label}}', {
         label: settingsNavLabel(item, t),
       })}

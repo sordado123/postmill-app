@@ -203,9 +203,9 @@ export const CampaignsPage: FC = () => {
   }, [fetch, toast, t, canUpdate]);
 
   return (
-    <div className="flex-1 min-w-0 flex flex-col p-[20px] mobile:p-[16px] gap-[24px]">
+    <div className="flex-1 min-w-0 flex flex-col bg-[#f3f5f3] text-[#17201a] p-[20px] mobile:p-[16px] gap-[24px]">
       <div className="flex items-center justify-between gap-[16px]">
-        <p className="text-[13px] text-newTableText max-w-[720px]">
+        <p className="text-[13px] text-[#5c6a60] max-w-[720px]">
           {t(
             'campaigns_subtitle',
             'A campaign keeps everything behind one marketing push in a single place — its posts, channels, files, brand assets, and planning notes. Plan it all together, track how it performs as a whole, hit your goals, and share a polished report with your team or clients.'
@@ -231,7 +231,7 @@ export const CampaignsPage: FC = () => {
       )}
 
       {isLoading && (
-        <div className="flex items-center justify-center py-[60px] text-newTableText">
+        <div className="flex items-center justify-center py-[60px] text-[#5c6a60]">
           {t('loading', 'Loading')}
         </div>
       )}
@@ -283,21 +283,21 @@ export const CampaignsPage: FC = () => {
 
       {totalPages > 1 && (
         <div className="flex items-center justify-between mt-[16px]">
-          <div className="text-[12px] text-newTableText">
+          <div className="text-[12px] text-[#5c6a60]">
             {t('page_of', 'Page {{page}} of {{total}}', { page: String(safePage + 1), total: String(totalPages) })}
           </div>
           <div className="flex gap-[8px]">
             <button
               onClick={() => setPage(Math.max(0, safePage - 1))}
               disabled={safePage === 0}
-              className="px-[12px] py-[6px] text-[13px] bg-newBgColor border border-newTableBorder rounded-[8px] disabled:opacity-40"
+              className="px-[14px] py-[6px] text-[13px] font-[600] bg-white border border-[#e3e8e3] rounded-full hover:bg-[#e6f3e8] disabled:opacity-40"
             >
               {t('previous', 'Previous')}
             </button>
             <button
               onClick={() => setPage(Math.min(totalPages - 1, safePage + 1))}
               disabled={safePage >= totalPages - 1}
-              className="px-[12px] py-[6px] text-[13px] bg-newBgColor border border-newTableBorder rounded-[8px] disabled:opacity-40"
+              className="px-[14px] py-[6px] text-[13px] font-[600] bg-white border border-[#e3e8e3] rounded-full hover:bg-[#e6f3e8] disabled:opacity-40"
             >
               {t('next', 'Next')}
             </button>

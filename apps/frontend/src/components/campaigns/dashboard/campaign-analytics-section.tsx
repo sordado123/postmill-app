@@ -72,10 +72,10 @@ export const CampaignAnalyticsSection: FC<CampaignAnalyticsSectionProps> = ({
 
   const header = (
     <div className="flex flex-wrap items-baseline justify-between gap-[8px]">
-      <h3 className="text-[14px] font-semibold text-textColor">
+      <h3 className="text-[14px] font-semibold text-[#17201a]">
         {t('campaign_performance', 'Performance')}
       </h3>
-      <span className="text-[12px] text-newTableText">
+      <span className="text-[12px] text-[#5c6a60]">
         {t('campaign_analytics_range', 'Post metrics · {{range}}', { range: windowLabel })}
         {capped
           ? ` · ${t(
@@ -90,7 +90,7 @@ export const CampaignAnalyticsSection: FC<CampaignAnalyticsSectionProps> = ({
   );
 
   return (
-    <div className="p-[16px] border border-newTableBorder rounded-[12px] bg-newBgColor flex flex-col gap-[16px]">
+    <div className="p-[16px] border border-[#e3e8e3] rounded-[12px] bg-[#f3f5f3] flex flex-col gap-[16px]">
       {header}
       {isLoading ? (
         <TabSkeleton variant="chart" />
@@ -111,7 +111,7 @@ export const CampaignAnalyticsSection: FC<CampaignAnalyticsSectionProps> = ({
       ) : (
         <div className="flex flex-col gap-[16px]">
           <div>
-            <div className="text-[12px] font-medium text-newTableText mb-[8px]">
+            <div className="text-[12px] font-medium text-[#5c6a60] mb-[8px]">
               {metricLabelT(primary.metric, t)}
             </div>
             <div className="w-full aspect-16/9 sm:aspect-[21/9] max-h-[320px]">
@@ -121,7 +121,7 @@ export const CampaignAnalyticsSection: FC<CampaignAnalyticsSectionProps> = ({
 
           {channelBars.labels.length > 0 && (
             <div>
-              <div className="text-[12px] font-medium text-newTableText mb-[8px]">
+              <div className="text-[12px] font-medium text-[#5c6a60] mb-[8px]">
                 {t('by_channel', 'By Channel')}
               </div>
               <div className="w-full aspect-4/3 max-h-[260px]">

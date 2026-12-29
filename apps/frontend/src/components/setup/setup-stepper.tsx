@@ -47,7 +47,7 @@ export function SetupStepper({
             {steps[currentStep].label}
           </span>
           {steps[currentStep].required && (
-            <span className="ms-[8px] rounded-[4px] bg-btnPrimary/15 px-[6px] py-[2px] text-[10px] font-[600] text-btnPrimaryAccent">
+            <span className="ms-[8px] rounded-full bg-btnPrimary/15 px-[6px] py-[2px] text-[10px] font-[600] text-btnPrimaryAccent">
               {t('required', 'Required')}
             </span>
           )}
@@ -79,7 +79,7 @@ export function SetupStepper({
                 onClick={() => clickable && onStepClick(index)}
                 disabled={!clickable}
                 className={clsx(
-                  'flex items-center gap-[10px] px-[14px] py-[8px] rounded-[8px] transition-colors shrink-0',
+                  'flex items-center gap-[10px] px-[14px] py-[8px] rounded-[12px] transition-colors shrink-0',
                   state === 'active' && 'bg-btnPrimary/15 text-textColor',
                   state === 'complete' && 'text-textColor hover:bg-boxHover',
                   state === 'skipped' && 'text-newTableText hover:bg-boxHover',
@@ -107,7 +107,7 @@ export function SetupStepper({
                   {step.label}
                 </span>
                 {step.required && (
-                  <span className="rounded-[4px] bg-btnPrimary/15 px-[6px] py-[2px] text-[10px] font-[600] text-btnPrimaryAccent">
+                  <span className="rounded-full bg-btnPrimary/15 px-[6px] py-[2px] text-[10px] font-[600] text-btnPrimaryAccent">
                     {t('required', 'Required')}
                   </span>
                 )}

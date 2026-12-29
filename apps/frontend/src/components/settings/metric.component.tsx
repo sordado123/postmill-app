@@ -49,7 +49,7 @@ const MetricComponent = () => {
     dayjs.tz.setDefault(value);
   };
   return (
-    <div className="my-[16px] mt-[16px] bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px] flex flex-col gap-[24px]">
+    <div className="my-[16px] mt-[16px] bg-white border-[#e3e8e3] border rounded-[12px] p-[24px] flex flex-col gap-[24px]">
       <div className="mt-[4px]">{t('date_metrics', 'Date Metrics')}</div>
       <Select name="metric" aria-label={t('date_metrics_aria', 'Date metrics')} disableForm={true} label="" onChange={changeMetric} value={currentMetric ? 'US' : 'GLOBAL'}>
         {dateMetrics.map((metric) => (

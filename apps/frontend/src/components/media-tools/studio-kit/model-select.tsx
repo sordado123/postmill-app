@@ -8,7 +8,7 @@ import { useStudioModels } from './hooks';
 // (GET /media/studio/:provider/models?operation=) and falls back to the descriptor's
 // static options when the catalog is empty/unavailable. Native — no UI library.
 const inputClass =
-  'w-full px-[12px] py-[9px] rounded-[8px] bg-newBgColorInner border border-studioBorder text-[13px] text-textColor outline-hidden focus:border-[#2B5CD3] transition-colors';
+  'w-full px-[12px] py-[9px] rounded-[8px] bg-white border border-[#e3e8e3] text-[13px] text-[#17201a] outline-hidden focus:border-[#3d9a50] transition-colors';
 
 interface Option {
   value: string;
@@ -82,7 +82,7 @@ export const ModelSelect: FC<{
         className={inputClass}
       />
       {open && (filtered.length > 0 || showRaw) && (
-        <div className="absolute z-20 mt-[4px] w-full max-h-[260px] overflow-y-auto rounded-[8px] border border-studioBorder bg-newBgColorInner shadow-lg">
+        <div className="absolute z-20 mt-[4px] w-full max-h-[260px] overflow-y-auto rounded-[8px] border border-[#e3e8e3] bg-white shadow-lg">
           {showRaw && (
             <button
               type="button"
@@ -90,7 +90,7 @@ export const ModelSelect: FC<{
                 e.preventDefault();
                 pick(trimmed);
               }}
-              className="block w-full text-left px-[12px] py-[8px] text-[13px] text-textColor hover:bg-boxHover transition-colors"
+              className="block w-full text-left px-[12px] py-[8px] text-[13px] text-[#17201a] hover:bg-[#e6f3e8] transition-colors"
             >
               {t('use_typed_model', 'Use “{{model}}”', { model: trimmed })}
             </button>
@@ -103,8 +103,8 @@ export const ModelSelect: FC<{
                 e.preventDefault();
                 pick(o.value);
               }}
-              className={`block w-full text-left px-[12px] py-[8px] text-[13px] hover:bg-boxHover transition-colors ${
-                o.value === value ? 'text-textColor bg-[#2B5CD3]/15' : 'text-newTextColor/80'
+              className={`block w-full text-left px-[12px] py-[8px] text-[13px] hover:bg-[#e6f3e8] transition-colors ${
+                o.value === value ? 'text-[#17201a] bg-[#3d9a50]/15' : 'text-[#17201a]/80'
               }`}
             >
               {o.label}

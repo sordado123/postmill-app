@@ -45,9 +45,9 @@ function buildFontString(layer: TextLayer) {
   return `${style}${weight}${layer.fontSize}px "${layer.fontFamily}", sans-serif`;
 }
 
-const fieldLabel = 'text-[10px] uppercase tracking-wider text-newTextColor/65';
+const fieldLabel = 'text-[10px] uppercase tracking-wider text-[#17201a]/65';
 const fieldInput =
-  'w-full px-2 py-1 rounded-sm border border-studioBorder bg-newBgColor text-textColor text-xs focus:outline-hidden focus:border-designerAccent';
+  'w-full px-2 py-1 rounded-sm border border-[#e3e8e3] bg-[#f3f5f3] text-[#17201a] text-xs focus:outline-hidden focus:border-designerAccent';
 
 export function MemeEditor() {
   const t = useT();
@@ -297,7 +297,7 @@ export function MemeEditor() {
       <button
         onClick={handleExport}
         disabled={!baseImage || saving}
-        className="px-3 py-1.5 rounded-lg bg-[#2B5CD3] text-white text-xs font-medium hover:bg-[#2B5CD3]/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"
+        className="px-3 py-1.5 rounded-lg bg-[#3d9a50] text-white text-xs font-medium hover:bg-[#3d9a50]/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"
       >
         <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
@@ -312,7 +312,7 @@ export function MemeEditor() {
       <div>
         <div className={`${fieldLabel} mb-2`}>{t('layers', 'Layers')}</div>
         {layers.length === 0 ? (
-          <p className="text-xs text-newTextColor/65">{t('no_text_yet_add_layer', 'No text yet — add a text layer.')}</p>
+          <p className="text-xs text-[#17201a]/65">{t('no_text_yet_add_layer', 'No text yet — add a text layer.')}</p>
         ) : (
           <div className="space-y-1">
             {layers.map((l, i) => (
@@ -320,7 +320,7 @@ export function MemeEditor() {
                 key={l.id}
                 onClick={() => setSelectedLayerId(l.id)}
                 className={`flex items-center justify-between px-2 py-1.5 rounded-lg cursor-pointer text-xs ${
-                  selectedLayerId === l.id ? 'bg-designerAccent/20 text-textColor' : 'text-newTextColor/70 hover:bg-boxHover'
+                  selectedLayerId === l.id ? 'bg-designerAccent/20 text-[#17201a]' : 'text-[#17201a]/70 hover:bg-[#e6f3e8]'
                 }`}
               >
                 <span className="truncate">
@@ -342,7 +342,7 @@ export function MemeEditor() {
       </div>
 
       {selectedLayer && (
-        <div className="space-y-3 border-t border-studioBorder pt-3">
+        <div className="space-y-3 border-t border-[#e3e8e3] pt-3">
           <div className={fieldLabel}>{t('provider_chip_text', 'Text')}</div>
           <textarea
             value={selectedLayer.text}
@@ -384,7 +384,7 @@ export function MemeEditor() {
                 <button
                   key={c}
                   onClick={() => updateLayer(selectedLayer.id, { fill: c })}
-                  className={`w-5 h-5 rounded-sm border ${selectedLayer.fill === c ? 'border-designerAccent' : 'border-studioBorder'}`}
+                  className={`w-5 h-5 rounded-sm border ${selectedLayer.fill === c ? 'border-designerAccent' : 'border-[#e3e8e3]'}`}
                   style={{ backgroundColor: c }}
                   aria-label={t('fill_color_aria', 'Fill {{color}}', { color: c })}
                 />
@@ -404,7 +404,7 @@ export function MemeEditor() {
                 <button
                   key={c}
                   onClick={() => updateLayer(selectedLayer.id, { outlineColor: c })}
-                  className={`w-5 h-5 rounded-sm border ${selectedLayer.outlineColor === c ? 'border-designerAccent' : 'border-studioBorder'}`}
+                  className={`w-5 h-5 rounded-sm border ${selectedLayer.outlineColor === c ? 'border-designerAccent' : 'border-[#e3e8e3]'}`}
                   style={{ backgroundColor: c }}
                   aria-label={t('outline_color_aria', 'Outline {{color}}', { color: c })}
                 />
@@ -420,7 +420,7 @@ export function MemeEditor() {
             </div>
           </div>
           <div className="flex items-center gap-4">
-            <label className="flex items-center gap-1.5 text-xs text-newTextColor/70">
+            <label className="flex items-center gap-1.5 text-xs text-[#17201a]/70">
               <input
                 type="checkbox"
                 checked={selectedLayer.bold}
@@ -428,7 +428,7 @@ export function MemeEditor() {
               />
               {t('bold', 'Bold')}
             </label>
-            <label className="flex items-center gap-1.5 text-xs text-newTextColor/70">
+            <label className="flex items-center gap-1.5 text-xs text-[#17201a]/70">
               <input
                 type="checkbox"
                 checked={selectedLayer.italic}
@@ -437,7 +437,7 @@ export function MemeEditor() {
               {t('italic', 'Italic')}
             </label>
           </div>
-          <p className="text-[10px] text-newTextColor/65">
+          <p className="text-[10px] text-[#17201a]/65">
             {t('meme_drag_tip', 'Tip: drag the text directly on the canvas to position it.')}
           </p>
         </div>
@@ -458,7 +458,7 @@ export function MemeEditor() {
         >
           <canvas
             ref={canvasRef}
-            className="max-w-full max-h-[calc(100vh-200px)] object-contain rounded-lg border border-studioBorder cursor-move shadow-2xl"
+            className="max-w-full max-h-[calc(100vh-200px)] object-contain rounded-lg border border-[#e3e8e3] cursor-move shadow-2xl"
             onMouseDown={handlePointerDown}
             onTouchStart={handlePointerDown}
           />

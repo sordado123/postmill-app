@@ -168,7 +168,7 @@ export function StepImport() {
         'Import a Postmill organization export into this empty workspace. You can also skip this step and configure a new workspace. Imported channels, providers and automation stay disabled until you review and enable them.',
       )}
     >
-      <div className="max-w-[680px] flex flex-col gap-[18px] bg-newBgColorInner border border-newTableBorder rounded-[12px] p-[20px]">
+      <div className="max-w-[680px] flex flex-col gap-[18px] bg-newBgColorInner border border-newTableBorder rounded-[16px] p-[20px]">
         {permissions.isResolved && !canImport && (
           <p className="text-[13px] text-newTableText">
             {t('setup_import_owner_only', 'Only an organization owner or admin can import an organization. Ask an owner or admin to complete this step.')}
@@ -191,7 +191,7 @@ export function StepImport() {
               setPhase('idle');
               setError(null);
             }}
-            className="bg-newBgColor border border-newTableBorder rounded-[8px] p-[10px] text-textColor text-[13px] file:me-[12px] file:bg-btnPrimary file:text-white file:border-0 file:rounded-[6px] file:px-[12px] file:py-[8px] cursor-pointer"
+            className="bg-newBgColor border border-newTableBorder rounded-[12px] p-[10px] text-textColor text-[13px] file:me-[12px] file:bg-btnPrimary file:text-white file:border-0 file:rounded-[6px] file:px-[12px] file:py-[8px] cursor-pointer"
           />
           {file && (
             <span className="text-[12px] text-newTableText">
@@ -222,7 +222,7 @@ export function StepImport() {
         )}
 
         {summary && (
-          <div className="rounded-[8px] border border-newTableBorder bg-newBgColor p-[12px] text-[13px] text-textColor">
+          <div className="rounded-[12px] border border-newTableBorder bg-newBgColor p-[12px] text-[13px] text-textColor">
             <div className="font-[600]">{t('setup_import_verified', 'Archive verified')}: {summary.source.name}</div>
             {summary.missingAssets > 0 && (
               <p className="mt-[6px] text-newTableText">

@@ -13,13 +13,13 @@ export const InstanceNameField: React.FC<ExtraFieldProps> = ({
   const t = useT();
   return (
     <div className="flex flex-col gap-[4px]">
-      <label className="text-[13px] text-newTableText">
+      <label className="text-[13px] text-[#5c6a60]">
         {spec.label
           ? t('provider_field_' + spec.key, spec.label)
           : t('config_name', 'Configuration Name')}
       </label>
       <input
-        className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+        className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
         type="text"
         placeholder={
           spec.placeholder

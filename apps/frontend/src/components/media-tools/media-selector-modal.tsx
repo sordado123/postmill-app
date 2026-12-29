@@ -646,13 +646,13 @@ export const MediaSelectorModal: React.FC<MediaSelectorModalProps> = ({
         // One size on every surface. The multi-select tray is a band inside this
         // fixed height, not a different dialog — resizing per mode is how the
         // picker came to look like a different component per caller.
-        className="bg-newBgColor border border-studioBorder rounded-xl flex flex-col w-[880px] max-w-[calc(100vw-24px)] h-[min(700px,calc(100vh-80px))]"
+        className="bg-[#f3f5f3] border border-[#e3e8e3] rounded-xl flex flex-col w-[880px] max-w-[calc(100vw-24px)] h-[min(700px,calc(100vh-80px))]"
       >
-        <div className="px-5 pt-4 border-b border-studioBorder shrink-0">
+        <div className="px-5 pt-4 border-b border-[#e3e8e3] shrink-0">
           <div className="flex items-start justify-between gap-4">
             <h2
               id={titleId}
-              className="text-[18px] font-[600] text-textColor truncate min-w-0"
+              className="text-[18px] font-[600] text-[#17201a] truncate min-w-0"
             >
               {title ?? t('select_media', 'Select media')}
             </h2>
@@ -662,14 +662,14 @@ export const MediaSelectorModal: React.FC<MediaSelectorModalProps> = ({
             {isResolving && (
               <span
                 role="status"
-                className="flex items-center gap-2 text-[12px] text-newTextColor/65 shrink-0"
+                className="flex items-center gap-2 text-[12px] text-[#17201a]/65 shrink-0"
               >
                 <span className="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin" />
                 {t('importing_media', 'Importing…')}
               </span>
             )}
             <button
-              className="text-newTextColor/60 hover:text-textColor text-lg shrink-0 leading-none"
+              className="text-[#17201a]/60 hover:text-[#17201a] text-lg shrink-0 leading-none"
               onClick={onClose}
               aria-label={t('close_media_selector', 'Close media selector')}
               title={t('close_media_selector', 'Close media selector')}
@@ -699,8 +699,8 @@ export const MediaSelectorModal: React.FC<MediaSelectorModalProps> = ({
                   'px-4 py-1.5 rounded-sm text-sm font-medium whitespace-nowrap transition-colors',
                   slotProps.className,
                   active
-                    ? 'bg-[#2B5CD3] text-white'
-                    : 'text-newTextColor/60 hover:text-textColor'
+                    ? 'bg-[#3d9a50] text-white'
+                    : 'text-[#17201a]/60 hover:text-[#17201a]'
                 )}
                 onClick={() => setActiveTab(item.key)}
               >
@@ -736,7 +736,7 @@ export const MediaSelectorModal: React.FC<MediaSelectorModalProps> = ({
           {activeTab === 'My Files' && (
             <div className="flex flex-col gap-3">
               {canCreateMedia && (
-                <div className="media-picker-uploader rounded-lg border border-dashed border-newColColor bg-newBgColorInner overflow-hidden">
+                <div className="media-picker-uploader rounded-lg border border-dashed border-newColColor bg-white overflow-hidden">
                   <Dashboard
                     uppy={uppy}
                     id={`media-picker-uploader-${titleId}`}
@@ -778,22 +778,22 @@ export const MediaSelectorModal: React.FC<MediaSelectorModalProps> = ({
                     <div
                       key={file.id}
                       role="status"
-                      className="flex items-center gap-3 rounded-lg border border-newTableBorder bg-newBgColorInner p-2"
+                      className="flex items-center gap-3 rounded-lg border border-[#e3e8e3] bg-white p-2"
                     >
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm bg-newSettings text-newTextColor/60">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm bg-newSettings text-[#17201a]/60">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                           <path d="M8 5v14l11-7z" />
                         </svg>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-sm text-textColor">
+                        <div className="truncate text-sm text-[#17201a]">
                           {file.originalName || file.name}
                         </div>
-                        <div className="text-xs text-newTableText">
+                        <div className="text-xs text-[#5c6a60]">
                           {t('processing_video', 'Processing video…')}
                         </div>
                       </div>
-                      <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin text-newTextColor/60" />
+                      <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin text-[#17201a]/60" />
                     </div>
                   ))}
                 </div>
@@ -816,17 +816,17 @@ export const MediaSelectorModal: React.FC<MediaSelectorModalProps> = ({
         </div>
 
         {multiple && (
-          <div className="border-t border-studioBorder px-5 py-3 flex items-center gap-3">
+          <div className="border-t border-[#e3e8e3] px-5 py-3 flex items-center gap-3">
             <div className="flex-1 flex items-center gap-2 overflow-x-auto">
               {selection.length === 0 && (
-                <span className="text-sm text-newTextColor/65">
+                <span className="text-sm text-[#17201a]/65">
                   {t('click_items_to_select', 'Click items to select them')}
                 </span>
               )}
               {selection.map((item, index) => (
                 <div
                   key={`${item.source}-${item.url}-${index}`}
-                  className="flex items-center gap-2 px-2 py-1 rounded-sm bg-newBgColorInner border border-newColColor shrink-0"
+                  className="flex items-center gap-2 px-2 py-1 rounded-sm bg-white border border-newColColor shrink-0"
                 >
                   {item.thumbnail || item.source === 'stock' ? (
                     // eslint-disable-next-line @next/next/no-img-element -- external media thumbnail
@@ -836,15 +836,15 @@ export const MediaSelectorModal: React.FC<MediaSelectorModalProps> = ({
                       className="w-6 h-6 rounded-sm object-cover"
                     />
                   ) : (
-                    <div className="w-6 h-6 rounded-sm bg-newColColor" />
+                    <div className="w-6 h-6 rounded-sm bg-[#eef1ee]" />
                   )}
-                  <span className="text-xs text-textColor truncate max-w-[120px]">
+                  <span className="text-xs text-[#17201a] truncate max-w-[120px]">
                     {item.name || item.url.split('/').pop() || t('selected', 'Selected')}
                   </span>
                   <button
                     type="button"
                     onClick={() => removeSelection(index)}
-                    className="text-newTextColor/60 hover:text-textColor"
+                    className="text-[#17201a]/60 hover:text-[#17201a]"
                     aria-label={t('remove', 'Remove')}
                   >
                     ✕
@@ -856,7 +856,7 @@ export const MediaSelectorModal: React.FC<MediaSelectorModalProps> = ({
               type="button"
               disabled={selection.length === 0 || isResolving}
               onClick={confirmSelection}
-              className="px-4 py-2 rounded-sm bg-[#2B5CD3] text-white text-sm font-medium shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 rounded-sm bg-[#3d9a50] text-white text-sm font-medium shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isResolving
                 ? t('importing_media', 'Importing…')

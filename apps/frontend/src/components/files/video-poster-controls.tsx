@@ -63,10 +63,10 @@ export const VideoPosterControls: FC<{
   };
 
   return (
-    <section className="flex flex-col gap-[10px] rounded-[8px] border border-newTableBorder p-[12px]" aria-label={t('video_thumbnail', 'Video thumbnail')}>
+    <section className="flex flex-col gap-[10px] rounded-[8px] border border-[#e3e8e3] p-[12px]" aria-label={t('video_thumbnail', 'Video thumbnail')}>
       <div>
-        <div className="text-[13px] font-[500] text-textColor">{t('video_thumbnail', 'Video thumbnail')}</div>
-        <div className="text-[11px] text-newTableText">{t('video_thumbnail_description', 'Used in Files and video previews.')}</div>
+        <div className="text-[13px] font-[500] text-[#17201a]">{t('video_thumbnail', 'Video thumbnail')}</div>
+        <div className="text-[11px] text-[#5c6a60]">{t('video_thumbnail_description', 'Used in Files and video previews.')}</div>
       </div>
       <div className="flex items-center gap-[12px] flex-wrap">
         {file.thumbnail ? (
@@ -74,10 +74,10 @@ export const VideoPosterControls: FC<{
           <img
             src={mediaDirectory.set(file.thumbnail)}
             alt={t('current_video_thumbnail', 'Current video thumbnail')}
-            className="w-[72px] h-[72px] rounded-[6px] border border-newTableBorder object-cover"
+            className="w-[72px] h-[72px] rounded-[6px] border border-[#e3e8e3] object-cover"
           />
         ) : (
-          <div className="w-[72px] h-[72px] rounded-[6px] border border-newTableBorder bg-newBgColor flex items-center justify-center text-center text-[10px] text-newTableText">
+          <div className="w-[72px] h-[72px] rounded-[6px] border border-[#e3e8e3] bg-[#f3f5f3] flex items-center justify-center text-center text-[10px] text-[#5c6a60]">
             {t('no_custom_thumbnail', 'No custom thumbnail')}
           </div>
         )}

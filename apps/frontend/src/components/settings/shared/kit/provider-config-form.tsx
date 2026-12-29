@@ -233,7 +233,7 @@ export function ProviderConfigForm<Meta = any>({
             {t('config_status_configured', 'Configured')}
           </span>
           {updatedAt && (
-            <span className="text-newTableText">
+            <span className="text-[#5c6a60]">
               {t('config_last_updated', 'Last updated {{date}}', {
                 date: formatDateForLanguage(updatedAt, 'MMM D, YYYY h:mm A'),
               })}
@@ -243,13 +243,13 @@ export function ProviderConfigForm<Meta = any>({
       )}
 
       {(description || keysHref || costNote) && (
-        <div className="text-[13px] leading-[1.5] text-textColor bg-btnPrimary/10 border border-btnPrimary/30 rounded-[8px] p-[12px] flex items-start gap-[10px]">
+        <div className="text-[13px] leading-[1.5] text-[#17201a] bg-[#3d9a50]/10 border border-[#3d9a50]/30 rounded-[8px] p-[12px] flex items-start gap-[10px]">
           <svg
             viewBox="0 0 20 20"
             width="16"
             height="16"
             fill="currentColor"
-            className="text-btnPrimaryAccent shrink-0 mt-px"
+            className="text-[#2e7d40] shrink-0 mt-px"
             aria-hidden="true"
           >
             <path d="M10 2a8 8 0 100 16 8 8 0 000-16zm0 4a1 1 0 110 2 1 1 0 010-2zm1.25 9h-2.5v-1.25H9.5v-2.5H8.75V10h1.75a.75.75 0 01.75.75v3h.75V15z" />
@@ -265,7 +265,7 @@ export function ProviderConfigForm<Meta = any>({
                 href={keysHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-btnPrimaryAccent hover:underline whitespace-nowrap"
+                className="text-[#2e7d40] hover:underline whitespace-nowrap"
               >
                 {t('config_keys_link', 'Where do I get my API key?')}{' '}
                 ↗
@@ -278,7 +278,7 @@ export function ProviderConfigForm<Meta = any>({
                   href={docsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-btnPrimaryAccent hover:underline whitespace-nowrap"
+                  className="text-[#2e7d40] hover:underline whitespace-nowrap"
                 >
                   {t('config_docs_link', 'Docs')} ↗
                 </a>
@@ -291,7 +291,7 @@ export function ProviderConfigForm<Meta = any>({
                   href={website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-btnPrimaryAccent hover:underline whitespace-nowrap"
+                  className="text-[#2e7d40] hover:underline whitespace-nowrap"
                 >
                   {t('visit_website', 'Visit website')} ↗
                 </a>
@@ -302,7 +302,7 @@ export function ProviderConfigForm<Meta = any>({
                 href={website}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-btnPrimaryAccent hover:underline whitespace-nowrap"
+                className="text-[#2e7d40] hover:underline whitespace-nowrap"
               >
                 {t('visit_website', 'Visit website')} ↗
               </a>
@@ -332,13 +332,13 @@ export function ProviderConfigForm<Meta = any>({
 
       {fields.map((field) => (
         <div key={field.key} className="flex flex-col gap-[4px]">
-          <label className="text-[13px] text-newTableText">
+          <label className="text-[13px] text-[#5c6a60]">
             {t('provider_field_' + field.key, field.label)}
             {field.required && <span className="text-red-500 ml-[2px]">*</span>}
           </label>
           {field.type === 'select' && field.options ? (
             <select
-              className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+              className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
               value={state.credentials[field.key] || ''}
               onChange={(e) => setCred(field.key, e.target.value)}
             >
@@ -353,7 +353,7 @@ export function ProviderConfigForm<Meta = any>({
             <textarea
               autoComplete="off"
               spellCheck={false}
-              className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px] font-mono min-h-[120px] resize-y"
+              className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px] font-mono min-h-[120px] resize-y"
               placeholder={
                 field.placeholder
                   ? t('provider_field_placeholder_' + field.key, field.placeholder)
@@ -367,7 +367,7 @@ export function ProviderConfigForm<Meta = any>({
               <input
                 autoComplete={field.type === "password" ? "new-password" : "off"}
                 spellCheck={false}
-                className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px] w-full"
+                className="bg-white border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px] w-full"
                 type={
                   field.type === 'password' && !visibleFields[field.key]
                     ? 'password'
@@ -384,7 +384,7 @@ export function ProviderConfigForm<Meta = any>({
               {field.type === 'password' && (
                 <button
                   type="button"
-                  className="absolute right-[8px] top-1/2 -translate-y-1/2 text-[11px] text-newTableText hover:text-textColor"
+                  className="absolute right-[8px] top-1/2 -translate-y-1/2 text-[11px] text-[#5c6a60] hover:text-[#17201a]"
                   onClick={() =>
                     setVisibleFields((prev) => ({ ...prev, [field.key]: !prev[field.key] }))
                   }
@@ -395,7 +395,7 @@ export function ProviderConfigForm<Meta = any>({
             </div>
           )}
           {field.help && (
-            <div className="text-[11px] text-newTableText">
+            <div className="text-[11px] text-[#5c6a60]">
               {t('provider_field_help_' + field.key, field.help)}
             </div>
           )}
@@ -407,7 +407,7 @@ export function ProviderConfigForm<Meta = any>({
       ))}
 
       {setupNotes && (
-        <div className="text-[12px] text-newTableText bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[12px]">
+        <div className="text-[12px] text-[#5c6a60] bg-white border border-[#e3e8e3] rounded-[8px] p-[12px]">
           {setupNotes}
         </div>
       )}
@@ -447,7 +447,7 @@ export function ProviderConfigForm<Meta = any>({
           </span>
           <button
             type="button"
-            className="self-start text-btnPrimaryAccent hover:underline"
+            className="self-start text-[#2e7d40] hover:underline"
             onClick={() => doSave()}
           >
             {t('save_anyway', 'Save anyway')}
@@ -466,14 +466,14 @@ export function ProviderConfigForm<Meta = any>({
         )}
         <div className="flex items-center gap-[12px] ml-auto">
           <button
-            className="text-[13px] px-[16px] py-[8px] rounded-[8px] border border-newTableBorder hover:bg-boxHover"
+            className="text-[13px] px-[16px] py-[8px] rounded-[8px] border border-[#e3e8e3] hover:bg-[#e6f3e8]"
             onClick={onClose}
           >
             {t('cancel', 'Cancel')}
           </button>
           {descriptor.features.test !== false && (
             <button
-              className="text-[13px] px-[16px] py-[8px] rounded-[8px] border border-newTableBorder hover:bg-boxHover"
+              className="text-[13px] px-[16px] py-[8px] rounded-[8px] border border-[#e3e8e3] hover:bg-[#e6f3e8]"
               onClick={handleTest}
               disabled={testing}
             >
@@ -481,7 +481,7 @@ export function ProviderConfigForm<Meta = any>({
             </button>
           )}
           <button
-            className="bg-btnPrimary text-white rounded-[8px] px-[16px] py-[8px] text-[13px] hover:opacity-90"
+            className="bg-[#3d9a50] text-white rounded-[8px] px-[16px] py-[8px] text-[13px] hover:opacity-90"
             onClick={handleSave}
             disabled={saving}
           >

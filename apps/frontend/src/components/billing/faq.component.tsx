@@ -64,12 +64,12 @@ export const FAQSection: FC<{
     // The card is a plain container; the header row is the single interactive
     // control. The expanded body can hold links (SafeContent HTML), so a
     // role=button wrapper around the whole card was nested-interactive.
-    <div className="bg-newBgColorInner p-[24px] border border-newTableBorder rounded-[8px] flex flex-col">
+    <div className="bg-newBgColorInner p-[24px] border border-newTableBorder rounded-[16px] shadow-[0_1px_2px_rgba(23,32,26,.05),0_8px_24px_rgba(23,32,26,.05)] flex flex-col">
       <button
         type="button"
         onClick={changeShow}
         aria-expanded={show}
-        className="text-[20px] cursor-pointer flex justify-center text-left rounded-[4px] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-btnPrimary"
+        className="text-[20px] cursor-pointer flex justify-center text-left rounded-[12px]! focus:outline-hidden focus-visible:ring-2 focus-visible:ring-btnPrimary"
       >
         <div className="flex-1">{title}</div>
         <div className="flex items-center justify-center w-[32px]">
@@ -83,11 +83,11 @@ export const FAQSection: FC<{
             >
               <path
                 d="M18 12.75H6C5.59 12.75 5.25 12.41 5.25 12C5.25 11.59 5.59 11.25 6 11.25H18C18.41 11.25 18.75 11.59 18.75 12C18.75 12.41 18.41 12.75 18 12.75Z"
-                fill="white"
+                fill="currentColor"
               />
               <path
                 d="M12 18.75C11.59 18.75 11.25 18.41 11.25 18V6C11.25 5.59 11.59 5.25 12 5.25C12.41 5.25 12.75 5.59 12.75 6V18C12.75 18.41 12.41 18.75 12 18.75Z"
-                fill="white"
+                fill="currentColor"
               />
             </svg>
           ) : (
@@ -100,7 +100,7 @@ export const FAQSection: FC<{
             >
               <path
                 d="M24 17H8C7.45333 17 7 16.5467 7 16C7 15.4533 7.45333 15 8 15H24C24.5467 15 25 15.4533 25 16C25 16.5467 24.5467 17 24 17Z"
-                fill="#ECECEC"
+                fill="currentColor"
               />
             </svg>
           )}

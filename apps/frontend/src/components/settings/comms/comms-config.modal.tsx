@@ -518,7 +518,7 @@ const CommsConfigFormInner: FC<{
           href={provider.portalUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[12px] text-textColor underline hover:opacity-80"
+          className="text-[12px] text-[#17201a] underline hover:opacity-80"
         >
           {provider.portalLabel || provider.portalUrl}
         </a>
@@ -528,7 +528,7 @@ const CommsConfigFormInner: FC<{
           href={provider.docsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[12px] text-textColor underline hover:opacity-80"
+          className="text-[12px] text-[#17201a] underline hover:opacity-80"
         >
           {t('comms_docs_link', 'Docs')}
         </a>
@@ -539,19 +539,19 @@ const CommsConfigFormInner: FC<{
   // Numbered setup steps (channels-style <ol>); a provider may additionally
   // keep a free-form note, rendered as a small caption after the steps.
   const setupStepsBlock = (!!provider.setupSteps?.length || !!provider.setupNotes) && (
-    <div className="flex flex-col gap-[6px] bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[12px]">
+    <div className="flex flex-col gap-[6px] bg-white border border-[#e3e8e3] rounded-[8px] p-[12px]">
       <label className="text-[13px] font-[500]">{t('setup_steps', 'How to set this up')}</label>
       {!!provider.setupSteps?.length && (
         <ol className="flex flex-col gap-[4px] list-decimal ps-[18px]">
           {provider.setupSteps.map((step, idx) => (
-            <li key={idx} className="text-[13px] text-newTableText">
+            <li key={idx} className="text-[13px] text-[#5c6a60]">
               {step}
             </li>
           ))}
         </ol>
       )}
       {!!provider.setupNotes && (
-        <div className="text-[12px] text-newTableText">{provider.setupNotes}</div>
+        <div className="text-[12px] text-[#5c6a60]">{provider.setupNotes}</div>
       )}
     </div>
   );
@@ -562,7 +562,7 @@ const CommsConfigFormInner: FC<{
         {field.label}
         {field.required && <span className="text-red-500"> *</span>}
       </label>
-      <div className="bg-newBgColorInner h-[42px] border-newTableBorder border rounded-[8px] text-textColor flex items-center justify-center">
+      <div className="bg-white h-[42px] border-[#e3e8e3] border rounded-[8px] text-[#17201a] flex items-center justify-center">
         <input
           type={field.type === 'password' ? 'password' : 'text'}
           // Keep browser password managers out of credential fields (same
@@ -570,7 +570,7 @@ const CommsConfigFormInner: FC<{
           // silently overwrite the stored credential on save).
           autoComplete="off"
           name={`cred_${field.key}_${identifier}`}
-          className="h-full bg-transparent outline-hidden flex-1 text-[14px] text-textColor placeholder-textColor px-[16px]"
+          className="h-full bg-transparent outline-hidden flex-1 text-[14px] text-[#17201a] placeholder-textColor px-[16px]"
           placeholder={
             provider.credentialsSet[field.key]
               ? t('comms_credential_saved', '•••••• (saved — leave blank to keep)')
@@ -580,7 +580,7 @@ const CommsConfigFormInner: FC<{
           onChange={(e) => setValues((v) => ({ ...v, [field.key]: e.target.value }))}
         />
       </div>
-      {field.help && <div className="text-[12px] text-newTableText">{field.help}</div>}
+      {field.help && <div className="text-[12px] text-[#5c6a60]">{field.help}</div>}
     </div>
   ));
 
@@ -599,7 +599,7 @@ const CommsConfigFormInner: FC<{
       >
         <span
           className={`relative w-[40px] h-[22px] rounded-full transition-colors ${
-            enabled ? 'bg-btnPrimary' : 'bg-newTableBorder'
+            enabled ? 'bg-[#3d9a50]' : 'bg-newTableBorder'
           }`}
         >
           <span
@@ -621,7 +621,7 @@ const CommsConfigFormInner: FC<{
         type="button"
         onClick={provider.platformConnect === 'oauth' ? handleConnect : handlePlatformConnect}
         disabled={busy || connecting}
-        className="w-full h-[44px] rounded-[8px] bg-btnPrimary text-white text-[14px] font-[500] whitespace-nowrap truncate hover:opacity-90 transition-opacity disabled:opacity-50"
+        className="w-full h-[44px] rounded-[8px] bg-[#3d9a50] text-white text-[14px] font-[500] whitespace-nowrap truncate hover:opacity-90 transition-opacity disabled:opacity-50"
       >
         {connecting
           ? t('connecting', 'Connecting...')
@@ -629,7 +629,7 @@ const CommsConfigFormInner: FC<{
             ? t('connect_with_provider', 'Connect with {{provider}}', { provider: provider.name })
             : t('comms_use_postmill_app', 'Use the Postmill app')}
       </button>
-      <div className="text-[12px] text-newTableText text-center">
+      <div className="text-[12px] text-[#5c6a60] text-center">
         {t('uses_postmill_app_no_setup', 'Uses the Postmill app — no setup needed')}
       </div>
       {connectError && <div className="text-[12px] text-red-500">{connectError}</div>}
@@ -640,16 +640,16 @@ const CommsConfigFormInner: FC<{
     <div className="flex flex-col gap-[6px]">
       <label className="text-[13px] font-[500]">{t('comms_webhook_url', 'Webhook URL')}</label>
       <div className="flex gap-[8px] items-center">
-        <div className="bg-newBgColorInner h-[42px] border-newTableBorder border rounded-[8px] text-textColor flex items-center justify-center flex-1 min-w-0">
+        <div className="bg-white h-[42px] border-[#e3e8e3] border rounded-[8px] text-[#17201a] flex items-center justify-center flex-1 min-w-0">
           <input
             readOnly
-            className="h-full bg-transparent outline-hidden flex-1 min-w-0 text-[14px] text-textColor px-[16px]"
+            className="h-full bg-transparent outline-hidden flex-1 min-w-0 text-[14px] text-[#17201a] px-[16px]"
             value={webhookUrl}
           />
         </div>
         <Button
           type="button"
-          className="bg-transparent! border border-newTableBorder text-textColor text-[12px] whitespace-nowrap"
+          className="bg-transparent! border border-[#e3e8e3] text-[#17201a] text-[12px] whitespace-nowrap"
           onClick={copyWebhook}
         >
           {webhookCopied ? t('copied', 'Copied') : t('copy', 'Copy')}
@@ -662,17 +662,17 @@ const CommsConfigFormInner: FC<{
         </div>
       )}
       {provider.webhookInstructions && (
-        <div className="text-[12px] text-newTableText">{provider.webhookInstructions}</div>
+        <div className="text-[12px] text-[#5c6a60]">{provider.webhookInstructions}</div>
       )}
     </div>
   );
 
   const linksBlock = provider.isConfigured && (
-    <div className="flex flex-col gap-[10px] border-t border-newTableBorder pt-[12px]">
+    <div className="flex flex-col gap-[10px] border-t border-[#e3e8e3] pt-[12px]">
       <div className="flex items-center justify-between">
         <div className="flex flex-col gap-[2px]">
           <label className="text-[13px] font-[500]">{t('comms_links_title', 'User links')}</label>
-          <div className="text-[12px] text-newTableText">
+          <div className="text-[12px] text-[#5c6a60]">
             {t(
               'comms_links_description',
               'Link a team member to this app for agent conversations and notifications.'
@@ -683,21 +683,21 @@ const CommsConfigFormInner: FC<{
           type="button"
           data-testid="comms-add-link"
           onClick={() => setAdding((a) => !a)}
-          className="text-[13px] px-[12px] py-[6px] rounded-[8px] bg-btnPrimary text-white hover:opacity-90 transition-opacity whitespace-nowrap"
+          className="text-[13px] px-[12px] py-[6px] rounded-[8px] bg-[#3d9a50] text-white hover:opacity-90 transition-opacity whitespace-nowrap"
         >
           {t('comms_add_link', 'Add link')}
         </button>
       </div>
 
       {issuedCode && (
-        <div className="bg-newBgColorInner border border-btnPrimary/40 rounded-[8px] p-[12px] flex flex-col gap-[8px]">
-          <div className="text-[13px] font-[600] text-textColor">
+        <div className="bg-white border border-[#3d9a50]/40 rounded-[8px] p-[12px] flex flex-col gap-[8px]">
+          <div className="text-[13px] font-[600] text-[#17201a]">
             {t('comms_code_title', 'One-time connect code')}
           </div>
           <div className="flex items-center gap-[8px]">
             <code
               data-testid="comms-connect-code"
-              className="px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[16px] tracking-[4px]"
+              className="px-[12px] py-[8px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] text-[16px] tracking-[4px]"
             >
               {issuedCode.code}
             </code>
@@ -707,46 +707,46 @@ const CommsConfigFormInner: FC<{
                 navigator.clipboard?.writeText(issuedCode.code);
                 toaster.show(t('copied', 'Copied'), 'success');
               }}
-              className="px-[12px] py-[8px] border border-newTableBorder rounded-[8px] text-[13px] text-textColor"
+              className="px-[12px] py-[8px] border border-[#e3e8e3] rounded-[8px] text-[13px] text-[#17201a]"
             >
               {t('copy', 'Copy')}
             </button>
             <button
               type="button"
               onClick={() => setIssuedCode(null)}
-              className="px-[12px] py-[8px] text-[13px] text-textColor/60"
+              className="px-[12px] py-[8px] text-[13px] text-[#17201a]/60"
             >
               {t('dismiss', 'Dismiss')}
             </button>
           </div>
-          <div className="text-[13px] text-textColor/70">
+          <div className="text-[13px] text-[#17201a]/70">
             {t(
               CODE_INSTRUCTIONS[identifier]?.[0] ?? 'comms_code_instructions',
               CODE_INSTRUCTIONS[identifier]?.[1] ?? 'Send the bot: link {code}'
             ).replace('{code}', issuedCode.code)}
           </div>
-          <div className="text-[12px] text-newTableText">
+          <div className="text-[12px] text-[#5c6a60]">
             {t('comms_code_expiry', 'The code is shown once and expires in 15 minutes.')}
           </div>
         </div>
       )}
 
       {adding && (
-        <div className="bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[12px] flex flex-col gap-[10px]">
+        <div className="bg-white border border-[#e3e8e3] rounded-[8px] p-[12px] flex flex-col gap-[10px]">
           <div className="flex flex-col gap-[4px]">
-            <label className="text-[13px] text-textColor">{t('comms_member', 'Team member')} *</label>
+            <label className="text-[13px] text-[#17201a]">{t('comms_member', 'Team member')} *</label>
             <MemberPicker members={members} value={newUserId} onChange={setNewUserId} />
           </div>
           <div className="flex flex-col gap-[4px]">
-            <label className="text-[13px] text-textColor">
+            <label className="text-[13px] text-[#17201a]">
               {t('comms_notifications_label', 'Send these notifications')}
             </label>
             <CategoryChecklist value={newCategories} onChange={setNewCategories} />
           </div>
-          <label className="flex items-center gap-[6px] cursor-pointer text-[13px] text-textColor">
+          <label className="flex items-center gap-[6px] cursor-pointer text-[13px] text-[#17201a]">
             <input
               type="checkbox"
-              className="accent-btnPrimary w-[14px] h-[14px]"
+              className="accent-[#3d9a50] w-[14px] h-[14px]"
               checked={newAgentChat}
               onChange={(e) => setNewAgentChat(e.target.checked)}
             />
@@ -757,7 +757,7 @@ const CommsConfigFormInner: FC<{
             data-testid="comms-create-link"
             onClick={createLink}
             disabled={creating}
-            className="w-fit px-[16px] py-[8px] bg-btnPrimary text-white rounded-[8px] text-[14px] disabled:opacity-50"
+            className="w-fit px-[16px] py-[8px] bg-[#3d9a50] text-white rounded-[8px] text-[14px] disabled:opacity-50"
           >
             {creating ? t('creating', 'Creating…') : t('comms_create_link', 'Create link')}
           </button>
@@ -765,18 +765,18 @@ const CommsConfigFormInner: FC<{
       )}
 
       {links.length === 0 ? (
-        <div className="text-[13px] text-textColor/60">{t('comms_no_links', 'No user links yet.')}</div>
+        <div className="text-[13px] text-[#17201a]/60">{t('comms_no_links', 'No user links yet.')}</div>
       ) : (
         links.map((link) => (
           <div
             key={link.id}
-            className="border border-newTableBorder rounded-[8px] p-[10px] flex flex-col gap-[6px]"
+            className="border border-[#e3e8e3] rounded-[8px] p-[10px] flex flex-col gap-[6px]"
           >
             <div className="flex items-center justify-between gap-[8px]">
-              <span className="text-[13px] text-textColor truncate">
+              <span className="text-[13px] text-[#17201a] truncate">
                 {link.userName || link.userEmail}
                 {link.externalDisplayName && (
-                  <span className="text-newTableText"> · {link.externalDisplayName}</span>
+                  <span className="text-[#5c6a60]"> · {link.externalDisplayName}</span>
                 )}
               </span>
               <span
@@ -793,17 +793,17 @@ const CommsConfigFormInner: FC<{
             </div>
             <div className="flex items-center justify-between gap-[8px] flex-wrap">
               <div className="flex items-center gap-[10px]">
-                <label className="flex items-center gap-[6px] cursor-pointer text-[12px] text-textColor">
+                <label className="flex items-center gap-[6px] cursor-pointer text-[12px] text-[#17201a]">
                   <input
                     type="checkbox"
                     aria-label={t('comms_agent_chat', 'Agent chat')}
-                    className="accent-btnPrimary w-[14px] h-[14px]"
+                    className="accent-[#3d9a50] w-[14px] h-[14px]"
                     checked={link.agentChatEnabled}
                     onChange={() => toggleAgentChat(link)}
                   />
                   {t('comms_agent_chat', 'Agent chat')}
                 </label>
-                <span className="text-[12px] text-textColor/70">
+                <span className="text-[12px] text-[#17201a]/70">
                   {t('comms_categories_count', 'Notifications {{on}}/{{total}}', {
                     on: String(Object.values(link.categories).filter(Boolean).length),
                     total: String(Object.keys(link.categories).length || 10),
@@ -815,7 +815,7 @@ const CommsConfigFormInner: FC<{
                   <button
                     type="button"
                     onClick={() => regenerate(link)}
-                    className="text-[12px] text-btnPrimary"
+                    className="text-[12px] text-[#2e7d40]"
                   >
                     {t('comms_new_code', 'New code')}
                   </button>
@@ -840,7 +840,7 @@ const CommsConfigFormInner: FC<{
       <div className="flex gap-[8px]">
         <Button
           type="button"
-          className="bg-transparent! border border-newTableBorder text-textColor"
+          className="bg-transparent! border border-[#e3e8e3] text-[#17201a]"
           onClick={onClose}
         >
           {t('cancel', 'Cancel')}
@@ -859,7 +859,7 @@ const CommsConfigFormInner: FC<{
             </Button>
             <Button
               type="button"
-              className="bg-transparent! border border-newTableBorder text-textColor text-[12px]"
+              className="bg-transparent! border border-[#e3e8e3] text-[#17201a] text-[12px]"
               onClick={handleTest}
               disabled={busy}
             >
@@ -881,12 +881,12 @@ const CommsConfigFormInner: FC<{
       <div className="flex flex-col gap-[16px] min-w-[460px] mobile:min-w-0">
         {portalLinkBlock}
         {connectBlock}
-        <div className="rounded-[8px] border border-newTableBorder">
+        <div className="rounded-[8px] border border-[#e3e8e3]">
           <button
             type="button"
             aria-expanded={showAdvanced}
             onClick={() => setShowAdvanced((v) => !v)}
-            className="flex w-full items-center justify-between px-[12px] py-[10px] text-[13px] font-[500] text-textColor"
+            className="flex w-full items-center justify-between px-[12px] py-[10px] text-[13px] font-[500] text-[#17201a]"
           >
             {t('advanced', 'Advanced')}
             <svg
@@ -904,7 +904,7 @@ const CommsConfigFormInner: FC<{
             </svg>
           </button>
           {showAdvanced && (
-            <div className="flex flex-col gap-[12px] border-t border-newTableBorder p-[12px]">
+            <div className="flex flex-col gap-[12px] border-t border-[#e3e8e3] p-[12px]">
               {setupStepsBlock}
               {webhookBlock}
               {credentialFieldsBlock}

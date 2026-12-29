@@ -33,6 +33,18 @@ export const HtmlComponent: FC = () => {
     };
   }, [settings]);
 
+  // Organicat (modelo B) is light-only. The server layout already renders
+  // `light`; this keeps the body class and the `mode` cookie in agreement
+  // even if a stale dark cookie (or a toggle mounted elsewhere) disagrees.
+  useEffect(() => {
+    if (!ORGANICAT) return;
+    document.body.classList.remove('dark');
+    document.body.classList.add('light');
+    if (!/(?:^|;\s*)mode=light(?:;|$)/.test(document.cookie)) {
+      document.cookie = 'mode=light; path=/; max-age=31536000; samesite=lax';
+    }
+  }, [pathname]);
+
   useEffect(() => {
     const htmlElement = document.querySelector('html');
     if (!htmlElement) return;

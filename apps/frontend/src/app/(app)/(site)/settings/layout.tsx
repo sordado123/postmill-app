@@ -97,17 +97,17 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
 
   if (settingsDenied) {
     return (
-      <div className="bg-newBgColorInner flex-1 flex flex-col items-center justify-center p-[40px] gap-[12px]">
+      <div className="bg-[#f3f5f3] text-[#17201a] flex-1 flex flex-col items-center justify-center p-[40px] gap-[12px]">
         <div className="text-[20px] font-[600]">
           {t('settings_no_access_title', 'No access to settings')}
         </div>
-        <div className="text-[14px] text-newTableText text-center max-w-[420px]">
+        <div className="text-[14px] text-[#5c6a60] text-center max-w-[420px]">
           {t(
             'settings_no_access_description',
             'Your role does not include access to organization settings. Ask an organization admin if you need it.'
           )}
         </div>
-        <a href="/dashboard" className="text-[14px] text-btnPrimaryAccent hover:underline">
+        <a href="/dashboard" className="text-[14px] text-[#2e7d40] hover:underline">
           {t('back_to_dashboard', 'Back to dashboard')}
         </a>
       </div>
@@ -145,7 +145,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
       {/* Desktop side rail (collapsible). Hidden on mobile — replaced by the strip. */}
       <div
         className={clsx(
-          'mobile:hidden bg-newBgColorInner flex flex-col transition-all p-[20px] h-[calc(100vh-104px)] mobile:h-auto min-h-0',
+          'mobile:hidden bg-white border border-[#e3e8e3] rounded-[16px] shadow-[0_1px_2px_rgba(23,32,26,.05),0_8px_24px_rgba(23,32,26,.05)] flex flex-col transition-all p-[16px] m-[12px] me-0 h-[calc(100vh-128px)] mobile:h-auto min-h-0',
           collapsed ? 'w-[76px]' : 'w-[260px]'
         )}
       >
@@ -160,7 +160,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
             onClick={toggle}
             aria-label={collapsed ? t('expand_menu', 'Expand menu') : t('collapse_menu', 'Collapse menu')}
             title={collapsed ? t('expand_menu', 'Expand menu') : t('collapse_menu', 'Collapse menu')}
-            className="w-[24px] h-[24px] flex items-center justify-center rounded-[6px] text-newTableText hover:text-textColor hover:bg-boxHover transition-colors"
+            className="w-[24px] h-[24px] flex items-center justify-center rounded-[6px] text-[#5c6a60] hover:text-[#17201a] hover:bg-[#e6f3e8] transition-colors"
           >
             <svg
               width="16"
@@ -182,7 +182,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
             ref={navScrollRef}
             data-testid="settings-nav-scroll"
             onScroll={updateNavOverflow}
-            className="flex h-full min-h-0 flex-col gap-[2px] overflow-y-auto scrollbar scrollbar-thumb-newTableText scrollbar-track-transparent"
+            className="flex h-full min-h-0 flex-col gap-[2px] overflow-y-auto scrollbar scrollbar-thumb-[#c9d4cb] scrollbar-track-transparent"
           >
             {(() => {
               const elements: React.ReactNode[] = [];
@@ -201,7 +201,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
                     <div
                       key={`section-${item.section}`}
                       className={clsx(
-                        'text-[10px] font-semibold text-newTableText uppercase tracking-wider px-[10px] mt-[8px] mb-[2px]',
+                        'text-[10px] font-semibold text-[#5c6a60] uppercase tracking-wider px-[10px] mt-[8px] mb-[2px]',
                         collapsed && 'hidden'
                       )}
                     >
@@ -220,14 +220,14 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
                     aria-label={item.external ? accessibleLabel : undefined}
                     aria-current={active ? 'page' : undefined}
                     className={clsx(
-                      'group/rail relative w-full text-start flex items-center gap-[10px] rounded-e-[6px] text-[13px] text-textColor transition-colors',
+                      'group/rail relative w-full text-start flex items-center gap-[10px] rounded-[10px] text-[13px] text-[#17201a] transition-colors',
                       collapsed ? 'justify-center px-[8px] py-[8px]' : 'ps-[10px] pe-[12px] py-[6px]',
-                      active ? 'bg-boxHover' : 'hover:bg-boxHover'
+                      active ? 'bg-[#e6f3e8] font-[600] text-[#2e7d40]' : 'hover:bg-[#e6f3e8]'
                     )}
                   >
                     <span
                       className={clsx(
-                        'absolute start-0 top-1/2 -translate-y-1/2 h-[18px] w-[3px] rounded-e-[2px] bg-btnPrimary transition-opacity',
+                        'absolute start-0 top-1/2 -translate-y-1/2 h-[18px] w-[3px] rounded-e-[2px] bg-[#3d9a50] transition-opacity',
                         active ? 'opacity-100' : 'opacity-0 group-hover/rail:opacity-100',
                         collapsed && 'hidden'
                       )}
@@ -237,7 +237,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
                       {collapsed && item.external && (
                         <ArrowUpRightIcon
                           size={10}
-                          className="absolute end-[-6px] top-[-6px] rounded-full bg-newBgColorInner text-newTableText"
+                          className="absolute end-[-6px] top-[-6px] rounded-full bg-white text-[#5c6a60]"
                           aria-hidden="true"
                           data-slot="settings-nav-external-icon"
                         />
@@ -268,7 +268,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
         </div>
       </div>
 
-      <div className="bg-newBgColorInner flex-1 flex-col flex min-w-0 mobile:p-0 p-[20px] gap-[12px] h-[calc(100vh-104px)] mobile:h-auto min-h-0 overflow-y-auto mobile:overflow-visible">
+      <div className="bg-[#f3f5f3] text-[#17201a] flex-1 flex-col flex min-w-0 mobile:p-0 p-[20px] gap-[12px] h-[calc(100vh-104px)] mobile:h-auto min-h-0 overflow-y-auto mobile:overflow-visible">
         <SubmenuStrip
           ariaLabel={t('settings_sections_aria', 'Settings sections')}
           overflowLabel={t('more_settings_sections', 'More settings')}
@@ -278,10 +278,10 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
           <div className="w-full mx-auto gap-[24px] flex flex-col relative rounded-[4px]">
             {activeItem && (
               <div className="flex flex-col gap-[4px]">
-                <h2 className="text-[20px] font-semibold text-textColor">
+                <h2 className="text-[24px] font-[700] tracking-[-0.02em] text-[#17201a]">
                   {t(activeItem.labelKey, activeItem.labelDefault)}
                 </h2>
-                <p className="text-[13px] text-newTableText">
+                <p className="text-[13px] text-[#5c6a60]">
                   {t(activeItem.descKey, activeItem.descDefault)}
                 </p>
               </div>

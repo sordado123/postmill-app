@@ -178,6 +178,7 @@ export const AnalyticsDashboard: FC = () => {
     data: overviewData,
     isLoading: overviewLoading,
     error: overviewError,
+    mutate: mutateOverview,
   } = useOverview({
     from,
     to,
@@ -484,6 +485,8 @@ export const AnalyticsDashboard: FC = () => {
               <ResultadosModeloB
                 data={overviewData}
                 loading={overviewLoading}
+                error={overviewError}
+                onRetry={() => mutateOverview()}
                 posts={topPostsData?.posts}
                 postsLoading={topPostsLoading}
                 onSelectMetric={handleSelectMetric}

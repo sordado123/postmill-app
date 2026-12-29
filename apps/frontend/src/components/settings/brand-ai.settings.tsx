@@ -207,20 +207,20 @@ export const BrandVoiceSection = () => {
 
   if (isLoading) {
     return (
-      <div className="my-[16px] mt-[16px] bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px]">
+      <div className="my-[16px] mt-[16px] bg-white border-[#e3e8e3] border rounded-[12px] p-[24px]">
         <div className="animate-pulse">{t('loading', 'Loading')}</div>
       </div>
     );
   }
 
   return (
-    <div className="my-[16px] mt-[16px] bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px] flex flex-col gap-[24px]">
+    <div className="my-[16px] mt-[16px] bg-white border-[#e3e8e3] border rounded-[12px] p-[24px] flex flex-col gap-[24px]">
       <div className="mt-[4px]">{t('brand_voice', 'Brand Voice')}</div>
 
       <div className="flex items-center justify-between">
         <div className="flex flex-col">
           <div className="text-[14px]">{t('enable_brand_profile', 'Enable Brand Profile')}</div>
-          <div className="text-[12px] text-newTableText">
+          <div className="text-[12px] text-[#5c6a60]">
             {t('enable_brand_profile_description', 'Apply brand instructions to AI-generated content')}
           </div>
         </div>
@@ -234,11 +234,11 @@ export const BrandVoiceSection = () => {
 
       <div className="flex flex-col gap-[8px]">
         <div className="text-[14px]">{t('brand_instructions', 'Brand Instructions')}</div>
-        <div className="text-[12px] text-newTableText">
+        <div className="text-[12px] text-[#5c6a60]">
           {t('brand_instructions_description', 'Define tone, banned words, emoji policy, CTA style, and other brand guidelines for AI-generated content')}
         </div>
         <textarea
-          className="bg-newBgColorInner border border-newTableBorder rounded-[8px] min-h-[100px] p-[12px] text-textColor resize-y bg-newBgColor"
+          className="bg-white border border-[#e3e8e3] rounded-[8px] min-h-[100px] p-[12px] text-[#17201a] resize-y bg-[#f3f5f3]"
           value={instructions}
           onChange={(e) => setInstructions(e.target.value)}
           placeholder={t('brand_instructions_placeholder', 'e.g. Keep a friendly and professional tone. Never use emojis. Always include a call-to-action at the end.')}
@@ -247,7 +247,7 @@ export const BrandVoiceSection = () => {
 
       <div className="flex flex-col gap-[12px]">
         <div className="text-[14px]">{t('platform_overrides', 'Per-Platform Overrides')}</div>
-        <div className="text-[12px] text-newTableText">
+        <div className="text-[12px] text-[#5c6a60]">
           {t('platform_overrides_description', 'Override brand instructions for specific platforms. Falls back to global instructions when not set.')}
         </div>
 
@@ -272,7 +272,7 @@ export const BrandVoiceSection = () => {
 
         {selectedPlatform && (
           <div className="flex flex-col gap-[4px]">
-            <div className="text-[13px] text-newTableText">
+            <div className="text-[13px] text-[#5c6a60]">
               {t('platform_instructions', 'Instructions for {{platform}}', {
                 platform:
                   PLATFORM_OPTIONS.find((p) => p.value === selectedPlatform)?.label ||
@@ -280,7 +280,7 @@ export const BrandVoiceSection = () => {
               })}
             </div>
             <textarea
-              className="bg-newBgColorInner border border-newTableBorder rounded-[8px] min-h-[80px] p-[12px] text-textColor resize-y bg-newBgColor text-[13px]"
+              className="bg-white border border-[#e3e8e3] rounded-[8px] min-h-[80px] p-[12px] text-[#17201a] resize-y bg-[#f3f5f3] text-[13px]"
               value={platformInstructions[selectedPlatform] || ''}
               onChange={(e) => handlePlatformInstructionChange(selectedPlatform, e.target.value)}
               placeholder={t('platform_instructions_placeholder', 'e.g. Be more casual on this platform')}
@@ -294,7 +294,7 @@ export const BrandVoiceSection = () => {
               instr ? (
                 <div
                   key={platform}
-                  className="bg-newTableHeader border border-newTableBorder rounded-[4px] px-[8px] py-[4px] text-[12px] flex items-center gap-[4px]"
+                  className="bg-[#eef1ee] border border-[#e3e8e3] rounded-[4px] px-[8px] py-[4px] text-[12px] flex items-center gap-[4px]"
                 >
                   <span className="font-medium">{PLATFORM_OPTIONS.find((p) => p.value === platform)?.label || platform}</span>
                   <button
@@ -320,7 +320,7 @@ export const BrandVoiceSection = () => {
       <div className="flex items-center justify-between gap-[24px]">
         <div className="flex flex-col flex-1">
           <div className="text-[14px]">{t('brand_language', 'Language')}</div>
-          <div className="text-[12px] text-newTableText">
+          <div className="text-[12px] text-[#5c6a60]">
             {t('brand_language_description', 'Default language for AI-generated content')}
           </div>
         </div>
@@ -351,7 +351,7 @@ export const BrandVoiceSection = () => {
 
       <div className="flex justify-end">
         <button
-          className="bg-btnPrimary text-white rounded-[8px] px-[16px] py-[8px] text-[14px] hover:opacity-90"
+          className="bg-[#3d9a50] text-white rounded-[8px] px-[16px] py-[8px] text-[14px] hover:opacity-90"
           onClick={handleSave}
         >
           {t('save', 'Save')}
@@ -435,7 +435,7 @@ export const PromptTemplatesSection = () => {
 
   if (isLoading) {
     return (
-      <div className="my-[16px] mt-[16px] bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px]">
+      <div className="my-[16px] mt-[16px] bg-white border-[#e3e8e3] border rounded-[12px] p-[24px]">
         <div className="animate-pulse">{t('loading', 'Loading')}</div>
       </div>
     );
@@ -445,8 +445,8 @@ export const PromptTemplatesSection = () => {
     <div className="my-[16px] mt-[16px] flex flex-col gap-[16px]">
       <div className="flex items-start justify-between gap-[16px]">
         <div className="flex flex-col gap-[4px]">
-          <h3 className="text-[18px] font-semibold text-textColor">{t('prompt_templates', 'Prompt Templates')}</h3>
-          <p className="text-[13px] text-newTableText">
+          <h3 className="text-[18px] font-semibold text-[#17201a]">{t('prompt_templates', 'Prompt Templates')}</h3>
+          <p className="text-[13px] text-[#5c6a60]">
             {t(
               'prompt_templates_description',
               'Save your favorite prompt patterns so the AI writes in your style every time.'
@@ -454,31 +454,31 @@ export const PromptTemplatesSection = () => {
           </p>
         </div>
         <button
-          className="text-[13px] text-textColor hover:underline shrink-0"
+          className="text-[13px] text-[#17201a] hover:underline shrink-0"
           onClick={() => setShowNew(!showNew)}
         >
           {showNew ? t('cancel', 'Cancel') : t('add_template', 'Add Template')}
         </button>
       </div>
 
-      <div className="bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px] flex flex-col gap-[24px]">
+      <div className="bg-white border-[#e3e8e3] border rounded-[12px] p-[24px] flex flex-col gap-[24px]">
       {showNew && (
-        <div className="flex flex-col gap-[12px] bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[16px]">
+        <div className="flex flex-col gap-[12px] bg-white border border-[#e3e8e3] rounded-[8px] p-[16px]">
           <input
-            className="bg-newBgColor border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+            className="bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
             placeholder={t('template_key_placeholder', 'Template key (e.g. social_twitter)')}
             value={newKey}
             onChange={(e) => setNewKey(e.target.value)}
           />
           <textarea
-            className="bg-newBgColor border border-newTableBorder rounded-[8px] min-h-[80px] p-[8px] text-textColor text-[13px] resize-y"
+            className="bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] min-h-[80px] p-[8px] text-[#17201a] text-[13px] resize-y"
             placeholder={t('template_content_placeholder', 'Template content with {{variable}} placeholders')}
             value={newContent}
             onChange={(e) => setNewContent(e.target.value)}
           />
           <div className="flex justify-end gap-[8px]">
             <button
-              className="text-[13px] px-[12px] py-[6px] rounded-[8px] border border-newTableBorder hover:bg-boxHover"
+              className="text-[13px] px-[12px] py-[6px] rounded-[8px] border border-[#e3e8e3] hover:bg-[#e6f3e8]"
               onClick={() => {
                 setShowNew(false);
                 setNewKey('');
@@ -488,7 +488,7 @@ export const PromptTemplatesSection = () => {
               {t('cancel', 'Cancel')}
             </button>
             <button
-              className="bg-btnPrimary text-white rounded-[8px] px-[12px] py-[6px] text-[13px] hover:opacity-90"
+              className="bg-[#3d9a50] text-white rounded-[8px] px-[12px] py-[6px] text-[13px] hover:opacity-90"
               onClick={handleCreate}
             >
               {t('create', 'Create')}
@@ -501,12 +501,12 @@ export const PromptTemplatesSection = () => {
         {data?.map((template) => (
           <div
             key={template.id}
-            className="flex flex-col gap-[8px] bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[16px]"
+            className="flex flex-col gap-[8px] bg-white border border-[#e3e8e3] rounded-[8px] p-[16px]"
           >
             <div className="flex items-center justify-between">
               <span className="text-[13px] font-semibold">{template.key}</span>
               {!template.organizationId && (
-                <span className="text-[11px] text-newTableText bg-newTableHeader rounded-[4px] px-[8px] py-[2px]">
+                <span className="text-[11px] text-[#5c6a60] bg-[#eef1ee] rounded-[4px] px-[8px] py-[2px]">
                   {t('global', 'Global')}
                 </span>
               )}
@@ -515,19 +515,19 @@ export const PromptTemplatesSection = () => {
             {editingKey === template.key ? (
               <div className="flex flex-col gap-[8px]">
                 <textarea
-                  className="bg-newBgColor border border-newTableBorder rounded-[8px] min-h-[80px] p-[8px] text-textColor text-[13px] resize-y"
+                  className="bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] min-h-[80px] p-[8px] text-[#17201a] text-[13px] resize-y"
                   value={editingContent}
                   onChange={(e) => setEditingContent(e.target.value)}
                 />
                 <div className="flex justify-end gap-[8px]">
                   <button
-                    className="text-[13px] px-[12px] py-[6px] rounded-[8px] border border-newTableBorder hover:bg-boxHover"
+                    className="text-[13px] px-[12px] py-[6px] rounded-[8px] border border-[#e3e8e3] hover:bg-[#e6f3e8]"
                     onClick={cancelEdit}
                   >
                     {t('cancel', 'Cancel')}
                   </button>
                   <button
-className="bg-btnPrimary text-white rounded-[8px] px-[12px] py-[6px] text-[13px] hover:opacity-90"
+className="bg-[#3d9a50] text-white rounded-[8px] px-[12px] py-[6px] text-[13px] hover:opacity-90"
                     onClick={() => handleSave(template.key)}
                   >
                     {t('save', 'Save')}
@@ -536,12 +536,12 @@ className="bg-btnPrimary text-white rounded-[8px] px-[12px] py-[6px] text-[13px]
               </div>
             ) : (
               <div className="flex flex-col gap-[8px]">
-                <div className="text-[12px] text-textColor whitespace-pre-wrap">
+                <div className="text-[12px] text-[#17201a] whitespace-pre-wrap">
                   {template.content}
                 </div>
                 <div className="flex justify-end gap-[8px]">
                   <button
-                    className="text-[12px] text-textColor hover:underline"
+                    className="text-[12px] text-[#17201a] hover:underline"
                     onClick={() => startEdit(template)}
                   >
                     {t('edit', 'Edit')}
@@ -558,7 +558,7 @@ className="bg-btnPrimary text-white rounded-[8px] px-[12px] py-[6px] text-[13px]
           </div>
         ))}
         {(!data || data.length === 0) && (
-          <div className="text-[12px] text-newTableText">
+          <div className="text-[12px] text-[#5c6a60]">
             {t('no_templates', 'No post templates created yet')}
           </div>
         )}
@@ -612,7 +612,7 @@ export const PromptLibrarySection = () => {
 
   if (isLoading) {
     return (
-      <div className="my-[16px] mt-[16px] bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px]">
+      <div className="my-[16px] mt-[16px] bg-white border-[#e3e8e3] border rounded-[12px] p-[24px]">
         <div className="animate-pulse">{t('loading', 'Loading')}</div>
       </div>
     );
@@ -622,8 +622,8 @@ export const PromptLibrarySection = () => {
     <div className="my-[16px] mt-[16px] flex flex-col gap-[16px]">
       <div className="flex items-start justify-between gap-[16px]">
         <div className="flex flex-col gap-[4px]">
-          <h3 className="text-[18px] font-semibold text-textColor">{t('prompt_library', 'Prompt Library')}</h3>
-          <p className="text-[13px] text-newTableText">
+          <h3 className="text-[18px] font-semibold text-[#17201a]">{t('prompt_library', 'Prompt Library')}</h3>
+          <p className="text-[13px] text-[#5c6a60]">
             {t(
               'prompt_library_description',
               'Keep a collection of ready-to-use prompts for quick inspiration.'
@@ -631,31 +631,31 @@ export const PromptLibrarySection = () => {
           </p>
         </div>
         <button
-          className="text-[13px] text-textColor hover:underline shrink-0"
+          className="text-[13px] text-[#17201a] hover:underline shrink-0"
           onClick={() => setShowNew(!showNew)}
         >
           {showNew ? t('cancel', 'Cancel') : t('add_prompt', '+ Add Prompt')}
         </button>
       </div>
 
-      <div className="bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px] flex flex-col gap-[24px]">
+      <div className="bg-white border-[#e3e8e3] border rounded-[12px] p-[24px] flex flex-col gap-[24px]">
       {showNew && (
-        <div className="flex flex-col gap-[12px] bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[16px]">
+        <div className="flex flex-col gap-[12px] bg-white border border-[#e3e8e3] rounded-[8px] p-[16px]">
           <input
-            className="bg-newBgColor border border-newTableBorder rounded-[8px] p-[8px] text-textColor text-[13px]"
+            className="bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] p-[8px] text-[#17201a] text-[13px]"
             placeholder={t('prompt_title_placeholder', 'Prompt title')}
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
           />
           <textarea
-            className="bg-newBgColor border border-newTableBorder rounded-[8px] min-h-[80px] p-[8px] text-textColor text-[13px] resize-y"
+            className="bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] min-h-[80px] p-[8px] text-[#17201a] text-[13px] resize-y"
             placeholder={t('prompt_content_placeholder', 'Prompt content')}
             value={newContent}
             onChange={(e) => setNewContent(e.target.value)}
           />
           <div className="flex justify-end gap-[8px]">
             <button
-              className="text-[13px] px-[12px] py-[6px] rounded-[8px] border border-newTableBorder hover:bg-boxHover"
+              className="text-[13px] px-[12px] py-[6px] rounded-[8px] border border-[#e3e8e3] hover:bg-[#e6f3e8]"
               onClick={() => {
                 setShowNew(false);
                 setNewTitle('');
@@ -665,7 +665,7 @@ export const PromptLibrarySection = () => {
               {t('cancel', 'Cancel')}
             </button>
             <button
-              className="bg-btnPrimary text-white rounded-[8px] px-[12px] py-[6px] text-[13px] hover:opacity-90"
+              className="bg-[#3d9a50] text-white rounded-[8px] px-[12px] py-[6px] text-[13px] hover:opacity-90"
               onClick={handleCreate}
             >
               {t('save', 'Save')}
@@ -678,11 +678,11 @@ export const PromptLibrarySection = () => {
         {data?.map((item) => (
           <div
             key={item.id}
-            className="flex items-start justify-between bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[16px]"
+            className="flex items-start justify-between bg-white border border-[#e3e8e3] rounded-[8px] p-[16px]"
           >
             <div className="flex flex-col gap-[4px] flex-1">
               <span className="text-[13px] font-semibold">{item.title}</span>
-              <span className="text-[12px] text-textColor whitespace-pre-wrap line-clamp-2">
+              <span className="text-[12px] text-[#17201a] whitespace-pre-wrap line-clamp-2">
                 {item.content}
               </span>
             </div>
@@ -695,7 +695,7 @@ export const PromptLibrarySection = () => {
           </div>
         ))}
         {(!data || data.length === 0) && (
-          <div className="text-[12px] text-newTableText">
+          <div className="text-[12px] text-[#5c6a60]">
             {t('no_prompts', 'No saved prompts yet')}
           </div>
         )}
@@ -711,17 +711,17 @@ export const MediaProvidersSection = () => {
 
   if (isLoading) {
     return (
-      <div className="my-[16px] mt-[16px] bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px]">
+      <div className="my-[16px] mt-[16px] bg-white border-[#e3e8e3] border rounded-[12px] p-[24px]">
         <div className="animate-pulse">{t('loading', 'Loading')}</div>
       </div>
     );
   }
 
   return (
-    <div className="my-[16px] mt-[16px] bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px] flex flex-col gap-[24px]">
+    <div className="my-[16px] mt-[16px] bg-white border-[#e3e8e3] border rounded-[12px] p-[24px] flex flex-col gap-[24px]">
       <div className="flex flex-col gap-[4px]">
         <div className="mt-[4px]">{t('media_providers', 'Media Providers')}</div>
-        <div className="text-[12px] text-newTableText">
+        <div className="text-[12px] text-[#5c6a60]">
           {t(
             'media_providers_description',
             'Read-only view of the media generation providers configured for this workspace. Managed by an administrator in Admin → AI Settings.',
@@ -733,14 +733,14 @@ export const MediaProvidersSection = () => {
         {data?.map((entry) => (
           <div
             key={entry.operation}
-            className="flex items-center justify-between bg-newBgColorInner border border-newTableBorder rounded-[8px] px-[16px] py-[12px]"
+            className="flex items-center justify-between bg-white border border-[#e3e8e3] rounded-[8px] px-[16px] py-[12px]"
           >
             <div className="flex flex-col">
               <span className="text-[13px] font-semibold">
                 {MEDIA_OPERATION_LABELS[entry.operation] || entry.operation}
               </span>
               {entry.available ? (
-                <span className="text-[12px] text-newTableText">
+                <span className="text-[12px] text-[#5c6a60]">
                   {entry.providers
                     .map(
                       (p) => `${p.id}${p.c2paAvailable ? ' (C2PA)' : ''}`,
@@ -748,7 +748,7 @@ export const MediaProvidersSection = () => {
                     .join(', ')}
                 </span>
               ) : (
-                <span className="text-[12px] text-newTableText">
+                <span className="text-[12px] text-[#5c6a60]">
                   {t('media_provider_not_configured', 'Not configured')}
                 </span>
               )}
@@ -756,8 +756,8 @@ export const MediaProvidersSection = () => {
             <span
               className={`text-[11px] rounded-[4px] px-[8px] py-[2px] ${
                 entry.available
-                  ? 'bg-newTableHeader text-newTableText'
-                  : 'bg-newTableHeader text-newTableText'
+                  ? 'bg-[#eef1ee] text-[#5c6a60]'
+                  : 'bg-[#eef1ee] text-[#5c6a60]'
               }`}
             >
               {entry.available
@@ -767,7 +767,7 @@ export const MediaProvidersSection = () => {
           </div>
         ))}
         {(!data || data.length === 0) && (
-          <div className="text-[12px] text-newTableText">
+          <div className="text-[12px] text-[#5c6a60]">
             {t('no_media_providers', 'No media providers configured')}
           </div>
         )}

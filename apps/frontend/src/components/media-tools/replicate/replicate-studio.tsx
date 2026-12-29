@@ -76,14 +76,14 @@ function SaveFolderPicker() {
 
   return (
     <div className="flex items-center gap-2">
-      <label htmlFor="replicate-save-folder" className="text-xs text-newTextColor/65 mobile:hidden">
+      <label htmlFor="replicate-save-folder" className="text-xs text-[#17201a]/65 mobile:hidden">
         {t('save_to', 'Save to')}
       </label>
       <select
         id="replicate-save-folder"
         value={saveFolderId || ''}
         onChange={(e) => setSaveFolderId(e.target.value || null)}
-        className="px-2 py-1 rounded-lg border border-studioBorder bg-newBgColorInner text-textColor text-xs focus:outline-hidden max-w-[140px]"
+        className="px-2 py-1 rounded-lg border border-[#e3e8e3] bg-white text-[#17201a] text-xs focus:outline-hidden max-w-[140px]"
       >
         <option value="">{t('files_root_ellipsis', 'Files root…')}</option>
         {folders.map((f) => (
@@ -120,7 +120,7 @@ function MenuSpine({
   const t = useT();
   const mediums = MEDIUM_ORDER.filter((m) => categories.some((c) => c.medium === m));
   return (
-    <div className="w-[52px] shrink-0 flex flex-col items-center pt-2 gap-1 border-r border-studioBorder bg-newBgColorInner z-30">
+    <div className="w-[52px] shrink-0 flex flex-col items-center pt-2 gap-1 border-r border-[#e3e8e3] bg-white z-30">
       {mediums.map((m) => {
         const active = openMedium === m || activeMedium === m;
         return (
@@ -130,7 +130,7 @@ function MenuSpine({
             title={mediumTitle(t, m)}
             aria-label={t('medium_tools_aria', '{{medium}} tools', { medium: mediumTitle(t, m) })}
             className={`w-10 h-10 flex items-center justify-center rounded-lg text-lg transition-colors ${
-              active ? 'bg-designerAccent/20 ring-1 ring-designerAccent/40' : 'hover:bg-boxHover'
+              active ? 'bg-designerAccent/20 ring-1 ring-designerAccent/40' : 'hover:bg-[#e6f3e8]'
             }`}
           >
             {MEDIUM_ICONS[m]}
@@ -145,7 +145,7 @@ function MenuSpine({
             title={t('toggle_controls', 'Toggle controls')}
             aria-label={t('toggle_controls_panel', 'Toggle controls panel')}
             className={`w-10 h-10 mb-2 flex items-center justify-center rounded-lg text-lg transition-colors ${
-              controlsOpen ? 'bg-designerAccent/20 text-btnPrimaryAccent' : 'text-newTextColor/70 hover:bg-boxHover'
+              controlsOpen ? 'bg-designerAccent/20 text-[#2e7d40]' : 'text-[#17201a]/70 hover:bg-[#e6f3e8]'
             }`}
           >
             ⚙
@@ -175,12 +175,12 @@ function CategoryPanel({
     <>
       {/* mobile tap-out scrim */}
       <div className="hidden mobile:block absolute inset-0 z-10 bg-black/40" onClick={onClose} />
-      <div className="absolute left-[52px] inset-y-0 w-[220px] z-20 border-r border-studioBorder bg-newBgColorInner overflow-y-auto shadow-2xl">
-        <div className="flex items-center justify-between px-3 h-12 border-b border-studioBorder sticky top-0 bg-newBgColorInner">
-          <span className="text-xs uppercase tracking-wider text-newTextColor/65">
+      <div className="absolute left-[52px] inset-y-0 w-[220px] z-20 border-r border-[#e3e8e3] bg-white overflow-y-auto shadow-2xl">
+        <div className="flex items-center justify-between px-3 h-12 border-b border-[#e3e8e3] sticky top-0 bg-white">
+          <span className="text-xs uppercase tracking-wider text-[#17201a]/65">
             {MEDIUM_ICONS[medium]} {mediumTitle(t, medium)}
           </span>
-          <button onClick={onClose} className="text-newTextColor/65 hover:text-textColor" aria-label={t('close', 'Close')}>
+          <button onClick={onClose} className="text-[#17201a]/65 hover:text-[#17201a]" aria-label={t('close', 'Close')}>
             ✕
           </button>
         </div>
@@ -191,8 +191,8 @@ function CategoryPanel({
               onClick={() => onPick(cat.key)}
               className={`w-full text-left px-3 py-2 rounded-lg text-sm mb-0.5 transition-colors ${
                 selectedCategory === cat.key
-                  ? 'bg-designerAccent/20 text-textColor'
-                  : 'text-newTextColor/70 hover:bg-boxHover hover:text-textColor'
+                  ? 'bg-designerAccent/20 text-[#17201a]'
+                  : 'text-[#17201a]/70 hover:bg-[#e6f3e8] hover:text-[#17201a]'
               }`}
             >
               {cat.label}
@@ -225,7 +225,7 @@ export function GenerateButton({ category }: { category: string }) {
         </p>
       )}
       {missing.length > 0 && selectedModel && (
-        <p className="text-[11px] text-newTextColor/65">
+        <p className="text-[11px] text-[#17201a]/65">
           {t('required_fields_list', 'Required: {{fields}}', { fields: missing.join(', ') })}
         </p>
       )}
@@ -258,23 +258,23 @@ function StudioHeader({ activeCategoryLabel }: { activeCategoryLabel?: string })
         ? 'text-dangerText'
         : runState === 'success'
           ? 'text-green-700 dark:text-green-400'
-          : 'text-newTextColor/65';
+          : 'text-[#17201a]/65';
 
   return (
-    <div className="flex items-center justify-between h-12 shrink-0 border-b border-studioBorder px-3 bg-newBgColorInner">
+    <div className="flex items-center justify-between h-12 shrink-0 border-b border-[#e3e8e3] px-3 bg-white">
       <div className="flex items-center gap-2 min-w-0">
         <Logo size={20} className="" />
-        <h1 className="text-sm font-semibold text-textColor whitespace-nowrap">
+        <h1 className="text-sm font-semibold text-[#17201a] whitespace-nowrap">
           {t('replicate_studio_title', 'Replicate Studio')}
         </h1>
         {activeCategoryLabel && (
-          <span className="text-xs text-newTextColor/65 truncate mobile:hidden">› {activeCategoryLabel}</span>
+          <span className="text-xs text-[#17201a]/65 truncate mobile:hidden">› {activeCategoryLabel}</span>
         )}
         {stateLabel && <span className={`text-xs ${stateColor} mobile:hidden`}>· {stateLabel}</span>}
       </div>
       <div className="flex items-center gap-3">
         <SaveFolderPicker />
-        <span className="mobile:hidden text-[10px] text-newTextColor/65 border border-studioBorder rounded-sm px-1.5 py-0.5">
+        <span className="mobile:hidden text-[10px] text-[#17201a]/65 border border-[#e3e8e3] rounded-sm px-1.5 py-0.5">
           ⌘K
         </span>
         <FullscreenButton />
@@ -328,11 +328,11 @@ export function ReplicateStudio() {
   // Controls: rendered only when open (⚙ toggles). In-flow column on desktop,
   // absolute overlay on mobile. When closed, the hero takes the full width.
   const controlsClasses =
-    'w-[360px] shrink-0 border-r border-studioBorder flex flex-col bg-newBgColor ' +
+    'w-[360px] shrink-0 border-r border-[#e3e8e3] flex flex-col bg-[#f3f5f3] ' +
     'mobile:absolute mobile:left-[52px] mobile:inset-y-0 mobile:z-20 mobile:w-[min(340px,82vw)] mobile:shadow-2xl';
 
   return (
-    <div className={`flex flex-col h-full bg-studioBg ${surface}`}>
+    <div className={`flex flex-col h-full bg-white ${surface}`}>
       <StudioHeader activeCategoryLabel={selectedCategoryDef?.label} />
 
       <div className="relative flex flex-1 overflow-hidden">
@@ -364,7 +364,7 @@ export function ReplicateStudio() {
 
         {/* Display area */}
         {!selectedCategory ? (
-          <div className="flex-1 flex items-center justify-center text-newTextColor/65 px-6 text-center">
+          <div className="flex-1 flex items-center justify-center text-[#17201a]/65 px-6 text-center">
             <div>
               <p className="text-lg">{t('pick_a_tool_to_get_started', 'Pick a tool to get started')}</p>
               <p className="text-sm mt-1">
@@ -390,13 +390,13 @@ export function ReplicateStudio() {
             {/* Controls column */}
             {controlsOpen && (
               <div className={controlsClasses}>
-                <div className="flex items-center justify-between px-4 h-10 border-b border-studioBorder mobile:flex hidden">
-                  <span className="text-xs uppercase tracking-wider text-newTextColor/65">
+                <div className="flex items-center justify-between px-4 h-10 border-b border-[#e3e8e3] mobile:flex hidden">
+                  <span className="text-xs uppercase tracking-wider text-[#17201a]/65">
                     {t('controls_label', 'Controls')}
                   </span>
                   <button
                     onClick={() => setControlsOpen(false)}
-                    className="text-newTextColor/65 hover:text-textColor"
+                    className="text-[#17201a]/65 hover:text-[#17201a]"
                     aria-label={t('close_controls', 'Close controls')}
                   >
                     ✕
@@ -410,7 +410,7 @@ export function ReplicateStudio() {
                   {selectedModel && <DynamicForm />}
                 </div>
                 {selectedModel && (
-                  <div className="shrink-0 border-t border-studioBorder p-4 space-y-3">
+                  <div className="shrink-0 border-t border-[#e3e8e3] p-4 space-y-3">
                     <CostBar />
                     <GenerateButton category={selectedCategory} />
                   </div>
@@ -419,7 +419,7 @@ export function ReplicateStudio() {
             )}
 
             {/* Hero output (inpaint paints its mask here until a run starts) */}
-            <div className="flex-1 overflow-hidden bg-studioBg">
+            <div className="flex-1 overflow-hidden bg-white">
               {selectedCategory === 'inpaint' && selectedModel && runState === 'idle' && !result ? (
                 <InpaintMaskEditor />
               ) : (

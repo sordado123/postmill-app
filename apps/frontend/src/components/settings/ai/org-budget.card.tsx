@@ -108,14 +108,14 @@ export const OrgBudgetCard: React.FC = () => {
 
   return (
     <div
-      className="flex flex-col gap-[12px] p-[16px] rounded-[8px] border border-newTableBorder bg-newBgColorInner"
+      className="flex flex-col gap-[12px] p-[16px] rounded-[8px] border border-[#e3e8e3] bg-white"
       data-testid="org-budget-card"
     >
       <div>
-        <div className="text-[14px] font-[600] text-textColor">
+        <div className="text-[14px] font-[600] text-[#17201a]">
           {t('ai_org_budget_title', 'Organization budget')}
         </div>
-        <div className="text-[12px] text-newTextColor/60">
+        <div className="text-[12px] text-[#17201a]/60">
           {t(
             'ai_org_budget_help',
             'An approximate limit on total AI spend across all providers. New calls are refused once recorded spend reaches it, but a call already admitted can finish above it — it is not a hard ceiling.',
@@ -124,7 +124,7 @@ export const OrgBudgetCard: React.FC = () => {
       </div>
 
       {!data && !error ? (
-        <div className="text-newTextColor/60 text-[14px]">{t('loading', 'Loading')}</div>
+        <div className="text-[#17201a]/60 text-[14px]">{t('loading', 'Loading')}</div>
       ) : null}
 
       {error && !data ? (

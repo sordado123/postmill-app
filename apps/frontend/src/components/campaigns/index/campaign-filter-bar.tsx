@@ -104,7 +104,7 @@ export const CampaignFilterBar: FC<CampaignFilterBarProps> = ({
   ];
 
   const inputCls =
-    'px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[14px] outline-hidden';
+    'px-[12px] py-[8px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] text-[14px] outline-hidden';
 
   return (
     <div className="flex flex-col gap-[12px]">
@@ -123,8 +123,8 @@ export const CampaignFilterBar: FC<CampaignFilterBarProps> = ({
           className={clsx(
             'shrink-0 flex items-center gap-[6px] px-[12px] py-[8px] rounded-[8px] border text-[14px] transition-colors',
             activeCount > 0
-              ? 'border-btnPrimary text-btnPrimaryAccent bg-btnPrimary/10'
-              : 'border-newTableBorder text-textColor bg-newBgColor hover:bg-newTableBorder/30'
+              ? 'border-[#3d9a50] text-[#2e7d40] bg-[#3d9a50]/10'
+              : 'border-[#e3e8e3] text-[#17201a] bg-[#f3f5f3] hover:bg-newTableBorder/30'
           )}
           aria-label={t('filters', 'Filters')}
           aria-haspopup="dialog"
@@ -132,7 +132,7 @@ export const CampaignFilterBar: FC<CampaignFilterBarProps> = ({
         >
           {FilterIcon}
           {activeCount > 0 && (
-            <span className="min-w-[18px] h-[18px] px-[4px] flex items-center justify-center rounded-full bg-btnPrimary text-white text-[11px] font-[600]">
+            <span className="min-w-[18px] h-[18px] px-[4px] flex items-center justify-center rounded-full bg-[#3d9a50] text-white text-[11px] font-[600]">
               {activeCount}
             </span>
           )}
@@ -165,7 +165,7 @@ export const CampaignFilterBar: FC<CampaignFilterBarProps> = ({
           <button
             type="button"
             onClick={() => set({ status: DEFAULT_CAMPAIGN_FILTERS.status, brandId: '', client: '', tags: [] })}
-            className="text-[12px] text-newTableText hover:text-textColor underline"
+            className="text-[12px] text-[#5c6a60] hover:text-[#17201a] underline"
           >
             {t('clear_all', 'Clear all')}
           </button>
@@ -190,16 +190,16 @@ export const CampaignFilterBar: FC<CampaignFilterBarProps> = ({
         />
         <div
           className={clsx(
-            'relative h-full w-[380px] max-w-[90vw] bg-newBgColor border-s border-studioBorder shadow-2xl flex flex-col text-textColor',
+            'relative h-full w-[380px] max-w-[90vw] bg-[#f3f5f3] border-s border-[#e3e8e3] shadow-2xl flex flex-col text-[#17201a]',
             'transition-transform duration-300 ease-out will-change-transform',
             sheetOpen ? 'translate-x-0' : 'translate-x-full rtl:-translate-x-full'
           )}
         >
-          <div className="h-[56px] shrink-0 flex items-center justify-between px-[16px] bg-studioBg border-b border-studioBorder">
+          <div className="h-[56px] shrink-0 flex items-center justify-between px-[16px] bg-white border-b border-[#e3e8e3]">
             <div className="flex items-center gap-[8px]">
               <div className="text-[16px] font-[600]">{t('filters', 'Filters')}</div>
               {activeCount > 0 && (
-                <span className="min-w-[20px] h-[20px] px-[6px] rounded-full bg-[#2B5CD3] text-white text-[11px] font-[600] flex items-center justify-center">
+                <span className="min-w-[20px] h-[20px] px-[6px] rounded-full bg-[#3d9a50] text-white text-[11px] font-[600] flex items-center justify-center">
                   {activeCount}
                 </span>
               )}
@@ -208,7 +208,7 @@ export const CampaignFilterBar: FC<CampaignFilterBarProps> = ({
               type="button"
               aria-label={t('close', 'Close')}
               onClick={() => setSheetOpen(false)}
-              className="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-newTableText hover:bg-[#2B5CD3]/15 hover:text-textColor transition-all"
+              className="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#5c6a60] hover:bg-[#3d9a50]/15 hover:text-[#17201a] transition-all"
             >
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                 <path
@@ -224,13 +224,13 @@ export const CampaignFilterBar: FC<CampaignFilterBarProps> = ({
           <div className="flex-1 overflow-auto px-[16px] py-[16px] flex flex-col gap-[16px]">
             {/* Sort */}
             <div>
-              <div className="text-[12px] font-[600] text-newTableText mb-[6px]">
+              <div className="text-[12px] font-[600] text-[#5c6a60] mb-[6px]">
                 {t('sort_by', 'Sort by')}
               </div>
               <select
                 value={filters.sort}
                 onChange={(e) => set({ sort: e.target.value as CampaignSort })}
-                className="w-full h-[42px] px-[12px] rounded-[8px] text-[14px] bg-newBgColorInner border border-newTableBorder outline-hidden"
+                className="w-full h-[42px] px-[12px] rounded-[8px] text-[14px] bg-white border border-[#e3e8e3] outline-hidden"
                 aria-label={t('sort_by', 'Sort by')}
               >
                 {sortOptions.map((o) => (
@@ -246,9 +246,9 @@ export const CampaignFilterBar: FC<CampaignFilterBarProps> = ({
               <div className="flex items-center justify-between min-h-[16px] mb-[6px]">
                 <div className="flex items-center gap-[6px]">
                   {filters.status !== DEFAULT_CAMPAIGN_FILTERS.status && (
-                    <span className="w-[6px] h-[6px] rounded-full bg-[#2B5CD3]" />
+                    <span className="w-[6px] h-[6px] rounded-full bg-[#3d9a50]" />
                   )}
-                  <div className="text-[12px] font-[600] text-newTableText">
+                  <div className="text-[12px] font-[600] text-[#5c6a60]">
                     {t('status', 'Status:')}
                   </div>
                 </div>
@@ -256,7 +256,7 @@ export const CampaignFilterBar: FC<CampaignFilterBarProps> = ({
                   <button
                     type="button"
                     onClick={() => set({ status: DEFAULT_CAMPAIGN_FILTERS.status })}
-                    className="text-[11px] font-[600] text-btnPrimaryAccent hover:underline"
+                    className="text-[11px] font-[600] text-[#2e7d40] hover:underline"
                   >
                     {t('clear', 'Clear')}
                   </button>
@@ -271,8 +271,8 @@ export const CampaignFilterBar: FC<CampaignFilterBarProps> = ({
                     className={clsx(
                       'flex-1 h-[42px] px-[12px] flex justify-center items-center rounded-[8px] transition-all cursor-pointer text-[14px] font-[500] border',
                       filters.status === o.value
-                        ? 'border-[#2B5CD3] bg-[#2B5CD3]/15 text-btnPrimaryAccent'
-                        : 'bg-newBgColorInner border-newTableBorder text-textColor hover:border-[#2B5CD3]/50 hover:text-btnPrimaryAccent'
+                        ? 'border-[#3d9a50] bg-[#3d9a50]/15 text-[#2e7d40]'
+                        : 'bg-white border-[#e3e8e3] text-[#17201a] hover:border-[#3d9a50]/50 hover:text-[#2e7d40]'
                     )}
                   >
                     {o.label}
@@ -285,11 +285,11 @@ export const CampaignFilterBar: FC<CampaignFilterBarProps> = ({
               <div>
                 <div className="flex items-center justify-between min-h-[16px] mb-[6px]">
                   <div className="flex items-center gap-[6px]">
-                    {filters.brandId && <span className="w-[6px] h-[6px] rounded-full bg-btnPrimary" />}
-                    <div className="text-[12px] font-[600] text-newTableText">{t('brand', 'Brand')}</div>
+                    {filters.brandId && <span className="w-[6px] h-[6px] rounded-full bg-[#3d9a50]" />}
+                    <div className="text-[12px] font-[600] text-[#5c6a60]">{t('brand', 'Brand')}</div>
                   </div>
                   {filters.brandId && (
-                    <button type="button" onClick={() => set({ brandId: '' })} className="text-[11px] font-[600] text-btnPrimaryAccent hover:underline">
+                    <button type="button" onClick={() => set({ brandId: '' })} className="text-[11px] font-[600] text-[#2e7d40] hover:underline">
                       {t('clear', 'Clear')}
                     </button>
                   )}
@@ -297,7 +297,7 @@ export const CampaignFilterBar: FC<CampaignFilterBarProps> = ({
                 <select
                   value={filters.brandId}
                   onChange={(e) => set({ brandId: e.target.value })}
-                  className="w-full h-[42px] px-[12px] rounded-[8px] text-[14px] bg-newBgColorInner border border-newTableBorder outline-hidden"
+                  className="w-full h-[42px] px-[12px] rounded-[8px] text-[14px] bg-white border border-[#e3e8e3] outline-hidden"
                   aria-label={t('brand', 'Brand')}
                 >
                   <option value="">{t('all_brands', 'All brands')}</option>
@@ -314,9 +314,9 @@ export const CampaignFilterBar: FC<CampaignFilterBarProps> = ({
                 <div className="flex items-center justify-between min-h-[16px] mb-[6px]">
                   <div className="flex items-center gap-[6px]">
                     {filters.client && (
-                      <span className="w-[6px] h-[6px] rounded-full bg-[#2B5CD3]" />
+                      <span className="w-[6px] h-[6px] rounded-full bg-[#3d9a50]" />
                     )}
-                    <div className="text-[12px] font-[600] text-newTableText">
+                    <div className="text-[12px] font-[600] text-[#5c6a60]">
                       {t('client', 'Client')}
                     </div>
                   </div>
@@ -324,7 +324,7 @@ export const CampaignFilterBar: FC<CampaignFilterBarProps> = ({
                     <button
                       type="button"
                       onClick={() => set({ client: '' })}
-                      className="text-[11px] font-[600] text-btnPrimaryAccent hover:underline"
+                      className="text-[11px] font-[600] text-[#2e7d40] hover:underline"
                     >
                       {t('clear', 'Clear')}
                     </button>
@@ -333,7 +333,7 @@ export const CampaignFilterBar: FC<CampaignFilterBarProps> = ({
                 <select
                   value={filters.client}
                   onChange={(e) => set({ client: e.target.value })}
-                  className="w-full h-[42px] px-[12px] rounded-[8px] text-[14px] bg-newBgColorInner border border-newTableBorder outline-hidden"
+                  className="w-full h-[42px] px-[12px] rounded-[8px] text-[14px] bg-white border border-[#e3e8e3] outline-hidden"
                 >
                   <option value="">{t('all_clients', 'All clients')}</option>
                   {clients.map((c) => (
@@ -351,9 +351,9 @@ export const CampaignFilterBar: FC<CampaignFilterBarProps> = ({
                 <div className="flex items-center justify-between min-h-[16px] mb-[6px]">
                   <div className="flex items-center gap-[6px]">
                     {filters.tags.length > 0 && (
-                      <span className="w-[6px] h-[6px] rounded-full bg-[#2B5CD3]" />
+                      <span className="w-[6px] h-[6px] rounded-full bg-[#3d9a50]" />
                     )}
-                    <div className="text-[12px] font-[600] text-newTableText">
+                    <div className="text-[12px] font-[600] text-[#5c6a60]">
                       {t('tags', 'Tags')}
                     </div>
                   </div>
@@ -361,7 +361,7 @@ export const CampaignFilterBar: FC<CampaignFilterBarProps> = ({
                     <button
                       type="button"
                       onClick={() => set({ tags: [] })}
-                      className="text-[11px] font-[600] text-btnPrimaryAccent hover:underline"
+                      className="text-[11px] font-[600] text-[#2e7d40] hover:underline"
                     >
                       {t('clear', 'Clear')}
                     </button>
@@ -378,8 +378,8 @@ export const CampaignFilterBar: FC<CampaignFilterBarProps> = ({
                         className={clsx(
                           'px-[12px] py-[6px] rounded-full text-[12px] border transition-all',
                           on
-                            ? 'border-[#2B5CD3] bg-[#2B5CD3]/15 text-btnPrimaryAccent'
-                            : 'bg-newBgColorInner border-newTableBorder text-newTableText hover:border-[#2B5CD3]/50 hover:text-btnPrimaryAccent'
+                            ? 'border-[#3d9a50] bg-[#3d9a50]/15 text-[#2e7d40]'
+                            : 'bg-white border-[#e3e8e3] text-[#5c6a60] hover:border-[#3d9a50]/50 hover:text-[#2e7d40]'
                         )}
                       >
                         {tag}
@@ -392,12 +392,12 @@ export const CampaignFilterBar: FC<CampaignFilterBarProps> = ({
           </div>
 
           {/* Sticky footer */}
-          <div className="shrink-0 bg-studioBg border-t border-studioBorder p-[14px] pb-[calc(env(safe-area-inset-bottom)+14px)] flex items-center gap-[10px]">
+          <div className="shrink-0 bg-white border-t border-[#e3e8e3] p-[14px] pb-[calc(env(safe-area-inset-bottom)+14px)] flex items-center gap-[10px]">
             <button
               type="button"
               onClick={() => set({ status: DEFAULT_CAMPAIGN_FILTERS.status, brandId: '', client: '', tags: [] })}
               disabled={activeCount === 0}
-              className="flex-1 h-[40px] rounded-[8px] border border-newTableBorder text-[14px] font-[500] text-textColor hover:bg-[#2B5CD3]/10 transition-all disabled:opacity-40 disabled:cursor-default disabled:hover:bg-transparent"
+              className="flex-1 h-[40px] rounded-[8px] border border-[#e3e8e3] text-[14px] font-[500] text-[#17201a] hover:bg-[#3d9a50]/10 transition-all disabled:opacity-40 disabled:cursor-default disabled:hover:bg-transparent"
             >
               {activeCount > 0
                 ? t('clear_all_count', 'Clear all ({{count}})', { count: activeCount })
@@ -406,7 +406,7 @@ export const CampaignFilterBar: FC<CampaignFilterBarProps> = ({
             <button
               type="button"
               onClick={() => setSheetOpen(false)}
-              className="flex-1 h-[40px] rounded-[8px] bg-[#2B5CD3] text-white text-[14px] font-[600] hover:opacity-90 transition-all"
+              className="flex-1 h-[40px] rounded-[8px] bg-[#3d9a50] text-white text-[14px] font-[600] hover:opacity-90 transition-all"
             >
               {t('done', 'Done')}
             </button>
@@ -421,13 +421,13 @@ const Chip: FC<{ onRemove: () => void; children: React.ReactNode }> = ({
   onRemove,
   children,
 }) => (
-  <span className="flex items-center gap-[4px] pl-[10px] pr-[6px] py-[3px] rounded-full bg-btnPrimary/15 text-btnPrimaryAccent text-[12px]">
+  <span className="flex items-center gap-[4px] pl-[10px] pr-[6px] py-[3px] rounded-full bg-[#3d9a50]/15 text-[#2e7d40] text-[12px]">
     {children}
     <button
       type="button"
       onClick={onRemove}
       aria-label="Remove filter"
-      className="w-[16px] h-[16px] flex items-center justify-center rounded-full hover:bg-btnPrimary/20"
+      className="w-[16px] h-[16px] flex items-center justify-center rounded-full hover:bg-[#3d9a50]/20"
     >
       <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
         <path d="M1 1l8 8M9 1l-8 8" />

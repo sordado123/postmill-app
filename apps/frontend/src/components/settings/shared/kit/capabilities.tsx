@@ -10,7 +10,7 @@ import { CapabilityMeta } from './provider-surface.types';
  * from the descriptor and the label/color is resolved here.
  */
 
-const FALLBACK_COLOR = 'bg-newTableHeader text-newTableText';
+const FALLBACK_COLOR = 'bg-[#eef1ee] text-[#5c6a60]';
 
 export const titleCase = (s: string) =>
   s.length ? s.charAt(0).toUpperCase() + s.slice(1) : s;

@@ -41,16 +41,16 @@ class StudioErrorBoundaryInner extends Component<InnerProps, State> {
       const t = this.props.t;
       return (
         this.props.fallback || (
-          <div className="flex flex-col items-center justify-center h-full min-h-[320px] gap-[12px] text-center px-[20px] bg-studioBg rounded-[12px]">
+          <div className="flex flex-col items-center justify-center h-full min-h-[320px] gap-[12px] text-center px-[20px] bg-white rounded-[12px]">
             <div className="text-[42px]">🎬</div>
-            <h2 className="text-[18px] font-[600] text-textColor">{t('studio_hit_a_snag', 'This studio hit a snag')}</h2>
-            <p className="text-[13px] text-newTextColor/70 max-w-[360px]">
+            <h2 className="text-[18px] font-[600] text-[#17201a]">{t('studio_hit_a_snag', 'This studio hit a snag')}</h2>
+            <p className="text-[13px] text-[#17201a]/70 max-w-[360px]">
               {this.state.error?.message || t('studio_generic_error', 'Something went wrong while loading the studio.')}
             </p>
             <button
               type="button"
               onClick={this.reset}
-              className="mt-[4px] px-[16px] py-[9px] rounded-[8px] bg-[#2B5CD3] text-white text-[13px] font-[500] hover:bg-[#2B5CD3]/80 transition-all"
+              className="mt-[4px] px-[16px] py-[9px] rounded-[8px] bg-[#3d9a50] text-white text-[13px] font-[500] hover:bg-[#3d9a50]/80 transition-all"
             >
               {t('try_again', 'Try again')}
             </button>

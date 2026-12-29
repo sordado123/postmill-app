@@ -63,25 +63,25 @@ export const PanelItem: FC<{
         // eslint-disable-next-line @next/next/no-img-element
         <img src={iconSrc} alt="" className="w-[24px] h-[24px] rounded-[4px] object-cover shrink-0" />
       ) : (
-        <div className="w-[24px] h-[24px] rounded-[4px] bg-btnPrimary/10 text-btnPrimaryAccent flex items-center justify-center text-[10px] font-medium shrink-0">
+        <div className="w-[24px] h-[24px] rounded-[4px] bg-[#3d9a50]/10 text-[#2e7d40] flex items-center justify-center text-[10px] font-medium shrink-0">
           {(item.name || '?').charAt(0).toUpperCase()}
         </div>
       )}
       <div className="flex flex-col min-w-0 text-start">
-        <span className="text-[13px] text-textColor truncate">{item.name}</span>
+        <span className="text-[13px] text-[#17201a] truncate">{item.name}</span>
         {item.subtitle && (
-          <span className="text-[11px] text-newTableText truncate">{item.subtitle}</span>
+          <span className="text-[11px] text-[#5c6a60] truncate">{item.subtitle}</span>
         )}
       </div>
     </>
   );
   return (
-    <div className="flex items-center justify-between gap-[8px] px-[12px] py-[8px] rounded-[8px] bg-newBgColorInner border border-newTableBorder hover:border-newTableText/30 transition-colors">
+    <div className="flex items-center justify-between gap-[8px] px-[12px] py-[8px] rounded-[8px] bg-white border border-[#e3e8e3] hover:border-newTableText/30 transition-colors">
       {onOpen ? (
         <button
           type="button"
           onClick={onOpen}
-          className="flex items-center gap-[8px] min-w-0 flex-1 hover:text-btnPrimaryAccent transition-colors"
+          className="flex items-center gap-[8px] min-w-0 flex-1 hover:text-[#2e7d40] transition-colors"
         >
           {inner}
         </button>
@@ -93,7 +93,7 @@ export const PanelItem: FC<{
           type="button"
           disabled={busy}
           onClick={() => onRemove(item.entityType as CampaignEntitySlug, item.id)}
-          className="text-[12px] text-newTableText hover:text-dangerText shrink-0 px-[6px] py-[2px] rounded-[4px] hover:bg-red-500/10 transition-colors disabled:opacity-40"
+          className="text-[12px] text-[#5c6a60] hover:text-dangerText shrink-0 px-[6px] py-[2px] rounded-[4px] hover:bg-red-500/10 transition-colors disabled:opacity-40"
           aria-label={t('remove', 'Remove')}
         >
           ×
@@ -162,14 +162,14 @@ export const AddItemsModal: FC<{
     <div className="flex flex-col gap-[16px] p-[16px] min-w-[420px] max-w-[90vw]">
       {types.length > 1 && (
         <div className="flex flex-col gap-[4px]">
-          <label className="text-[12px] text-newTableText">{t('entity_type', 'Entity type')}</label>
+          <label className="text-[12px] text-[#5c6a60]">{t('entity_type', 'Entity type')}</label>
           <select
             value={selectedType}
             onChange={(e) => {
               setSelectedType(e.target.value as CampaignEntitySlug);
               setQuery('');
             }}
-            className="px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[14px] text-textColor outline-hidden"
+            className="px-[12px] py-[8px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] text-[14px] text-[#17201a] outline-hidden"
           >
             {types.map((slug) => (
               <option key={slug} value={slug}>
@@ -181,19 +181,19 @@ export const AddItemsModal: FC<{
       )}
 
       <div className="flex flex-col gap-[4px]">
-        <label className="text-[12px] text-newTableText">{t('search', 'Search')}</label>
+        <label className="text-[12px] text-[#5c6a60]">{t('search', 'Search')}</label>
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('search_entities', 'Search…')}
-          className="px-[12px] py-[8px] bg-newBgColor border border-newTableBorder rounded-[8px] text-[14px] text-textColor placeholder-newTableText outline-hidden"
+          className="px-[12px] py-[8px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] text-[14px] text-[#17201a] placeholder-newTableText outline-hidden"
         />
       </div>
 
       <div className="flex flex-col gap-[6px] max-h-[300px] overflow-y-auto">
         {isLoading && (
-          <div className="text-center py-[24px] text-[13px] text-newTableText">
+          <div className="text-center py-[24px] text-[13px] text-[#5c6a60]">
             {t('loading', 'Loading')}
           </div>
         )}
@@ -203,7 +203,7 @@ export const AddItemsModal: FC<{
           </div>
         )}
         {!isLoading && !error && filtered.length === 0 && (
-          <div className="text-center py-[24px] text-[13px] text-newTableText">
+          <div className="text-center py-[24px] text-[13px] text-[#5c6a60]">
             {t('no_results', 'No results')}
           </div>
         )}
@@ -215,26 +215,26 @@ export const AddItemsModal: FC<{
               type="button"
               disabled={alreadyTagged || taggingId === entity.id}
               onClick={() => tag(entity)}
-              className="flex items-center gap-[8px] w-full text-start px-[12px] py-[8px] rounded-[8px] bg-newBgColorInner border border-newTableBorder hover:border-newTableText/30 transition-colors disabled:opacity-50"
+              className="flex items-center gap-[8px] w-full text-start px-[12px] py-[8px] rounded-[8px] bg-white border border-[#e3e8e3] hover:border-newTableText/30 transition-colors disabled:opacity-50"
             >
               {entity.icon ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={entity.icon} alt="" className="w-[24px] h-[24px] rounded-[4px] object-cover shrink-0" />
               ) : (
-                <div className="w-[24px] h-[24px] rounded-[4px] bg-btnPrimary/10 text-btnPrimaryAccent flex items-center justify-center text-[10px] font-medium shrink-0">
+                <div className="w-[24px] h-[24px] rounded-[4px] bg-[#3d9a50]/10 text-[#2e7d40] flex items-center justify-center text-[10px] font-medium shrink-0">
                   {entity.name.charAt(0).toUpperCase()}
                 </div>
               )}
               <div className="flex flex-col min-w-0 flex-1">
-                <span className="text-[13px] text-textColor truncate">{entity.name}</span>
+                <span className="text-[13px] text-[#17201a] truncate">{entity.name}</span>
                 {entity.subtitle && (
-                  <span className="text-[11px] text-newTableText truncate">{entity.subtitle}</span>
+                  <span className="text-[11px] text-[#5c6a60] truncate">{entity.subtitle}</span>
                 )}
               </div>
               {alreadyTagged ? (
-                <span className="text-[11px] text-newTableText shrink-0">{t('tagged', 'Tagged')}</span>
+                <span className="text-[11px] text-[#5c6a60] shrink-0">{t('tagged', 'Tagged')}</span>
               ) : taggingId === entity.id ? (
-                <span className="text-[11px] text-newTableText shrink-0">{t('saving', 'Saving...')}</span>
+                <span className="text-[11px] text-[#5c6a60] shrink-0">{t('saving', 'Saving...')}</span>
               ) : null}
             </button>
           );
@@ -277,19 +277,19 @@ export const TaggedItemsPanels: FC<{
         maxSize: 'calc(100vw - 24px)',
         height: 'auto',
         children: (
-          <div className="flex flex-col gap-[14px] p-[4px] text-textColor">
+          <div className="flex flex-col gap-[14px] p-[4px] text-[#17201a]">
             <div className="flex items-center gap-[12px]">
-              <div className="w-[40px] h-[40px] rounded-[8px] bg-btnPrimary/10 text-btnPrimaryAccent flex items-center justify-center text-[16px] font-semibold shrink-0">
+              <div className="w-[40px] h-[40px] rounded-[8px] bg-[#3d9a50]/10 text-[#2e7d40] flex items-center justify-center text-[16px] font-semibold shrink-0">
                 {(item.name || '?').charAt(0).toUpperCase()}
               </div>
               <div className="flex flex-col min-w-0">
                 <span className="text-[15px] font-semibold truncate">{item.name}</span>
                 {item.subtitle && (
-                  <span className="text-[12px] text-newTableText truncate">{item.subtitle}</span>
+                  <span className="text-[12px] text-[#5c6a60] truncate">{item.subtitle}</span>
                 )}
               </div>
             </div>
-            <p className="text-[13px] text-newTableText">
+            <p className="text-[13px] text-[#5c6a60]">
               {t(
                 'brand_info_no_access',
                 'You don’t have access to manage brand settings. Ask an admin for access to Settings → AI → Brands.'
@@ -319,16 +319,16 @@ export const TaggedItemsPanels: FC<{
         maxSize: 'calc(100vw - 24px)',
         height: 'auto',
         children: (
-          <div className="flex flex-col gap-[14px] p-[4px] text-textColor">
+          <div className="flex flex-col gap-[14px] p-[4px] text-[#17201a]">
             <div className="text-[15px] font-semibold wrap-break-word">{item.name}</div>
             {item.subtitle ? (
-              <div className="text-[13px] text-newTableText whitespace-pre-wrap wrap-break-word max-h-[240px] overflow-y-auto rounded-[8px] border border-newTableBorder bg-newBgColorInner p-[12px]">
+              <div className="text-[13px] text-[#5c6a60] whitespace-pre-wrap wrap-break-word max-h-[240px] overflow-y-auto rounded-[8px] border border-[#e3e8e3] bg-white p-[12px]">
                 {item.subtitle}
               </div>
             ) : (
-              <div className="text-[13px] text-newTableText">{t('no_content', 'no content')}</div>
+              <div className="text-[13px] text-[#5c6a60]">{t('no_content', 'no content')}</div>
             )}
-            <p className="text-[13px] text-newTableText">
+            <p className="text-[13px] text-[#5c6a60]">
               {t(
                 'signature_info_no_access',
                 'You don’t have access to manage signatures. Ask an admin for access to Settings → Content → Signatures.'
@@ -405,9 +405,9 @@ export const TaggedItemsPanels: FC<{
   }, [campaignId, items, modal, onMutate, t, visibleEntityOrder]);
 
   return (
-    <div className="p-[16px] border border-newTableBorder rounded-[12px] bg-newBgColor">
+    <div className="p-[16px] border border-[#e3e8e3] rounded-[12px] bg-[#f3f5f3]">
       <div className="flex items-center justify-between mb-[12px]">
-        <h3 className="text-[16px] font-semibold text-textColor">{t('tagged_items', 'Tagged Items')}</h3>
+        <h3 className="text-[16px] font-semibold text-[#17201a]">{t('tagged_items', 'Tagged Items')}</h3>
         {canUpdate && (
           <Button onClick={openAddModal} className="h-[32px]! px-[12px]! text-[13px]">
             {t('add_items', 'Add items')}
@@ -416,7 +416,7 @@ export const TaggedItemsPanels: FC<{
       </div>
 
       {availableTypes.length === 0 ? (
-        <div className="text-[13px] text-newTableText text-center py-[24px]">
+        <div className="text-[13px] text-[#5c6a60] text-center py-[24px]">
           {t('no_tagged_items', 'No items tagged yet. Click Add items to tag channels, brands, files, posts, and more.')}
         </div>
       ) : (
@@ -429,7 +429,7 @@ export const TaggedItemsPanels: FC<{
               label: (
                 <>
                   {entityLabel(slug, t)}
-                  <span className="ms-[6px] text-[11px] text-newTableText">
+                  <span className="ms-[6px] text-[11px] text-[#5c6a60]">
                     {(items[slug] || []).length}
                   </span>
                 </>

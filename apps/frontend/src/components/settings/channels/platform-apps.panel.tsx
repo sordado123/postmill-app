@@ -61,11 +61,11 @@ export const PlatformAppsPanel: FC = () => {
   if (!data?.length) return null;
 
   return (
-    <div className="mb-[20px] rounded-[12px] border border-newTableBorder bg-newBgColorInner p-[16px]">
-      <div className="text-[15px] font-[600] text-textColor">
+    <div className="mb-[20px] rounded-[16px] border border-[#e3e8e3] bg-white shadow-[0_1px_2px_rgba(23,32,26,.05),0_8px_24px_rgba(23,32,26,.05)] p-[20px]">
+      <div className="text-[15px] font-[600] text-[#17201a]">
         {t('platform_apps_title', 'Platform apps (one-click connect)')}
       </div>
-      <p className="text-[13px] text-newTableText mt-[4px] mb-[12px]">
+      <p className="text-[13px] text-[#5c6a60] mt-[4px] mb-[12px]">
         {t(
           'platform_apps_help',
           'Apps da plataforma: com um app ativo aqui, qualquer cliente conecta o canal só aprovando o consentimento — sem colar chaves. Promova o app já salvo na sua organização.'
@@ -75,16 +75,16 @@ export const PlatformAppsPanel: FC = () => {
         {data.map((app) => (
           <div
             key={app.identifier}
-            className="flex items-center gap-[12px] flex-wrap rounded-[8px] border border-newTableBorder px-[12px] py-[10px]"
+            className="flex items-center gap-[12px] flex-wrap rounded-[8px] border border-[#e3e8e3] px-[12px] py-[10px]"
           >
-            <span className="text-[14px] text-textColor font-[500]">
+            <span className="text-[14px] text-[#17201a] font-[500]">
               {app.identifier}
             </span>
             <span
               className={`text-[11px] rounded-[4px] px-[6px] py-px ${
                 app.enabled
                   ? 'bg-green-900/20 text-green-900 dark:text-green-400'
-                  : 'bg-newTableHeader text-newTableText'
+                  : 'bg-[#eef1ee] text-[#5c6a60]'
               }`}
             >
               {app.enabled
@@ -105,7 +105,7 @@ export const PlatformAppsPanel: FC = () => {
                     })
                   )
                 }
-                className="text-[13px] px-[14px] py-[7px] rounded-[8px] bg-btnPrimary text-white hover:opacity-90 transition-opacity disabled:opacity-50"
+                className="text-[13px] font-[600] px-[16px] py-[7px] rounded-full bg-[#3d9a50] text-white hover:bg-[#2e7d40] transition-colors disabled:opacity-50"
               >
                 {app.configured
                   ? t('platform_app_repromote', 'Atualizar da minha org')
@@ -124,7 +124,7 @@ export const PlatformAppsPanel: FC = () => {
                     })
                   )
                 }
-                className="text-[13px] px-[14px] py-[7px] rounded-[8px] border border-newTableBorder text-textColor hover:opacity-80 transition-opacity disabled:opacity-50"
+                className="text-[13px] font-[600] px-[16px] py-[7px] rounded-full border border-[#e3e8e3] bg-white text-[#17201a] hover:bg-[#e6f3e8] transition-colors disabled:opacity-50"
               >
                 {app.enabled
                   ? t('disable', 'Disable')
@@ -132,7 +132,7 @@ export const PlatformAppsPanel: FC = () => {
               </button>
             )}
             {!app.promotable && !app.configured && (
-              <span className="text-[12px] text-newTableText">
+              <span className="text-[12px] text-[#5c6a60]">
                 {t(
                   'platform_app_save_first',
                   'Salve o app nesta org primeiro (Add channel), depois promova.'

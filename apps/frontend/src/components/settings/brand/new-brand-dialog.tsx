@@ -114,8 +114,8 @@ export const NewBrandDialog = ({ close, onCreated }: {
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={submit} className="flex w-full flex-col gap-[16px] text-textColor">
-        <p className="text-[13px] leading-[1.6] text-newTableText">
+      <form onSubmit={submit} className="flex w-full flex-col gap-[16px] text-[#17201a]">
+        <p className="text-[13px] leading-[1.6] text-[#5c6a60]">
           {t('new_brand_dialog_description', 'Add the basics now. You can add fonts, voice and templates anytime.')}
         </p>
         <Input
@@ -147,8 +147,8 @@ export const NewBrandDialog = ({ close, onCreated }: {
           {palette.length ? (
             <div className="flex flex-wrap gap-[8px]">
               {palette.map((color) => (
-                <span key={color} className="flex items-center gap-[6px] rounded-[8px] border border-newTableBorder px-[8px] py-[5px] text-[12px]">
-                  <span role="img" aria-label={color} title={color} className="h-[20px] w-[20px] rounded-[4px] border border-newTableBorder" style={{ backgroundColor: color }} />
+                <span key={color} className="flex items-center gap-[6px] rounded-[8px] border border-[#e3e8e3] px-[8px] py-[5px] text-[12px]">
+                  <span role="img" aria-label={color} title={color} className="h-[20px] w-[20px] rounded-[4px] border border-[#e3e8e3]" style={{ backgroundColor: color }} />
                   {color}
                   <Button
                     secondary
@@ -180,7 +180,7 @@ export const NewBrandDialog = ({ close, onCreated }: {
           aria-label={t('new_brand_description_label', 'What does this brand do? (optional, helps AI suggestions)')}
           autoComplete="off"
         />
-        <p className="text-[12px] text-newTableText">
+        <p className="text-[12px] text-[#5c6a60]">
           {t('new_brand_next_steps', 'After this: Fonts · Brand voice · Templates · Channels')}
         </p>
         {error ? <div role="alert" className="rounded-[8px] bg-dangerText/10 p-[10px] text-[13px] text-dangerText">{error}</div> : null}

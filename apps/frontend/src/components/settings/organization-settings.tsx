@@ -130,11 +130,11 @@ export const OrganizationSettings: FC = () => {
         </div>
       )}
       {isLoading ? (
-        <div className="h-[240px] rounded-[12px] bg-newTableHeader animate-pulse" />
+        <div className="h-[240px] rounded-[12px] bg-[#eef1ee] animate-pulse" />
       ) : (
         <form onSubmit={save} className="flex flex-col gap-[16px] max-w-[720px]">
           <fieldset disabled={!canEdit || saving} className="contents">
-            <section className="rounded-[12px] border border-newTableBorder bg-newBgColorInner p-[16px] flex flex-col gap-[12px]">
+            <section className="rounded-[12px] border border-[#e3e8e3] bg-white p-[16px] flex flex-col gap-[12px]">
               <Input
                 name="name"
                 disableForm
@@ -157,8 +157,8 @@ export const OrganizationSettings: FC = () => {
               />
             </section>
 
-            <section className="rounded-[12px] border border-newTableBorder bg-newBgColorInner p-[16px] flex flex-col gap-[12px]">
-              <h2 className="text-[14px] font-[600] text-textColor">{t('address', 'Address')}</h2>
+            <section className="rounded-[12px] border border-[#e3e8e3] bg-white p-[16px] flex flex-col gap-[12px]">
+              <h2 className="text-[14px] font-[600] text-[#17201a]">{t('address', 'Address')}</h2>
               <Input
                 name="addressLine1"
                 disableForm
@@ -217,8 +217,8 @@ export const OrganizationSettings: FC = () => {
               </div>
             </section>
 
-            <section className="rounded-[12px] border border-newTableBorder bg-newBgColorInner p-[16px] flex flex-col gap-[12px]">
-              <h2 className="text-[14px] font-[600] text-textColor">
+            <section className="rounded-[12px] border border-[#e3e8e3] bg-white p-[16px] flex flex-col gap-[12px]">
+              <h2 className="text-[14px] font-[600] text-[#17201a]">
                 {t('primary_contact', 'Primary contact')}
               </h2>
               <div className="grid grid-cols-2 mobile:grid-cols-1 gap-[12px]">

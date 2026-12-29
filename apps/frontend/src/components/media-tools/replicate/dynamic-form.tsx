@@ -23,7 +23,7 @@ function RequiredMark({ required }: { required?: boolean }) {
 }
 
 const inputClass =
-  'w-full px-3 py-2 rounded-lg border border-studioBorder bg-newBgColorInner text-textColor text-sm focus:outline-hidden focus:border-designerAccent';
+  'w-full px-3 py-2 rounded-lg border border-[#e3e8e3] bg-white text-[#17201a] text-sm focus:outline-hidden focus:border-designerAccent';
 
 // ── Prompt (with inline AI enhancement) ──────────────────────────────────────
 function PromptField({
@@ -87,7 +87,7 @@ function PromptField({
   return (
     <div className="mb-4">
       <div className="flex items-center justify-between mb-1.5">
-        <label className="text-xs text-newTextColor/70">
+        <label className="text-xs text-[#17201a]/70">
           {schema.title || name}
           <RequiredMark required={required} />
         </label>
@@ -95,7 +95,7 @@ function PromptField({
           type="button"
           onClick={enhance}
           disabled={busy}
-          className="flex items-center gap-1 text-[11px] px-2 py-1 rounded-md bg-designerAccent/15 text-btnPrimaryAccent hover:bg-designerAccent/25 disabled:opacity-50 transition-colors"
+          className="flex items-center gap-1 text-[11px] px-2 py-1 rounded-md bg-designerAccent/15 text-[#2e7d40] hover:bg-designerAccent/25 disabled:opacity-50 transition-colors"
         >
           <span>✨</span>
           {busy
@@ -117,7 +117,7 @@ function PromptField({
       />
       {note && <p className="text-[10px] text-amber-600 mt-1">{note}</p>}
       {!note && schema.description && (
-        <p className="text-[10px] text-newTextColor/65 mt-1">{schema.description}</p>
+        <p className="text-[10px] text-[#17201a]/65 mt-1">{schema.description}</p>
       )}
     </div>
   );
@@ -139,7 +139,7 @@ function AdvancedField({
 }) {
   const t = useT();
   const label = (
-    <label className="block text-xs text-newTextColor/70 mb-1">
+    <label className="block text-xs text-[#17201a]/70 mb-1">
       {schema.title || name}
       <RequiredMark required={required} />
     </label>
@@ -194,7 +194,7 @@ function AdvancedField({
           onChange={(e) => onChange(e.target.checked)}
           className="rounded-sm accent-designerAccent"
         />
-        <span className="text-xs text-newTextColor/70">
+        <span className="text-xs text-[#17201a]/70">
           {schema.title || name}
           <RequiredMark required={required} />
         </span>
@@ -209,7 +209,7 @@ function AdvancedField({
       <div className="mb-3">
         <div className="flex items-center justify-between mb-1">
           {label}
-          <span className="text-[10px] text-newTextColor/65 tabular-nums">
+          <span className="text-[10px] text-[#17201a]/65 tabular-nums">
             {value !== undefined ? String(value) : ''}
           </span>
         </div>
@@ -249,7 +249,7 @@ function AdvancedField({
         className={inputClass}
       />
       {schema.description && (
-        <p className="text-[10px] text-newTextColor/65 mt-1">{schema.description}</p>
+        <p className="text-[10px] text-[#17201a]/65 mt-1">{schema.description}</p>
       )}
     </div>
   );
@@ -292,7 +292,7 @@ function PrimaryField({ entry }: { entry: ClassifiedField }) {
       if (modelId === 'minimax/video-01') {
         return (
           <div className="mb-4">
-            <label className="block text-xs text-newTextColor/70 mb-1" htmlFor="video-01-duration">
+            <label className="block text-xs text-[#17201a]/70 mb-1" htmlFor="video-01-duration">
               {entry.field.title || 'Duration'}
             </label>
             <input
@@ -302,7 +302,7 @@ function PrimaryField({ entry }: { entry: ClassifiedField }) {
               readOnly
               className={inputClass}
             />
-            <p className="text-[10px] text-newTextColor/65 mt-1">{entry.field.description}</p>
+            <p className="text-[10px] text-[#17201a]/65 mt-1">{entry.field.description}</p>
           </div>
         );
       }
@@ -377,7 +377,7 @@ export function DynamicForm({ hiddenFields }: { hiddenFields?: Set<string> }) {
 
   if (primary.length === 0 && advanced.length === 0) {
     return (
-      <div className="text-sm text-newTextColor/65 text-center py-4">
+      <div className="text-sm text-[#17201a]/65 text-center py-4">
         {t('no_configurable_parameters', 'No configurable parameters for this model.')}
       </div>
     );
@@ -390,15 +390,15 @@ export function DynamicForm({ hiddenFields }: { hiddenFields?: Set<string> }) {
       ))}
 
       {advanced.length > 0 && (
-        <div className="mt-2 border-t border-studioBorder pt-3">
+        <div className="mt-2 border-t border-[#e3e8e3] pt-3">
           <button
             type="button"
             onClick={() => setAdvancedOpen((o) => !o)}
-            className="flex items-center gap-1.5 text-xs text-newTextColor/70 hover:text-textColor transition-colors"
+            className="flex items-center gap-1.5 text-xs text-[#17201a]/70 hover:text-[#17201a] transition-colors"
           >
             <span className={`transition-transform ${advancedOpen ? 'rotate-90' : ''}`}>▸</span>
             {t('advanced_settings', 'Advanced settings')}
-            <span className="text-newTextColor/65">({advanced.length})</span>
+            <span className="text-[#17201a]/65">({advanced.length})</span>
           </button>
           {advancedOpen && (
             <div className="mt-3">

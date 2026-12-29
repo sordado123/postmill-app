@@ -153,7 +153,7 @@ export const BrandList = () => {
   return (
     <div className="flex flex-col">
       <div className="mb-[20px] flex flex-col items-start justify-between gap-[16px] sm:flex-row">
-        <p className="max-w-[680px] text-[13px] leading-[1.6] text-newTableText">
+        <p className="max-w-[680px] text-[13px] leading-[1.6] text-[#5c6a60]">
           {t(
             'brand_studio_description',
             'Keep each brand’s voice, visuals, formats, templates, and knowledge together — then use the same Brand Kit everywhere you create.',
@@ -168,7 +168,7 @@ export const BrandList = () => {
       </div>
 
       {error && brands?.length ? (
-        <div role="alert" className="mb-[16px] flex items-center justify-between gap-[12px] rounded-[12px] border border-newTableBorder bg-newBgColorInner p-[12px] text-[13px] text-dangerText">
+        <div role="alert" className="mb-[16px] flex items-center justify-between gap-[12px] rounded-[12px] border border-[#e3e8e3] bg-white p-[12px] text-[13px] text-dangerText">
           {t('brand_refresh_failed', 'Some brand details could not be refreshed.')}
           <Button secondary onClick={() => refetchBrands()}>{t('try_again', 'Try again')}</Button>
         </div>
@@ -177,16 +177,16 @@ export const BrandList = () => {
       {isLoading ? (
         <div className={CARD_GRID} role="status" aria-label={t('loading_brands', 'Loading brands')}>
           {Array.from({ length: 6 }, (_, index) => (
-            <div key={index} className="aspect-square animate-pulse rounded-[12px] border border-newTableBorder bg-newBgColorInner p-[16px]">
-              <div className="h-[64px] w-[64px] rounded-[10px] bg-newTableHeader" />
-              <div className="mt-[16px] h-[18px] w-2/3 rounded-[4px] bg-newTableHeader" />
-              <div className="mt-[20px] h-[12px] w-full rounded-[4px] bg-newTableHeader" />
-              <div className="mt-[10px] h-[12px] w-1/2 rounded-[4px] bg-newTableHeader" />
+            <div key={index} className="aspect-square animate-pulse rounded-[12px] border border-[#e3e8e3] bg-white p-[16px]">
+              <div className="h-[64px] w-[64px] rounded-[10px] bg-[#eef1ee]" />
+              <div className="mt-[16px] h-[18px] w-2/3 rounded-[4px] bg-[#eef1ee]" />
+              <div className="mt-[20px] h-[12px] w-full rounded-[4px] bg-[#eef1ee]" />
+              <div className="mt-[10px] h-[12px] w-1/2 rounded-[4px] bg-[#eef1ee]" />
             </div>
           ))}
         </div>
       ) : error && !brands?.length ? (
-        <div role="alert" className="flex flex-col items-start gap-[12px] rounded-[12px] border border-newTableBorder bg-newBgColorInner p-[24px]">
+        <div role="alert" className="flex flex-col items-start gap-[12px] rounded-[12px] border border-[#e3e8e3] bg-white p-[24px]">
           <span className="text-[14px] text-dangerText">{loadError || t('failed_to_load_brands', 'Failed to load brands')}</span>
           <Button secondary onClick={() => refetchBrands()}>{t('try_again', 'Try again')}</Button>
         </div>
@@ -236,7 +236,7 @@ export const BrandList = () => {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={logo.path} alt={t('brand_logo_for', '{{name}} logo', { name: brand.name, interpolation: { escapeValue: false } })} className="h-full w-full object-contain p-[6px]" />
               ) : (
-                <span className="text-[22px] font-[600] text-textColor">{getBrandInitials(brand.name)}</span>
+                <span className="text-[22px] font-[600] text-[#17201a]">{getBrandInitials(brand.name)}</span>
               );
 
               return (
@@ -247,7 +247,7 @@ export const BrandList = () => {
                   role="listitem"
                   data-brand-id={brand.id}
                   aria-busy={logoSavingId === brand.id || undefined}
-                  className="min-w-0 rounded-[12px] border border-newTableBorder bg-newBgColorInner p-[16px] text-textColor"
+                  className="min-w-0 rounded-[16px] border border-[#e3e8e3] bg-white shadow-[0_1px_2px_rgba(23,32,26,.05),0_8px_24px_rgba(23,32,26,.05)] p-[16px] text-[#17201a]"
                 >
                   <div className="flex h-full flex-col gap-[8px]">
                     <div className="flex items-start justify-between gap-[8px]">
@@ -262,7 +262,7 @@ export const BrandList = () => {
                           {logoContent}
                         </Button>
                       ) : (
-                        <div className="flex h-[64px] w-[64px] shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-newTableBorder bg-newBgColor">
+                        <div className="flex h-[64px] w-[64px] shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-[#e3e8e3] bg-[#f3f5f3]">
                           {logoContent}
                         </div>
                       )}
@@ -279,7 +279,7 @@ export const BrandList = () => {
                         </Link>
                       </div>
                       <div className="mt-[5px] flex flex-wrap gap-[5px]">
-                        {brand.isDefault ? <span className="rounded-[4px] bg-btnPrimary/10 px-[6px] py-[2px] text-[11px] text-btnPrimaryAccent">{t('default', 'Default')}</span> : null}
+                        {brand.isDefault ? <span className="rounded-[4px] bg-[#3d9a50]/10 px-[6px] py-[2px] text-[11px] text-[#2e7d40]">{t('default', 'Default')}</span> : null}
                         {!brand.enabled ? <span className="rounded-[4px] bg-dangerText/10 px-[6px] py-[2px] text-[11px] text-dangerText">{t('disabled', 'Disabled')}</span> : null}
                       </div>
                     </div>
@@ -290,16 +290,16 @@ export const BrandList = () => {
                           role="img"
                           aria-label={color}
                           title={color}
-                          className="h-[22px] w-[22px] shrink-0 rounded-[6px] border border-newTableBorder"
+                          className="h-[22px] w-[22px] shrink-0 rounded-[6px] border border-[#e3e8e3]"
                           style={{ backgroundColor: color }}
                         />
-                      )) : <span className="text-[12px] text-newTableText">{t('no_colors_yet', 'No colors yet')}</span>}
-                      {(brand.palette?.length || 0) > 6 ? <span className="text-[11px] text-newTableText">+{brand.palette!.length - 6}</span> : null}
+                      )) : <span className="text-[12px] text-[#5c6a60]">{t('no_colors_yet', 'No colors yet')}</span>}
+                      {(brand.palette?.length || 0) > 6 ? <span className="text-[11px] text-[#5c6a60]">+{brand.palette!.length - 6}</span> : null}
                     </div>
-                    <div className="truncate text-[12px] text-newTableText" style={primaryFont ? { fontFamily: `"${primaryFont}"` } : undefined}>
+                    <div className="truncate text-[12px] text-[#5c6a60]" style={primaryFont ? { fontFamily: `"${primaryFont}"` } : undefined}>
                       {primaryFont || t('no_font_selected', 'No font selected')}
                     </div>
-                    <div className="grid grid-cols-2 gap-x-[12px] gap-y-[5px] border-t border-newTableBorder pt-[8px] text-[12px]">
+                    <div className="grid grid-cols-2 gap-x-[12px] gap-y-[5px] border-t border-[#e3e8e3] pt-[8px] text-[12px]">
                       {[
                         [t('assets_lower', 'assets'), brand.assets?.filter((asset) => asset.kind !== 'sticker').length || 0],
                         [t('fonts_lower', 'fonts'), getBrandFontCount(brand)],
@@ -307,13 +307,13 @@ export const BrandList = () => {
                         [t('templates_lower', 'templates'), brand.templateCount || 0],
                       ].map(([label, value]) => (
                         <div key={label} className="flex items-center justify-between gap-[6px]">
-                          <span className="text-newTableText">{label}</span>
+                          <span className="text-[#5c6a60]">{label}</span>
                           <span className="font-[600]">{value}</span>
                         </div>
                       ))}
                     </div>
                     {missing.length ? (
-                      <Link href={`/brands/${brand.id}/kit`} className="mt-auto line-clamp-2 rounded-[2px] text-[12px] leading-[1.45] text-btnPrimaryAccent outline-hidden focus-visible:ring-2 focus-visible:ring-btnPrimary/40">
+                      <Link href={`/brands/${brand.id}/kit`} className="mt-auto line-clamp-2 rounded-[2px] text-[12px] leading-[1.45] text-[#2e7d40] outline-hidden focus-visible:ring-2 focus-visible:ring-btnPrimary/40">
                         {t('complete_brand_basics', 'Add {{items}} to complete the basics', { items: missingItems, interpolation: { escapeValue: false } })}
                       </Link>
                     ) : null}

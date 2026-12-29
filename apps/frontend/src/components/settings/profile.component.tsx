@@ -39,7 +39,7 @@ export const ProfileComponent: FC<{
   const name = form.watch('fullname') as string | undefined;
 
   return (
-    <div className="bg-newBgColorInner border-newTableBorder border rounded-[12px] p-[24px] mt-[16px] mb-[16px] flex flex-col gap-[24px]">
+    <div className="bg-white border-[#e3e8e3] border rounded-[12px] p-[24px] mt-[16px] mb-[16px] flex flex-col gap-[24px]">
       <h4 className="text-[16px] font-[600]">{t('profile', 'Profile')}</h4>
       <Input
         label={t('name', 'Name')}
@@ -52,7 +52,7 @@ export const ProfileComponent: FC<{
           {...form.register('bio')}
           aria-label={t('bio', 'Bio')}
           rows={3}
-          className="bg-newBgColor border border-newTableBorder rounded-[6px] px-[12px] py-[8px] text-[13px] text-textColor outline-hidden resize-none"
+          className="bg-[#f3f5f3] border border-[#e3e8e3] rounded-[6px] px-[12px] py-[8px] text-[13px] text-[#17201a] outline-hidden resize-none"
         />
       </div>
       <div className="flex flex-col gap-[8px]">

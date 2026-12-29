@@ -19,7 +19,7 @@ export const GithubProvider = () => {
       role="button"
       tabIndex={0}
       aria-busy={waiting}
-      className={`${waiting ? 'opacity-60 ' : ''}cursor-pointer bg-white h-[44px] rounded-[4px] flex justify-center items-center text-textColor gap-[4px]`}
+      className={`${waiting ? 'opacity-60 ' : ''}cursor-pointer bg-white border border-[#c9d4c9] hover:bg-[#f3f5f3] h-[48px] rounded-full! flex justify-center items-center text-textColor gap-[4px]`}
     >
       <div>
         <svg

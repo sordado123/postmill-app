@@ -60,17 +60,17 @@ export const TagsInput: FC<{
   );
 
   return (
-    <div className="flex flex-wrap items-center gap-[6px] px-[8px] py-[6px] bg-newBgColor border border-newTableBorder rounded-[8px] min-h-[40px]">
+    <div className="flex flex-wrap items-center gap-[6px] px-[8px] py-[6px] bg-[#f3f5f3] border border-[#e3e8e3] rounded-[8px] min-h-[40px]">
       {value.map((tag, idx) => (
         <span
           key={tag}
-          className="flex items-center gap-[4px] px-[8px] py-[2px] rounded-full bg-btnPrimary/15 text-btnPrimaryAccent text-[12px]"
+          className="flex items-center gap-[4px] px-[8px] py-[2px] rounded-full bg-[#3d9a50]/15 text-[#2e7d40] text-[12px]"
         >
           {tag}
           <button
             type="button"
             onClick={() => removeTag(idx)}
-            className="text-btnPrimaryAccent hover:opacity-70"
+            className="text-[#2e7d40] hover:opacity-70"
             aria-label={t('remove_tag_name', 'Remove {{tag}}', { tag })}
           >
             ×

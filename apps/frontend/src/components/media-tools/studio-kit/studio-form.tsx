@@ -25,7 +25,7 @@ interface StudioFormProps {
 const Label: FC<{ label?: string; required?: boolean }> = ({ label, required }) => {
   if (!label) return null;
   return (
-    <label className="block text-[12px] text-newTextColor/70 mb-[6px]">
+    <label className="block text-[12px] text-[#17201a]/70 mb-[6px]">
       {label}
       {required && <span className="text-amber-600 ml-[3px]">*</span>}
     </label>
@@ -33,7 +33,7 @@ const Label: FC<{ label?: string; required?: boolean }> = ({ label, required }) 
 };
 
 const inputClass =
-  'w-full px-[12px] py-[9px] rounded-[8px] bg-newBgColorInner border border-studioBorder text-[13px] text-textColor outline-hidden focus:border-[#2B5CD3] transition-colors';
+  'w-full px-[12px] py-[9px] rounded-[8px] bg-white border border-[#e3e8e3] text-[13px] text-[#17201a] outline-hidden focus:border-[#3d9a50] transition-colors';
 
 const MediaPicker: FC<{ field: StudioField & { type: 'media' }; value?: FileFieldValue; onChange: (v: FileFieldValue | undefined) => void }> = ({
   field,
@@ -70,7 +70,7 @@ const MediaPicker: FC<{ field: StudioField & { type: 'media' }; value?: FileFiel
       <button
         type="button"
         onClick={choose}
-        className={`${inputClass} text-left ${display ? 'text-textColor' : 'text-newTextColor/65'}`}
+        className={`${inputClass} text-left ${display ? 'text-[#17201a]' : 'text-[#17201a]/65'}`}
       >
         {display ? (
           <span className="truncate block">{display}</span>
@@ -82,7 +82,7 @@ const MediaPicker: FC<{ field: StudioField & { type: 'media' }; value?: FileFiel
         <button
           type="button"
           onClick={() => onChange(undefined)}
-          className="px-[10px] rounded-[8px] text-newTextColor/65 hover:text-red-500 transition-colors"
+          className="px-[10px] rounded-[8px] text-[#17201a]/65 hover:text-red-500 transition-colors"
           aria-label={t('clear', 'Clear')}
         >
           ✕
@@ -184,9 +184,9 @@ export const StudioForm: FC<StudioFormProps> = ({ fields, values, onChange, prov
                     step={field.step ?? 1}
                     value={(value as number) ?? (field.default as number) ?? field.min}
                     onChange={(e) => onChange(field.name, Number(e.target.value))}
-                    className="flex-1 accent-[#2B5CD3]"
+                    className="flex-1 accent-[#3d9a50]"
                   />
-                  <span className="text-[12px] text-textColor w-[40px] text-right tabular-nums">
+                  <span className="text-[12px] text-[#17201a] w-[40px] text-right tabular-nums">
                     {(value as number) ?? (field.default as number) ?? field.min}
                   </span>
                 </div>
@@ -207,10 +207,10 @@ export const StudioForm: FC<StudioFormProps> = ({ fields, values, onChange, prov
               <button
                 type="button"
                 onClick={() => onChange(field.name, !((value as boolean) ?? (field.default as boolean) ?? false))}
-                className={`flex items-center gap-[8px] text-[13px] ${(value as boolean) ?? (field.default as boolean) ? 'text-textColor' : 'text-newTextColor/60'}`}
+                className={`flex items-center gap-[8px] text-[13px] ${(value as boolean) ?? (field.default as boolean) ? 'text-[#17201a]' : 'text-[#17201a]/60'}`}
               >
                 <span
-                  className={`w-[36px] h-[20px] rounded-full p-[2px] transition-colors ${(value as boolean) ?? (field.default as boolean) ? 'bg-[#2B5CD3]' : 'bg-studioBorder'}`}
+                  className={`w-[36px] h-[20px] rounded-full p-[2px] transition-colors ${(value as boolean) ?? (field.default as boolean) ? 'bg-[#3d9a50]' : 'bg-studioBorder'}`}
                 >
                   <span
                     className={`block w-[16px] h-[16px] rounded-full bg-white transition-transform ${(value as boolean) ?? (field.default as boolean) ? 'translate-x-[16px]' : ''}`}
@@ -229,7 +229,7 @@ export const StudioForm: FC<StudioFormProps> = ({ fields, values, onChange, prov
             )}
 
             {help && field.type !== 'toggle' && (
-              <div className="text-[11px] text-newTextColor/60 mt-[5px]">{help}</div>
+              <div className="text-[11px] text-[#17201a]/60 mt-[5px]">{help}</div>
             )}
           </div>
         );

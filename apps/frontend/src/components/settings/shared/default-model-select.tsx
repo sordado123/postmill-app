@@ -60,7 +60,7 @@ export const useDefaultCatalog = (domain: 'ai' | 'media', category: string) => {
 };
 
 const selectClass =
-  'w-full px-[12px] py-[9px] rounded-[8px] bg-newBgColorInner border border-newTableBorder text-[13px] text-textColor outline-hidden focus:border-[#2B5CD3] transition-colors appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'w-full px-[12px] py-[9px] rounded-[8px] bg-white border border-[#e3e8e3] text-[13px] text-[#17201a] outline-hidden focus:border-[#3d9a50] transition-colors appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 
 // A real native <select> dropdown. Options come from the parent row (which owns the catalog
 // SWR hook), so the same data drives both the dropdown and the row's enabled/disabled state.
@@ -110,7 +110,7 @@ export const DefaultModelSelect: FC<{
         ))}
       </select>
       {/* native dropdown chevron */}
-      <div className="pointer-events-none absolute right-[12px] top-1/2 -translate-y-1/2 text-newTextColor/65">
+      <div className="pointer-events-none absolute right-[12px] top-1/2 -translate-y-1/2 text-[#17201a]/65">
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
           <path
             d="M3 4.5L6 7.5L9 4.5"

@@ -68,14 +68,14 @@ const FileTile: FC<{
   }, [thumb]);
 
   return (
-    <div className="group relative rounded-[8px] border border-newTableBorder bg-newBgColorInner overflow-hidden hover:border-btnPrimary/50 transition-colors">
+    <div className="group relative rounded-[8px] border border-[#e3e8e3] bg-white overflow-hidden hover:border-[#3d9a50]/50 transition-colors">
       <button
         type="button"
         onClick={onOpen}
         className="block w-full text-start"
         aria-label={file.originalName || file.name}
       >
-        <div className="w-full aspect-square overflow-hidden bg-newBgColor flex items-center justify-center text-newTableText">
+        <div className="w-full aspect-square overflow-hidden bg-[#f3f5f3] flex items-center justify-center text-[#5c6a60]">
           {isAudio ? (
             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M9 18V5l12-2v13" />
@@ -110,12 +110,12 @@ const FileTile: FC<{
         </div>
         <div className="px-[8px] py-[6px]">
           <div
-            className="text-[12px] text-textColor truncate"
+            className="text-[12px] text-[#17201a] truncate"
             title={file.originalName || file.name}
           >
             {file.originalName || file.name}
           </div>
-          <div className="text-[10px] text-newTableText truncate">
+          <div className="text-[10px] text-[#5c6a60] truncate">
             {formatDate(file.createdAt, t('campaign_file_date_format', 'MMM D, YYYY'))}
             {file.fileSize ? ` · ${fileSize(file.fileSize, t)}` : ''}
           </div>
@@ -361,12 +361,12 @@ export const CampaignFilesSection: FC<{
   const count = files?.length ?? 0;
 
   return (
-    <div className="p-[16px] border border-newTableBorder rounded-[12px] bg-newBgColor">
+    <div className="p-[16px] border border-[#e3e8e3] rounded-[12px] bg-[#f3f5f3]">
       <div className="flex items-center justify-between mb-[12px]">
         <div className="flex items-center gap-[8px]">
-          <h3 className="text-[16px] font-semibold text-textColor">{t('files', 'Files')}</h3>
+          <h3 className="text-[16px] font-semibold text-[#17201a]">{t('files', 'Files')}</h3>
           {count > 0 && (
-            <span className="text-[12px] text-newTableText">({count})</span>
+            <span className="text-[12px] text-[#5c6a60]">({count})</span>
           )}
         </div>
         {canUpdate && (
@@ -378,7 +378,7 @@ export const CampaignFilesSection: FC<{
       </div>
 
       {isLoading ? (
-        <div className="text-[13px] text-newTableText text-center py-[24px]">
+        <div className="text-[13px] text-[#5c6a60] text-center py-[24px]">
           {t('loading', 'Loading')}
         </div>
       ) : error && !files ? (
@@ -387,7 +387,7 @@ export const CampaignFilesSection: FC<{
           onRetry={() => mutateFiles()}
         />
       ) : count === 0 ? (
-        <div className="text-[13px] text-newTableText text-center py-[24px]">
+        <div className="text-[13px] text-[#5c6a60] text-center py-[24px]">
           {canUpdate
             ? t('no_tagged_files', 'No files yet. Click Add files to attach files to this campaign.')
             : t('no_files_found', 'No files found')}

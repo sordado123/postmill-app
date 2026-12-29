@@ -10,7 +10,7 @@ export function SsoStatusLine({ status }: { status: SsoStatus }) {
   const t = useT();
   if (status.error) {
     return (
-      <div className="text-red-400 text-[13px] mt-[8px]" role="alert">
+      <div className="text-red-700 text-[13px] mt-[8px]" role="alert">
         {status.error}
       </div>
     );

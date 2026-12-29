@@ -251,23 +251,27 @@ export const CriarPostModeloB: FC<CriarPostModeloBProps> = (props) => {
 
   const scheduleDisabled =
     selectedIntegrations.length === 0 || props.loading || props.locked;
+  // Phone preview stacks below the form on mobile, behind a toggle so the
+  // publish actions stay reachable without scrolling past it.
+  const [showPreview, setShowPreview] = useState(false);
 
   return (
     <div
       className="light h-full min-h-0 w-full flex-1 overflow-y-auto"
       style={{ backgroundColor: modeloB.bg }}
       data-modelo-b="criar-post"
+      aria-busy={props.loading || undefined}
     >
       <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-[20px] p-[16px] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] lg:p-[24px]">
         {/* Left card */}
         <section
           className={clsx(
             modeloBCard,
-            'flex flex-col gap-[22px] p-[24px] lg:p-[32px]',
+            'flex min-w-0 flex-col gap-[22px] p-[16px] sm:p-[24px] lg:p-[32px]',
           )}
         >
           <header>
-            <h1 className="text-[34px] font-[800] leading-[1.1] tracking-[-0.02em] text-[#17201a]">
+            <h1 className="text-[28px] sm:text-[34px] font-[800] leading-[1.1] tracking-[-0.02em] text-[#17201a]">
               {t('modelo_b_create_post_title', 'Criar post')}
             </h1>
             <p className="mt-[6px] text-[15px] text-[#3d4a40]">
@@ -308,7 +312,7 @@ export const CriarPostModeloB: FC<CriarPostModeloBProps> = (props) => {
                 }}
                 placeholder="#orgânico #sustentavel #produtosnaturais"
                 aria-label={t('modelo_b_hashtags', 'Hashtags')}
-                className="w-full bg-transparent text-[14px] text-[#3d4a40] outline-hidden placeholder:text-[#8a978d]"
+                className="min-h-[44px] w-full bg-transparent text-[16px] sm:text-[14px] text-[#3d4a40] outline-hidden placeholder:text-[#8a978d]"
               />
             </label>
           </div>
@@ -386,7 +390,7 @@ export const CriarPostModeloB: FC<CriarPostModeloBProps> = (props) => {
                       disabled={props.locked}
                       onClick={() => toggleChannel(integration)}
                       className={clsx(
-                        'flex items-center gap-[10px] rounded-[12px] border px-[12px] py-[10px] text-start transition-colors',
+                        'flex min-h-[56px] items-center gap-[10px] rounded-[12px] border px-[12px] py-[10px] text-start transition-colors',
                         selected
                           ? 'border-[#9fd3ab] bg-[#eef7f0]'
                           : 'border-[#d8ded8] bg-white hover:bg-[#f3f5f3]',
@@ -428,7 +432,7 @@ export const CriarPostModeloB: FC<CriarPostModeloBProps> = (props) => {
               </div>
             )}
             {/* Per-channel editing tabs + full channel picker (existing). */}
-            <div className="[&>div>div]:px-0">{props.channelTabs}</div>
+            <div className="min-w-0 overflow-x-auto [&>div>div]:px-0">{props.channelTabs}</div>
           </div>
 
           {/* Agendar publicação */}
@@ -447,12 +451,12 @@ export const CriarPostModeloB: FC<CriarPostModeloBProps> = (props) => {
                 <div
                   className="flex shrink-0 rounded-full border border-[#d8ded8] bg-[#f3f5f3] p-[3px]"
                   role="group"
-                  aria-label={t('publish_mode', 'Publish mode')}
+                  aria-label={t('publish_mode', 'Modo de publicação')}
                 >
                   {(
                     [
-                      ['schedule', t('schedule', 'Schedule')],
-                      ['now', t('post_now', 'Post now')],
+                      ['schedule', t('schedule', 'Agendar')],
+                      ['now', t('post_now', 'Publicar agora')],
                     ] as const
                   ).map(([mode, label]) => (
                     <button
@@ -461,7 +465,7 @@ export const CriarPostModeloB: FC<CriarPostModeloBProps> = (props) => {
                       aria-pressed={props.submitMode === mode}
                       onClick={() => props.onSubmitModeChange(mode)}
                       className={clsx(
-                        'rounded-full px-[12px] py-[5px] text-[12.5px] font-[600] transition-colors',
+                        'min-h-[44px] rounded-full px-[14px] py-[5px] text-[12.5px] font-[600] transition-colors',
                         props.submitMode === mode
                           ? 'bg-white text-[#257a3d] shadow'
                           : 'text-[#5c6a60]',
@@ -474,7 +478,7 @@ export const CriarPostModeloB: FC<CriarPostModeloBProps> = (props) => {
               }
             />
             {props.submitMode === 'schedule' && (
-              <div className="grid grid-cols-2 gap-[12px]">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-[12px]">
                 <label className="relative flex flex-col gap-[2px] rounded-[12px] border border-[#d8ded8] bg-white px-[14px] py-[8px] focus-within:border-[#2e9e4f]">
                   <span className="absolute -top-[8px] left-[10px] bg-white px-[4px] text-[11.5px] font-[600] text-[#5c6a60]">
                     {t('modelo_b_date', 'Data')}
@@ -486,7 +490,7 @@ export const CriarPostModeloB: FC<CriarPostModeloBProps> = (props) => {
                       pickDatePart('date', event.target.value)
                     }
                     aria-label={t('modelo_b_date', 'Data')}
-                    className="w-full bg-transparent text-[15px] font-[600] text-[#17201a] outline-hidden"
+                    className="min-h-[44px] w-full min-w-0 bg-transparent text-[16px] sm:text-[15px] font-[600] text-[#17201a] outline-hidden"
                   />
                 </label>
                 <label className="relative flex flex-col gap-[2px] rounded-[12px] border border-[#d8ded8] bg-white px-[14px] py-[8px] focus-within:border-[#2e9e4f]">
@@ -500,7 +504,7 @@ export const CriarPostModeloB: FC<CriarPostModeloBProps> = (props) => {
                       pickDatePart('time', event.target.value)
                     }
                     aria-label={t('modelo_b_time', 'Horário')}
-                    className="w-full bg-transparent text-[15px] font-[600] text-[#17201a] outline-hidden"
+                    className="min-h-[44px] w-full min-w-0 bg-transparent text-[16px] sm:text-[15px] font-[600] text-[#17201a] outline-hidden"
                   />
                 </label>
               </div>
@@ -531,11 +535,18 @@ export const CriarPostModeloB: FC<CriarPostModeloBProps> = (props) => {
               >
                 {CalendarIcon}
                 {selectedIntegrations.length === 0
-                  ? t('select_a_channel', 'Select a channel')
+                  ? t('select_a_channel', 'Selecione um canal')
                   : props.submitMode === 'now'
-                    ? t('post_now', 'Post now')
+                    ? t('post_now', 'Publicar agora')
                     : t('modelo_b_schedule_post', 'Agendar Post')}
-                {props.loading && <span aria-hidden="true">…</span>}
+                {props.loading && (
+                  <>
+                    <span aria-hidden="true">…</span>
+                    <span className="sr-only" role="status">
+                      {t('loading', 'Carregando')}
+                    </span>
+                  </>
+                )}
               </button>
               <button
                 type="button"
@@ -556,18 +567,32 @@ export const CriarPostModeloB: FC<CriarPostModeloBProps> = (props) => {
           </div>
         </section>
 
-        {/* Right preview panel */}
-        <section
-          className="flex items-start justify-center self-start rounded-[16px] border border-[#e3e8e3] px-[20px] py-[28px] lg:sticky lg:top-[24px] lg:max-h-[calc(100vh-48px)] lg:overflow-y-auto"
-          style={{ backgroundColor: '#eceeed' }}
-          data-tour="create-post-preview"
-        >
-          <CriarPostPhonePreview
-            hashtags={hashtags}
-            timezone={props.timezone}
-            submitMode={props.submitMode}
-          />
-        </section>
+        {/* Right preview panel (toggle on mobile, always shown on lg) */}
+        <div className="flex flex-col gap-[12px] min-w-0">
+          <button
+            type="button"
+            aria-expanded={showPreview}
+            aria-controls="modelo-b-criar-preview"
+            onClick={() => setShowPreview((open) => !open)}
+            className="min-h-[44px] rounded-[10px] border border-[#d8ded8] bg-white px-[16px] text-[14px] font-[600] text-[#17201a] lg:hidden"
+          >
+            {showPreview
+              ? t('modelo_b_hide_preview', 'Ocultar prévia')
+              : t('modelo_b_show_preview', 'Mostrar prévia')}
+          </button>
+          <section
+            id="modelo-b-criar-preview"
+            className={`${showPreview ? 'flex' : 'hidden'} items-start justify-center self-start w-full rounded-[16px] border border-[#e3e8e3] px-[12px] py-[20px] sm:px-[20px] sm:py-[28px] lg:flex lg:sticky lg:top-[24px] lg:max-h-[calc(100vh-48px)] lg:overflow-y-auto`}
+            style={{ backgroundColor: '#eceeed' }}
+            data-tour="create-post-preview"
+          >
+            <CriarPostPhonePreview
+              hashtags={hashtags}
+              timezone={props.timezone}
+              submitMode={props.submitMode}
+            />
+          </section>
+        </div>
       </div>
       {/* Provider forms/validation stay mounted; their settings portal into
           #social-settings inside the editor slot, previews are replaced by

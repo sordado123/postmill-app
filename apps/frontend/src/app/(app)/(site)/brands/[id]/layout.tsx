@@ -4,7 +4,7 @@ import { BrandEditLayout } from '@postmill-ai/frontend/components/settings/brand
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="p-[20px] mobile:p-[16px]">
+    <div className="min-h-full bg-[#f3f5f3] text-[#17201a] p-[20px] mobile:p-[16px]">
       <BrandEditLayout>{children}</BrandEditLayout>
     </div>
   );

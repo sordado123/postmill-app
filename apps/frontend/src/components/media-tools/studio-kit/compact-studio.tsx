@@ -242,13 +242,13 @@ const DescriptorCompactStudio: FC<CompactStudioProps> = ({
 
   if (!configured) {
     return (
-      <div className="rounded-[8px] border border-studioBorder bg-newBgColor/40 p-[12px] text-[12px] text-newTextColor/70">
+      <div className="rounded-[8px] border border-[#e3e8e3] bg-[#f3f5f3]/40 p-[12px] text-[12px] text-[#17201a]/70">
         {t(
           'compact_studio_not_configured',
           "{{title}} isn't configured — add your credentials to generate with it here.",
           { title: entry.title }
         )}{' '}
-        <a href={MEDIA_SETUP_HREF} className="text-btnPrimaryAccent underline">
+        <a href={MEDIA_SETUP_HREF} className="text-[#2e7d40] underline">
           {t('studio_configure_provider', 'Configure {{title}}', { title: entry.title })}
         </a>
       </div>
@@ -257,7 +257,7 @@ const DescriptorCompactStudio: FC<CompactStudioProps> = ({
 
   if (!active) {
     return (
-      <div className="text-[12px] text-newTextColor/60 py-2">
+      <div className="text-[12px] text-[#17201a]/60 py-2">
         {t('compact_studio_no_tool', '{{title}} has no embeddable tool for this generation type.', {
           title: entry.title,
         })}
@@ -288,7 +288,7 @@ const DescriptorCompactStudio: FC<CompactStudioProps> = ({
       )}
 
       {!!characterReferences?.length && !referenceValues.usesReferences && (
-        <p className="text-[11px] text-newTextColor/60" role="note">
+        <p className="text-[11px] text-[#17201a]/60" role="note">
           {t('designer_character_references_model_not_used', 'This provider or model does not use saved character references. Use MiniMax Subject Reference, Replicate Veo 3.1, or ElevenLabs Veo 3.1 to use them.')}
         </p>
       )}
@@ -306,9 +306,9 @@ const DescriptorCompactStudio: FC<CompactStudioProps> = ({
       {resumedJob && activeJobId === resumedJob.id && (
         <div
           role="status"
-          className="flex flex-wrap items-center gap-x-[8px] gap-y-[2px] rounded-[8px] border border-studioBorder bg-newBgColor/40 px-[10px] py-[7px] text-[11px] text-newTextColor/70"
+          className="flex flex-wrap items-center gap-x-[8px] gap-y-[2px] rounded-[8px] border border-[#e3e8e3] bg-[#f3f5f3]/40 px-[10px] py-[7px] text-[11px] text-[#17201a]/70"
         >
-          <span className="font-[600] text-textColor">
+          <span className="font-[600] text-[#17201a]">
             {t('compact_studio_resumed', 'Resumed')}
           </span>
           {resumedJob.model && (
@@ -338,7 +338,7 @@ const DescriptorCompactStudio: FC<CompactStudioProps> = ({
           {busy ? t('generating_ellipsis', 'Generating…') : t('generate', 'Generate')}
         </Button>
         {activeJobId && (
-          <span className="text-[11px] text-newTextColor/65">
+          <span className="text-[11px] text-[#17201a]/65">
             {t('compact_studio_in_progress', 'Rendering — this can take a few minutes.')}
           </span>
         )}

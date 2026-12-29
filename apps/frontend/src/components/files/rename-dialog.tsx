@@ -35,7 +35,7 @@ export const RenameDialog: FC<{
   return (
     <div className="flex flex-col gap-[14px] min-w-[280px]">
       <label className="flex flex-col gap-[6px]">
-        <span className="text-[13px] text-textColor">{label}</span>
+        <span className="text-[13px] text-[#17201a]">{label}</span>
         <input
           ref={inputRef}
           value={name}
@@ -46,7 +46,7 @@ export const RenameDialog: FC<{
               save();
             }
           }}
-          className="h-[40px] px-[12px] rounded-[8px] bg-newBgColorInner border border-newColColor text-[14px] text-textColor outline-hidden focus:border-[#2B5CD3]"
+          className="h-[40px] px-[12px] rounded-[8px] bg-white border border-newColColor text-[14px] text-[#17201a] outline-hidden focus:border-[#3d9a50]"
         />
       </label>
       <div className="flex items-center justify-end gap-[8px]">

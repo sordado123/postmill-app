@@ -227,9 +227,9 @@ export function SetupWizard() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="shrink-0 px-[24px] pt-[20px] pb-[16px] border-b border-newBorder flex items-start justify-between gap-[20px] mobile:flex-col">
+      <div className="shrink-0 px-[24px] pt-[20px] pb-[16px] border-b border-[#e3e8e3] bg-white flex items-start justify-between gap-[20px] mobile:flex-col">
         <div>
-          <h1 className="text-[22px] font-[700] text-btnPrimary">
+          <h1 className="text-[24px] font-[700] tracking-[-0.3px] text-[#17201a]">
             {t('setup_title', "Welcome! Let's set up your workspace")}
           </h1>
           <p className="text-[13px] text-newTableText mt-[6px] max-w-[720px] leading-[1.5]">
@@ -258,7 +258,7 @@ export function SetupWizard() {
       />
 
       <div className="flex-1 min-h-0 overflow-hidden flex">
-        <div className={`flex-1 min-w-0 ${guideOpen ? 'mobile:hidden' : ''}`}>
+        <div className={`flex-1 min-w-0 m-[16px] mobile:m-[12px] overflow-hidden rounded-[16px] border border-[#e3e8e3] bg-white shadow-[0_1px_2px_rgba(23,32,26,.05),0_8px_24px_rgba(23,32,26,.05)] ${guideOpen ? 'mobile:hidden' : ''}`}>
           <ActiveStepComponent
             ref={activeStepRef}
             onProviderChange={handleProviderChange}
@@ -273,7 +273,7 @@ export function SetupWizard() {
         </div>
       )}
 
-      <div className="shrink-0 h-[64px] px-[24px] border-t border-newBorder flex items-center justify-between bg-primary mobile:h-auto mobile:flex-col mobile:items-stretch mobile:gap-[8px] mobile:py-[8px]">
+      <div className="shrink-0 h-[64px] px-[24px] border-t border-[#e3e8e3] flex items-center justify-between bg-white mobile:h-auto mobile:flex-col mobile:items-stretch mobile:gap-[8px] mobile:py-[8px]">
         <div className="flex items-center gap-[20px] mobile:flex-col mobile:items-stretch mobile:gap-[8px]">
           <Button
             type="button"

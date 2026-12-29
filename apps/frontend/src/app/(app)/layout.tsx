@@ -71,7 +71,10 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     normalizeSupportedLanguage(requestHeaders.get(headerName)) ||
     normalizeSupportedLanguage(cookieStore.get(cookieName)?.value) ||
     fallbackLng;
-  const mode = cookieStore.get('mode')?.value || 'dark';
+  // Organicat (modelo B) is light-only: force light and ignore any stale
+  // dark `mode` cookie. The toggle is hidden in this deployment (see
+  // mode.component) and HtmlComponent rewrites the cookie client-side.
+  const mode = ORGANICAT ? 'light' : cookieStore.get('mode')?.value || 'dark';
   // Plausible tracking has its own switch now (NEXT_PUBLIC_PLAUSIBLE_DOMAIN) —
   // it was gated on the billing switch, so analytics went dark on any
   // deployment with billing off. Legacy fallback keeps the old behavior.

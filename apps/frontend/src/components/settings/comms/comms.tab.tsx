@@ -83,7 +83,7 @@ const ProviderPicker: FC<{
       />
       <div className="flex flex-col gap-[6px] max-h-[440px] overflow-y-auto">
         {filtered.length === 0 ? (
-          <div className="text-[13px] text-newTableText text-center py-[24px]">
+          <div className="text-[13px] text-[#5c6a60] text-center py-[24px]">
             {providers.length === 0
               ? t('comms_all_configured', 'All comms providers are configured.')
               : t('no_providers_match', 'No providers match your filters.')}
@@ -94,12 +94,12 @@ const ProviderPicker: FC<{
               key={p.identifier}
               type="button"
               onClick={() => onPick(p)}
-              className="flex items-center gap-[12px] p-[10px] rounded-[8px] border border-newTableBorder hover:bg-boxHover text-start"
+              className="flex items-center gap-[12px] p-[10px] rounded-[8px] border border-[#e3e8e3] hover:bg-[#e6f3e8] text-start"
             >
               <CommsProviderIcon identifier={p.identifier} name={p.name} size={32} />
               <div className="flex flex-col min-w-0">
                 <span className="flex items-center gap-[6px] flex-wrap">
-                  <span className="text-[14px] font-[500] text-textColor">{p.name}</span>
+                  <span className="text-[14px] font-[500] text-[#17201a]">{p.name}</span>
                   {p.version && (
                     // Pinned-version pill, same as the channels picker/list rows.
                     <span
@@ -298,7 +298,7 @@ export const CommsTab: FC = () => {
 
   if (isLoading || !data) {
     return (
-      <div className="text-textColor text-[14px] py-[40px] text-center">
+      <div className="text-[#17201a] text-[14px] py-[40px] text-center">
         {t('loading', 'Loading…')}
       </div>
     );
@@ -321,7 +321,7 @@ export const CommsTab: FC = () => {
               <button
                 type="button"
                 onClick={openPicker}
-                className="text-[13px] px-[16px] py-[8px] rounded-[8px] bg-btnPrimary text-white hover:opacity-90 transition-opacity whitespace-nowrap"
+                className="text-[13px] px-[16px] py-[8px] rounded-[8px] bg-[#3d9a50] text-white hover:opacity-90 transition-opacity whitespace-nowrap"
               >
                 + {t('add_comms_channel', 'Add Comms Channel')}
               </button>
@@ -338,7 +338,7 @@ export const CommsTab: FC = () => {
               className={`text-[11px] rounded-[4px] px-[6px] py-px ${
                 provider?.enabled
                   ? 'bg-green-900/20 text-green-900 dark:text-green-400'
-                  : 'bg-newTableHeader text-newTableText'
+                  : 'bg-[#eef1ee] text-[#5c6a60]'
               }`}
             >
               {provider?.enabled ? t('enabled', 'Enabled') : t('disabled', 'Disabled')}
@@ -352,7 +352,7 @@ export const CommsTab: FC = () => {
               </span>
             )}
             {linked.length > 0 && (
-              <span className="text-[11px] text-newTableText">
+              <span className="text-[11px] text-[#5c6a60]">
                 · {t('comms_linked_members', 'Linked: {{names}}', { names: linked.join(', ') })}
               </span>
             )}

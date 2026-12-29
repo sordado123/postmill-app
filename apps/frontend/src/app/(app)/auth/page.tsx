@@ -25,10 +25,10 @@ export default async function Auth(params: {searchParams: Promise<{provider?: st
       return (
         <>
           <LoginWithOidc />
-          <div className="text-center">
+          <div className="text-center text-[#5c6a60]">
             {t('registration_is_disabled', 'Registration is disabled')}
             <br />
-            <Link className="underline hover:font-bold" href="/auth/login">
+            <Link className="underline text-[#2e7d40] font-[600]" href="/auth/login">
               {t('login_instead', 'Login instead')}
             </Link>
           </div>

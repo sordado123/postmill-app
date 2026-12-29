@@ -26,7 +26,7 @@ const TILE_WIDTH =
   'w-[calc(50%-3px)] sm:w-[calc(33.333%-3px)] md:w-[calc(25%-3px)] lg:w-[calc(25%-3px)] xl:w-[calc(20%-3px)] 2xl:w-[calc(16.666%-3px)] min-w-[100px]';
 
 const SectionHeading: FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="w-full text-[11px] font-[600] uppercase tracking-wide text-newTextColor/60 mt-[6px] mb-[4px] first:mt-0">
+  <div className="w-full text-[11px] font-[600] uppercase tracking-wide text-[#17201a]/60 mt-[6px] mb-[4px] first:mt-0">
     {children}
   </div>
 );
@@ -227,7 +227,7 @@ const FileTile: FC<{
       className={clsx(
         'group relative rounded-[8px] cursor-grab active:cursor-grabbing border-[3px] transition-all select-none',
         TILE_WIDTH,
-        isSelected ? 'border-btnPrimary' : 'border-transparent hover:border-btnPrimary/40'
+        isSelected ? 'border-[#3d9a50]' : 'border-transparent hover:border-[#3d9a50]/40'
       )}
       // iOS Safari fires contextmenu on long-press and shows the callout menu.
       style={{ WebkitTouchCallout: 'none' }}
@@ -249,7 +249,7 @@ const FileTile: FC<{
         }
       }}
     >
-      <div className="w-full aspect-square overflow-hidden rounded-t-[5px] bg-newBgColorInner relative">
+      <div className="w-full aspect-square overflow-hidden rounded-t-[5px] bg-white relative">
         <FileThumbnail file={file} />
 
         {presentation.isDesign && (
@@ -276,7 +276,7 @@ const FileTile: FC<{
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all pointer-events-none" />
 
         {isSelected && (
-          <div className="absolute top-[6px] right-[6px] w-[22px] h-[22px] bg-btnPrimary rounded-full flex items-center justify-center">
+          <div className="absolute top-[6px] right-[6px] w-[22px] h-[22px] bg-[#3d9a50] rounded-full flex items-center justify-center">
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
               <path d="M2.5 6L5 8.5L9.5 3.5" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -284,18 +284,18 @@ const FileTile: FC<{
         )}
       </div>
 
-      <div className="px-[7px] py-[6px] bg-newBgColorInner rounded-b-[5px] border-t border-newBorder">
-        <div className="text-[11px] text-textColor truncate" title={file.originalName || file.name}>
+      <div className="px-[7px] py-[6px] bg-white rounded-b-[5px] border-t border-newBorder">
+        <div className="text-[11px] text-[#17201a] truncate" title={file.originalName || file.name}>
           {file.originalName || file.name}
         </div>
-        <div className="text-[10px] text-newTextColor/65 truncate">
+        <div className="text-[10px] text-[#17201a]/65 truncate">
           {formatDate(file.createdAt)}
           {file.fileSize ? ` · ${fileSize(file.fileSize, t)}` : ''}
         </div>
         {tags.length > 0 && (
           <div className="flex gap-[4px] mt-[3px] flex-wrap">
             {tags.slice(0, 2).map((tag: string) => (
-              <span key={tag} className="text-[9px] px-[4px] py-px rounded-[3px] bg-btnPrimary/15 text-btnPrimaryAccent">{tag}</span>
+              <span key={tag} className="text-[9px] px-[4px] py-px rounded-[3px] bg-[#3d9a50]/15 text-[#2e7d40]">{tag}</span>
             ))}
           </div>
         )}
@@ -332,13 +332,13 @@ const FolderTile: FC<{
     className={clsx(
       'group relative rounded-[8px] cursor-pointer border-[3px] transition-all select-none',
       TILE_WIDTH,
-      isOver ? 'border-btnPrimary' : 'border-transparent hover:border-btnPrimary/40'
+      isOver ? 'border-[#3d9a50]' : 'border-transparent hover:border-[#3d9a50]/40'
     )}
   >
     <div
       className={clsx(
-        'flex items-center gap-[8px] px-[10px] py-[12px] rounded-[5px] bg-newBgColorInner border border-newBorder transition-colors',
-        isOver && 'bg-btnPrimary/15'
+        'flex items-center gap-[8px] px-[10px] py-[12px] rounded-[5px] bg-white border border-newBorder transition-colors',
+        isOver && 'bg-[#3d9a50]/15'
       )}
     >
       <svg width="22" height="22" viewBox="0 0 16 16" fill="none" className="shrink-0" aria-hidden="true">
@@ -351,10 +351,10 @@ const FolderTile: FC<{
         />
       </svg>
       <div className="min-w-0 flex-1">
-        <div className="text-[12px] text-textColor truncate" title={folder.name}>
+        <div className="text-[12px] text-[#17201a] truncate" title={folder.name}>
           {folder.name}
         </div>
-        <div className="text-[10px] text-newTextColor/65">
+        <div className="text-[10px] text-[#17201a]/65">
           {t('items_count', '{{count}} items', { count: folder._count?.files || 0 })}
         </div>
       </div>

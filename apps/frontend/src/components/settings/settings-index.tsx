@@ -40,7 +40,7 @@ const DOT: Record<Tone, string> = {
 };
 
 const StatusLine: React.FC<{ tone: Tone; label: string }> = ({ tone, label }) => (
-  <span className="flex items-center gap-[7px] text-[12px] text-newTableText">
+  <span className="flex items-center gap-[7px] text-[12px] text-[#5c6a60]">
     <span className={clsx('w-[6px] h-[6px] rounded-full shrink-0', DOT[tone])} aria-hidden="true" />
     {label}
   </span>
@@ -54,20 +54,20 @@ const SettingsCard: React.FC<{
   <Link
     href={item.href}
     aria-label={item.external ? settingsNavAccessibleLabel(item, t) : undefined}
-    className="group flex items-start gap-[12px] rounded-[12px] border border-newTableBorder bg-newBgColorInner p-[16px] hover:border-[#2B5CD3]/50 transition-colors"
+    className="group flex items-start gap-[12px] rounded-[16px] border border-[#e3e8e3] bg-white p-[16px] shadow-[0_1px_2px_rgba(23,32,26,.05),0_8px_24px_rgba(23,32,26,.05)] hover:border-[#3d9a50]/50 transition-colors"
   >
-    <span className="mt-px w-[18px] h-[18px] shrink-0 flex items-center justify-center text-newTableText group-hover:text-btnPrimaryAccent transition-colors">
+    <span className="mt-px w-[32px] h-[32px] shrink-0 flex items-center justify-center rounded-full bg-[#e6f3e8] text-[#2e7d40] transition-colors">
       {item.icon}
     </span>
     <span className="min-w-0 flex flex-col gap-[5px]">
-      <span className="text-[14px] font-[600] text-textColor">
+      <span className="text-[14px] font-[600] text-[#17201a]">
         {item.external ? (
           <SettingsNavExternalLabel item={item} t={t} />
         ) : (
           settingsNavLabel(item, t)
         )}
       </span>
-      <span className="text-[13px] leading-[1.5] text-newTableText">
+      <span className="text-[13px] leading-[1.5] text-[#5c6a60]">
         {t(item.descKey, item.descDefault)}
       </span>
       {status && <StatusLine tone={status.tone} label={status.label} />}
@@ -155,7 +155,7 @@ export const SettingsIndexComponent: React.FC = () => {
     <div className="flex flex-col gap-[26px] max-w-[1180px]">
       {/* The app header already names the page "Settings". */}
       <div className="flex flex-col gap-[6px]">
-        <p className="text-[13px] text-newTableText">
+        <p className="text-[13px] text-[#5c6a60]">
           {t(
             'settings_index_description',
             'Connect your channels, bring your own AI and storage, and set how your workspace runs.'
@@ -167,7 +167,7 @@ export const SettingsIndexComponent: React.FC = () => {
 
       {groups.map((group) => (
         <section key={group.section} className="flex flex-col gap-[12px]">
-          <h2 className="text-[11px] font-[600] uppercase tracking-[0.14em] text-newTableText">
+          <h2 className="text-[11px] font-[600] uppercase tracking-[0.14em] text-[#5c6a60]">
             {t(
               `settings_section_${group.section.toLowerCase()}`,
               group.section

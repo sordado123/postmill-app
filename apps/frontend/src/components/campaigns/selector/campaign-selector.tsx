@@ -212,7 +212,7 @@ export const CampaignSelector: FC<{
         )
       )}
       {!entityId ? (
-        <div className="text-[12px] text-newTableText">
+        <div className="text-[12px] text-[#5c6a60]">
           {t('save_to_tag_campaigns', 'Save this item first to tag it with campaigns.')}
         </div>
       ) : (
@@ -222,7 +222,7 @@ export const CampaignSelector: FC<{
               {(tagged || []).map((c) => (
                 <span
                   key={c.id}
-                  className="inline-flex items-center gap-[6px] text-[12px] px-[8px] py-[3px] rounded-full bg-newBgColorInner border border-newTableBorder text-textColor"
+                  className="inline-flex items-center gap-[6px] text-[12px] px-[8px] py-[3px] rounded-full bg-white border border-[#e3e8e3] text-[#17201a]"
                 >
                   <span
                     className="w-[8px] h-[8px] rounded-full"
@@ -233,7 +233,7 @@ export const CampaignSelector: FC<{
                     <button
                       type="button"
                       onClick={() => remove(c.id)}
-                      className="text-newTableText hover:text-textColor"
+                      className="text-[#5c6a60] hover:text-[#17201a]"
                       aria-label={t('remove', 'Remove')}
                     >
                       ×
@@ -274,14 +274,14 @@ export const CampaignSelector: FC<{
                   setActiveIndex(0);
                 }}
                 onKeyDown={handleInputKeyDown}
-                className="w-full h-[38px] px-[12px] rounded-[8px] bg-newBgColorInner border border-newTableBorder text-[13px] text-textColor placeholder-newTableText outline-hidden focus-visible:ring-2 focus-visible:ring-btnPrimary/60"
+                className="w-full h-[38px] px-[12px] rounded-[8px] bg-white border border-[#e3e8e3] text-[13px] text-[#17201a] placeholder-newTableText outline-hidden focus-visible:ring-2 focus-visible:ring-btnPrimary/60"
               />
               {listOpen && (
                 <div
                   id={listboxId}
                   role="listbox"
                   aria-label={label || t('campaigns', 'Campaigns')}
-                  className="absolute z-20 mt-[4px] w-full max-h-[200px] overflow-y-auto rounded-[8px] border border-newTableBorder bg-newBgColorInner shadow-lg"
+                  className="absolute z-20 mt-[4px] w-full max-h-[200px] overflow-y-auto rounded-[8px] border border-[#e3e8e3] bg-white shadow-lg"
                 >
                   {options.map((c, index) => (
                     <button
@@ -299,8 +299,8 @@ export const CampaignSelector: FC<{
                       onFocus={() => setActiveIndex(index)}
                       onBlur={handleBlur}
                       onKeyDown={handleOptionKeyDown}
-                      className={`flex items-center gap-[8px] w-full text-start px-[12px] py-[7px] text-[13px] text-textColor transition-colors outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-btnPrimary/60 ${
-                        index === activeIndex ? 'bg-boxHover' : 'hover:bg-boxHover'
+                      className={`flex items-center gap-[8px] w-full text-start px-[12px] py-[7px] text-[13px] text-[#17201a] transition-colors outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-btnPrimary/60 ${
+                        index === activeIndex ? 'bg-[#e6f3e8]' : 'hover:bg-[#e6f3e8]'
                       }`}
                     >
                       <span
@@ -309,7 +309,7 @@ export const CampaignSelector: FC<{
                       />
                       {c.name}
                       {c.archived && (
-                        <span className="text-[10px] text-newTableText">({t('archived', 'archived')})</span>
+                        <span className="text-[10px] text-[#5c6a60]">({t('archived', 'archived')})</span>
                       )}
                     </button>
                   ))}

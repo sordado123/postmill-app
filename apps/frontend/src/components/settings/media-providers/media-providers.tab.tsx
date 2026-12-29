@@ -14,10 +14,10 @@ export const MediaProvidersTab = () => {
 
   return (
     <div className="flex flex-col">
-      <h3 className="text-[18px] mb-[8px] font-semibold text-textColor">
+      <h3 className="text-[18px] mb-[8px] font-semibold text-[#17201a]">
         {t('ai_media', 'AI Media')}
       </h3>
-      <p className="text-[13px] text-newTableText mb-[16px]">
+      <p className="text-[13px] text-[#5c6a60] mb-[16px]">
         {t(
           'ai_media_settings_description',
           'Connect tools that generate images, videos, and audio for your posts.',

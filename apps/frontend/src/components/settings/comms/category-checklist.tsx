@@ -46,11 +46,11 @@ export const CategoryChecklist: React.FC<{
         return (
           <label
             key={category}
-            className="flex items-center gap-[6px] cursor-pointer text-[13px] text-textColor"
+            className="flex items-center gap-[6px] cursor-pointer text-[13px] text-[#17201a]"
           >
             <input
               type="checkbox"
-              className="accent-btnPrimary w-[14px] h-[14px]"
+              className="accent-[#3d9a50] w-[14px] h-[14px]"
               checked={!!value[category]}
               onChange={(e) => onChange({ ...value, [category]: e.target.checked })}
             />

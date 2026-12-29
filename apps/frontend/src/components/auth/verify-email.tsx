@@ -33,7 +33,7 @@ export function VerifyEmail({ code }: { code: string }) {
   return (
     <div className="flex flex-col flex-1">
       <div>
-        <h1 className="text-3xl font-bold text-start mb-4 cursor-pointer">
+        <h1 className="text-[28px] font-[700] tracking-[-0.3px] text-[#17201a] text-start mb-4 cursor-pointer">
           {t('verify_your_email', 'Verify your email')}
         </h1>
       </div>
@@ -47,21 +47,21 @@ export function VerifyEmail({ code }: { code: string }) {
             )}
           </p>
           <p className="mt-4 text-sm">
-            <Link href="/user/me/security" className="underline cursor-pointer">
+            <Link href="/user/me/security" className="underline cursor-pointer text-[#2e7d40] font-[600]">
               {t('go_to_account_settings', 'Go to account settings')}
             </Link>
           </p>
         </>
       ) : state === 'invalid' ? (
         <>
-          <p role="alert" className="text-red-400 text-[13px]">
+          <p role="alert" className="text-red-700 text-[13px]">
             {t(
               'email_verification_link_invalid',
               'This verification link is invalid or has expired.'
             )}
           </p>
           <p className="mt-4 text-sm">
-            <Link href="/user/me/security" className="underline cursor-pointer">
+            <Link href="/user/me/security" className="underline cursor-pointer text-[#2e7d40] font-[600]">
               {t('request_new_verification_link', 'Request a new link')}
             </Link>
           </p>
@@ -80,7 +80,7 @@ export function VerifyEmail({ code }: { code: string }) {
               loading={state === 'loading'}
               disabled={state === 'loading'}
               onClick={submit}
-              className="rounded-[10px] h-[52px]! w-full"
+              className="rounded-full! h-[52px]! w-full"
             >
               {t('verify_email_address', 'Verify email address')}
             </Button>

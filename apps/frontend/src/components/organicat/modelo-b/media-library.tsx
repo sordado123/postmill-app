@@ -51,7 +51,7 @@ export const MediaLibrary: FC<{ searchInputId?: string }> = ({
     return () => clearTimeout(timer);
   }, [search]);
 
-  const { data, isLoading, mutate } = useSWR(
+  const { data, isLoading, error, mutate } = useSWR(
     `modelo-b-library-${filter}-${debouncedSearch}`,
     async () => {
       const params = new URLSearchParams({ page: '1', limit: '24' });
@@ -69,7 +69,7 @@ export const MediaLibrary: FC<{ searchInputId?: string }> = ({
 
   return (
     <section
-      className="flex flex-col min-h-0 border p-[20px]"
+      className="flex flex-col min-h-0 min-w-0 border p-[20px] mobile:p-[14px]"
       style={{
         backgroundColor: '#eef6ee',
         borderColor: modeloB.border,
@@ -115,7 +115,7 @@ export const MediaLibrary: FC<{ searchInputId?: string }> = ({
               aria-selected={active}
               onClick={() => setFilter(item.value)}
               className={clsx(
-                'px-[16px] h-[36px] rounded-[10px] text-[14px] border transition-colors',
+                'px-[16px] min-h-[44px] rounded-[10px] text-[14px] border transition-colors',
                 active ? 'font-[600] border-transparent' : 'bg-white font-[500]'
               )}
               style={
@@ -139,8 +139,30 @@ export const MediaLibrary: FC<{ searchInputId?: string }> = ({
       </div>
 
       <div className="mt-[12px] flex-1 min-h-0 overflow-y-auto pe-[2px]">
-        {isLoading && !data ? (
-          <div className="grid grid-cols-2 gap-[10px]" aria-hidden="true">
+        {error && !data ? (
+          <div className="py-[24px] text-center" role="alert">
+            <p className="text-[13px]" style={{ color: modeloB.muted }}>
+              {t(
+                'modelo_b_library_load_failed',
+                'Não foi possível carregar a biblioteca agora.'
+              )}
+            </p>
+            <button
+              type="button"
+              onClick={() => void mutate()}
+              className="mt-[12px] min-h-[44px] rounded-[10px] bg-white px-[18px] text-[14px] font-[600] border"
+              style={{ borderColor: modeloB.border, color: modeloB.text }}
+            >
+              {t('retry', 'Tentar novamente')}
+            </button>
+          </div>
+        ) : isLoading && !data ? (
+          <div
+            className="grid grid-cols-2 gap-[10px]"
+            role="status"
+            aria-label={t('loading', 'Carregando')}
+            aria-busy="true"
+          >
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="aspect-square rounded-[12px] bg-white/70 animate-pulse" />
             ))}
@@ -149,7 +171,7 @@ export const MediaLibrary: FC<{ searchInputId?: string }> = ({
           <p className="text-[13px] py-[24px] text-center" style={{ color: modeloB.muted }}>
             {debouncedSearch || filter
               ? t('modelo_b_library_empty_filter', 'Nenhuma mídia encontrada para este filtro.')
-              : t('modelo_b_library_empty', 'Nenhuma mídia ainda. Envie a primeira pelo botão Upload.')}
+              : t('modelo_b_library_empty', 'Nenhuma mídia ainda. Envie a primeira pelo botão de envio.')}
           </p>
         ) : (
           <div className="grid grid-cols-2 gap-[10px]">

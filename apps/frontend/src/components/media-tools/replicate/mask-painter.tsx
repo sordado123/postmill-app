@@ -123,7 +123,7 @@ export function MaskPainter({ sourceImage, onMaskReady }: MaskPainterProps) {
 
   return (
     <div className="flex flex-col gap-3 w-full items-center">
-      <div className="relative border border-studioBorder rounded-xl overflow-hidden bg-gray-900 shadow-2xl">
+      <div className="relative border border-[#e3e8e3] rounded-xl overflow-hidden bg-gray-900 shadow-2xl">
         <canvas
           ref={canvasRef}
           className="max-w-full max-h-[calc(100vh-280px)] object-contain cursor-crosshair"
@@ -145,19 +145,19 @@ export function MaskPainter({ sourceImage, onMaskReady }: MaskPainterProps) {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsEraser(false)}
-            className={`px-3 py-1 rounded-lg text-xs ${!isEraser ? 'bg-designerAccent text-white' : 'bg-btnSimple text-newTextColor/70'}`}
+            className={`px-3 py-1 rounded-lg text-xs ${!isEraser ? 'bg-designerAccent text-white' : 'bg-btnSimple text-[#17201a]/70'}`}
           >
             {t('brush', 'Brush')}
           </button>
           <button
             onClick={() => setIsEraser(true)}
-            className={`px-3 py-1 rounded-lg text-xs ${isEraser ? 'bg-designerAccent text-white' : 'bg-btnSimple text-newTextColor/70'}`}
+            className={`px-3 py-1 rounded-lg text-xs ${isEraser ? 'bg-designerAccent text-white' : 'bg-btnSimple text-[#17201a]/70'}`}
           >
             {t('eraser', 'Eraser')}
           </button>
         </div>
         <div className="flex items-center gap-2">
-          <label htmlFor="mask-brush-size" className="text-xs text-newTextColor/70">{t('size_colon', 'Size:')}</label>
+          <label htmlFor="mask-brush-size" className="text-xs text-[#17201a]/70">{t('size_colon', 'Size:')}</label>
           <input
             id="mask-brush-size"
             type="range"
@@ -167,11 +167,11 @@ export function MaskPainter({ sourceImage, onMaskReady }: MaskPainterProps) {
             onChange={(e) => setBrushSize(Number(e.target.value))}
             className="w-24 accent-designerAccent"
           />
-          <span className="text-xs text-newTextColor/65">{brushSize}px</span>
+          <span className="text-xs text-[#17201a]/65">{brushSize}px</span>
         </div>
         <button
           onClick={clearMask}
-          className="px-3 py-1.5 rounded-lg bg-btnSimple text-newTextColor/70 text-xs hover:bg-boxHover transition-colors"
+          className="px-3 py-1.5 rounded-lg bg-btnSimple text-[#17201a]/70 text-xs hover:bg-[#e6f3e8] transition-colors"
         >
           {t('clear', 'Clear')}
         </button>

@@ -96,26 +96,26 @@ export const TalkingPhoto: FC<TalkingPhotoProps> = ({ voices, onGenerated }) => 
 
   return (
     <div className="flex flex-col gap-[16px] max-w-[560px]">
-      <p className="text-[13px] text-newTextColor/60">
+      <p className="text-[13px] text-[#17201a]/60">
         {t('heygen_talking_photo_intro', 'Turn a photo from your Files into a talking avatar. Pick a portrait, give it a voice and a script.')}
       </p>
 
       <button
         type="button"
         onClick={photoPicker.open}
-        className="flex items-center gap-[12px] p-[12px] rounded-[10px] border border-studioBorder hover:border-[#2B5CD3] transition-all text-left"
+        className="flex items-center gap-[12px] p-[12px] rounded-[10px] border border-[#e3e8e3] hover:border-[#3d9a50] transition-all text-left"
       >
-        <div className="w-[64px] h-[64px] rounded-[8px] bg-newBgColorInner overflow-hidden flex items-center justify-center shrink-0">
+        <div className="w-[64px] h-[64px] rounded-[8px] bg-white overflow-hidden flex items-center justify-center shrink-0">
           {photo ? (
             // eslint-disable-next-line @next/next/no-img-element -- external provider asset
             <img src={photo.previewUrl} alt={t('heygen_selected', 'Selected')} className="w-full h-full object-cover" />
           ) : (
-            <span className="text-newTextColor/60 text-[22px]">＋</span>
+            <span className="text-[#17201a]/60 text-[22px]">＋</span>
           )}
         </div>
         <div>
-          <div className="text-[13px] text-textColor">{photo ? t('heygen_change_photo', 'Change photo') : t('heygen_pick_photo_from_files', 'Pick a photo from Files')}</div>
-          <div className="text-[11px] text-newTextColor/60">{t('heygen_portrait_works_best', 'A clear, front-facing portrait works best')}</div>
+          <div className="text-[13px] text-[#17201a]">{photo ? t('heygen_change_photo', 'Change photo') : t('heygen_pick_photo_from_files', 'Pick a photo from Files')}</div>
+          <div className="text-[11px] text-[#17201a]/60">{t('heygen_portrait_works_best', 'A clear, front-facing portrait works best')}</div>
         </div>
       </button>
 
@@ -123,17 +123,17 @@ export const TalkingPhoto: FC<TalkingPhotoProps> = ({ voices, onGenerated }) => 
         type="button"
         onClick={() =>
           modal.openModal({
-            classNames: { modal: 'text-textColor' },
+            classNames: { modal: 'text-[#17201a]' },
             children: <VoicePicker voices={voices} selectedId={voice?.voiceId} onSelect={(v) => setVoice({ voiceId: v.voiceId, name: v.name })} />,
           })
         }
-        className="flex items-center justify-between gap-[8px] px-[12px] py-[10px] rounded-[10px] border border-studioBorder hover:border-[#2B5CD3] transition-all text-left"
+        className="flex items-center justify-between gap-[8px] px-[12px] py-[10px] rounded-[10px] border border-[#e3e8e3] hover:border-[#3d9a50] transition-all text-left"
       >
         <div>
-          <div className="text-[13px] text-textColor">{voice?.name || t('heygen_pick_a_voice', 'Pick a voice')}</div>
-          <div className="text-[11px] text-newTextColor/60">{t('heygen_voice_label', 'Voice')}</div>
+          <div className="text-[13px] text-[#17201a]">{voice?.name || t('heygen_pick_a_voice', 'Pick a voice')}</div>
+          <div className="text-[11px] text-[#17201a]/60">{t('heygen_voice_label', 'Voice')}</div>
         </div>
-        <span className="text-newTextColor/60">🎙️</span>
+        <span className="text-[#17201a]/60">🎙️</span>
       </button>
 
       <textarea
@@ -141,13 +141,13 @@ export const TalkingPhoto: FC<TalkingPhotoProps> = ({ voices, onGenerated }) => 
         onChange={(e) => setText(e.target.value)}
         placeholder={t('heygen_what_should_photo_say', 'What should the photo say?')}
         rows={5}
-        className="w-full px-[12px] py-[10px] rounded-[10px] bg-newBgColorInner border border-studioBorder text-[13px] text-textColor outline-hidden focus:border-[#2B5CD3] resize-none"
+        className="w-full px-[12px] py-[10px] rounded-[10px] bg-white border border-[#e3e8e3] text-[13px] text-[#17201a] outline-hidden focus:border-[#3d9a50] resize-none"
       />
 
       <select
         value={dimensionKey}
         onChange={(e) => setDimensionKey(e.target.value)}
-        className="h-[38px] px-[10px] rounded-[8px] bg-newBgColorInner border border-studioBorder text-[13px] text-textColor outline-hidden focus:border-[#2B5CD3] w-fit"
+        className="h-[38px] px-[10px] rounded-[8px] bg-white border border-[#e3e8e3] text-[13px] text-[#17201a] outline-hidden focus:border-[#3d9a50] w-fit"
       >
         {DIMENSIONS.map((d) => (
           <option key={d.key} value={d.key}>{d.label}</option>
@@ -158,7 +158,7 @@ export const TalkingPhoto: FC<TalkingPhotoProps> = ({ voices, onGenerated }) => 
         type="button"
         onClick={generate}
         disabled={!valid || generating}
-        className="px-[20px] h-[42px] rounded-[10px] bg-[#2B5CD3] text-white text-[14px] font-[600] hover:bg-[#2B5CD3]/80 disabled:opacity-40 disabled:cursor-not-allowed transition-all w-fit"
+        className="px-[20px] h-[42px] rounded-[10px] bg-[#3d9a50] text-white text-[14px] font-[600] hover:bg-[#3d9a50]/80 disabled:opacity-40 disabled:cursor-not-allowed transition-all w-fit"
       >
         {generating ? t('heygen_starting', 'Starting…') : t('heygen_generate_talking_photo_to_files', 'Generate talking photo → Files')}
       </button>

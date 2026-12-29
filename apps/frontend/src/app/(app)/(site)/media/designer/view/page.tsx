@@ -11,7 +11,7 @@ function TeamPreviewRoute() {
   const designId = searchParams.get('designId') || undefined;
   if (!designId) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center bg-newBgColor p-6 text-dangerText">
+      <div className="flex min-h-[60vh] items-center justify-center bg-[#f3f5f3] p-6 text-dangerText">
         {t('designer_preview_unavailable', 'This design preview is unavailable or has expired.')}
       </div>
     );
@@ -21,7 +21,7 @@ function TeamPreviewRoute() {
 
 export default function TeamDesignPreviewPage() {
   return (
-    <Suspense fallback={<div className="min-h-[60vh] bg-newBgColor" />}>
+    <Suspense fallback={<div className="min-h-[60vh] bg-[#f3f5f3]" />}>
       <TeamPreviewRoute />
     </Suspense>
   );

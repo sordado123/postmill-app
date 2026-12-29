@@ -36,13 +36,13 @@ export const CampaignChannelsSection: FC<{
   const hiddenCount = channels.length - visibleChannels.length;
 
   return (
-    <div className="flex flex-col gap-[16px] p-[16px] border border-newTableBorder rounded-[12px] bg-newBgColor">
+    <div className="flex flex-col gap-[16px] p-[16px] border border-[#e3e8e3] rounded-[12px] bg-[#f3f5f3]">
       <div className="flex items-center justify-between gap-[12px]">
         <div className="flex flex-col">
-          <h3 className="text-[16px] font-semibold text-textColor">
+          <h3 className="text-[16px] font-semibold text-[#17201a]">
             {t('channels', 'Channels')}
           </h3>
-          <span className="text-[12px] text-newTableText">
+          <span className="text-[12px] text-[#5c6a60]">
             {t('campaign_channels_hint', 'Channels this campaign publishes to')}
           </span>
         </div>
@@ -60,7 +60,7 @@ export const CampaignChannelsSection: FC<{
       </div>
 
       {channels.length === 0 ? (
-        <div className="text-[13px] text-newTableText py-[8px]">
+        <div className="text-[13px] text-[#5c6a60] py-[8px]">
           {t(
             'no_campaign_channels',
             'No channels yet. Add a channel or invite a client to connect one.'
@@ -71,7 +71,7 @@ export const CampaignChannelsSection: FC<{
           {visibleChannels.map((channel) => (
             <div
               key={channel.id}
-              className="flex items-center gap-[10px] px-[12px] py-[8px] rounded-[8px] bg-newBgColorInner border border-newTableBorder min-w-0"
+              className="flex items-center gap-[10px] px-[12px] py-[8px] rounded-[8px] bg-white border border-[#e3e8e3] min-w-0"
             >
               <ProviderIcon
                 identifier={channel.providerIdentifier}
@@ -79,8 +79,8 @@ export const CampaignChannelsSection: FC<{
                 size={28}
               />
               <div className="flex flex-col min-w-0">
-                <span className="text-[13px] text-textColor truncate">{channel.name}</span>
-                <span className="text-[11px] text-newTableText">
+                <span className="text-[13px] text-[#17201a] truncate">{channel.name}</span>
+                <span className="text-[11px] text-[#5c6a60]">
                   {channel.postCount === 1
                     ? t('one_post', '1 post')
                     : t('n_posts', '{{count}} posts', { count: channel.postCount })}
@@ -92,7 +92,7 @@ export const CampaignChannelsSection: FC<{
             <button
               type="button"
               onClick={() => setShowAll(true)}
-              className="col-span-full text-start text-[12px] text-btnPrimaryAccent hover:underline py-[4px]"
+              className="col-span-full text-start text-[12px] text-[#2e7d40] hover:underline py-[4px]"
             >
               +{hiddenCount} {t('more_lowercase', 'more')}
             </button>
@@ -101,7 +101,7 @@ export const CampaignChannelsSection: FC<{
             <button
               type="button"
               onClick={() => setShowAll(false)}
-              className="col-span-full text-start text-[12px] text-newTableText hover:underline py-[4px]"
+              className="col-span-full text-start text-[12px] text-[#5c6a60] hover:underline py-[4px]"
             >
               {t('show_less', '- Show less')}
             </button>

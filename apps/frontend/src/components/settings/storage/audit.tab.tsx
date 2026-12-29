@@ -63,7 +63,7 @@ export const AuditTab: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-[20px]">
-      <h3 className="text-[18px] font-semibold text-textColor">{t('audit_log', 'Audit Log')}</h3>
+      <h3 className="text-[18px] font-semibold text-[#17201a]">{t('audit_log', 'Audit Log')}</h3>
 
       <DataTable
         columns={[
