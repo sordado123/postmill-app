@@ -43,7 +43,7 @@ RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
 COPY . /app
 
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
-    pnpm install --offline --frozen-lockfile
+    pnpm install --prefer-offline --frozen-lockfile
 
 # The frontend bakes NEXT_PUBLIC_BACKEND_URL at build time (client chunks AND
 # the CSP connect-src in .next/routes-manifest.json; the CSP guard in
