@@ -47,6 +47,7 @@ jobs:
             ghcr.io/${{ github.repository }}:sha-${{ github.sha }}
           build-args: |
             NEXT_PUBLIC_VERSION=sha-${{ github.sha }}
+            NEXT_PUBLIC_ORGANICAT_BR=true
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
