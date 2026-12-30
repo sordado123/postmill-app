@@ -63,10 +63,18 @@ RUN --mount=type=cache,id=next-cache,target=/app/apps/frontend/.next/cache \
 # The frontend's prod server is `next start`; `next` is a production dependency of
 # apps/frontend, so it survives this prune (at the root /app/node_modules — the prune
 # empties per-workspace node_modules, so the entrypoint calls /app/node_modules/.bin/next).
-RUN CI=true pnpm prune --prod
-RUN find apps/frontend/.next/standalone -name node_modules -type d -prune \
+# The prune MUST mount the same pnpm store cache as fetch/install: without it
+# pnpm silently keeps every devDependency (observed 2026-12-30: 6.45GB -> 13.2GB).
+# The guard fails the build if a known root devDependency survives the prune.
+RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
+    CI=true pnpm prune --prod \
+ && test -z "$(find node_modules/.pnpm -maxdepth 1 -name '@swc+core@*' -print -quit)" \
+ && test -z "$(find node_modules/.pnpm -maxdepth 1 -name 'eslint@*' -print -quit)" \
+ && du -sh node_modules apps/frontend/.next/standalone
+RUN find apps/frontend/.next/standalone -name node_modules \( -type d -o -type l \) -prune \
       -exec rm -rf {} + \
- && test -f apps/frontend/.next/standalone/apps/frontend/server.js
+ && test -f apps/frontend/.next/standalone/apps/frontend/server.js \
+ && du -sh apps/frontend/.next/standalone
 
 # ---------- runtime ----------
 FROM node:24.24.0-bookworm-slim AS runtime
