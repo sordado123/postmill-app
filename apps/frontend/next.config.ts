@@ -1,3 +1,4 @@
+import path from 'path';
 import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
 import { redirects } from './src/redirects.config';
@@ -75,6 +76,9 @@ const sentryEnabled =
 const profilingEnabled = !isDev || process.env.FRONTEND_PROFILING === '1';
 
 const nextConfig: NextConfig = {
+  // Slim Docker runtime: standalone server + traced deps only.
+  output: 'standalone',
+  outputFileTracingRoot: path.join(__dirname, '../../'),
   // Next 16 blocks dev-only assets and HMR for origins other than localhost.
   // Loopback is a documented E2E target in both IPv4 (`127.0.0.1`) and IPv6
   // (`[::1]`, the bracketed WHATWG hostname) form, so allow those hosts. The
