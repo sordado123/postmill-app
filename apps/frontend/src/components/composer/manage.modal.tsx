@@ -227,12 +227,12 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
       const merged = mergeHashtagsIntoContent(target.content || '', value);
       if (merged === target.content) return;
       if (override) {
-        setInternalValueText(state.current, 0, merged);
+        state.setInternalValueText(state.current, 0, merged);
       } else {
-        setGlobalValueText(0, merged);
+        state.setGlobalValueText(0, merged);
       }
     },
-    [setGlobalValueText, setInternalValueText]
+    []
   );
 
   // The store date freezes at composer mount; a user who never opens the date
