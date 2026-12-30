@@ -116,6 +116,9 @@ import { PilotRepository } from './pilot/pilot.repository';
 import { CommerceRepository } from './commerce/commerce.repository';
 import { CommerceAutomationService } from '../../commerce/commerce-automation.service';
 import { CommerceService } from '../../commerce/commerce.service';
+import { TrackedLinksService } from '../../growth/tracked-links.service';
+import { ProductsService } from '../../growth/products.service';
+import { AutomationsService } from '../../growth/automations.service';
 import { PrivacyService } from '../../privacy/privacy.service';
 import { ObservabilityService } from '../../observability/observability.service';
 import { AdminOpsRepository } from './admin-ops/admin-ops.repository';
@@ -272,6 +275,9 @@ import { PostDeletionService } from '@postmill-ai/nestjs-libraries/database/pris
     PilotRepository,
     CommerceRepository,
     CommerceService,
+    TrackedLinksService,
+    ProductsService,
+    AutomationsService,
     CommerceAutomationService,
     PrivacyService,
     ObservabilityService,

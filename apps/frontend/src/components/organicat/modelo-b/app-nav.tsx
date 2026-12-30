@@ -175,6 +175,9 @@ const useModeloBNavItems = (): { primary: NavItem[]; secondary: NavItem[] } => {
       locked: !!user?.tier && !brandKits,
       lockPlan: 'Profissional',
     },
+    { key: 'products', label: t('modelo_b_nav_products', 'Produtos'), href: '/products' },
+    { key: 'links', label: t('modelo_b_nav_links', 'Links'), href: '/links' },
+    { key: 'automations', label: t('modelo_b_nav_automations', 'Automações'), href: '/automations', locked: !!user?.tier && !user.tier.pilot, lockPlan: 'Profissional' },
     {
       key: 'inbox',
       label: t('modelo_b_nav_inbox', 'Inbox'),

@@ -3670,3 +3670,179 @@ model LegalHold {
   @@index([organizationId, status])
   @@index([status, createdAt])
 }
+
+// ── Growth: tracked links, product models, DM automations (2026-12-29) ──
+model TrackedLink {
+  id String @id @default(cuid())
+  organizationId String
+  brandId String?
+  slug String @unique
+  targetUrl String
+  title String?
+  postId String?
+  integrationId String?
+  channel String?
+  productId String?
+  templateId String?
+  variantKey String?
+  utmSource String?
+  utmMedium String?
+  utmCampaign String?
+  utmContent String?
+  enabled Boolean @default(true)
+  clickCount Int @default(0)
+  lastClickedAt DateTime?
+  expiresAt DateTime?
+  createdById String?
+  data Json @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  clicks TrackedLinkClick[]
+  @@index([organizationId, createdAt])
+  @@index([organizationId, postId])
+  @@index([organizationId, productId])
+  @@index([organizationId, variantKey])
+}
+model TrackedLinkClick {
+  id String @id @default(cuid())
+  organizationId String
+  trackedLinkId String
+  clickedAt DateTime @default(now())
+  referrer String?
+  userAgent String?
+  ipHash String?
+  country String?
+  device String?
+  browser String?
+  isBot Boolean @default(false)
+  data Json @default("{}")
+  trackedLink TrackedLink @relation(fields: [trackedLinkId], references: [id], onDelete: Cascade)
+  @@index([organizationId, clickedAt])
+  @@index([trackedLinkId, clickedAt])
+}
+model Product {
+  id String @id @default(cuid())
+  organizationId String
+  brandId String?
+  name String
+  sku String?
+  description String?
+  priceCents Int?
+  currency String @default("BRL")
+  productUrl String?
+  photos Json @default("[]")
+  benefits Json @default("[]")
+  tags Json @default("[]")
+  status String @default("ACTIVE")
+  data Json @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  templates ProductTemplate[]
+  generations ProductGeneration[]
+  @@unique([organizationId, sku])
+  @@index([organizationId, status, updatedAt])
+  @@index([organizationId, brandId])
+}
+model ProductTemplate {
+  id String @id @default(cuid())
+  organizationId String
+  productId String
+  name String
+  avatarProvider String?
+  avatarId String?
+  voiceProvider String?
+  voiceId String?
+  scriptType String @default("OFERTA")
+  format String @default("REELS")
+  hook String?
+  scriptTemplate String?
+  cta String?
+  enabled Boolean @default(true)
+  data Json @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  generations ProductGeneration[]
+  @@index([organizationId, productId, enabled])
+}
+model ProductGeneration {
+  id String @id @default(cuid())
+  organizationId String
+  productId String
+  templateId String?
+  postId String?
+  variantKey String
+  status String @default("READY")
+  prompt String?
+  output Json @default("{}")
+  clicks Int @default(0)
+  sales Int @default(0)
+  revenueCents Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  template ProductTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  @@index([organizationId, productId, createdAt])
+  @@index([organizationId, variantKey])
+  @@index([postId])
+}
+model AutomationFlow {
+  id String @id @default(cuid())
+  organizationId String
+  brandId String?
+  integrationId String?
+  name String
+  channel String @default("INSTAGRAM")
+  triggerType String @default("COMMENT_KEYWORD")
+  keywords Json @default("[]")
+  productId String?
+  trackedLinkId String?
+  enabled Boolean @default(false)
+  nodes Json @default("[]")
+  edges Json @default("[]")
+  stats Json @default("{}")
+  data Json @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  runs AutomationRun[]
+  @@index([organizationId, enabled, channel])
+  @@index([organizationId, integrationId])
+}
+model AutomationRun {
+  id String @id @default(cuid())
+  organizationId String
+  flowId String
+  integrationId String?
+  externalUserId String?
+  externalCommentId String?
+  status String @default("RUNNING")
+  currentNodeId String?
+  context Json @default("{}")
+  error String?
+  startedAt DateTime @default(now())
+  finishedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  flow AutomationFlow @relation(fields: [flowId], references: [id], onDelete: Cascade)
+  messages DmMessage[]
+  @@index([organizationId, flowId, createdAt])
+  @@index([organizationId, externalUserId])
+}
+model DmMessage {
+  id String @id @default(cuid())
+  organizationId String
+  integrationId String?
+  automationRunId String?
+  direction String
+  externalId String?
+  senderId String?
+  recipientId String?
+  text String?
+  payload Json @default("{}")
+  status String @default("SENT")
+  createdAt DateTime @default(now())
+  automationRun AutomationRun? @relation(fields: [automationRunId], references: [id], onDelete: SetNull)
+  @@index([organizationId, integrationId, createdAt])
+  @@index([organizationId, senderId, createdAt])
+  @@index([automationRunId])
+}

@@ -118,6 +118,9 @@ import { CommsSettingsController } from './routes/comms-settings.controller';
 import { CommsWebhooksController } from './routes/comms-webhooks.controller';
 import { MetaCallbacksController } from './routes/meta-callbacks.controller';
 import { PublicCatalogController } from './routes/public-catalog.controller';
+import { TrackedLinksController, TrackedLinkRedirectController } from './routes/tracked-links.controller';
+import { ProductsController } from './routes/products.controller';
+import { AutomationsController, MetaAutomationsWebhookController } from './routes/automations.controller';
 import { CommsOauthController } from './routes/comms-oauth.controller';
 import {
   OrgPortabilityController,
@@ -200,6 +203,9 @@ export const authenticatedController = [
   OrgPortabilityController,
   OrgImportController,
   TemplateStoreController,
+  TrackedLinksController,
+  ProductsController,
+  AutomationsController,
 ];
 @Module({
   imports: [UploadModule, InngestModule, ReplicateStudioModule, HeyGenModule, MediaStudioModule, DesignerAssistantModule, DeepgramModule, AiDesignerModule],
@@ -222,6 +228,8 @@ export const authenticatedController = [
     MetaCallbacksController,
     PublicCatalogController,
     PublicCommerceController,
+    TrackedLinkRedirectController,
+    MetaAutomationsWebhookController,
     CommsOauthController,
     OrgPortabilityDownloadController,
     DesignRenderFrameController,
