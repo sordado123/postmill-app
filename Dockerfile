@@ -64,6 +64,9 @@ RUN --mount=type=cache,id=next-cache,target=/app/apps/frontend/.next/cache \
 # apps/frontend, so it survives this prune (at the root /app/node_modules — the prune
 # empties per-workspace node_modules, so the entrypoint calls /app/node_modules/.bin/next).
 RUN CI=true pnpm prune --prod
+RUN find apps/frontend/.next/standalone -name node_modules -type d -prune \
+      -exec rm -rf {} + \
+ && test -f apps/frontend/.next/standalone/apps/frontend/server.js
 
 # ---------- runtime ----------
 FROM node:24.24.0-bookworm-slim AS runtime
