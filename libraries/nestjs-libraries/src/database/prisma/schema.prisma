@@ -64,6 +64,9 @@ model Organization {
   allowTrial          Boolean              @default(false)
   isTrailing          Boolean              @default(false)
   shortlink           ShortLinkPreference  @default(ASK)
+  // Organicat: injeção automática de link rastreável próprio ao publicar
+  // (default LIGADO; override por post em settings.trackedLinkAuto).
+  trackedLinkAuto     Boolean              @default(true)
   autoPost            AutoPost[]
   Comments            Comments[]
   credits             Credits[]
@@ -3698,10 +3701,16 @@ model TrackedLink {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   clicks TrackedLinkClick[]
+  dailyRollups TrackedLinkClickDaily[]
   @@index([organizationId, createdAt])
   @@index([organizationId, postId])
   @@index([organizationId, productId])
   @@index([organizationId, variantKey])
+  @@index([organizationId, channel, createdAt])
+  @@index([organizationId, integrationId])
+  // Idempotência createForPost: índice único parcial por expressão
+  // (org,postId,channel,targetUrl,COALESCE(variantKey,'')) WHERE postId
+  // IS NOT NULL — criado na migration (Prisma não expressa parcial).
 }
 model TrackedLinkClick {
   id String @id @default(cuid())
@@ -3715,10 +3724,47 @@ model TrackedLinkClick {
   device String?
   browser String?
   isBot Boolean @default(false)
+  // Dimensões desnormalizadas do link no clique (analytics SQL indexado,
+  // sem varrer JSON em memória). `data` mantém o snapshot completo.
+  channel String?
+  postId String?
+  integrationId String?
+  variantKey String?
+  productId String?
+  brandId String?
   data Json @default("{}")
   trackedLink TrackedLink @relation(fields: [trackedLinkId], references: [id], onDelete: Cascade)
   @@index([organizationId, clickedAt])
+  @@index([organizationId, clickedAt, isBot])
+  @@index([organizationId, channel, clickedAt])
+  @@index([organizationId, postId, clickedAt])
+  @@index([organizationId, variantKey, clickedAt])
+  @@index([organizationId, productId, clickedAt])
   @@index([trackedLinkId, clickedAt])
+  @@index([trackedLinkId, clickedAt, isBot])
+}
+// Rollup diário de cliques (recomputado de forma idempotente a partir dos
+// eventos crus; dashboard lê rollups + janela recente crua). Dimensões com
+// '' sentinela (nunca null) para a chave única funcionar no Postgres.
+model TrackedLinkClickDaily {
+  id String @id @default(cuid())
+  organizationId String
+  day DateTime @db.Date
+  trackedLinkId String
+  channel String @default("")
+  postId String @default("")
+  variantKey String @default("")
+  productId String @default("")
+  clicks Int @default(0)
+  botClicks Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  trackedLink TrackedLink @relation(fields: [trackedLinkId], references: [id], onDelete: Cascade)
+  @@unique([organizationId, day, trackedLinkId, channel, postId, variantKey, productId])
+  @@index([organizationId, day])
+  @@index([organizationId, channel, day])
+  @@index([organizationId, productId, day])
+  @@index([organizationId, postId, day])
 }
 model Product {
   id String @id @default(cuid())

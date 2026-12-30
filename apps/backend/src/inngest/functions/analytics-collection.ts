@@ -149,6 +149,11 @@ export const createAnalyticsSyncOrg = (analyticsActivity: AnalyticsActivity) =>
           analyticsActivity.pruneShortLinkSnapshots(organizationId)
         )
         .catch(() => {});
+      await step
+        .run('tracked-link-rollup', () =>
+          analyticsActivity.rollupTrackedLinkClicks(organizationId)
+        )
+        .catch(() => {});
 
       // 6.9: fire the weekly "your week in numbers" digest once per week per org,
       // on Monday (UTC — the sweep's cron is TZ=UTC), after the sweep so the

@@ -6,6 +6,7 @@ import { useFetch } from '@postmill-ai/helpers/utils/custom.fetch';
 import { Button } from '@postmill-ai/react/form/button';
 import { usePermissions } from '@postmill-ai/frontend/components/layout/use-permissions';
 import { LoadingRows } from '@postmill-ai/frontend/components/ui/loading-rows';
+import { TrackedLinkAutoOrgToggle } from './tracked-link-auto-toggle.component';
 
 /**
  * Links rastreáveis (encurtador próprio da Organicat) — modelo B, pt-BR.
@@ -60,6 +61,8 @@ interface LinkStats {
   byDay: { date: string; clicks: number; bots: number }[];
   byChannel: Bucket[];
   byVariant: Bucket[];
+  byProduct?: Bucket[];
+  byPost?: Bucket[];
   byDevice: Bucket[];
   topLinks: (TrackedLink & { clicksInPeriod: number })[];
 }
@@ -352,6 +355,8 @@ export function TrackedLinks() {
         </p>
       )}
 
+      <TrackedLinkAutoOrgToggle canEdit={canEdit} />
+
       {/* Estatísticas */}
       <section className={card} aria-label="Estatísticas de cliques">
         <div className="flex flex-wrap items-center justify-between gap-[8px]">
@@ -411,6 +416,8 @@ export function TrackedLinks() {
             <div className="grid md:grid-cols-3 gap-[16px]">
               {bucketList('Por canal', stats.byChannel)}
               {bucketList('Por variante', stats.byVariant)}
+              {bucketList('Por produto', stats.byProduct)}
+              {bucketList('Por post', stats.byPost)}
               {bucketList('Por dispositivo', stats.byDevice)}
             </div>
             {stats.botClicksInPeriod > 0 && (

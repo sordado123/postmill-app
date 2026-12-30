@@ -122,6 +122,12 @@ export class ListTrackedLinksQueryDto {
 
 export class TrackedLinkStatsQueryDto {
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(365) days?: number;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) page?: number;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100) pageSize?: number;
+}
+
+export class TrackedLinkAutoSettingDto {
+  @IsBoolean() trackedLinkAuto!: boolean;
 }
 
 @ApiTags('Links rastreáveis')
@@ -149,15 +155,38 @@ export class TrackedLinksController {
     });
   }
 
-  // Antes de `/:id` para "stats" não ser tratado como id.
-  @Get('/stats')
+  // Toggle da organização: "Link rastreável automático" (default ligado).
+  // Antes de `/:id` para "settings" não ser tratado como id.
+  @Get('/settings/auto')
   @RequirePermission('posts', 'read')
   @Header('Cache-Control', 'private, no-store')
+  getAutoSetting(@GetOrgFromRequest() org: Organization) {
+    return this.trackedLinks.getAutoSetting(org.id);
+  }
+
+  @Put('/settings/auto')
+  @RequirePermission('organization', 'update')
+  setAutoSetting(
+    @GetOrgFromRequest() org: Organization,
+    @Body() body: TrackedLinkAutoSettingDto
+  ) {
+    return this.trackedLinks.setAutoSetting(org.id, body.trackedLinkAuto);
+  }
+
+  // Antes de `/:id` para "stats" não ser tratado como id. Cache privado
+  // curto: dashboard pode reusar por 30s sem mostrar dado de outra org.
+  @Get('/stats')
+  @RequirePermission('posts', 'read')
+  @Header('Cache-Control', 'private, max-age=30, stale-while-revalidate=60')
   stats(
     @GetOrgFromRequest() org: Organization,
     @Query() query: TrackedLinkStatsQueryDto
   ) {
-    return this.trackedLinks.stats(org.id, { days: query.days });
+    return this.trackedLinks.stats(org.id, {
+      days: query.days,
+      page: query.page,
+      pageSize: query.pageSize,
+    });
   }
 
   @Post('/')
@@ -198,13 +227,18 @@ export class TrackedLinksController {
 
   @Get('/:id/stats')
   @RequirePermission('posts', 'read')
-  @Header('Cache-Control', 'private, no-store')
+  @Header('Cache-Control', 'private, max-age=30, stale-while-revalidate=60')
   statsForLink(
     @GetOrgFromRequest() org: Organization,
     @Param('id') id: string,
     @Query() query: TrackedLinkStatsQueryDto
   ) {
-    return this.trackedLinks.stats(org.id, { days: query.days, linkId: id });
+    return this.trackedLinks.stats(org.id, {
+      days: query.days,
+      linkId: id,
+      page: query.page,
+      pageSize: query.pageSize,
+    });
   }
 
   @Put('/:id')

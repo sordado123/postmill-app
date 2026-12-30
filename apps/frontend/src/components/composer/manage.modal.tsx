@@ -58,6 +58,10 @@ import { useHasScroll } from '@postmill-ai/frontend/components/ui/is.scroll.hook
 import { useShortlinkPreference } from '@postmill-ai/frontend/components/settings/shortlink-preference.component';
 import { BrandPicker } from '@postmill-ai/frontend/components/launches/brand-picker';
 import { ShortlinkPicker } from '@postmill-ai/frontend/components/composer/shortlink-picker';
+import {
+  TrackedLinkPostToggle,
+  useTrackedLinkAutoSetting,
+} from '@postmill-ai/frontend/components/growth/tracked-link-auto-toggle.component';
 import { usePreflight, PreflightFinding } from '@postmill-ai/frontend/components/composer/content-qa/usePreflight';
 import { PreflightPanel } from '@postmill-ai/frontend/components/composer/content-qa/preflight.panel';
 import { useDebouncedCallback } from 'use-debounce';
@@ -140,6 +144,29 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
   const { data: shortlinkPreferenceData } = useShortlinkPreference();
   const [shortLinkEnabled, setShortLinkEnabled] = useState(false);
   const shortlinkUserToggled = useRef(false);
+  // Link rastreável automático: null = padrão da organização (default
+  // ligado), boolean = override deste post (settings.trackedLinkAuto).
+  const { data: trackedLinkAutoSetting } = useTrackedLinkAutoSetting();
+  const readInitialTrackedLinkOverride = (): boolean | null => {
+    const raw = (existingData as any)?.posts?.[0]?.settings;
+    let parsed: any = raw;
+    if (typeof raw === 'string') {
+      try { parsed = JSON.parse(raw); } catch { parsed = {}; }
+    }
+    return typeof parsed?.trackedLinkAuto === 'boolean'
+      ? parsed.trackedLinkAuto
+      : null;
+  };
+  const [trackedLinkOverride, setTrackedLinkOverride] =
+    useState<boolean | null>(readInitialTrackedLinkOverride);
+  const trackedLinkOverrideRef = useRef<boolean | null>(trackedLinkOverride);
+  trackedLinkOverrideRef.current = trackedLinkOverride;
+  const trackedLinkize = useCallback((settings: any) => {
+    const next = { ...(settings || {}) };
+    if (trackedLinkOverrideRef.current === null) delete next.trackedLinkAuto;
+    else next.trackedLinkAuto = trackedLinkOverrideRef.current;
+    return next;
+  }, []);
   // One idempotency key and one group id per submit attempt: reused while the
   // request may still have succeeded server-side, so a 502/504 retry dedups
   // instead of creating a second group (or publishing twice). The server binds
@@ -365,7 +392,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
           {
             group,
             type: 'draft',
-            settings: colorize({}),
+            settings: trackedLinkize(colorize({})),
             value: global.map((value: any) => ({
               ...(value.id ? { id: value.id } : {}),
               content: value.content,
@@ -397,7 +424,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
         ...(type === 'draft' ? { type: 'draft' } : {}),
         // `__type` discriminates the per-provider settings on the server;
         // getAllValues returns `identifier` per post.
-        settings: { ...colorize(post.settings), __type: post.identifier },
+        settings: { ...trackedLinkize(colorize(post.settings)), __type: post.identifier },
         value: post.values.map((value: any) => ({
           ...(value.id ? { id: value.id } : {}),
           content: value.content,
@@ -411,6 +438,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
     },
     [
       colorize,
+      trackedLinkize,
       existingData.group,
       existingData.integration,
       existingData.posts,
@@ -922,7 +950,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
     const inter = repeater && repeater > 0 ? repeater : undefined;
     const posts = allValues.map((post: any) => ({
       integration: { id: post.id },
-      settings: colorize(post.settings),
+      settings: trackedLinkize(colorize(post.settings)),
       value: post.values.map((value: any) => ({
         content: value.content,
         delay: value.delay || 0,
@@ -2002,6 +2030,16 @@ When a post has an attached image with alt text, ground the caption you propose 
               </button>
               <RepeatComponent repeat={repeater} onChange={setRepeater} />
               {contentHasLink && (
+                <TrackedLinkPostToggle
+                  value={trackedLinkOverride}
+                  orgDefault={trackedLinkAutoSetting?.trackedLinkAuto !== false}
+                  channelIdentifiers={selectedIntegrations.map(
+                    ({ integration }) => integration.identifier || ''
+                  )}
+                  onChange={setTrackedLinkOverride}
+                />
+              )}
+              {contentHasLink && (
                 <ShortlinkPicker
                   enabled={shortLinkEnabled}
                   onChange={(v) => {
@@ -2278,6 +2316,16 @@ When a post has an attached image with alt text, ground the caption you propose 
             {/* Nothing to shorten without a link — including the "connect a
                 provider" call-to-action, which otherwise advertises a feature
                 this post can't use. */}
+            {!dummy && !addEditSets && contentHasLink && (
+              <TrackedLinkPostToggle
+                value={trackedLinkOverride}
+                orgDefault={trackedLinkAutoSetting?.trackedLinkAuto !== false}
+                channelIdentifiers={selectedIntegrations.map(
+                  ({ integration }) => integration.identifier || ''
+                )}
+                onChange={setTrackedLinkOverride}
+              />
+            )}
             {!dummy && !addEditSets && contentHasLink && (
               <ShortlinkPicker
                 enabled={shortLinkEnabled}

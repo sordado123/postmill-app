@@ -22,6 +22,12 @@ import {
  */
 export const CROSS_CUTTING_SETTINGS_KEYS = [
   'color',
+  // Override por post do link rastreável automático (boolean; ausente =
+  // padrão da organização, default ligado) + marcadores de idempotência do
+  // 1º comentário com o link (Instagram).
+  'trackedLinkAuto',
+  'trackedLinkFirstCommentPostedAt',
+  'trackedLinkFirstCommentOccurrenceDate',
   'firstComment',
   'firstCommentId',
   'firstCommentReleaseURL',

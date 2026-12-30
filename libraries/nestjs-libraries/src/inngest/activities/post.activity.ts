@@ -1,6 +1,6 @@
 import { PilotService } from '../../pilot/pilot.service';
 import { publicationOnce, PublicationRejectedError } from '@postmill-ai/nestjs-libraries/inngest/publication-once';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { PostsService } from '@postmill-ai/nestjs-libraries/database/prisma/posts/posts.service';
 import { OrganizationService } from '@postmill-ai/nestjs-libraries/database/prisma/organizations/organization.service';
 import { NotificationService } from '@postmill-ai/nestjs-libraries/database/prisma/notifications/notification.service';
@@ -45,6 +45,7 @@ import { webhookSignature, webhookTimeoutMs } from '@postmill-ai/nestjs-librarie
 import { billingEnabled } from '@postmill-ai/helpers/billing/payments.env';
 import dayjs from 'dayjs';
 import { appendUtmToUrl } from '@postmill-ai/nestjs-libraries/utils/utm';
+import { TrackedLinksService, trackedLinkPlacement } from '../../growth/tracked-links.service';
 
 /** Error text recorded on a post whose workspace has no live billing plan (KAN-2707). */
 export const NO_ACTIVE_PLAN_MESSAGE =
@@ -113,7 +114,9 @@ export class PostActivity {
     // layering: sanctioned leaf-read — atomic publish claim delegates straight
     // to the repo (mirrors the injected _campaignsRepository above).
     private _pilot: PilotService,
-    private _postsRepository: PostsRepository
+    private _postsRepository: PostsRepository,
+    // Organicat: link rastreável automático (toggle org + override do post).
+    @Optional() private _trackedLinks?: TrackedLinksService
   ) {}
 
   // 0.7: atomic publish-state claim. Delegates to the repository's
@@ -721,6 +724,79 @@ export class PostActivity {
     }
   }
 
+  /**
+   * Injeção do link rastreável no payload de publicação (nunca quebra o
+   * publish): caption troca URLs pelo link curto do post/canal; Instagram
+   * remove a URL crua da legenda (link vai no 1º comentário) só quando o
+   * adapter suporta comentário — senão mantém o texto original.
+   */
+  private async _injectTrackedLinks(
+    integration: Integration,
+    post: Post,
+    content: string,
+    settings: Record<string, unknown>,
+    getIntegration: { comment?: unknown; stripLinks?: () => boolean }
+  ): Promise<string> {
+    if (!this._trackedLinks || getIntegration.stripLinks?.()) return content;
+    try {
+      const placement = trackedLinkPlacement(integration.providerIdentifier);
+      const firstCommentSupported =
+        placement !== 'first-comment' ||
+        (!!PROVIDER_CAPABILITIES[
+          integration.providerIdentifier as keyof typeof PROVIDER_CAPABILITIES
+        ]?.firstComment &&
+          !!getIntegration.comment);
+      const result = await this._trackedLinks.injectForPost(
+        integration.organizationId,
+        content,
+        {
+          postId: post.id,
+          integrationId: integration.id,
+          channel: integration.providerIdentifier,
+          postOverride: settings.trackedLinkAuto,
+          firstCommentSupported,
+        }
+      );
+      return result.text;
+    } catch (err) {
+      this.logger.warn(
+        `tracked-links: injeção pulada no post ${post.id}: ${(err as Error)?.message}`
+      );
+      return content;
+    }
+  }
+
+  /**
+   * Texto do link rastreável para o 1º comentário (Instagram), ou null.
+   * Idempotente via createForPost; falha vira null (publish segue).
+   */
+  async trackedLinkFirstComment(
+    post: Post,
+    integration: Integration
+  ): Promise<string | null> {
+    if (!this._trackedLinks) return null;
+    if (trackedLinkPlacement(integration.providerIdentifier) !== 'first-comment') {
+      return null;
+    }
+    try {
+      const settings = JSON.parse(post.settings || '{}');
+      const result = await this._trackedLinks.injectForPost(
+        integration.organizationId,
+        post.content || '',
+        {
+          postId: post.id,
+          integrationId: integration.id,
+          channel: integration.providerIdentifier,
+          postOverride: settings.trackedLinkAuto,
+          firstCommentSupported: true,
+        }
+      );
+      return result.firstComment;
+    } catch {
+      return null;
+    }
+  }
+
   async postSocial(
     integration: Integration,
     posts: Post[],
@@ -767,6 +843,13 @@ export class PostActivity {
           integration.providerIdentifier
         );
         const settings = JSON.parse(p.settings || '{}');
+        const contentWithTracked = await this._injectTrackedLinks(
+          integration,
+          p,
+          contentWithUtm,
+          settings,
+          getIntegration
+        );
         const stablePublishedAt =
           publishedAt ||
           (p.publishDate ? new Date(p.publishDate).toISOString() : undefined);
@@ -774,10 +857,10 @@ export class PostActivity {
           id: p.id,
           message: stripHtmlValidation(
             getIntegration.editor,
-            contentWithUtm,
+            contentWithTracked,
             true,
             false,
-            !/<\/?[a-z][\s\S]*>/i.test(contentWithUtm),
+            !/<\/?[a-z][\s\S]*>/i.test(contentWithTracked),
             getIntegration.mentionFormat
           ),
           settings,

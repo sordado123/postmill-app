@@ -387,10 +387,106 @@ export function sanitizeCountry(raw?: string | null): string | null {
 }
 
 // ---------------------------------------------------------------------------
+// Injeção automática ao publicar (toggle org + override por post)
+// ---------------------------------------------------------------------------
+
+/** Canais cuja legenda não tem link clicável: link vai no 1º comentário. */
+export const FIRST_COMMENT_LINK_CHANNELS = new Set([
+  'instagram',
+  'instagram-standalone',
+]);
+
+export type TrackedLinkPlacement = 'caption' | 'first-comment';
+
+/** Onde o link rastreável entra neste canal. */
+export function trackedLinkPlacement(channel?: string | null): TrackedLinkPlacement {
+  return FIRST_COMMENT_LINK_CHANNELS.has(String(channel || '').toLowerCase())
+    ? 'first-comment'
+    : 'caption';
+}
+
+/**
+ * Efetivo = override do post (settings.trackedLinkAuto) se booleano, senão o
+ * padrão da organização (default LIGADO quando a coluna ainda não existe /
+ * org não encontrada — decisão do João: automático com toggle).
+ */
+export function resolveTrackedLinkAuto(
+  orgDefault: boolean | null | undefined,
+  postOverride?: unknown
+): boolean {
+  if (typeof postOverride === 'boolean') return postOverride;
+  return orgDefault !== false;
+}
+
+export interface ExtractedUrl {
+  raw: string;
+  core: string;
+  trailing: string;
+}
+
+/** URLs únicas de um texto, com pontuação final separada. */
+export function extractUrls(text: string): ExtractedUrl[] {
+  const seen = new Set<string>();
+  const out: ExtractedUrl[] = [];
+  for (const raw of String(text || '').match(/https?:\/\/[^\s<>"']+/g) || []) {
+    if (seen.has(raw)) continue;
+    seen.add(raw);
+    const trailing = raw.match(/[).,;:!?]+$/)?.[0] || '';
+    out.push({ raw, core: trailing ? raw.slice(0, -trailing.length) : raw, trailing });
+  }
+  return out;
+}
+
+/** Remove URLs cruas da legenda (Instagram) e limpa espaços duplicados. */
+export function stripUrlsFromCaption(text: string, raws: string[]): string {
+  let out = String(text || '');
+  for (const raw of raws) out = out.split(raw).join('');
+  return out
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/[ \t]+\n/g, '\n')
+    .trim();
+}
+
+/**
+ * Plano do 1º comentário: mescla comentário do usuário + link rastreável
+ * (Instagram) sem duplicar em retry — se um dos dois já foi postado
+ * (marcador), posta só o que falta; link já presente no texto não repete.
+ */
+export function planFirstComment(input: {
+  userFirstComment?: string | null;
+  trackedFirstComment?: string | null;
+  userAlreadyPosted?: boolean;
+  trackedAlreadyPosted?: boolean;
+}): { text: string | null; postUser: boolean; postTracked: boolean } {
+  const user = String(input.userFirstComment || '').trim();
+  const tracked = String(input.trackedFirstComment || '').trim();
+  const trackedInUser = !!tracked && !!user && tracked.split('\n').every((l) => user.includes(l.replace(/^🔗\s*/, '')));
+  const postUser = !!user && !input.userAlreadyPosted;
+  const postTracked = !!tracked && !trackedInUser && !input.trackedAlreadyPosted;
+  const parts = [
+    ...(postUser ? [user] : []),
+    ...(postTracked ? [tracked] : []),
+  ];
+  return { text: parts.length ? parts.join('\n') : null, postUser, postTracked };
+}
+
+export interface InjectForPostResult {
+  /** Texto final da legenda (caption) já injetado/limpo. */
+  text: string;
+  placement: TrackedLinkPlacement;
+  /** Links curtos criados/reaproveitados (idempotente). */
+  links: TrackedLinkDto[];
+  /** Texto do 1º comentário com os links (só placement first-comment). */
+  firstComment: string | null;
+  skipped: boolean;
+  reason?: string;
+}
+
+// ---------------------------------------------------------------------------
 // Serviço
 // ---------------------------------------------------------------------------
 
-const MAX_STATS_CLICKS = 50_000;
 
 @Injectable()
 export class TrackedLinksService {
@@ -513,7 +609,7 @@ export class TrackedLinksService {
       });
       return this.toDto(link);
     } catch (e) {
-      if ((e as { code?: string })?.code === 'P2002') {
+      if ((e as { code?: string })?.code === 'P2002' || e instanceof ConflictException) {
         throw new ConflictException(`O slug "${slug}" já está em uso. Escolha outro.`);
       }
       throw e;
@@ -669,22 +765,40 @@ export class TrackedLinksService {
       },
     });
     if (existing) return this.toDto(existing);
-    return this.create(organizationId, input.createdById, {
-      targetUrl: target.toString(),
-      title: input.title,
-      brandId: input.brandId,
-      postId: input.postId,
-      integrationId: input.integrationId,
-      channel: input.channel,
-      productId: input.productId,
-      templateId: input.templateId,
-      variantKey: input.variantKey,
-      utmSource: input.channel,
-      utmMedium: 'social',
-      utmCampaign: input.utmCampaign || `post-${input.postId}`,
-      utmContent: input.variantKey || input.channel,
-      data: { source: 'post', auto: true },
-    });
+    try {
+      return await this.create(organizationId, input.createdById, {
+        targetUrl: target.toString(),
+        title: input.title,
+        brandId: input.brandId,
+        postId: input.postId,
+        integrationId: input.integrationId,
+        channel: input.channel,
+        productId: input.productId,
+        templateId: input.templateId,
+        variantKey: input.variantKey,
+        utmSource: input.channel,
+        utmMedium: 'social',
+        utmCampaign: input.utmCampaign || `post-${input.postId}`,
+        utmContent: input.variantKey || input.channel,
+        data: { source: 'post', auto: true },
+      });
+    } catch (e) {
+      // Corrida/retry: índice único parcial (org,post,canal,destino,variante)
+      // garante um só link automático — reaproveita o vencedor.
+      if ((e as { code?: string })?.code === 'P2002') {
+        const winner = await this.db.trackedLink.findFirst({
+          where: {
+            organizationId,
+            postId: input.postId,
+            channel: input.channel,
+            targetUrl: target.toString(),
+            variantKey: input.variantKey || null,
+          },
+        });
+        if (winner) return this.toDto(winner);
+      }
+      throw e;
+    }
   }
 
   /**
@@ -726,6 +840,127 @@ export class TrackedLinksService {
       }
     }
     return out;
+  }
+
+  // -- Toggle da organização + injeção na publicação ---------------------------
+
+  /** Padrão da org (default LIGADO). Falha de leitura nunca quebra publish. */
+  async getAutoSetting(organizationId: string): Promise<{ trackedLinkAuto: boolean }> {
+    try {
+      const org = await this.db.organization.findUnique({
+        where: { id: organizationId },
+        select: { trackedLinkAuto: true },
+      });
+      return { trackedLinkAuto: org?.trackedLinkAuto !== false };
+    } catch (e) {
+      this.logger.warn(`tracked-links: leitura do toggle falhou: ${(e as Error).message}`);
+      return { trackedLinkAuto: true };
+    }
+  }
+
+  async setAutoSetting(
+    organizationId: string,
+    trackedLinkAuto: boolean
+  ): Promise<{ trackedLinkAuto: boolean }> {
+    const org = await this.db.organization.update({
+      where: { id: organizationId },
+      data: { trackedLinkAuto: !!trackedLinkAuto },
+      select: { trackedLinkAuto: true },
+    });
+    return { trackedLinkAuto: !!org.trackedLinkAuto };
+  }
+
+  /** Efetivo para um post: override booleano do post vence o padrão da org. */
+  async isAutoEnabledForPost(
+    organizationId: string,
+    postOverride?: unknown
+  ): Promise<boolean> {
+    if (typeof postOverride === 'boolean') return postOverride;
+    const { trackedLinkAuto } = await this.getAutoSetting(organizationId);
+    return resolveTrackedLinkAuto(trackedLinkAuto, postOverride);
+  }
+
+  /**
+   * Injeção automática na publicação (por canal). Idempotente: createForPost
+   * reaproveita o link (índice único parcial) e texto já com nosso /l/ não é
+   * reprocessado — republicar/retry não duplica link nem comentário.
+   * - caption: troca cada URL pelo link curto do post/canal.
+   * - first-comment (Instagram): legenda sem link clicável — remove a URL
+   *   crua da legenda e devolve o(s) link(s) curto(s) p/ o 1º comentário.
+   *   Se `firstCommentSupported=false`, pula sem tocar no texto (gracioso).
+   * Nunca lança: qualquer falha devolve o texto original.
+   */
+  async injectForPost(
+    organizationId: string,
+    text: string,
+    input: Omit<CreateForPostInput, 'targetUrl'> & {
+      postOverride?: unknown;
+      firstCommentSupported?: boolean;
+    }
+  ): Promise<InjectForPostResult> {
+    const placement = trackedLinkPlacement(input.channel);
+    const original = String(text || '');
+    const skip = (reason: string): InjectForPostResult => ({
+      text: original, placement, links: [], firstComment: null,
+      skipped: true, reason,
+    });
+    try {
+      if (!(await this.isAutoEnabledForPost(organizationId, input.postOverride))) {
+        return skip('disabled');
+      }
+      if (placement === 'first-comment' && input.firstCommentSupported === false) {
+        return skip('first-comment-unsupported');
+      }
+      const urls = extractUrls(original).filter(({ core }) => {
+        try {
+          const parsed = new URL(core);
+          return !(
+            parsed.host === new URL(this.shortBaseUrl()).host &&
+            /^\/l\//.test(parsed.pathname)
+          );
+        } catch {
+          return false;
+        }
+      });
+      if (!urls.length) return skip('no-url');
+      const links: TrackedLinkDto[] = [];
+      let out = original;
+      const rawsToStrip: string[] = [];
+      for (const { raw, core, trailing } of urls) {
+        try {
+          const link = await this.createForPost(organizationId, {
+            ...input,
+            targetUrl: core,
+          });
+          links.push(link);
+          if (placement === 'caption') {
+            out = out.split(raw).join(link.shortUrl + trailing);
+          } else {
+            rawsToStrip.push(raw);
+          }
+        } catch (e) {
+          this.logger.warn(
+            `tracked-links: URL não injetada no post ${input.postId}: ${(e as Error).message}`
+          );
+        }
+      }
+      if (!links.length) return skip('no-valid-url');
+      if (placement === 'first-comment') {
+        return {
+          text: stripUrlsFromCaption(original, rawsToStrip),
+          placement,
+          links,
+          firstComment: links.map((l) => `🔗 ${l.shortUrl}`).join('\n'),
+          skipped: false,
+        };
+      }
+      return { text: out, placement, links, firstComment: null, skipped: false };
+    } catch (e) {
+      this.logger.warn(
+        `tracked-links: injeção pulada no post ${input.postId}: ${(e as Error).message}`
+      );
+      return skip('error');
+    }
   }
 
   // -- Redirect público --------------------------------------------------------
@@ -787,12 +1022,19 @@ export class TrackedLinksService {
           device: parseDevice(ctx.userAgent),
           browser: parseBrowser(ctx.userAgent),
           isBot,
+          channel: link.channel,
+          postId: link.postId,
+          integrationId: link.integrationId,
+          variantKey: link.variantKey,
+          productId: link.productId,
+          brandId: link.brandId,
           data: {
             channel: link.channel,
             postId: link.postId,
             integrationId: link.integrationId,
             variantKey: link.variantKey,
             brandId: link.brandId,
+            productId: link.productId,
             prefetch: !!ctx.prefetch,
           },
         },
@@ -828,95 +1070,298 @@ export class TrackedLinksService {
     }
   }
 
-  // -- Analytics ---------------------------------------------------------------
+  // -- Analytics (DB-backed) ---------------------------------------------------
+  //
+  // Nada de agregar cliques crus em memória: dimensões vêm de GROUP BY
+  // indexado (colunas desnormalizadas no clique) e o histórico de dias
+  // fechados vem do rollup diário (TrackedLinkClickDaily) + eventos crus de
+  // hoje. Se o rollup estiver atrasado (soma != contagem crua dos dias
+  // fechados), cai para GROUP BY cru da janela inteira — correto sempre,
+  // rápido quando o job diário está em dia.
+
+  private utcDayStart(date = new Date()): Date {
+    return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  }
 
   /**
-   * Estatísticas da organização (ou de um link) nos últimos N dias.
-   * Agrega em memória sobre os cliques da janela (teto MAX_STATS_CLICKS com
-   * flag `truncated`); canal/post/variante vêm do snapshot gravado no clique.
+   * Recomputa o rollup diário de um intervalo [fromDay, toDay] (UTC, inclusivo)
+   * a partir dos eventos crus. Idempotente: DELETE do intervalo + INSERT ...
+   * ON CONFLICT DO UPDATE com os valores recomputados — rodar 2x = mesmo estado.
    */
+  async rollupDaily(
+    organizationId: string,
+    fromDay: Date,
+    toDay: Date
+  ): Promise<{ organizationId: string; from: string; to: string }> {
+    const from = this.utcDayStart(fromDay);
+    const to = this.utcDayStart(toDay);
+    const toExclusive = new Date(to.getTime() + 24 * 60 * 60 * 1000);
+    await this.db.$executeRaw`
+      WITH del AS (
+        DELETE FROM "TrackedLinkClickDaily"
+        WHERE "organizationId" = ${organizationId}
+          AND "day" >= ${from}::date AND "day" < ${toExclusive}::date
+        RETURNING 1
+      )
+      INSERT INTO "TrackedLinkClickDaily"
+        ("id","organizationId","day","trackedLinkId","channel","postId",
+         "variantKey","productId","clicks","botClicks","createdAt","updatedAt")
+      SELECT gen_random_uuid()::text, c."organizationId",
+             (c."clickedAt" AT TIME ZONE 'UTC')::date, c."trackedLinkId",
+             COALESCE(c."channel",''), COALESCE(c."postId",''),
+             COALESCE(c."variantKey",''), COALESCE(c."productId",''),
+             COUNT(*) FILTER (WHERE NOT c."isBot")::int,
+             COUNT(*) FILTER (WHERE c."isBot")::int, NOW(), NOW()
+      FROM "TrackedLinkClick" c
+      WHERE c."organizationId" = ${organizationId}
+        AND c."clickedAt" >= ${from} AND c."clickedAt" < ${toExclusive}
+      GROUP BY c."organizationId", (c."clickedAt" AT TIME ZONE 'UTC')::date,
+               c."trackedLinkId", COALESCE(c."channel",''),
+               COALESCE(c."postId",''), COALESCE(c."variantKey",''),
+               COALESCE(c."productId",'')
+      ON CONFLICT ("organizationId","day","trackedLinkId","channel","postId","variantKey","productId")
+      DO UPDATE SET "clicks" = EXCLUDED."clicks",
+                    "botClicks" = EXCLUDED."botClicks",
+                    "updatedAt" = NOW()`;
+    return {
+      organizationId,
+      from: from.toISOString().slice(0, 10),
+      to: to.toISOString().slice(0, 10),
+    };
+  }
+
+  /** Job diário: recomputa os últimos N dias fechados + hoje (janela de atraso). */
+  async rollupRecentDays(organizationId: string, days = 3) {
+    const today = this.utcDayStart();
+    const from = new Date(today.getTime() - Math.max(1, days) * 24 * 60 * 60 * 1000);
+    return this.rollupDaily(organizationId, from, today);
+  }
+
   async stats(
     organizationId: string,
-    query: { days?: number; linkId?: string } = {}
+    query: { days?: number; linkId?: string; page?: number; pageSize?: number } = {}
   ) {
     const days = Math.min(365, Math.max(1, Math.floor(query.days || 30)));
-    const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-    const where: Record<string, unknown> = {
+    const page = Math.max(1, Math.floor(query.page || 1));
+    const pageSize = Math.min(100, Math.max(1, Math.floor(query.pageSize || 20)));
+    const today = this.utcDayStart();
+    const since = new Date(today.getTime() - (days - 1) * 24 * 60 * 60 * 1000);
+    if (query.linkId) await this.owned(organizationId, query.linkId);
+    const linkFilter = query.linkId ? { trackedLinkId: query.linkId } : {};
+    const rawWhere = {
       organizationId,
       clickedAt: { gte: since },
+      ...linkFilter,
     };
-    if (query.linkId) {
-      await this.owned(organizationId, query.linkId);
-      where.trackedLinkId = query.linkId;
-    }
-    const clicks = await this.db.trackedLinkClick.findMany({
-      where,
-      orderBy: { clickedAt: 'desc' },
-      take: MAX_STATS_CLICKS + 1,
-      select: {
-        trackedLinkId: true,
-        clickedAt: true,
-        ipHash: true,
-        country: true,
-        device: true,
-        browser: true,
-        isBot: true,
-        data: true,
-      },
-    });
-    const truncated = clicks.length > MAX_STATS_CLICKS;
-    const rows = truncated ? clicks.slice(0, MAX_STATS_CLICKS) : clicks;
+    const humanWhere = { ...rawWhere, isBot: false };
+
+    // Cobertura do rollup nos dias fechados [since, today).
+    const [rollupPast, rawPastHuman] = await Promise.all([
+      this.db.trackedLinkClickDaily.aggregate({
+        where: {
+          organizationId,
+          day: { gte: since, lt: today },
+          ...linkFilter,
+        },
+        _sum: { clicks: true, botClicks: true },
+      }),
+      this.db.trackedLinkClick.count({
+        where: {
+          organizationId,
+          clickedAt: { gte: since, lt: today },
+          isBot: false,
+          ...linkFilter,
+        },
+      }),
+    ]);
+    const useRollup =
+      days > 1 && (rollupPast?._sum?.clicks || 0) === rawPastHuman;
+
+    type Bucket = { key: string; clicks: number };
+    const label = (v: unknown) => String(v ?? '').trim() || 'sem identificação';
+    // Dimensão via rollup (dias fechados) + cru (hoje), ou GROUP BY cru total.
+    const dimension = async (
+      field: 'channel' | 'postId' | 'variantKey' | 'productId' | 'trackedLinkId',
+      take: number,
+      skip = 0
+    ): Promise<Bucket[]> => {
+      if (!useRollup) {
+        const rows = await this.db.trackedLinkClick.groupBy({
+          by: [field],
+          where: humanWhere,
+          _count: { _all: true },
+          orderBy: { _count: { [field]: 'desc' } },
+          take,
+          skip,
+        });
+        return rows.map((r: any) => ({
+          key: label(r[field]),
+          clicks: r._count?._all || 0,
+        }));
+      }
+      const [rollupRows, todayRows] = await Promise.all([
+        this.db.trackedLinkClickDaily.groupBy({
+          by: [field],
+          where: { organizationId, day: { gte: since, lt: today }, ...linkFilter },
+          _sum: { clicks: true },
+        }),
+        this.db.trackedLinkClick.groupBy({
+          by: [field],
+          where: {
+            organizationId,
+            clickedAt: { gte: today },
+            isBot: false,
+            ...linkFilter,
+          },
+          _count: { _all: true },
+        }),
+      ]);
+      const merged = new Map<string, number>();
+      for (const r of rollupRows) {
+        const key = label(r[field]);
+        merged.set(key, (merged.get(key) || 0) + (r._sum?.clicks || 0));
+      }
+      for (const r of todayRows) {
+        const key = label(r[field]);
+        merged.set(key, (merged.get(key) || 0) + (r._count?._all || 0));
+      }
+      return Array.from(merged.entries())
+        .map(([key, clicks]) => ({ key, clicks }))
+        .filter((b) => b.clicks > 0)
+        .sort((a, b) => b.clicks - a.clicks)
+        .slice(skip, skip + take);
+    };
+    // Dimensões sem rollup (device/browser/country): GROUP BY cru indexado.
+    const rawDimension = async (
+      field: 'device' | 'browser' | 'country',
+      take: number
+    ): Promise<Bucket[]> => {
+      const rows = await this.db.trackedLinkClick.groupBy({
+        by: [field],
+        where: humanWhere,
+        _count: { _all: true },
+        orderBy: { _count: { [field]: 'desc' } },
+        take,
+      });
+      return rows.map((r: any) => ({
+        key: label(r[field]),
+        clicks: r._count?._all || 0,
+      }));
+    };
 
     const byDayMap = new Map<string, { clicks: number; bots: number }>();
     for (let i = days - 1; i >= 0; i--) {
-      const day = new Date(Date.now() - i * 24 * 60 * 60 * 1000)
+      const day = new Date(today.getTime() - i * 24 * 60 * 60 * 1000)
         .toISOString()
         .slice(0, 10);
       byDayMap.set(day, { clicks: 0, bots: 0 });
     }
-    const bucket = (map: Map<string, number>, key: unknown) => {
-      const label = String(key || '').trim() || 'sem identificação';
-      map.set(label, (map.get(label) || 0) + 1);
-    };
-    const byChannel = new Map<string, number>();
-    const byPost = new Map<string, number>();
-    const byVariant = new Map<string, number>();
-    const byDevice = new Map<string, number>();
-    const byBrowser = new Map<string, number>();
-    const byCountry = new Map<string, number>();
-    const byLink = new Map<string, number>();
-    const visitors = new Set<string>();
-    let humanClicks = 0;
-    let botClicks = 0;
-
-    for (const click of rows) {
-      const day = new Date(click.clickedAt).toISOString().slice(0, 10);
-      const dayBucket = byDayMap.get(day) || { clicks: 0, bots: 0 };
-      if (click.isBot) {
-        botClicks++;
-        dayBucket.bots++;
-      } else {
-        humanClicks++;
-        dayBucket.clicks++;
-        if (click.ipHash) visitors.add(click.ipHash);
-        const data = (click.data || {}) as Record<string, unknown>;
-        bucket(byChannel, data.channel);
-        bucket(byPost, data.postId);
-        bucket(byVariant, data.variantKey);
-        bucket(byDevice, click.device);
-        bucket(byBrowser, click.browser);
-        bucket(byCountry, click.country);
-        bucket(byLink, click.trackedLinkId);
+    const fillByDay = async () => {
+      if (useRollup) {
+        const [rollupDays, todayCounts] = await Promise.all([
+          this.db.trackedLinkClickDaily.groupBy({
+            by: ['day'],
+            where: { organizationId, day: { gte: since, lt: today }, ...linkFilter },
+            _sum: { clicks: true, botClicks: true },
+          }),
+          this.db.trackedLinkClick.groupBy({
+            by: ['isBot'],
+            where: { organizationId, clickedAt: { gte: today }, ...linkFilter },
+            _count: { _all: true },
+          }),
+        ]);
+        for (const r of rollupDays) {
+          const key = new Date(r.day).toISOString().slice(0, 10);
+          byDayMap.set(key, {
+            clicks: r._sum?.clicks || 0,
+            bots: r._sum?.botClicks || 0,
+          });
+        }
+        const todayKey = today.toISOString().slice(0, 10);
+        const entry = { clicks: 0, bots: 0 };
+        for (const r of todayCounts) {
+          if (r.isBot) entry.bots = r._count?._all || 0;
+          else entry.clicks = r._count?._all || 0;
+        }
+        byDayMap.set(todayKey, entry);
+        return;
       }
-      byDayMap.set(day, dayBucket);
-    }
+      // Fallback: agregação por dia no SQL (date_trunc), nunca em memória.
+      const rows: { day: Date | string; clicks: number; bots: number }[] =
+        query.linkId
+          ? await this.db.$queryRaw`
+              SELECT (("clickedAt" AT TIME ZONE 'UTC')::date) AS day,
+                     COUNT(*) FILTER (WHERE NOT "isBot")::int AS clicks,
+                     COUNT(*) FILTER (WHERE "isBot")::int AS bots
+              FROM "TrackedLinkClick"
+              WHERE "organizationId" = ${organizationId}
+                AND "trackedLinkId" = ${query.linkId}
+                AND "clickedAt" >= ${since}
+              GROUP BY day ORDER BY day`
+          : await this.db.$queryRaw`
+              SELECT (("clickedAt" AT TIME ZONE 'UTC')::date) AS day,
+                     COUNT(*) FILTER (WHERE NOT "isBot")::int AS clicks,
+                     COUNT(*) FILTER (WHERE "isBot")::int AS bots
+              FROM "TrackedLinkClick"
+              WHERE "organizationId" = ${organizationId}
+                AND "clickedAt" >= ${since}
+              GROUP BY day ORDER BY day`;
+      for (const r of rows) {
+        byDayMap.set(new Date(r.day).toISOString().slice(0, 10), {
+          clicks: Number(r.clicks) || 0,
+          bots: Number(r.bots) || 0,
+        });
+      }
+    };
 
-    const toList = (map: Map<string, number>) =>
-      Array.from(map.entries())
-        .map(([key, clicksCount]) => ({ key, clicks: clicksCount }))
-        .sort((a, b) => b.clicks - a.clicks);
+    const [
+      humanClicks,
+      botClicks,
+      uniqueRows,
+      byChannel,
+      byPost,
+      byVariant,
+      byProduct,
+      byDevice,
+      byBrowser,
+      byCountry,
+      topBuckets,
+      totalLinks,
+      activeLinks,
+      clickSum,
+    ] = await Promise.all([
+      this.db.trackedLinkClick.count({ where: humanWhere }),
+      this.db.trackedLinkClick.count({ where: { ...rawWhere, isBot: true } }),
+      query.linkId
+        ? this.db.$queryRaw`
+            SELECT COUNT(DISTINCT "ipHash")::int AS uniques
+            FROM "TrackedLinkClick"
+            WHERE "organizationId" = ${organizationId}
+              AND "trackedLinkId" = ${query.linkId}
+              AND "clickedAt" >= ${since} AND NOT "isBot"`
+        : this.db.$queryRaw`
+            SELECT COUNT(DISTINCT "ipHash")::int AS uniques
+            FROM "TrackedLinkClick"
+            WHERE "organizationId" = ${organizationId}
+              AND "clickedAt" >= ${since} AND NOT "isBot"`,
+      dimension('channel', 50),
+      dimension('postId', pageSize, (page - 1) * pageSize),
+      dimension('variantKey', 50),
+      dimension('productId', 50),
+      rawDimension('device', 20),
+      rawDimension('browser', 20),
+      rawDimension('country', 20),
+      dimension('trackedLinkId', pageSize, (page - 1) * pageSize),
+      this.db.trackedLink.count({ where: { organizationId } }),
+      this.db.trackedLink.count({ where: { organizationId, enabled: true } }),
+      this.db.trackedLink.aggregate({
+        where: { organizationId },
+        _sum: { clickCount: true },
+      }),
+      fillByDay(),
+    ]);
 
-    const topIds = toList(byLink).slice(0, 10);
+    const topIds = topBuckets.filter((b) => b.key !== 'sem identificação');
     const topLinksRaw = topIds.length
       ? await this.db.trackedLink.findMany({
           where: { organizationId, id: { in: topIds.map((t) => t.key) } },
@@ -929,36 +1374,31 @@ export class TrackedLinksService {
       .filter((t) => topById.has(t.key))
       .map((t) => ({ ...this.toDto(topById.get(t.key)!), clicksInPeriod: t.clicks }));
 
-    const [totalLinks, activeLinks, clickSum] = await Promise.all([
-      this.db.trackedLink.count({ where: { organizationId } }),
-      this.db.trackedLink.count({ where: { organizationId, enabled: true } }),
-      this.db.trackedLink.aggregate({
-        where: { organizationId },
-        _sum: { clickCount: true },
-      }),
-    ]);
-
     return {
       days,
       since: since.toISOString(),
-      truncated,
+      truncated: false,
+      source: useRollup ? 'rollup+raw-today' : 'raw-groupby',
+      page,
+      pageSize,
       totalLinks,
       activeLinks,
       totalClicksAllTime: clickSum?._sum?.clickCount || 0,
       clicksInPeriod: humanClicks,
       botClicksInPeriod: botClicks,
-      uniqueVisitorsApprox: visitors.size,
+      uniqueVisitorsApprox: Number(uniqueRows?.[0]?.uniques) || 0,
       byDay: Array.from(byDayMap.entries()).map(([date, v]) => ({
         date,
         clicks: v.clicks,
         bots: v.bots,
       })),
-      byChannel: toList(byChannel),
-      byPost: toList(byPost).slice(0, 20),
-      byVariant: toList(byVariant),
-      byDevice: toList(byDevice),
-      byBrowser: toList(byBrowser),
-      byCountry: toList(byCountry).slice(0, 20),
+      byChannel,
+      byPost,
+      byVariant,
+      byProduct,
+      byDevice,
+      byBrowser,
+      byCountry,
       topLinks,
     };
   }

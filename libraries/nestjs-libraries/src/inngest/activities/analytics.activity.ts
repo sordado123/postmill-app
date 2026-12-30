@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { Integration } from '@prisma/client';
 import { IntegrationManager } from '@postmill-ai/nestjs-libraries/integrations/integration.manager';
 import { OrgProviderConfigManager } from '@postmill-ai/nestjs-libraries/integrations/org-provider-config.manager';
@@ -34,6 +34,7 @@ import { stripHtmlTags } from '@postmill-ai/helpers/utils/strip.tags';
 import { decodeHtmlEntities } from '@postmill-ai/helpers/utils/html.to.text';
 import { isAnalyticsIncomplete } from '@postmill-ai/provider-kernel';
 import { ChannelEgressService } from '@postmill-ai/nestjs-libraries/vpn/channel-egress.service';
+import { TrackedLinksService } from '../../growth/tracked-links.service';
 
 dayjs.extend(isoWeek);
 dayjs.extend(utc);
@@ -115,7 +116,20 @@ export class AnalyticsActivity {
     private readonly _emailLogService: EmailLogService,
     private readonly _notificationService: NotificationService,
     private readonly _channelEgressService?: ChannelEgressService,
+    @Optional() private readonly _trackedLinks?: TrackedLinksService,
   ) {}
+
+  /** Rollup diário dos cliques rastreáveis (idempotente; nunca falha o sweep). */
+  async rollupTrackedLinkClicks(orgId: string): Promise<void> {
+    if (!this._trackedLinks) return;
+    try {
+      await this._trackedLinks.rollupRecentDays(orgId, 3);
+    } catch (err) {
+      this.logger.warn(
+        `AnalyticsActivity: rollup de links rastreáveis falhou p/ org ${orgId}: ${(err as Error)?.message}`
+      );
+    }
+  }
 
   // Analytics cron fetches (and the refresh they can trigger) are channel
   // egress, so they must use the channel VPN exactly like publishing does.

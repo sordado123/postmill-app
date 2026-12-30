@@ -23,6 +23,7 @@ import {
 import dayjs from 'dayjs';
 import { Integration } from '@prisma/client';
 import { capitalize, sortBy } from 'lodash';
+import { planFirstComment } from '@postmill-ai/nestjs-libraries/growth/tracked-links.service';
 
 const MAX_RETRIES = 5;
 
@@ -1101,18 +1102,33 @@ const runPostPublish = (postActivity: PostActivity) =>
       'post-first-comment',
       async () => {
         const parsedSettings = JSON.parse(post.settings || '{}');
-        const firstComment = parsedSettings?.firstComment;
-        // Non-recurring posts keep the original "posted once per post row"
-        // behaviour. Recurrences are idempotent per occurrence: a marker from
-        // an earlier occurrence must not suppress this one, but a replay of
-        // this exact occurrence must not comment twice.
-        const alreadyPosted = perOccurrence
+        // Organicat: Instagram não tem link clicável na legenda — o link
+        // rastreável automático entra neste 1º comentário (mesclado ao do
+        // usuário, sem duplicar em retry; marcadores separados).
+        const trackedFirstComment =
+          postsResults.length === 0
+            ? null
+            : await Promise.resolve(
+                postActivity.trackedLinkFirstComment?.(post, post.integration)
+              ).catch(() => null);
+        const userAlreadyPosted = perOccurrence
           ? parsedSettings?.firstCommentOccurrenceDate ===
             firstCommentOccurrence
-          : parsedSettings?.firstCommentPostedAt ||
-            parsedSettings?.firstCommentId;
+          : !!(parsedSettings?.firstCommentPostedAt ||
+            parsedSettings?.firstCommentId);
+        const trackedAlreadyPosted = perOccurrence
+          ? parsedSettings?.trackedLinkFirstCommentOccurrenceDate ===
+            firstCommentOccurrence
+          : !!parsedSettings?.trackedLinkFirstCommentPostedAt;
+        const plan = planFirstComment({
+          userFirstComment: parsedSettings?.firstComment,
+          trackedFirstComment,
+          userAlreadyPosted,
+          trackedAlreadyPosted,
+        });
+        const firstComment = plan.text;
 
-        if (!firstComment || alreadyPosted || postsResults.length === 0) {
+        if (!firstComment || postsResults.length === 0) {
           return null;
         }
 
@@ -1120,6 +1136,9 @@ const runPostPublish = (postActivity: PostActivity) =>
           post.integration
         );
         if (!supports) {
+          // Só avisa se era comentário do usuário; link rastreável sem
+          // suporte a comentário é pulado em silêncio (nunca quebra publish).
+          if (!plan.postUser) return null;
           await postActivity.notifyFirstCommentUnsupported(
             post.organizationId,
             capitalize(post.integration?.providerIdentifier ?? ''),
@@ -1145,6 +1164,8 @@ const runPostPublish = (postActivity: PostActivity) =>
           return {
             firstCommentId: postedComment?.postId ?? null,
             firstCommentReleaseURL: postedComment?.releaseURL ?? null,
+            postUser: plan.postUser,
+            postTracked: plan.postTracked,
           };
         } catch (err) {
           await postActivity.notifyFirstCommentFailed(
@@ -1165,10 +1186,21 @@ const runPostPublish = (postActivity: PostActivity) =>
         );
         const updatedSettings = {
           ...freshSettings,
-          firstCommentId: firstCommentPosted.firstCommentId,
-          firstCommentReleaseURL: firstCommentPosted.firstCommentReleaseURL,
-          firstCommentPostedAt: new Date().toISOString(),
-          firstCommentOccurrenceDate: firstCommentOccurrence,
+          ...(firstCommentPosted.postUser
+            ? {
+                firstCommentId: firstCommentPosted.firstCommentId,
+                firstCommentReleaseURL:
+                  firstCommentPosted.firstCommentReleaseURL,
+                firstCommentPostedAt: new Date().toISOString(),
+                firstCommentOccurrenceDate: firstCommentOccurrence,
+              }
+            : {}),
+          ...(firstCommentPosted.postTracked
+            ? {
+                trackedLinkFirstCommentPostedAt: new Date().toISOString(),
+                trackedLinkFirstCommentOccurrenceDate: firstCommentOccurrence,
+              }
+            : {}),
         };
         await postActivity.updatePostSettings(
           postsList[0].id,
