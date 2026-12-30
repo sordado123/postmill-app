@@ -20,7 +20,7 @@ export NEXT_PUBLIC_BACKEND_URL="${NEXT_PUBLIC_BACKEND_URL:-http://localhost:4007
 # files (only a recreate re-runs on the pristine image), so we record the last
 # substituted values in a state file under .next and rewrite FROM those — a
 # restart with a changed NEXT_PUBLIC_BACKEND_URL now re-substitutes correctly.
-NEXT_DIR=/app/apps/frontend/.next
+NEXT_DIR=/app/apps/frontend/.next/standalone/apps/frontend/.next
 STATE_FILE="$NEXT_DIR/.backend-url-state"
 PLACEHOLDER_URL='https://backend-url-not-set.postmill.invalid/api'
 PLACEHOLDER_ORIGIN='https://backend-url-not-set.postmill.invalid'
@@ -111,9 +111,9 @@ pids=()
 node --experimental-require-module /app/apps/backend/dist/apps/backend/src/main.js &
 pids+=($!)
 
-# `pnpm prune --prod` empties the per-workspace node_modules; all production
-# deps (incl. `next`) resolve from the root /app/node_modules instead.
-(cd /app/apps/frontend && /app/node_modules/.bin/next start -H 127.0.0.1 -p 4200) &
+# Standalone Next server (traced deps only); static/public copied beside it
+# in the Dockerfile. HOSTNAME/PORT are read by server.js.
+(cd /app/apps/frontend/.next/standalone/apps/frontend && HOSTNAME=127.0.0.1 PORT=4200 node server.js) &
 pids+=($!)
 
 nginx -c /app/docker/nginx.prod.conf &
