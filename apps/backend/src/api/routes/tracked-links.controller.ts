@@ -305,7 +305,7 @@ export class TrackedLinkRedirectController {
     const result = await this.trackedLinks.resolveRedirect(slug, {
       ip: resolveClientIp(req.headers['x-forwarded-for'], req.ip || ''),
       userAgent: req.headers['user-agent'],
-      referrer: req.headers['referer'] || req.headers['referrer'],
+      referrer: (req.headers['referer'] || req.headers['referrer']) as string | undefined,
       country:
         (req.headers['cf-ipcountry'] as string) ||
         (req.headers['x-vercel-ip-country'] as string) ||
