@@ -31,12 +31,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 && rm -rf /var/lib/apt/lists/*
 
 ENV PUPPETEER_SKIP_DOWNLOAD=1
-RUN npm --no-update-notifier --no-fund --global install pnpm@10.34.4
+RUN corepack enable && corepack prepare pnpm@10.34.4 --activate
 
 WORKDIR /app
+# Cache-friendly: fetch all packages from the lockfile first (layer keyed only
+# by lockfile+workspace config), then copy source and install offline.
+# Code-only commits reuse the fetch layer instead of reinstalling everything.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
+    pnpm fetch --frozen-lockfile
 COPY . /app
 
-RUN pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
+    pnpm install --offline --frozen-lockfile
 
 # The frontend bakes NEXT_PUBLIC_BACKEND_URL at build time (client chunks AND
 # the CSP connect-src in .next/routes-manifest.json; the CSP guard in
@@ -47,10 +54,8 @@ RUN pnpm install --frozen-lockfile
 ENV NEXT_PUBLIC_BACKEND_URL=https://backend-url-not-set.postmill.invalid/api
 ARG NEXT_PUBLIC_ORGANICAT_BR=true
 ENV NEXT_PUBLIC_ORGANICAT_BR=$NEXT_PUBLIC_ORGANICAT_BR
-RUN NODE_OPTIONS="--max-old-space-size=8192" pnpm run build \
-    # The Turbopack/Webpack build cache (~700 MB) is useless at runtime and still
-    # contains the placeholder URL; drop it so it never ships in the image.
- && rm -rf apps/frontend/.next/cache
+RUN --mount=type=cache,id=next-cache,target=/app/apps/frontend/.next/cache \
+    NODE_OPTIONS="--max-old-space-size=6144" pnpm run build
 
 # Drop devDependencies so only production deps ship in the runtime stage. Native modules
 # stay compiled; pruning only removes extraneous (dev) packages. CI=true: without a TTY
@@ -110,9 +115,19 @@ RUN addgroup --system app \
 RUN mkdir -p /uploads /config && chown app:app /uploads /config
 
 WORKDIR /app
-# Copy the built workspace (dist + .next + pruned prod node_modules + workspace links,
-# plus docker/entrypoint.sh and docker/nginx.prod.conf, which the build context carries).
-COPY --from=builder --chown=app:app /app /app
+# Slim runtime: pruned prod node_modules + compiled backend dist (workspace
+# packages are compiled into dist/libraries; provider bare imports resolve
+# there via register-provider-paths) + Next standalone + prisma schema/
+# migrations + migrate tool + docker scripts. No source tree.
+COPY --from=builder --chown=app:app /app/node_modules /app/node_modules
+COPY --from=builder --chown=app:app /app/apps/backend/dist /app/apps/backend/dist
+COPY --from=builder --chown=app:app /app/apps/frontend/.next/standalone /app/apps/frontend/.next/standalone
+COPY --from=builder --chown=app:app /app/apps/frontend/.next/static /app/apps/frontend/.next/standalone/apps/frontend/.next/static
+COPY --from=builder --chown=app:app /app/apps/frontend/public /app/apps/frontend/.next/standalone/apps/frontend/public
+COPY --from=builder --chown=app:app /app/libraries/nestjs-libraries/src/database/prisma /app/libraries/nestjs-libraries/src/database/prisma
+COPY --from=builder --chown=app:app /app/tools/db /app/tools/db
+COPY --from=builder --chown=app:app /app/docker /app/docker
+COPY --from=builder --chown=app:app /app/package.json /app/version.txt /app/
 
 USER app
 
