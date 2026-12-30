@@ -66,6 +66,8 @@ FROM node:24.24.0-bookworm-slim AS runtime
 # no version at all. Consumed by the Swagger document (served at /docs).
 ARG NEXT_PUBLIC_VERSION
 ENV NEXT_PUBLIC_VERSION=$NEXT_PUBLIC_VERSION
+ARG NEXT_PUBLIC_ORGANICAT_BR=true
+ENV NEXT_PUBLIC_ORGANICAT_BR=$NEXT_PUBLIC_ORGANICAT_BR
 
 # Runtime shared libraries: nginx (front proxy), chromium + ffmpeg (in-process video
 # renderer when Podman is off), fonts, and the native libs canvas links against.
