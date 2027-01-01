@@ -6,6 +6,7 @@ param(
   [Parameter(Mandatory)][string]$KnownHosts,
   [switch]$Deploy
 )
+#requires -Version 7.3
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $sshArgs = @('-o','BatchMode=yes','-o','IdentitiesOnly=yes','-o','StrictHostKeyChecking=yes',
@@ -18,7 +19,7 @@ $stage = Join-Path $env:TEMP "oc-$rev"
 $tar = "$stage.tar"
 $bundle = "$stage.oci"
 $start = Get-Date
-git archive -o $tar HEAD
+git -c core.autocrlf=false archive -o $tar HEAD
 # Buildx stdin must be binary-safe on Windows.
 $cmd = 'docker --context kiri buildx build --builder kiri-build --progress plain --platform linux/amd64 --provenance=false --label org.opencontainers.image.revision={0} --build-arg NEXT_PUBLIC_VERSION=sha-{0} -t organicat-ci:sha-{0} --output "type=oci,dest={1}" - < "{2}"' -f $rev,$bundle,$tar
 cmd.exe /d /c $cmd
