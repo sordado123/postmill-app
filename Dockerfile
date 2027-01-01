@@ -21,7 +21,7 @@
 
 # ---------- builder ----------
 ARG ARTIFACTS=builder
-FROM node:24.24.0-bookworm-slim AS builder
+FROM node:24.24.0-bookworm-slim AS deps
 
 # Toolchain for native modules (canvas, sharp, bcrypt) compiled during install.
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -36,7 +36,7 @@ ENV PUPPETEER_SKIP_DOWNLOAD=1
 RUN corepack enable && corepack prepare pnpm@10.34.4 --activate
 
 WORKDIR /app
-COPY . /app
+COPY --parents package.json .npmrc pnpm-lock.yaml pnpm-workspace.yaml apps/*/package.json libraries/*/package.json libraries/providers/*/package.json apps/frontend/scripts/fetch-gtm.mjs libraries/nestjs-libraries/src/database/prisma/schema.prisma ./
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
 # The frontend bakes NEXT_PUBLIC_BACKEND_URL at build time (client chunks AND
 # the CSP connect-src in .next/routes-manifest.json; the CSP guard in
@@ -47,10 +47,18 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --froze
 ENV NEXT_PUBLIC_BACKEND_URL=https://backend-url-not-set.postmill.invalid/api
 ARG NEXT_PUBLIC_ORGANICAT_BR=true
 ENV NEXT_PUBLIC_ORGANICAT_BR=$NEXT_PUBLIC_ORGANICAT_BR
-RUN --mount=type=cache,id=next-cache,target=/app/apps/frontend/.next/cache \
-    NODE_OPTIONS="--max-old-space-size=6144" pnpm run build
+# Shared source changes invalidate both targets. Each app keeps its own cache.
+COPY --exclude=apps/backend --exclude=apps/frontend --exclude=tools/deploy/organicat --exclude=Dockerfile . /app
+FROM deps AS backend
+COPY apps/backend apps/backend
+RUN pnpm --filter ./apps/backend run build
 
-RUN bash tools/deploy/trim-standalone.sh
+FROM deps AS builder
+COPY apps/frontend apps/frontend
+RUN --mount=type=cache,id=next-cache,target=/app/apps/frontend/.next/cache \
+    NODE_OPTIONS="--max-old-space-size=6144" pnpm --filter ./apps/frontend run build \
+ && bash tools/deploy/trim-standalone.sh
+COPY --from=backend /app/apps/backend/dist /app/apps/backend/dist
 
 # CI supplies precompiled artifacts via a named context.
 FROM ${ARTIFACTS} AS compiled
@@ -102,7 +110,7 @@ WORKDIR /app
 COPY --parents package.json .npmrc pnpm-lock.yaml pnpm-workspace.yaml apps/*/package.json libraries/*/package.json libraries/providers/*/package.json apps/frontend/scripts/fetch-gtm.mjs libraries/nestjs-libraries/src/database/prisma/schema.prisma ./
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
     --mount=type=cache,target=/root/.cache/node \
-    corepack pnpm install --prod --frozen-lockfile \
+    corepack enable && pnpm install --prod --frozen-lockfile \
  && test -x node_modules/.bin/prisma \
  && node -e "require('next'); require('@prisma/client')" \
  && du -sh node_modules

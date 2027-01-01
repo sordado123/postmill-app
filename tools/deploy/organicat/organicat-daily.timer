@@ -1,0 +1,10 @@
+[Unit]
+Description=Organicat daily backup
+
+[Timer]
+OnCalendar=*-*-* 06:20:00 UTC
+Persistent=true
+Unit=organicat@backup.service
+
+[Install]
+WantedBy=timers.target

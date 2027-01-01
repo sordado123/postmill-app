@@ -1,0 +1,11 @@
+[Unit]
+Description=Organicat %i schedule
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+RandomizedDelaySec=30s
+Unit=organicat@%i.service
+
+[Install]
+WantedBy=timers.target

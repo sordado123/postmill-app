@@ -1,0 +1,14 @@
+[Unit]
+Description=Organicat %i
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/organicat-release %i
+SuccessExitStatus=75
+TimeoutStartSec=25min
+UMask=0077
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
