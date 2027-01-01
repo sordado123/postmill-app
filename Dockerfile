@@ -113,6 +113,7 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
     corepack enable && pnpm install --prod --frozen-lockfile \
  && test -x node_modules/.bin/prisma \
  && node -e "require('next'); require('@prisma/client')" \
+ && find node_modules -type f \( -name '*.js.map' -o -name '*.mjs.map' -o -name '*.cjs.map' -o -name '*.d.ts.map' \) -delete \
  && du -sh node_modules
 COPY --from=compiled --chown=app:app /app/apps/backend/dist /app/apps/backend/dist
 COPY --from=compiled --chown=app:app /app/apps/frontend/.next/standalone /app/apps/frontend/.next/standalone
