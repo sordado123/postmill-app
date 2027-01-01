@@ -1,9 +1,4 @@
 name: Deploy image (GHCR)
-
-# CI/CD do Organicat: push na main builda a imagem no GitHub Actions e
-# publica no GHCR. A VPS nunca builda — só faz `docker compose pull` + up.
-# Imagem: ghcr.io/sordado123/postmill-app:latest e :sha-<commit>
-
 on:
   push:
     branches: [main]
@@ -15,43 +10,109 @@ concurrency:
 
 jobs:
   build-and-push:
-    name: build-and-push
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     permissions:
       contents: read
       packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+      PUPPETEER_SKIP_DOWNLOAD: '1'
+      NEXT_PUBLIC_BACKEND_URL: https://backend-url-not-set.postmill.invalid/api
+      NEXT_PUBLIC_ORGANICAT_BR: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Login no GHCR
-        uses: docker/login-action@v3
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Compute input keys
+        id: keys
+        run: |
+          # Invalidate both on shared files or toolchain changes.
+          for target in frontend backend; do
+            other=frontend
+            if [[ $target == frontend ]]; then other=backend; fi
+            echo "$target=$(git ls-files -s -- . ":!apps/$other/**" "apps/$other/package.json" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          done
+      - uses: actions/cache@v5
+        id: web
+        with:
+          path: |
+            apps/frontend/.next/standalone
+            apps/frontend/.next/static
+            apps/frontend/public/g.js
+          key: web-v1-${{ steps.keys.outputs.frontend }}-${{ hashFiles('apps/backend/package.json') }}
+      - uses: actions/cache@v5
+        id: api
+        with:
+          path: apps/backend/dist
+          key: api-v1-${{ steps.keys.outputs.backend }}-${{ hashFiles('apps/frontend/package.json') }}
+      - uses: actions/cache@v5
+        if: steps.web.outputs.cache-hit != 'true' || steps.api.outputs.cache-hit != 'true'
+        id: deps
+        with:
+          path: |
+            node_modules
+            apps/*/node_modules
+            libraries/*/node_modules
+            libraries/providers/*/node_modules
+          key: modules-v1-node24-${{ hashFiles('.npmrc','pnpm-workspace.yaml','pnpm-lock.yaml','package.json','apps/*/package.json','libraries/*/package.json','libraries/providers/*/package.json','libraries/nestjs-libraries/src/database/prisma/schema.prisma') }}
+      - name: Compile changed applications
+        if: steps.web.outputs.cache-hit != 'true' || steps.api.outputs.cache-hit != 'true'
+        env:
+          WEB: ${{ steps.web.outputs.cache-hit }}
+          API: ${{ steps.api.outputs.cache-hit }}
+          DEPS: ${{ steps.deps.outputs.cache-hit }}
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: |
+          corepack enable
+          if [[ $DEPS != true ]]; then pnpm install --frozen-lockfile; else node apps/frontend/scripts/fetch-gtm.mjs; fi
+          if [[ $WEB == true ]]; then
+            pnpm --filter ./apps/backend run build
+          elif [[ $API == true ]]; then
+            pnpm --filter ./apps/frontend run build
+          else
+            pnpm run build
+          fi
+          if [[ $WEB != true ]]; then bash tools/deploy/trim-standalone.sh; fi
+      - name: Stage runtime files
+        run: |
+          test -s apps/backend/dist/apps/backend/src/main.js
+          test -s apps/frontend/.next/standalone/apps/frontend/server.js
+          mkdir -p "$RUNNER_TEMP/runtime/app"
+          cp -a --parents apps/backend/dist apps/frontend/.next/{standalone,static} apps/frontend/public \
+            libraries/nestjs-libraries/src/database/prisma/{schema.prisma,migrations} \
+            tools/db docker package.json version.txt "$RUNNER_TEMP/runtime/app/"
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build e push da imagem
-        uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v6
+        id: image
         with:
           context: .
-          file: ./Dockerfile
+          build-contexts: |
+            artifacts=${{ runner.temp }}/runtime
           platforms: linux/amd64
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}:latest
-            ghcr.io/${{ github.repository }}:sha-${{ github.sha }}
+            ${{ env.IMAGE }}:sha-${{ github.sha }}
+            ${{ env.IMAGE }}:build-main
           build-args: |
+            ARTIFACTS=artifacts
             NEXT_PUBLIC_VERSION=sha-${{ github.sha }}
             NEXT_PUBLIC_ORGANICAT_BR=true
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-          cache-from: type=registry,ref=ghcr.io/${{ github.repository }}:buildcache
-          cache-to: type=registry,ref=ghcr.io/${{ github.repository }}:buildcache,mode=max
+          cache-from: type=registry,ref=${{ env.IMAGE }}:build-main
+          cache-to: type=inline
           provenance: false
           sbom: false

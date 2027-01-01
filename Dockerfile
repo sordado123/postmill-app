@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1-labs
 # Production all-in-one image — multi-stage, non-root.
 #
 # One container runs the whole app: nginx fronts it on :5000, routing /api/* to
@@ -11,7 +12,7 @@
 # http://localhost:4007/api.
 #
 # Differs from docker/Dockerfile.dev (which bundled devDeps + ran nginx + PM2 as
-# root): this builds in a throwaway stage, prunes dev dependencies, and the
+# root): this builds in a throwaway stage, installs production dependencies separately, and the
 # runtime stage runs as an unprivileged user.
 #
 # Build:  docker build -f Dockerfile -t postmill-app .
@@ -19,6 +20,7 @@
 # (docker/Containerfile.render remains the separate Podman video-render worker.)
 
 # ---------- builder ----------
+ARG ARTIFACTS=builder
 FROM node:24.24.0-bookworm-slim AS builder
 
 # Toolchain for native modules (canvas, sharp, bcrypt) compiled during install.
@@ -34,17 +36,8 @@ ENV PUPPETEER_SKIP_DOWNLOAD=1
 RUN corepack enable && corepack prepare pnpm@10.34.4 --activate
 
 WORKDIR /app
-# Cache-friendly: fetch all packages from the lockfile first (layer keyed only
-# by lockfile+workspace config), then copy source and install offline.
-# Code-only commits reuse the fetch layer instead of reinstalling everything.
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
-    pnpm fetch --frozen-lockfile
 COPY . /app
-
-RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
-    pnpm install --prefer-offline --frozen-lockfile
-
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
 # The frontend bakes NEXT_PUBLIC_BACKEND_URL at build time (client chunks AND
 # the CSP connect-src in .next/routes-manifest.json; the CSP guard in
 # apps/frontend/next.config.ts fails the build without it). For an
@@ -57,24 +50,10 @@ ENV NEXT_PUBLIC_ORGANICAT_BR=$NEXT_PUBLIC_ORGANICAT_BR
 RUN --mount=type=cache,id=next-cache,target=/app/apps/frontend/.next/cache \
     NODE_OPTIONS="--max-old-space-size=6144" pnpm run build
 
-# Drop devDependencies so only production deps ship in the runtime stage. Native modules
-# stay compiled; pruning only removes extraneous (dev) packages. CI=true: without a TTY
-# pnpm aborts the modules-dir purge (ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY).
-# The frontend's prod server is `next start`; `next` is a production dependency of
-# apps/frontend, so it survives this prune (at the root /app/node_modules — the prune
-# empties per-workspace node_modules, so the entrypoint calls /app/node_modules/.bin/next).
-# The prune MUST mount the same pnpm store cache as fetch/install: without it
-# pnpm silently keeps every devDependency (observed 2026-12-30: 6.45GB -> 13.2GB).
-# The guard fails the build if a known root devDependency survives the prune.
-RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
-    CI=true pnpm prune --prod \
- && test -z "$(find node_modules/.pnpm -maxdepth 1 -name '@swc+core@*' -print -quit)" \
- && test -z "$(find node_modules/.pnpm -maxdepth 1 -name 'eslint@*' -print -quit)" \
- && du -sh node_modules apps/frontend/.next/standalone
-RUN find apps/frontend/.next/standalone -name node_modules \( -type d -o -type l \) -prune \
-      -exec rm -rf {} + \
- && test -f apps/frontend/.next/standalone/apps/frontend/server.js \
- && du -sh apps/frontend/.next/standalone
+RUN bash tools/deploy/trim-standalone.sh
+
+# CI supplies precompiled artifacts via a named context.
+FROM ${ARTIFACTS} AS compiled
 
 # ---------- runtime ----------
 FROM node:24.24.0-bookworm-slim AS runtime
@@ -82,14 +61,6 @@ FROM node:24.24.0-bookworm-slim AS runtime
 # build-containers.yml passes --build-arg NEXT_PUBLIC_VERSION=<git tag>. Without this
 # ARG/ENV pair Docker accepted the flag and discarded it, so the released image carried
 # no version at all. Consumed by the Swagger document (served at /docs).
-ARG NEXT_PUBLIC_VERSION
-ENV NEXT_PUBLIC_VERSION=$NEXT_PUBLIC_VERSION
-ARG NEXT_PUBLIC_ORGANICAT_BR=true
-ENV NEXT_PUBLIC_ORGANICAT_BR=$NEXT_PUBLIC_ORGANICAT_BR
-
-# Runtime shared libraries: nginx (front proxy), chromium + ffmpeg (in-process video
-# renderer when Podman is off), fonts, and the native libs canvas links against.
-# No build toolchain here.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     nginx \
     chromium \
@@ -126,20 +97,28 @@ RUN addgroup --system app \
 RUN mkdir -p /uploads /config && chown app:app /uploads /config
 
 WORKDIR /app
-# Slim runtime: pruned prod node_modules + compiled backend dist (workspace
-# packages are compiled into dist/libraries; provider bare imports resolve
-# there via register-provider-paths) + Next standalone + prisma schema/
-# migrations + migrate tool + docker scripts. No source tree.
-COPY --from=builder --chown=app:app /app/node_modules /app/node_modules
-COPY --from=builder --chown=app:app /app/apps/backend/dist /app/apps/backend/dist
-COPY --from=builder --chown=app:app /app/apps/frontend/.next/standalone /app/apps/frontend/.next/standalone
-COPY --from=builder --chown=app:app /app/apps/frontend/.next/static /app/apps/frontend/.next/standalone/apps/frontend/.next/static
-COPY --from=builder --chown=app:app /app/apps/frontend/public /app/apps/frontend/.next/standalone/apps/frontend/public
-COPY --from=builder --chown=app:app /app/libraries/nestjs-libraries/src/database/prisma /app/libraries/nestjs-libraries/src/database/prisma
-COPY --from=builder --chown=app:app /app/tools/db /app/tools/db
-COPY --from=builder --chown=app:app /app/docker /app/docker
-COPY --from=builder --chown=app:app /app/package.json /app/version.txt /app/
+# Clean production install with the actual hoisted workspace settings.
+# Keep the dependency layer independent of source files and commit metadata.
+COPY --parents package.json .npmrc pnpm-lock.yaml pnpm-workspace.yaml apps/*/package.json libraries/*/package.json libraries/providers/*/package.json apps/frontend/scripts/fetch-gtm.mjs libraries/nestjs-libraries/src/database/prisma/schema.prisma ./
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
+    --mount=type=cache,target=/root/.cache/node \
+    corepack pnpm install --prod --frozen-lockfile \
+ && test -x node_modules/.bin/prisma \
+ && node -e "require('next'); require('@prisma/client')" \
+ && du -sh node_modules
+COPY --from=compiled --chown=app:app /app/apps/backend/dist /app/apps/backend/dist
+COPY --from=compiled --chown=app:app /app/apps/frontend/.next/standalone /app/apps/frontend/.next/standalone
+COPY --from=compiled --chown=app:app /app/apps/frontend/.next/static /app/apps/frontend/.next/standalone/apps/frontend/.next/static
+COPY --from=compiled --chown=app:app /app/apps/frontend/public /app/apps/frontend/.next/standalone/apps/frontend/public
+COPY --from=compiled --chown=app:app /app/libraries/nestjs-libraries/src/database/prisma /app/libraries/nestjs-libraries/src/database/prisma
+COPY --from=compiled --chown=app:app /app/tools/db /app/tools/db
+COPY --from=compiled --chown=app:app /app/docker /app/docker
+COPY --from=compiled --chown=app:app /app/package.json /app/version.txt /app/
 
+ARG NEXT_PUBLIC_VERSION
+ENV NEXT_PUBLIC_VERSION=$NEXT_PUBLIC_VERSION
+ARG NEXT_PUBLIC_ORGANICAT_BR=true
+ENV NEXT_PUBLIC_ORGANICAT_BR=$NEXT_PUBLIC_ORGANICAT_BR
 USER app
 
 EXPOSE 5000
