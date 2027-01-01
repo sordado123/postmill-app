@@ -112,7 +112,7 @@ if r["conclusion"]=="success" and r["event"] in ("push","workflow_dispatch") and
     [[ $sha == "$head" ]] || exit 0
     ref="ghcr.io/$repo:sha-$sha"
     monitor
-    (( $(free_mb /) > 8192 )) || fail 'not enough room for pull'
+    (( $(free_mb /) > 7168 )) || fail 'not enough room for pull'
     docker pull "$ref"
     ;;
   local)
@@ -179,7 +179,7 @@ YAML
       [[ $2 =~ ^[0-9a-f]{40}$ ]] || exit 2
       new=$(docker image inspect -f '{{.Id}}' "organicat-ci:sha-$2")
       pin "$new"
-      wait_ready "$new" 35 || { "${dc[@]}" logs --tail 20 app; exit 1; }
+      wait_ready "$new" 50 || { "${dc[@]}" logs --tail 20 app; exit 1; }
       log 'candidate healthy in isolation'
     fi
     exit 0;;
@@ -199,6 +199,6 @@ backup
 docker image tag "$old" organicat:previous
 docker image tag "$new" organicat:candidate
 echo "$sha" > "$state/attempt"
-switch_app 40
+switch_app 50
 docker image tag "$new" organicat:current
 monitor

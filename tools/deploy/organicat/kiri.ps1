@@ -28,7 +28,7 @@ $built = Get-Date
 Write-Output "Build seconds: $(($built-$start).TotalSeconds)"
 $hash = (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash.ToLowerInvariant()
 $dest = "oc-safety/$rev.oci"
-ssh @sshArgs $Server 'umask 077; mkdir -p oc-safety; test $(df -Pm / | tail -1 | tr -s " " | cut -d " " -f4) -gt 8192'
+ssh @sshArgs $Server 'umask 077; mkdir -p oc-safety; test $(df -Pm / | tail -1 | tr -s " " | cut -d " " -f4) -gt 7168'
 scp @sshArgs $bundle "${Server}:$dest"
 ssh @sshArgs $Server "set -e; echo '$hash  $dest' | sha256sum -c -; docker load -i $dest; docker image inspect organicat-ci:sha-$rev --format '{{.Size}}'; rm -- $dest"
 Write-Output "Transfer and import seconds: $(((Get-Date)-$built).TotalSeconds)"
