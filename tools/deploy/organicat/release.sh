@@ -18,6 +18,8 @@ ready(){
   local id
   id=$("${dc[@]}" ps -q app) || return 1
   [[ -n "$id" && $(docker inspect -f '{{.Image}}' "$id") == "$1" ]] || return 1
+  # Docker updates its health state asynchronously after HTTP becomes ready.
+  [[ $(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{end}}' "$id") == healthy ]] || return 1
   docker exec "$id" sh -ec 'for path in /api/health/live /api/health/ready /auth/login; do
     test "$(curl --max-time 5 -so /dev/null -w "%{http_code}" "http://127.0.0.1:5000$path")" = 200
   done' 2>/dev/null
@@ -99,6 +101,7 @@ if [[ -s $pending ]];then recover; exit 1;fi
 case ${1:-} in
   backup) backup; exit;;
   monitor) monitor; exit;;
+  verify) wait_ready "$(docker inspect -f '{{.Image}}' organicat-app-1)" 45 && monitor; exit $?;;
   poll)
     [[ ! -e "$state/paused" ]] || exit 0
     sha=$(curl --max-time 15 -fsS "https://api.github.com/repos/$repo/actions/workflows/deploy.yml/runs?branch=main&per_page=1" |
@@ -128,6 +131,7 @@ if r["conclusion"]=="success" and r["event"] in ("push","workflow_dispatch") and
     source_dir=$(find "$vault" -mindepth 1 -maxdepth 1 -type d -name 'release-*' | sort | tail -n1)
     [[ -n "$source_dir" ]] || fail 'run backup first'
     (cd "$source_dir"; sha256sum -c SHA256SUMS)
+    [[ -z $(docker ps -aq --filter label=com.docker.compose.project=ocdrill) ]] || fail 'a drill already exists'
     work=$(mktemp -d)
     override=$work/test.yaml
     pending=$work/pending
